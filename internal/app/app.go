@@ -16,6 +16,7 @@ import (
 
 	"keystone/internal/adapters"
 	"keystone/internal/api"
+	"keystone/internal/settingsapi"
 	"keystone/internal/signin"
 	"keystone/internal/tenant"
 	"keystone/internal/turn"
@@ -133,6 +134,7 @@ func routes(c Config, log *api.Log) []api.Route {
 		runner = turn.NewRunner(c.turnOptions(log))
 	}
 	all = append(all, turn.Routes(runner)...)
+	all = append(all, settingsapi.Routes()...)
 	return all
 }
 
