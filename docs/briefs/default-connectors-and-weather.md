@@ -47,7 +47,7 @@ Every connector today is one person's own. The admin cannot give everyone a conn
 |---|---|---|---|
 | Settled. Default connectors follow the search pattern: the admin's for everyone, the admin's for one person, each person's own (the owner, November 28, 2026) | One pattern for everything the admin shares | No | the owner |
 | Settled. Weather is a built-in connector: Open-Meteo by default, the National Weather Service for US alerts, keyed providers a person can add (the owner, November 28, 2026) | No outside program on the server, and no key needed to start | No | the owner |
-| Assumed. In a chat held for sensitive content, weather works with coordinates only (the shared position or the person's home place), never a place typed into the tool | It sends only rounded numbers and no words from the chat | No | the owner |
+| Assumed. In a chat held for sensitive content, weather works with coordinates only (the person's position from `get_location`, or their home place), never a place typed into the tool | It sends only rounded numbers and no words from the chat | No | the owner |
 
 ## Open questions
 
