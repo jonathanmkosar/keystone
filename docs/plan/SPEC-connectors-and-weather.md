@@ -58,7 +58,7 @@ All read only.
 | `weather_air_quality` | a place or coordinates | Air quality index and its parts. |
 | `weather_alerts` | a place or coordinates in the US | Active watches and warnings. Outside the US it says there is no source. |
 
-**Place or coordinates.** A place name is turned into coordinates by Open-Meteo's geocoding. With neither, the tool uses the position shared with the message (P10-06), then the person's `weather.home`. Coordinates are rounded to the person's `location.decimals` before they leave Keystone.
+**Place or coordinates.** A place name is turned into coordinates by Open-Meteo's geocoding. With neither, the tool uses the person's position from `get_location` (P10-08, under its approval for the account), then their `weather.home`. Coordinates are rounded to the person's `location.decimals` before they leave Keystone.
 
 **Results** are numbers and short labels in the person's `weather.units`, with one line of attribution naming the source that answered (for Open-Meteo: "Weather data by Open-Meteo.com, CC BY 4.0"). Alert texts are the service's own words, so weather results are outside content, as every connector's are by default.
 
@@ -76,7 +76,7 @@ All read only.
 
 ### In a held chat (assumed)
 
-Weather works in a chat held for sensitive content, with coordinates only: the position shared with a message, or the person's home place. A place typed into the tool is refused there, because it is words the model chose. Nothing from the chat is sent. Decision 0252 still keeps web search and fetch off. The owner may change this answer.
+Weather works in a chat held for sensitive content, with coordinates only: the person's position from `get_location`, or their home place. A place typed into the tool is refused there, because it is words the model chose. Nothing from the chat is sent. Decision 0252 still keeps web search and fetch off. The owner may change this answer.
 
 ### Settings
 
@@ -100,8 +100,8 @@ The admin's defaults for each person's own settings (P15-03) can set `weather.ho
 
 - A person is offered their own connectors, then the admin's for them, then the general ones not switched off for them. A connector for one person is never offered to another. A person cannot change an admin connector or see its token.
 - An admin connector's calls are in each caller's audit log and in the admin's counts. Its limits move it through the states, with soft tests, and the reserve holds.
-- On stand-ins on this machine only: each weather tool's answer from Open-Meteo, with attribution; a place geocoded; the shared position, then `weather.home`, used when no place is given; coordinates rounded before sending; US alerts from the Weather Service with its User-Agent, and a plain answer outside the US.
+- On stand-ins on this machine only: each weather tool's answer from Open-Meteo, with attribution; a place geocoded; the position from `get_location`, then `weather.home`, used when no place is given; coordinates rounded before sending; US alerts from the Weather Service with its User-Agent, and a plain answer outside the US.
 - Two people asking for the same place within `weather.cache_for` make one call. Open-Meteo's counts stop at the reserve, the next source answers, and with none left the tool says when weather is back.
-- In a held chat, weather answers for the shared position and the home place, and refuses a typed place.
+- In a held chat, weather answers for the position from `get_location` and the home place, and refuses a typed place.
 - A new install has `weather` for everyone; the admin can switch it off for one person.
 - P7-12: each keyed provider's request on a stand-in, and the live check with the owner's keys.
