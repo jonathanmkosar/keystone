@@ -28,6 +28,7 @@ Work claimed and not yet merged into `reboot`. `go run ./tools/doctor` shows the
 
 | Question or input | Recommended | Assumed meanwhile | Provisional because of it |
 | --- | --- | --- | --- |
+| Research follow-ups and the local machine: a follow-up after a report is answered from it, extends it as a new version, or starts new research; research uses at most one local slot at once | The recommendations in `docs/briefs/research-suggested.md` | The recommendations | P8-09, P8-10 |
 | Location when the agent needs it: a new person is asked once ("Allow for my account"); with no page open, the last position for up to 6 hours, then the home place; the composer's per-message control hidden | The recommendations in `docs/briefs/location-on-demand.md` | The recommendations | P10-08 |
 | Should weather work in a chat held for sensitive content? | Yes, with coordinates only: the position from `get_location` or the home place, never a typed place | The recommendation | P7-11's held-chat part |
 | Keys for OpenWeatherMap, Visual Crossing, WeatherAPI.com and Tomorrow.io, for the weather live check | Give them before P7-12's live check | | P7-12's live check only |
