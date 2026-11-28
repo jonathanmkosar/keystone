@@ -44,6 +44,7 @@ Keystone searches the web through one provider, Tavily, with each person's own k
 | Decision | Why | Hard to reverse? | Owner |
 |---|---|---|---|
 | Settled. Both: a person's own providers first, then the install's (the owner, November 27, 2026) | One set of keys serves everyone; a person can still bring their own | No | the owner |
+| Settled. Each person manages only what they added; everything else is the admin's, for everyone or for one person. Watching is in Operations, changing in settings (the owner, November 28, 2026) | One place for the admin to run the install, and a person keeps control of their own keys | No | the owner |
 | Settled. Brave, Exa, Serper and a self-hosted SearXNG beside Tavily (the owner, November 27, 2026) | Several free monthly quotas, and one provider on the home machine with no quota at all | No | the owner |
 | Settled. Free quota first, then the order set; round robin weighted by quota left and strict order are settings (the owner, November 27, 2026) | Free searches are used before paid ones, and the order stays predictable | No | the owner |
 | Settled. A soft test uses the provider's free check or quota headers where it has them, otherwise one real search after a wait that grows each time it fails (the owner, November 27, 2026) | It costs nothing where it can, and little where it cannot | No | the owner |
@@ -61,3 +62,4 @@ See `docs/plan/SPEC-web-search.md`, "Proof".
 ## Log
 
 - November 27, 2026: started and cleared in one round. Read `docs/architecture/web-search.md` and the providers' quota documentation before asking.
+- November 28, 2026: the owner placed it: a person manages only what they added; the admin sets providers for everyone or for one person; state and quota are watched in Operations, and changed in settings. P7-09 added.
