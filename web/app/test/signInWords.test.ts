@@ -6,7 +6,26 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { agoWords, clickEvent, idleWords, keptWords, keyEvent, maxEvents, pointAt, shotPath, siteLine, takeBatch, wheelEvent, type InputEvent } from "../src/signInWords.ts";
+import { agoWords, clickEvent, idleWords, keptWords, keyEvent, maxEvents, pointAt, shotPath, siteLine, takeBatch, textEvents, wheelEvent, type InputEvent } from "../src/signInWords.ts";
+
+test("text a phone's keyboard gives is one key a character, in order", () => {
+  assert.deepEqual(textEvents("a@B"), [
+    { type: "key", key: "a", code: "" },
+    { type: "key", key: "@", code: "" },
+    { type: "key", key: "B", code: "" },
+  ]);
+  assert.deepEqual(textEvents("x\n"), [
+    { type: "key", key: "x", code: "" },
+    { type: "key", key: "Enter", code: "Enter" },
+  ]);
+  assert.deepEqual(textEvents("\t"), [{ type: "key", key: "Tab", code: "Tab" }]);
+  assert.deepEqual(textEvents("\u0007\u007f"), []);
+  assert.deepEqual(textEvents("é😀"), [
+    { type: "key", key: "é", code: "" },
+    { type: "key", key: "😀", code: "" },
+  ]);
+  assert.deepEqual(textEvents(""), []);
+});
 
 test("a key is sent as the page reads it, and a modifier alone is not sent", () => {
   assert.deepEqual(keyEvent({ key: "a", code: "KeyA" }), { type: "key", key: "a", code: "KeyA" });

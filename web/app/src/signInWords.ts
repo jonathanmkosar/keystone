@@ -92,6 +92,22 @@ export function keyEvent(e: KeyLike): InputEvent | null {
   return ev;
 }
 
+/**
+ * The events for text the typing box took (a phone's keyboard gives its
+ * characters this way, not as keydowns): one key a character, in order. A
+ * line break is Enter and a tab is Tab; any other control character is
+ * dropped.
+ */
+export function textEvents(text: string): InputEvent[] {
+  const out: InputEvent[] = [];
+  for (const ch of text) {
+    if (ch === "\n" || ch === "\r") out.push({ type: "key", key: "Enter", code: "Enter" });
+    else if (ch === "\t") out.push({ type: "key", key: "Tab", code: "Tab" });
+    else if (ch >= " " && ch !== "\u007f") out.push({ type: "key", key: ch, code: "" });
+  }
+  return out;
+}
+
 /** A box on the screen: where the screenshot is drawn. */
 export type Box = { left: number; top: number; width: number; height: number };
 
@@ -165,7 +181,12 @@ export const words = {
   forget: "Forget",
   forgetAsk: (domain: string) => `Forget ${domain}? Its kept sign-in is removed. To sign out at the site itself, sign out there.`,
   viewTitle: (domain: string) => `Sign in to ${domain}`,
-  viewNote: "This is the agent's browser. Click, scroll and type on the page as you would anywhere. The agent is not watching, and nothing you type is kept.",
+  viewNote: "This is the agent's browser. Tap or click a field on the page, then type in the box below it. The agent is not watching, and nothing you type is kept.",
+  typeLabel: "Type here",
+  typeHint: "Each key goes straight to the page; nothing stays in this box.",
+  tab: "Tab",
+  enter: "Enter",
+  backspace: "Delete a character",
   done: "Done",
   cancel: "Cancel",
   closedIdle: "The view closed after a while with nothing done. Nothing was kept.",
