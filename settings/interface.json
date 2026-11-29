@@ -101,6 +101,15 @@
       "default": "true",
       "scope": "install",
       "description": "Whether anyone on this install may have songs while a reply has no words yet. Off, everyone sees the waiting words, whatever their own waiting style says, and no tune plays."
+    },
+    {
+      "key": "interface.sidebar_recents",
+      "title": "Recent chats in the side menu",
+      "summary": "How many recent chats the side menu lists before View all.",
+      "type": "int",
+      "default": "10",
+      "scope": "tenant",
+      "description": "How many recent chats the side menu lists under Recents, newest first, before View all, which opens the Recents screen with every chat. Pinned and archived chats are not counted. A whole number from 0 to 50; 0 lists none, and a number outside that range is read as the nearer end."
     }
   ]
 }

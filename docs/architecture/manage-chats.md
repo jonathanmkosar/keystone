@@ -8,6 +8,8 @@ Two routes serve it, in the shell like every chat route ([turns.md](turns.md)): 
 
 Decisions: [0550](decisions/0550-the-table-searches-by-chat-with-a-route-of-its-own.md) for a table route beside the list and the search, [0551](decisions/0551-the-table-reads-every-chat-and-its-marks-in-one-query.md) for reading every chat's marks in one query, [0552](decisions/0552-a-batch-delete-skips-a-chat-that-is-at-work.md) for skipping a chat that is at work, [0553](decisions/0553-each-chat-of-a-batch-is-its-own-audit-entry.md) for the audit log, and [0554](decisions/0554-a-deleted-chat-is-gone-and-the-screen-says-so.md) for no undo.
 
+Since P10-14 the screen is **Recents**: a list of rows rather than a table, with a … menu for Select chats and the views All, Pinned (the `starred` filter) and Archived (P10-13's `archived` filter), archive beside delete, and the chips and the sort behind the … on a phone. The routes below are unchanged; what the screen draws is in [web.md](web.md), "The side menu and Recents", and decision [0968](decisions/0968-recents-is-a-list-with-views-in-a-menu-and-the-chips-behind-it-on-a-phone.md). The standing check's promises hold: no box takes the focus by itself, the text boxes are 16px, the confirmation is placed by the visible part of the screen and says there is no undo.
+
 ## The table
 
 `GET /chats/table` answers with a `TableReply`.

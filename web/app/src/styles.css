@@ -226,34 +226,6 @@ a {
   }
 }
 
-.new-chat {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: 8px;
-  color: var(--ink);
-  font-weight: 500;
-  font-size: 14px;
-  text-decoration: none;
-}
-
-.new-chat:hover {
-  background: var(--raised);
-}
-
-.new-chat-plus {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--on);
-}
-
 .nav-group {
   display: flex;
   flex-direction: column;
@@ -317,21 +289,7 @@ a {
   margin: 0;
 }
 
-.sidebar-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
-
-.person {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 6px 4px 6px 8px;
-}
+/* The side menu's foot and rows are side-menu.css's (P10-14). */
 
 .avatar {
   display: inline-flex;
