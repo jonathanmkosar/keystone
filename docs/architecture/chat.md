@@ -8,15 +8,16 @@ The package is plain functions over a `*tenant.Store`. A store is one tenant's, 
 
 ## Chats
 
-A chat has an id, a title, a star, the time it was made and the time of its last message.
+A chat has an id, a title, a star, an archived flag (since P10-13), the time it was made and the time of its last message.
 
 - `Create` makes a chat with no title. The id is sixteen random hex characters.
-- `Get` returns one chat. `List` returns them with the newest message first. It can keep starred chats only, and takes a limit and an offset.
+- `Get` returns one chat. `List` returns them with the newest message first. It can keep starred chats only, leave archived chats out or keep only them, and takes a limit and an offset.
 - `Rename` gives a chat its title. Runs of spaces and line breaks become one space. An empty title, or one longer than `chats.title_max_length`, is refused.
 - `Star` sets or clears the star.
+- `Archive` sets a chat aside or brings it back. See "Archived chats" below.
 - `Delete` removes the chat. See "Deleting a chat" below.
 
-A new message moves a chat to the top of the list. A new name or a star does not.
+A new message moves a chat to the top of the list, and brings it back from the archive. A new name, a star or archiving does not move it.
 
 An id that is not in the record gives `ErrNotFound`. Input that is refused gives `ErrInvalid`, with the reason. Check for either with `errors.Is`.
 
@@ -102,7 +103,7 @@ In `internal/tenant/migrations/20261124T213000_chat_record.sql`.
 
 | Table | Holds |
 | --- | --- |
-| `chats` | One row for each chat: `id`, `title`, `starred`, `current_root`, `created_at`, `active_at`, and `seq`, the row number the title index is keyed by. |
+| `chats` | One row for each chat: `id`, `title`, `starred`, `archived` (since `20261129T140000_archive_and_pins.sql`), `current_root`, `created_at`, `active_at`, and `seq`, the row number the title index is keyed by. |
 | `messages` | One row for each message: `id`, `chat_id`, `parent_id`, `current_child`, `role`, `content` (the seam's JSON), `created_at`. |
 | `chat_files` | One row for each file a chat holds: `chat_id`, `name`. |
 | `chat_title_search` | FTS5 over titles. A row's `rowid` is `chats.seq`. |
@@ -133,6 +134,7 @@ The functions that use them take a `Limits` value. `DefaultLimits` reads the reg
 - Search finds titles and text, on every branch, and survives anything typed into it. FTS5 is compiled into the driver.
 - A deleted chat leaves no row, no search row and no file. The other chat's rows and files, and a file both chats held, are untouched. A delete that cannot remove a file keeps the chat.
 - Two tenants' chats and search results never mix, and one tenant's ids mean nothing in the other's store.
+- An archived chat keeps its star and its place, is left out or listed alone as asked, and comes back on a new message; another tenant's call cannot archive it (`archive_test.go`).
 
 ## Not here yet
 
@@ -150,3 +152,17 @@ Since P12-03, `Import(store, limits, chat, also)` (`imported.go`) writes a chat 
 ## Searching by chat
 
 Since P4-06, `SearchByChat(store, query)` (`bychat.go`) reads the same two search tables with the same reading of a query as `Search`, and returns every chat that matches, once each: whether its title matched, how many of its messages did, and the best of them, the title matches first. `Excerpts(store, limits, query, found)` cuts, for the chats of one page, the title and about `chats.search_snippet_words` words of the best message into parts with the matching words marked. `Search` is unchanged. The table of every chat is their one caller ([manage-chats.md](manage-chats.md)).
+
+## Archived chats
+
+Since P10-13, a person can set a chat aside without deleting it: the side menu (P10-14) and the chat's menu (P10-15) archive it, and the Recents screen shows the archived ones apart. `docs/plan/SPEC-menus-and-settings.md`, "The archive and pin contract", is the shared contract; `web/app/src/archiveCalls.ts` is the screens' side of it, byte for byte the same in each item that uses it.
+
+- **The flag.** `chats.archived`, 0 or 1, from the migration `20261129T140000_archive_and_pins.sql`. `Chat.Archived` carries it, and every chat the API gives says `archived` (decision [0960](decisions/0960-archived-is-a-flag-of-its-own-beside-the-star.md)).
+- **`Archive(store, chatID, archived)`** sets or clears it and returns the chat. The chat keeps its star, its title, its messages, its files and its place by activity. Archiving an archived chat changes nothing. A chat that is not in the store is `ErrNotFound`.
+- **`List`** takes `Filter.Archived`: `ArchivedToo` (the zero value: every chat, so a caller that counts chats counts them all), `ArchivedLeftOut` or `ArchivedOnly`. Any other value is `ErrInvalid`.
+- **A new message brings it back.** `Append` clears the flag in the same statement that moves the chat to the top, so whoever writes the message, the person or a reply, the chat is in the list again (decision [0961](decisions/0961-a-new-message-of-any-writer-brings-a-chat-back.md)). `Import` writes a new chat, never archived.
+- **The routes** (`internal/turn`): `PATCH /api/v1/chats/{id}` takes `{"archived": true|false}` beside `title` and `starred`; `GET /api/v1/chats` leaves archived chats out, and `?archived=only` lists only them, with `more` as before; any other value of `archived` is refused (400). The starred list leaves them out too, so an archived chat is in neither Pinned nor Recents. The table of every chat leaves them out unless its `archived` filter is asked ([manage-chats.md](manage-chats.md), decision [0962](decisions/0962-the-tables-archived-filter-shows-only-archived-chats.md)).
+- **The audit log.** Each archive and each return is an ordinary call, so the shell writes it in the person's audit log as it writes a star: `PATCH /api/v1/chats/{id}`, started and then ok or refused (decision [0964](decisions/0964-the-audit-is-the-calls-own-entry-and-a-pin-alone-reorders-nothing.md)).
+- **What still shows an archived chat:** opening it by its id or a link, a project's page (each chat says `archived`), search of past chats by the agent, and every count. Archiving hides a chat from the person's lists; it is not a lock.
+
+`go test ./internal/chat` (`archive_test.go`), `go test ./internal/turn` (`archive_test.go`) and the `manage chats` check in `verify` (its eighth part: out of the default list and table, listed under `archived=only` and the `archived` filter) hold it.

@@ -66,6 +66,9 @@ const (
 	FilterProject  = "project"
 	FilterTask     = "task"
 	FilterSubagent = "subagent"
+	// FilterArchived shows archived chats alone (P10-13). Without it the
+	// table leaves them out, and a search does not find them.
+	FilterArchived = "archived"
 )
 
 // Why a chat was left by POST chats/delete.
@@ -133,6 +136,9 @@ type TableRow struct {
 
 	// The marks.
 	Starred bool `json:"starred"`
+	// Archived says the chat is set aside (P10-13). Only the archived
+	// filter shows such a row.
+	Archived bool `json:"archived,omitempty"`
 	// Imported is the mark of a chat brought in from another app.
 	Imported *imported.Mark `json:"imported,omitempty"`
 	// Project is the project the chat is in.
@@ -216,7 +222,7 @@ func ManageRoutes(r *Runner) []api.Route {
 				{Name: "q", Description: "The words to look for. Every word must be in the chat's title or in one of its messages, on any branch; a word also matches as the start of a longer one. Each row then has a match, with the matching words marked."},
 				{Name: "sort", Description: "active (the last message, the default), title, messages, or match (the best match first, the default while searching)."},
 				{Name: "order", Description: "asc or desc. The default is desc for active and messages, asc for title and match."},
-				{Name: "filter", Description: "Marks a chat must wear, separated by commas: starred, imported, project, task, subagent. A chat must wear every one named."},
+				{Name: "filter", Description: "Marks a chat must wear, separated by commas: starred, imported, project, task, subagent, archived. A chat must wear every one named. Archived chats are left out, and a search does not find them, unless archived is named; then only they are shown."},
 				{Name: "limit", Description: "The most rows to return. The chats.table_page_rows setting is the most and the default."},
 				{Name: "offset", Description: "How many rows to skip from the top."},
 				{Name: "ids", Description: "true also returns the ids of every chat that matches, at most chats.table_select_max, for selecting them all."},
@@ -318,12 +324,12 @@ func readTableAsk(q url.Values) (tableAsk, string) {
 			f = strings.TrimSpace(f)
 			switch f {
 			case "":
-			case FilterStarred, FilterImported, FilterProject, FilterTask, FilterSubagent:
+			case FilterStarred, FilterImported, FilterProject, FilterTask, FilterSubagent, FilterArchived:
 				if !slices.Contains(ask.filters, f) {
 					ask.filters = append(ask.filters, f)
 				}
 			default:
-				return tableAsk{}, "filter is any of starred, imported, project, task and subagent, separated by commas"
+				return tableAsk{}, "filter is any of starred, imported, project, task, subagent and archived, separated by commas"
 			}
 		}
 	}
@@ -360,7 +366,7 @@ type tableLine struct {
 // (internal/knowledge/memory).
 func tableLines(ctx context.Context, s *tenant.Store, now time.Time) ([]tableLine, error) {
 	rows, err := s.DB().QueryContext(ctx, `
-		SELECT c.id, c.title, c.starred, c.created_at, c.active_at,
+		SELECT c.id, c.title, c.starred, c.archived, c.created_at, c.active_at,
 			(SELECT count(*) FROM messages m WHERE m.chat_id = c.id),
 			EXISTS (SELECT 1 FROM turns t WHERE t.status IN ('queued', 'running') AND t.chat_id = c.id),
 			EXISTS (SELECT 1 FROM jobs j WHERE j.status IN ('queued', 'running') AND (j.chat_id = c.id OR j.work_chat_id = c.id))
@@ -384,7 +390,7 @@ func tableLines(ctx context.Context, s *tenant.Store, now time.Time) ([]tableLin
 	for rows.Next() {
 		var l tableLine
 		var created, active, projectID, projectName string
-		if err := rows.Scan(&l.ID, &l.Title, &l.Starred, &created, &active, &l.Messages, &l.Busy, &l.Working,
+		if err := rows.Scan(&l.ID, &l.Title, &l.Starred, &l.Archived, &created, &active, &l.Messages, &l.Busy, &l.Working,
 			&l.imported, &projectID, &projectName, &l.Task, &l.Subagent, &l.Held, &l.Shared, &l.Incognito); err != nil {
 			return nil, err
 		}
@@ -402,8 +408,12 @@ func tableLines(ctx context.Context, s *tenant.Store, now time.Time) ([]tableLin
 	return out, rows.Err()
 }
 
-// wears reports whether a row wears every mark named.
+// wears reports whether a row wears every mark named. An archived chat
+// wears none unless the archived filter is named (P10-13).
 func (l tableLine) wears(filters []string) bool {
+	if l.Archived != slices.Contains(filters, FilterArchived) {
+		return false
+	}
 	for _, f := range filters {
 		var ok bool
 		switch f {
@@ -417,6 +427,8 @@ func (l tableLine) wears(filters []string) bool {
 			ok = l.Task
 		case FilterSubagent:
 			ok = l.Subagent
+		case FilterArchived:
+			ok = l.Archived
 		}
 		if !ok {
 			return false
