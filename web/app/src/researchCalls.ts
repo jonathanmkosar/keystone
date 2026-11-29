@@ -87,6 +87,8 @@ export type ResearchOffered = {
   reply_message_id: number;
   /** research, or extend for a follow-up whose card extends the chat's report (P8-09). */
   kind?: string;
+  /** The agent proposed it in the middle of its reply (P8-08): the card stands in place of the card's message, after the reply's steps and words. */
+  proposed?: boolean;
 };
 
 /** What a task started now would run with, as GET research gives it. */

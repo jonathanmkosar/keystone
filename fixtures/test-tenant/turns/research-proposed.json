@@ -1,0 +1,44 @@
+{
+  "test_data": true,
+  "scripts": [
+    {
+      "name": "research proposed in the middle of a reply: the agent proposes research, and answers from what it has after Just answer",
+      "when": { "user_text_contains": "compare the ferry timetables of every harbour on the north coast" },
+      "steps": [
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "Ten years of timetables for every harbour is more than a few searches can cover." },
+                {
+                  "type": "tool_call",
+                  "id": "call_propose_research",
+                  "name": "propose_research",
+                  "input": {
+                    "question": "How have the ferry timetables of the harbours on the north coast changed over the last ten years?",
+                    "reason": "Each harbour keeps its own timetables, so a fair comparison needs many sources."
+                  }
+                }
+              ]
+            },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 410, "output_tokens": 64 }
+          }
+        },
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "Without research, from what I have: the north ferry has run twice each morning for as long as these chats go back, and the harbours further east are served less often in winter." }
+              ]
+            },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 520, "output_tokens": 42 }
+          }
+        }
+      ]
+    }
+  ]
+}

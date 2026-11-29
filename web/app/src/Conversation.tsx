@@ -26,6 +26,7 @@ import { BrowserShot } from "./BrowserShot";
 import { ReplySpinner, SpinMark } from "./Spinner";
 import { ResearchOfferBelow, ResearchOfferReply, useOfferedInPlace } from "./ResearchOffer";
 import { useResearchOffer } from "./researchCalls";
+import { withoutCardMessage } from "./proposedWords";
 
 export type Step =
   | { kind: "thinking"; text: string; running: boolean; seconds?: number }
@@ -236,7 +237,12 @@ function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
   // P8-07: research offered on this turn, as the card in place of the reply or below it (ResearchOffer.tsx).
   const offer = useResearchOffer(chatId, item.turnId);
   const inPlace = useOfferedInPlace(chatId, offer);
-  if (inPlace && offer && !item.streaming) {
+  // P8-08: research the agent proposed in the middle of its reply: the reply
+  // keeps its steps and words, and the card stands in place of the card's
+  // own message (proposedWords.ts).
+  const proposed = inPlace && offer?.proposed === true && !item.streaming;
+  const parts = proposed ? withoutCardMessage(item.parts) : item.parts;
+  if (inPlace && offer && !item.streaming && !proposed) {
     return (
       <div className="reply">
         <ResearchOfferReply chatId={chatId} offer={offer} />
@@ -246,7 +252,7 @@ function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
   }
   return (
     <div className="reply" aria-busy={item.streaming}>
-      {item.parts.map((p, i) => {
+      {parts.map((p, i) => {
         if (p.kind === "steps") return <Steps key={i} steps={p.steps} spinLast={inline && i === item.parts.length - 1} live={item.streaming && i === item.parts.length - 1} />;
         if (p.kind === "text") {
           const last = i === item.parts.length - 1;
@@ -295,6 +301,7 @@ function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
           say what is happening, and the mark only shows it is not done. When
           a running step is the last thing, the mark is on that step's line
           instead, so the working and its words are one line. */}
+      {proposed && offer && <ResearchOfferReply chatId={chatId} offer={offer} />}
       {item.streaming && !inline && <ReplySpinner words={empty ? "Thinking" : undefined} />}
       {/* On Auto: the model, the effort, the reason and any notice (P14-04, AutoParts.tsx). */}
       <RouteFootnote route={item.route} />

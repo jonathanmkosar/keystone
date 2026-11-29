@@ -198,6 +198,11 @@ type ResearchOffered struct {
 	// for a follow-up whose card extends the chat's report (P8-09). Filled by
 	// the research routes.
 	Kind string `json:"kind,omitempty"`
+	// Proposed says the agent proposed the research in the middle of its
+	// reply, with propose_research (P8-08, proposeresearch.go): the card
+	// stands in place of the card's message, after the reply's steps and
+	// words. Offer is then card, and VerdictID and Probability are empty.
+	Proposed bool `json:"proposed,omitempty"`
 }
 
 const offeredColumns = `v.turn_id, v.id, v.research_offer, v.kind_probability, v.research_id, v.research_answer, t.user_message_id, t.reply_message_id`

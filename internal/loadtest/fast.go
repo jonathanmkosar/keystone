@@ -128,6 +128,15 @@ func (g *rig) templateFrom(ctx context.Context, s *tenant.Store, requestID strin
 			opts.SystemText += "\n\n" + words
 		}
 	}
+	// When to propose research follows, in a call that offers
+	// propose_research (P8-08, turn/proposeresearch.go).
+	if words := strings.TrimSpace(text(turn.KeyProposeResearch)); words != "" && offersProposal(req.Tools) {
+		if opts.SystemText == "" {
+			opts.SystemText = words
+		} else {
+			opts.SystemText += "\n\n" + words
+		}
+	}
 	c := g.cfg.Turns
 	t := &template{
 		tools: req.Tools, options: opts, budget: c.Budget, maxOutput: max(number(turn.KeyMaxOutputTokens), 0),
