@@ -494,16 +494,12 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0951 | [Songs are data, one note per syllable, only from the item's list, and a test holds them to it](decisions/0951-songs-are-data-from-the-items-list-checked-by-a-test.md) |
 | 0952 | [The tune is made in the browser, woken only by the send or the speaker, and a hidden page silences it for the rest of the wait](decisions/0952-the-tune-is-made-in-the-browser-and-woken-only-by-a-gesture.md) |
 | 0953 | [The speaker button is the person's setting, and the song's place is kept in the browser](decisions/0953-the-speaker-is-the-setting-and-the-songs-place-is-kept-in-the-browser.md) |
+| 0954 | [A carol is sung as its checked public-domain score prints it, even where that differs from how it is sung now](decisions/0954-a-carol-is-sung-as-its-checked-public-domain-score-prints-it.md) |
 | 0960 | [Archived is a flag of its own beside the star, and only the person's lists leave it out](decisions/0960-archived-is-a-flag-of-its-own-beside-the-star.md) |
 | 0961 | [A new message, whoever writes it, brings a chat back from the archive](decisions/0961-a-new-message-of-any-writer-brings-a-chat-back.md) |
 | 0962 | [The table's archived filter shows only archived chats, and without it they are nowhere in the table](decisions/0962-the-tables-archived-filter-shows-only-archived-chats.md) |
 | 0963 | [Archiving a project unpins it, a pin of an archived one is refused, and the table holds the rule](decisions/0963-archiving-a-project-unpins-it-and-the-table-holds-the-rule.md) |
 | 0964 | [The audit row is the call's own, and a pin alone reorders nothing](decisions/0964-the-audit-is-the-calls-own-entry-and-a-pin-alone-reorders-nothing.md) |
-| 0975 | [Settings is a home of grouped rows, and with room the home stays beside the screen](decisions/0975-settings-is-a-home-of-grouped-rows-beside-the-screen-with-room.md) |
-| 0976 | [The home's rows are data, held to the routes by a test, and a row waits for its screen](decisions/0976-the-homes-rows-are-data-held-to-the-routes-by-a-test.md) |
-| 0977 | [The Operations row opens its own page](decisions/0977-the-operations-row-opens-its-own-page.md) |
-| 0978 | [The theme is chosen on the home's tiles, drawn from each theme's own tokens, and General no longer lists it](decisions/0978-the-theme-is-the-homes-tiles-drawn-from-each-themes-tokens.md) |
-| 0979 | [Sign out is the home's last row and calls App's own sign-out](decisions/0979-sign-out-is-the-homes-last-row-and-calls-apps-own-sign-out.md) |
 | 0965 | [The side menu's foot floats over the list, with the initial and New chat](decisions/0965-the-side-menus-foot-floats-over-the-list-with-the-initial-and-new-chat.md) |
 | 0966 | [One row menu, with a card of the last reply, for the side menu and Recents](decisions/0966-one-row-menu-with-a-card-of-the-last-reply.md) |
 | 0967 | [The side menu reads kinds from the chats table, and unread from this browser](decisions/0967-the-side-menu-reads-kinds-from-the-chats-table-and-unread-from-this-browser.md) |
@@ -514,5 +510,10 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0972 | [Find in chat lights its matches with the browser's highlight API, over the text as drawn](decisions/0972-find-lights-matches-with-the-browsers-highlight-api.md) |
 | 0973 | [Ctrl+F opens Find in chat while a chat is open; a second press is the browser's](decisions/0973-ctrl-f-opens-find-in-chat-and-a-second-press-is-the-browsers.md) |
 | 0974 | [Star becomes Pin on the chat's screens, and a message's Pin becomes Keep in context](decisions/0974-star-becomes-pin-and-a-messages-pin-becomes-keep-in-context.md) |
+| 0975 | [Settings is a home of grouped rows, and with room the home stays beside the screen](decisions/0975-settings-is-a-home-of-grouped-rows-beside-the-screen-with-room.md) |
+| 0976 | [The home's rows are data, held to the routes by a test, and a row waits for its screen](decisions/0976-the-homes-rows-are-data-held-to-the-routes-by-a-test.md) |
+| 0977 | [The Operations row opens its own page](decisions/0977-the-operations-row-opens-its-own-page.md) |
+| 0978 | [The theme is chosen on the home's tiles, drawn from each theme's own tokens, and General no longer lists it](decisions/0978-the-theme-is-the-homes-tiles-drawn-from-each-themes-tokens.md) |
+| 0979 | [Sign out is the home's last row and calls App's own sign-out](decisions/0979-sign-out-is-the-homes-last-row-and-calls-apps-own-sign-out.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.
