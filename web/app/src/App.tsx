@@ -132,7 +132,7 @@ export function App() {
           <Route path="/operations" element={<Operations onSignedOut={check} />} />
           <Route
             path="/settings/*"
-            element={<Settings person={session.person} theme={theme} onTheme={chooseTheme} onThemeKept={setTheme} onSignedOut={check} />}
+            element={<Settings person={session.person} theme={theme} onTheme={chooseTheme} onSignedOut={check} onSignOut={leave} />}
           />
           <Route path="*" element={<Missing />} />
         </Routes>

@@ -499,5 +499,10 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0962 | [The table's archived filter shows only archived chats, and without it they are nowhere in the table](decisions/0962-the-tables-archived-filter-shows-only-archived-chats.md) |
 | 0963 | [Archiving a project unpins it, a pin of an archived one is refused, and the table holds the rule](decisions/0963-archiving-a-project-unpins-it-and-the-table-holds-the-rule.md) |
 | 0964 | [The audit row is the call's own, and a pin alone reorders nothing](decisions/0964-the-audit-is-the-calls-own-entry-and-a-pin-alone-reorders-nothing.md) |
+| 0975 | [Settings is a home of grouped rows, and with room the home stays beside the screen](decisions/0975-settings-is-a-home-of-grouped-rows-beside-the-screen-with-room.md) |
+| 0976 | [The home's rows are data, held to the routes by a test, and a row waits for its screen](decisions/0976-the-homes-rows-are-data-held-to-the-routes-by-a-test.md) |
+| 0977 | [The Operations row opens its own page](decisions/0977-the-operations-row-opens-its-own-page.md) |
+| 0978 | [The theme is chosen on the home's tiles, drawn from each theme's own tokens, and General no longer lists it](decisions/0978-the-theme-is-the-homes-tiles-drawn-from-each-themes-tokens.md) |
+| 0979 | [Sign out is the home's last row and calls App's own sign-out](decisions/0979-sign-out-is-the-homes-last-row-and-calls-apps-own-sign-out.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.
