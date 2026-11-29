@@ -83,6 +83,8 @@ export type ResearchOffered = {
   answer?: string;
   user_message_id: number;
   reply_message_id: number;
+  /** The agent proposed it in the middle of its reply (P8-08): the card stands in place of the card's message, after the reply's steps and words. */
+  proposed?: boolean;
 };
 
 /** What a task started now would run with, as GET research gives it. */

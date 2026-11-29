@@ -754,6 +754,15 @@
       "description": "A paragraph added to the standing instructions of every call that offers tools: when a step fails twice, or the agent cannot tell what you want, it asks you a plain question in the chat and ends its turn, instead of trying again or asking for an approval. Empty sends none."
     },
     {
+      "key": "agents.propose_research_text",
+      "title": "When the agent proposes research",
+      "summary": "When the agent offers to research a question in the middle of a reply.",
+      "type": "string",
+      "default": "When a few searches have not answered the question and a good answer would need many more sources, call propose_research with the question, standing alone, and one sentence on why, instead of searching on. The person then sees a card with a plan and a budget, and your reply ends there: research starts only if they choose it. Do not propose research for a question you can answer well from what you have, and propose it at most once in a reply.",
+      "scope": "tenant",
+      "description": "A paragraph added to the standing instructions of every call that offers propose_research, right after the one on asking when unsure: when a few searches have not answered your question and it needs many more sources, the agent proposes research on a card, with the plan, the budget and about how long, and starts nothing until you answer. Empty sends none; set propose_research to never on the approvals screen so the agent never proposes research."
+    },
+    {
       "key": "agents.task_budget_usd",
       "title": "Budget for each background task",
       "summary": "The most one background task may spend on paid models.",

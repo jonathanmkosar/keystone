@@ -11435,6 +11435,9 @@
                           "probability": {
                             "type": "number"
                           },
+                          "proposed": {
+                            "type": "boolean"
+                          },
                           "reply_message_id": {
                             "type": "integer"
                           },

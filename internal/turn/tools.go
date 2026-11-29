@@ -131,6 +131,7 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 		}
 	}
 
+	var proposed string // P8-08: the research card a propose_research call made (proposeresearch.go)
 	var results []seam.Block
 	for i, c := range calls {
 		call := tools.Call{
@@ -144,6 +145,8 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 			res = r.o.Tools.Decline(call, toolAtLimit)
 		case !on:
 			res = r.o.Tools.Decline(call, toolsOff)
+		case plans[i].proposal:
+			res = r.proposeCall(ctx, s, t, call, &proposed) // P8-08: the research card is its asking
 		default:
 			// After a stop this returns at once for each call that is left.
 			res = r.runPlanned(ctx, s, t, call, plans[i])
@@ -165,6 +168,9 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 	say(EventMessage, msg)
 	if ctx.Err() != nil {
 		return tail, false, nil, true
+	}
+	if proposed != "" {
+		return r.endWithCard(s, t, tail, say) // P8-08: the step ends with the research card
 	}
 	if !atLimit {
 		return tail, true, nil, false

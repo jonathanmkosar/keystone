@@ -109,6 +109,14 @@ func (r *Runner) list(w http.ResponseWriter, req *http.Request, c api.Call) {
 		r.answer(w, req, c, err)
 		return
 	}
+	// P8-08: research the agent proposed, first, so a turn's proposal is
+	// found before its verdict's action (propose.go).
+	proposed, err := proposalsOf(req.Context(), c.Store, id)
+	if err != nil {
+		r.answer(w, req, c, err)
+		return
+	}
+	reply.Offers = append(proposed, reply.Offers...)
 	api.WriteJSON(w, http.StatusOK, reply)
 }
 

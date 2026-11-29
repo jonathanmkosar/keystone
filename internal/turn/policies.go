@@ -186,6 +186,12 @@ func (r *Runner) setPolicy(w http.ResponseWriter, req *http.Request, c api.Call)
 		refused(w, req, err.Error())
 		return
 	}
+	if name == ProposeResearchTool && p == approval.Always {
+		// P8-08: it always asks, with the research card, and starts nothing
+		// itself, so there is nothing for always to allow (proposeresearch.go).
+		refused(w, req, "propose_research always asks: it shows the research card, and research starts only on your answer. Set it to ask, or to never so the agent never proposes research")
+		return
+	}
 	if _, err := c.Store.DB().ExecContext(req.Context(),
 		"INSERT INTO tool_policies(tool, policy, updated_at) VALUES(?, ?, ?) ON CONFLICT(tool) DO UPDATE SET policy = excluded.policy, updated_at = excluded.updated_at",
 		name, string(p), stamp()); err != nil {

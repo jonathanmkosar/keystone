@@ -188,6 +188,11 @@ type ResearchOffered struct {
 	// reply: the card's message, or the reply that carries the action.
 	UserMessageID  int64 `json:"user_message_id"`
 	ReplyMessageID int64 `json:"reply_message_id"`
+	// Proposed says the agent proposed the research in the middle of its
+	// reply, with propose_research (P8-08, proposeresearch.go): the card
+	// stands in place of the card's message, after the reply's steps and
+	// words. Offer is then card, and VerdictID and Probability are empty.
+	Proposed bool `json:"proposed,omitempty"`
 }
 
 const offeredColumns = `v.turn_id, v.id, v.research_offer, v.kind_probability, v.research_id, v.research_answer, t.user_message_id, t.reply_message_id`

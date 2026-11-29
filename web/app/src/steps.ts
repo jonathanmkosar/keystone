@@ -8,6 +8,7 @@
 
 import type { IconName } from "./Icon";
 import { sourcesOfText } from "./citations";
+import { proposalLabel } from "./proposedWords";
 
 export type ToolLine = {
   icon: IconName;
@@ -96,6 +97,12 @@ const known: Record<string, (args: Args, result: string | undefined) => ToolLine
       done: t ? `Started a background task, ${t}` : "Started a background task",
       meta: "",
     };
+  },
+  // Research proposed in the middle of a reply (P8-08): the card after the
+  // step asks; the step is never an approval card.
+  propose_research: (args) => {
+    const q = quoted(args.question);
+    return { icon: "search", running: "Proposing research", asked: q ? `Propose research on ${q}` : "Propose research", done: q ? `Proposed research on ${q}` : "Proposed research", meta: "" };
   },
   // Sub-agents (P8-02). A call is drawn as its row and lanes (Subagents.tsx);
   // these words are for an approval card of a person who set it to ask.
@@ -280,6 +287,8 @@ export function toolTitle(name: string, input: string): string {
  */
 export function errorLabel(result: string | undefined): { text: string; broke: boolean } {
   const text = result ?? "";
+  const proposal = proposalLabel(text); // propose_research's own words (P8-08, proposedWords.ts)
+  if (proposal !== "") return { text: proposal, broke: false };
   if (/turn was stopped/i.test(text)) return { text: "stopped", broke: false };
   if (/\bdeclined\b/i.test(text)) return { text: "declined", broke: false }; // the person said no (P7-02)
   if (/\bwas not run\b|\bno tool was run\b/i.test(text)) return { text: "not run", broke: false };
