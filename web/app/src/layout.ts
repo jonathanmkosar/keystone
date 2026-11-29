@@ -77,18 +77,19 @@ export function layout(record: Message[], live: Live | undefined): Item[] {
       const shown = m.blocks.filter((b) => b.type !== "tool_result");
       if (shown.length === 0) continue; // tool results only: part of the reply around it
       const files = shown.filter((b) => b.type === "image" || b.type === "file").map((b) => b.name || (b.type === "image" ? "Image" : "File"));
-      items.push({ kind: "user", key: "m" + m.id, text: textOf(shown), files, id: m.id, blocks: shown, located: m.location !== undefined, place: m.location?.line });
+      items.push({ kind: "user", key: "m" + m.id, text: textOf(shown), files, id: m.id, blocks: shown, located: m.location !== undefined, place: m.location?.line, at: m.created });
       anchor = String(m.id);
       reply = undefined;
       continue;
     }
     if (m.stop_reason === "task") {
       // A background task's note (P8-01): Keystone's words, as a reply of its own.
-      items.push({ kind: "reply", key: "t" + m.id, parts: [{ kind: "task", text: textOf(m.blocks), messageId: m.id, chatId: m.chat_id }], streaming: false });
+      items.push({ kind: "reply", key: "t" + m.id, parts: [{ kind: "task", text: textOf(m.blocks), messageId: m.id, chatId: m.chat_id }], streaming: false, at: m.created });
       reply = undefined;
       continue;
     }
     const into = open();
+    into.at ??= m.created; // when the reply began, for the outline (P10-15)
     if (m.turn_id) into.turnId = m.turn_id; // for Inspect (P5-04)
     if (m.route) into.route = m.route; // the footnote of a reply on Auto (P14-04)
     if (m.stop_reason === "step_limit") {

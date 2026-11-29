@@ -110,6 +110,15 @@
       "default": "10",
       "scope": "tenant",
       "description": "How many recent chats the side menu lists under Recents, newest first, before View all, which opens the Recents screen with every chat. Pinned and archived chats are not counted. A whole number from 0 to 50; 0 lists none, and a number outside that range is read as the nearer end."
+    },
+    {
+      "key": "interface.find_shortcut",
+      "title": "Ctrl+F finds in the chat",
+      "summary": "Ctrl+F or Cmd+F opens Find in chat while a chat is open.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "description": "Whether Ctrl+F, or Cmd+F on a Mac, opens Keystone's own Find in chat while a chat is open, instead of the browser's find. A second press while the find box has the focus is left to the browser, so its own find is one more press away. Off, the keys are the browser's, and Find in chat is in the chat's menu."
     }
   ]
 }
