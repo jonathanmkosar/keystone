@@ -13,6 +13,8 @@ import { AdminSections } from "./AdminPeople";
 import { AdminSettingsPage, isAdminSettingsPath } from "./AdminSettings";
 // The admin's connectors, for everyone or one person (P7-10).
 import { AdminConnectorsPage, isAdminConnectorsPath } from "./AdminConnectors";
+// The admin's web search providers, for everyone or one person (P7-08).
+import { AdminWebSearchPage, isAdminSearchPath } from "./AdminWebSearch";
 import { Icon } from "./Icon";
 import { Mark } from "./Mark";
 import { ThemeSwitch } from "./ThemeSwitch";
@@ -57,7 +59,7 @@ export function AdminApp() {
     try {
       const session = await adminWho();
       setState({ kind: "signed-in", session });
-      if (!isAdminSettingsPath(window.location.pathname) && !isAdminConnectorsPath(window.location.pathname)) go("/admin");
+      if (!isAdminSettingsPath(window.location.pathname) && !isAdminConnectorsPath(window.location.pathname) && !isAdminSearchPath(window.location.pathname)) go("/admin");
     } catch (e) {
       if (e instanceof ApiError && e.kind === "signed-out") {
         setState({ kind: "signed-out" });
@@ -108,6 +110,7 @@ export function AdminApp() {
   // The settings screens (P15-03) are drawn for their own paths.
   if (isAdminSettingsPath(window.location.pathname)) return <AdminSettingsPage path={window.location.pathname} onSignedOut={() => void check()} />;
   if (isAdminConnectorsPath(window.location.pathname)) return <AdminConnectorsPage path={window.location.pathname} onSignedOut={() => void check()} />;
+  if (isAdminSearchPath(window.location.pathname)) return <AdminWebSearchPage path={window.location.pathname} onSignedOut={() => void check()} />;
   async function leave() {
     try {
       await adminSignOut();
@@ -138,6 +141,8 @@ export function AdminApp() {
         <a href="/admin/settings">Settings for the whole install</a>, and each person's own settings from their page (P15-03).
         {" "}
         <a href="/admin/connectors">Connectors</a> for everyone, and for one person from their page (P7-10).
+        {" "}
+        <a href="/admin/web-search">Web search providers</a> for everyone, and for one person from their page (P7-08).
       </p>
       <AdminSections />
     </div>

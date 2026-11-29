@@ -4154,6 +4154,994 @@
         "x-keystone-door": true
       }
     },
+    "/api/v1/admin/web-search": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "kinds": {
+                      "items": {
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "needs_endpoint": {
+                            "type": "boolean"
+                          },
+                          "takes_key": {
+                            "type": "boolean"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "title",
+                          "takes_key",
+                          "needs_endpoint"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "people": {
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "providers": {
+                      "items": {
+                        "properties": {
+                          "cost_micros": {
+                            "type": "integer"
+                          },
+                          "cost_per_search": {
+                            "type": "number"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "endpoint": {
+                            "type": "string"
+                          },
+                          "for": {
+                            "type": "string"
+                          },
+                          "for_name": {
+                            "type": "string"
+                          },
+                          "free_quota": {
+                            "type": "integer"
+                          },
+                          "gone": {
+                            "type": "boolean"
+                          },
+                          "key_set": {
+                            "type": "boolean"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "kind_title": {
+                            "type": "string"
+                          },
+                          "left": {
+                            "type": "integer"
+                          },
+                          "left_from": {
+                            "type": "string"
+                          },
+                          "monthly_quota": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "resets": {
+                            "type": "string"
+                          },
+                          "searches": {
+                            "type": "integer"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "takes_key": {
+                            "type": "boolean"
+                          },
+                          "test_due": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "trusted": {
+                            "type": "boolean"
+                          },
+                          "until": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "use": {
+                            "items": {
+                              "properties": {
+                                "cost_micros": {
+                                  "type": "integer"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "person": {
+                                  "type": "string"
+                                },
+                                "searches": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "person",
+                                "searches",
+                                "cost_micros"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "why": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "kind",
+                          "monthly_quota",
+                          "free_quota",
+                          "cost_per_search",
+                          "enabled",
+                          "trusted",
+                          "for",
+                          "kind_title",
+                          "takes_key",
+                          "key_set",
+                          "state",
+                          "searches",
+                          "cost_micros",
+                          "use"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "providers",
+                    "kinds",
+                    "people"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "The admin's web search providers, general and for one person: each entry, whether its key is stored (never the key), its state, what is left of its quota, its next reset or test, its searches and cost this month, and each person's searches of it. A provider for a person who is gone is marked gone.",
+        "x-keystone-admin": true
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "cost_per_search": {
+                    "type": "number"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "endpoint": {
+                    "type": "string"
+                  },
+                  "for": {
+                    "type": "string"
+                  },
+                  "free_quota": {
+                    "type": "integer"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "monthly_quota": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "resets": {
+                    "type": "string"
+                  },
+                  "trusted": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "kind"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "provider": {
+                      "properties": {
+                        "cost_micros": {
+                          "type": "integer"
+                        },
+                        "cost_per_search": {
+                          "type": "number"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "endpoint": {
+                          "type": "string"
+                        },
+                        "for": {
+                          "type": "string"
+                        },
+                        "for_name": {
+                          "type": "string"
+                        },
+                        "free_quota": {
+                          "type": "integer"
+                        },
+                        "gone": {
+                          "type": "boolean"
+                        },
+                        "key_set": {
+                          "type": "boolean"
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "kind_title": {
+                          "type": "string"
+                        },
+                        "left": {
+                          "type": "integer"
+                        },
+                        "left_from": {
+                          "type": "string"
+                        },
+                        "monthly_quota": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "resets": {
+                          "type": "string"
+                        },
+                        "searches": {
+                          "type": "integer"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "takes_key": {
+                          "type": "boolean"
+                        },
+                        "test_due": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "trusted": {
+                          "type": "boolean"
+                        },
+                        "until": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "use": {
+                          "items": {
+                            "properties": {
+                              "cost_micros": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "person": {
+                                "type": "string"
+                              },
+                              "searches": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "person",
+                              "searches",
+                              "cost_micros"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "kind",
+                        "monthly_quota",
+                        "free_quota",
+                        "cost_per_search",
+                        "enabled",
+                        "trusted",
+                        "for",
+                        "kind_title",
+                        "takes_key",
+                        "key_set",
+                        "state",
+                        "searches",
+                        "cost_micros",
+                        "use"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "provider"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Add a web search provider for everyone or for one person, last in the order, with its key written to the install vault and never shown again. A name a person's own provider has, or another of the admin's, is 409 exists. A provider for one person is written in their audit log.",
+        "x-keystone-admin": true
+      },
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "order": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "order"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "kinds": {
+                      "items": {
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "needs_endpoint": {
+                            "type": "boolean"
+                          },
+                          "takes_key": {
+                            "type": "boolean"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "title",
+                          "takes_key",
+                          "needs_endpoint"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "people": {
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "providers": {
+                      "items": {
+                        "properties": {
+                          "cost_micros": {
+                            "type": "integer"
+                          },
+                          "cost_per_search": {
+                            "type": "number"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "endpoint": {
+                            "type": "string"
+                          },
+                          "for": {
+                            "type": "string"
+                          },
+                          "for_name": {
+                            "type": "string"
+                          },
+                          "free_quota": {
+                            "type": "integer"
+                          },
+                          "gone": {
+                            "type": "boolean"
+                          },
+                          "key_set": {
+                            "type": "boolean"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "kind_title": {
+                            "type": "string"
+                          },
+                          "left": {
+                            "type": "integer"
+                          },
+                          "left_from": {
+                            "type": "string"
+                          },
+                          "monthly_quota": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "resets": {
+                            "type": "string"
+                          },
+                          "searches": {
+                            "type": "integer"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "takes_key": {
+                            "type": "boolean"
+                          },
+                          "test_due": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "trusted": {
+                            "type": "boolean"
+                          },
+                          "until": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "use": {
+                            "items": {
+                              "properties": {
+                                "cost_micros": {
+                                  "type": "integer"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "person": {
+                                  "type": "string"
+                                },
+                                "searches": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "person",
+                                "searches",
+                                "cost_micros"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "why": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "kind",
+                          "monthly_quota",
+                          "free_quota",
+                          "cost_per_search",
+                          "enabled",
+                          "trusted",
+                          "for",
+                          "kind_title",
+                          "takes_key",
+                          "key_set",
+                          "state",
+                          "searches",
+                          "cost_micros",
+                          "use"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "providers",
+                    "kinds",
+                    "people"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Order the admin's web search providers: the names given take their places in the order given, and the rest stay where they are.",
+        "x-keystone-admin": true
+      }
+    },
+    "/api/v1/admin/web-search/use": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "people": {
+                      "items": {
+                        "properties": {
+                          "admin": {
+                            "items": {
+                              "properties": {
+                                "cost_micros": {
+                                  "type": "integer"
+                                },
+                                "provider": {
+                                  "type": "string"
+                                },
+                                "searches": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "provider",
+                                "searches",
+                                "cost_micros"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "own": {
+                            "properties": {
+                              "cost_micros": {
+                                "type": "integer"
+                              },
+                              "searches": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "searches",
+                              "cost_micros"
+                            ],
+                            "type": "object"
+                          },
+                          "own_providers": {
+                            "type": "integer"
+                          },
+                          "person": {
+                            "type": "string"
+                          },
+                          "problem": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "person",
+                          "name",
+                          "own_providers",
+                          "own",
+                          "admin"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "people"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Each person's web search this month: their searches of each of the admin's providers, and their own providers only as counts, never by name or key. Each person's log has the read.",
+        "x-keystone-admin": true
+      }
+    },
+    "/api/v1/admin/web-search/{name}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "removed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "removed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Remove one of the admin's web search providers, its state and its key. Its counts stay as a record.",
+        "x-keystone-admin": true
+      },
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "cost_per_search": {
+                    "type": "number"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "endpoint": {
+                    "type": "string"
+                  },
+                  "for": {
+                    "type": "string"
+                  },
+                  "free_quota": {
+                    "type": "integer"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "monthly_quota": {
+                    "type": "integer"
+                  },
+                  "resets": {
+                    "type": "string"
+                  },
+                  "trusted": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "provider": {
+                      "properties": {
+                        "cost_micros": {
+                          "type": "integer"
+                        },
+                        "cost_per_search": {
+                          "type": "number"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "endpoint": {
+                          "type": "string"
+                        },
+                        "for": {
+                          "type": "string"
+                        },
+                        "for_name": {
+                          "type": "string"
+                        },
+                        "free_quota": {
+                          "type": "integer"
+                        },
+                        "gone": {
+                          "type": "boolean"
+                        },
+                        "key_set": {
+                          "type": "boolean"
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "kind_title": {
+                          "type": "string"
+                        },
+                        "left": {
+                          "type": "integer"
+                        },
+                        "left_from": {
+                          "type": "string"
+                        },
+                        "monthly_quota": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "resets": {
+                          "type": "string"
+                        },
+                        "searches": {
+                          "type": "integer"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "takes_key": {
+                          "type": "boolean"
+                        },
+                        "test_due": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "trusted": {
+                          "type": "boolean"
+                        },
+                        "until": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "use": {
+                          "items": {
+                            "properties": {
+                              "cost_micros": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "person": {
+                                "type": "string"
+                              },
+                              "searches": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "person",
+                              "searches",
+                              "cost_micros"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "kind",
+                        "monthly_quota",
+                        "free_quota",
+                        "cost_per_search",
+                        "enabled",
+                        "trusted",
+                        "for",
+                        "kind_title",
+                        "takes_key",
+                        "key_set",
+                        "state",
+                        "searches",
+                        "cost_micros",
+                        "use"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "provider"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Change one of the admin's web search providers: its address, quota, cost, switch, who it is for, or its key (written, never shown). A change to a provider for one person is written in their audit log.",
+        "x-keystone-admin": true
+      }
+    },
     "/api/v1/agents": {
       "get": {
         "responses": {
@@ -34309,6 +35297,736 @@
           }
         },
         "summary": "The page a reply's diagram is drawn in, inside a sandboxed frame: the same for every diagram, holding the renderer and no diagram, served with a policy of its own that fetches and sends nothing, runs that one script and gives the page no origin."
+      }
+    },
+    "/api/v1/web-search": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "kinds": {
+                      "items": {
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "needs_endpoint": {
+                            "type": "boolean"
+                          },
+                          "takes_key": {
+                            "type": "boolean"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "title",
+                          "takes_key",
+                          "needs_endpoint"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "offered": {
+                      "items": {
+                        "properties": {
+                          "group": {
+                            "type": "string"
+                          },
+                          "left": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "searches": {
+                            "type": "integer"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "test_due": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "until": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "group",
+                          "state",
+                          "searches"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "offered_problem": {
+                      "type": "string"
+                    },
+                    "own": {
+                      "items": {
+                        "properties": {
+                          "cost_micros": {
+                            "type": "integer"
+                          },
+                          "cost_per_search": {
+                            "type": "number"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "endpoint": {
+                            "type": "string"
+                          },
+                          "free_quota": {
+                            "type": "integer"
+                          },
+                          "key_set": {
+                            "type": "boolean"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "kind_title": {
+                            "type": "string"
+                          },
+                          "left": {
+                            "type": "integer"
+                          },
+                          "left_from": {
+                            "type": "string"
+                          },
+                          "monthly_quota": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "resets": {
+                            "type": "string"
+                          },
+                          "searches": {
+                            "type": "integer"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "takes_key": {
+                            "type": "boolean"
+                          },
+                          "test_due": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "until": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "why": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "kind",
+                          "kind_title",
+                          "monthly_quota",
+                          "free_quota",
+                          "cost_per_search",
+                          "enabled",
+                          "takes_key",
+                          "key_set",
+                          "state",
+                          "searches",
+                          "cost_micros"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "own",
+                    "offered",
+                    "kinds"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Your web search providers, in the order a search tries them, each with its state, what is left of its quota, its next reset or test and its searches this month, and whether its key is stored (never the key); then the admin's providers you get, by name and state only; and the kinds you may add."
+      }
+    },
+    "/api/v1/web-search/providers": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "cost_per_search": {
+                    "type": "number"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "endpoint": {
+                    "type": "string"
+                  },
+                  "free_quota": {
+                    "type": "integer"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "monthly_quota": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "resets": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "kind"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "provider": {
+                      "properties": {
+                        "cost_micros": {
+                          "type": "integer"
+                        },
+                        "cost_per_search": {
+                          "type": "number"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "endpoint": {
+                          "type": "string"
+                        },
+                        "free_quota": {
+                          "type": "integer"
+                        },
+                        "key_set": {
+                          "type": "boolean"
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "kind_title": {
+                          "type": "string"
+                        },
+                        "left": {
+                          "type": "integer"
+                        },
+                        "left_from": {
+                          "type": "string"
+                        },
+                        "monthly_quota": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "resets": {
+                          "type": "string"
+                        },
+                        "searches": {
+                          "type": "integer"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "takes_key": {
+                          "type": "boolean"
+                        },
+                        "test_due": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "until": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "kind",
+                        "kind_title",
+                        "monthly_quota",
+                        "free_quota",
+                        "cost_per_search",
+                        "enabled",
+                        "takes_key",
+                        "key_set",
+                        "state",
+                        "searches",
+                        "cost_micros"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "provider"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Add a web search provider of your own, last in your order, with its key written to your vault and never shown again. A name taken by another provider is 409 exists; an entry that does not pass its checks is 400 bad_provider."
+      },
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "order": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "order"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "kinds": {
+                      "items": {
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "needs_endpoint": {
+                            "type": "boolean"
+                          },
+                          "takes_key": {
+                            "type": "boolean"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "title",
+                          "takes_key",
+                          "needs_endpoint"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "offered": {
+                      "items": {
+                        "properties": {
+                          "group": {
+                            "type": "string"
+                          },
+                          "left": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "searches": {
+                            "type": "integer"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "test_due": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "until": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "group",
+                          "state",
+                          "searches"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "offered_problem": {
+                      "type": "string"
+                    },
+                    "own": {
+                      "items": {
+                        "properties": {
+                          "cost_micros": {
+                            "type": "integer"
+                          },
+                          "cost_per_search": {
+                            "type": "number"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "endpoint": {
+                            "type": "string"
+                          },
+                          "free_quota": {
+                            "type": "integer"
+                          },
+                          "key_set": {
+                            "type": "boolean"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "kind_title": {
+                            "type": "string"
+                          },
+                          "left": {
+                            "type": "integer"
+                          },
+                          "left_from": {
+                            "type": "string"
+                          },
+                          "monthly_quota": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "resets": {
+                            "type": "string"
+                          },
+                          "searches": {
+                            "type": "integer"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "takes_key": {
+                            "type": "boolean"
+                          },
+                          "test_due": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "until": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "why": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "kind",
+                          "kind_title",
+                          "monthly_quota",
+                          "free_quota",
+                          "cost_per_search",
+                          "enabled",
+                          "takes_key",
+                          "key_set",
+                          "state",
+                          "searches",
+                          "cost_micros"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "own",
+                    "offered",
+                    "kinds"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Order your own web search providers: the names given take their places in the order given."
+      }
+    },
+    "/api/v1/web-search/providers/{name}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "removed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "removed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Remove one of your own web search providers, its state and its key. Its counts stay as a record. One of the admin's is 404."
+      },
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "cost_per_search": {
+                    "type": "number"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "endpoint": {
+                    "type": "string"
+                  },
+                  "free_quota": {
+                    "type": "integer"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "monthly_quota": {
+                    "type": "integer"
+                  },
+                  "resets": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "provider": {
+                      "properties": {
+                        "cost_micros": {
+                          "type": "integer"
+                        },
+                        "cost_per_search": {
+                          "type": "number"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "endpoint": {
+                          "type": "string"
+                        },
+                        "free_quota": {
+                          "type": "integer"
+                        },
+                        "key_set": {
+                          "type": "boolean"
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "kind_title": {
+                          "type": "string"
+                        },
+                        "left": {
+                          "type": "integer"
+                        },
+                        "left_from": {
+                          "type": "string"
+                        },
+                        "monthly_quota": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "resets": {
+                          "type": "string"
+                        },
+                        "searches": {
+                          "type": "integer"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "takes_key": {
+                          "type": "boolean"
+                        },
+                        "test_due": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "until": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "kind",
+                        "kind_title",
+                        "monthly_quota",
+                        "free_quota",
+                        "cost_per_search",
+                        "enabled",
+                        "takes_key",
+                        "key_set",
+                        "state",
+                        "searches",
+                        "cost_micros"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "provider"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Change one of your own web search providers: its address, quota, reset day, cost, switch, or its key (written, never shown). One of the admin's is 404: you change only what you added."
       }
     },
     "/api/v1/wiki-jobs": {

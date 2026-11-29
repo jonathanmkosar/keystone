@@ -272,6 +272,10 @@ type View struct {
 	// Searches and CostMicros are this calendar month's, in UTC.
 	Searches   int   `json:"searches"`
 	CostMicros int64 `json:"cost_micros"`
+
+	// TestDue is when the next soft test of a provider that is out or
+	// failing may run (P7-08). Zero for one that is ready.
+	TestDue time.Time `json:"test_due,omitzero"`
 }
 
 // Providers is one set of search providers, a person's own (Own) or the
@@ -338,6 +342,9 @@ func (ps *Providers) List(ctx context.Context) ([]View, error) {
 			Searches: counts[pr.Name].Searches, CostMicros: counts[pr.Name].CostMicros}
 		if left, from := leftOf(pr, st); from != "" {
 			v.Left, v.LeftFrom = &left, from
+		}
+		if v.State == StateOut || v.State == StateFailing {
+			v.TestDue = st.TestDue
 		}
 		out = append(out, v)
 	}
