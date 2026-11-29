@@ -291,6 +291,8 @@ func routes(c Config, log *api.Log) []api.Route {
 	all = append(all, turn.ApprovalRoutes(runner)...) // the approval policy's (P7-02)
 	all = append(all, turn.LocationRoutes(runner)...) // the page's answer to get_location (P10-08)
 	all = append(all, turn.MemoryRoutes(runner)...)   // the memory pass's: a chat's passes and its incognito flag (P6-06)
+	// The page's answer to browser_sign_in's cards (P10-10).
+	all = append(all, turn.SignInRoutes(runner)...)
 	// The Memory screen's, view, correct and forget, and incognito chats
 	// that keep no record (P6-07).
 	all = append(all, turn.MemoryScreenRoutes(runner)...)

@@ -36,6 +36,7 @@ type Fake struct {
 	typed    []string
 	launches []Launch
 	open     int
+	filled   []string // P10-10: "host: kind" of each field Keystone filled, never the value
 }
 
 // FakePage is one page of a fake browser.
@@ -66,6 +67,9 @@ type FakePage struct {
 	// view: their keys and clicks go to it, and the right password sets the
 	// session cookie.
 	SignIn *FakeSignIn
+	// Form makes the page a stand-in sign-in form Keystone fills from the
+	// chat (P10-10, signinfill.go).
+	Form *FakeForm
 }
 
 // FakeSignIn is a stand-in sign-in form of a fake page (P10-09). The keys
@@ -159,6 +163,10 @@ type fakeBrowser struct {
 	closed  bool
 	done    chan struct{}
 	typed   []rune // what the sign-in view typed into a stand-in form, until it is sent
+
+	// P10-10: what Keystone typed into a stand-in form, by field, until it
+	// is sent.
+	fills map[int]string
 }
 
 func (b *fakeBrowser) current() (string, FakePage, bool) {
