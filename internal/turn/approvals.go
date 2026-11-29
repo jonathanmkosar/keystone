@@ -197,6 +197,9 @@ type planned struct {
 	row string
 	// refusal is what the model reads when the call is not run.
 	refusal string
+	// proposal says the call is propose_research's, which asks with the
+	// research card and ends the step with it (P8-08, proposeresearch.go).
+	proposal bool
 }
 
 // toolFor returns the tool a call names: a knowledge lookup the call's
@@ -246,6 +249,9 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		if _, asks := browser.SignInAsks(ctx, s, c.Name, inputOf(c.Input)); asks && pol != approval.Never {
 			pol, set = approval.Ask, true // P10-10: a site set to Ask first asks, as any tool under ask (signincards.go)
 		}
+		if c.Name == ProposeResearchTool && pol != approval.Never {
+			pol, set = approval.Ask, true // P8-08: propose_research always asks, and its asking is the research card (proposeresearch.go)
+		}
 		site := browser.SiteForCall(ctx, r.o.Tools, s, t.ChatID, c.ID, c.Name) // P10-09: a click or typing on a signed-in site asks (browser.go)
 		// P10-11: a click or typing that only browses goes to the rule as a
 		// call that reads, and not as one that acts on a signed-in site.
@@ -262,6 +268,10 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			// Asked in an earlier pass, before a restart: the answer stands.
 			plans[i] = planned{verdict: approval.VerdictAsk, row: got.ID}
 			waiting = waiting || got.Status == ApprovalPending
+		case d.Verdict == approval.VerdictAsk && c.Name == ProposeResearchTool:
+			// P8-08: no approval card; the research card asks, made once the
+			// step's other calls are answered (proposeresearch.go).
+			plans[i] = planned{verdict: approval.VerdictAsk, proposal: true}
 		case d.Verdict == approval.VerdictAsk:
 			// P10-08: get_location's own sentence (getlocation.go); P10-11: a browser call's plain one (browsefree.go).
 			a, err := r.ask(s, t, step, tail, c, tool, d.Reason, plainWhy(look, d.Reason, whyAsk(c.Name, d.Reason, why, set, polsOK)))
@@ -311,6 +321,9 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 	for i, c := range calls {
 		if plans[i].verdict != approval.VerdictAsk {
 			continue
+		}
+		if plans[i].proposal {
+			continue // P8-08: the research card is its answer
 		}
 		got := have[c.ID]
 		switch got.Status {

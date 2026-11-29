@@ -63,6 +63,14 @@ func Tools(c Config) (*tools.Registry, error) {
 	if err := turn.AddLocationTool(r); err != nil {
 		return nil, err
 	}
+	// Research proposed in the middle of a reply (P8-08): propose_research
+	// always asks, with the research card, and starts nothing itself. A
+	// caller with no research runner gets no such tool.
+	if c.research != nil {
+		if err := turn.AddProposeResearchTool(r); err != nil {
+			return nil, err
+		}
+	}
 	return r, nil
 }
 

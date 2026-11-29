@@ -399,6 +399,11 @@ func (r *Runner) withCard(ctx context.Context, s *tenant.Store, j row, out *Rese
 	default:
 		c.Why = "Opened from “Research this instead” below the reply."
 	}
+	if j.cardOffer == turn.OfferCard && j.verdictID == "" {
+		if why := whyProposed(ctx, s, j.ID); why != "" {
+			c.Why = why // P8-08: the agent proposed it, and says why (propose.go)
+		}
+	}
 	parts := len(j.Plan)
 	if parts == 0 {
 		parts = j.maxParts
