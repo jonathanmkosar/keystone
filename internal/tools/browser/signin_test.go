@@ -112,8 +112,14 @@ func (g *rig) signInAs(password string, keep bool) (Site, string) {
 		g.t.Fatalf("the sign-in view did not open: %v", err)
 	}
 	f, err := g.pool.SignInFrame(reqCtx(), g.store, keys(password))
-	if err != nil || !f.Open || f.Image == "" {
+	if err != nil || !f.Open || f.Shot < 1 {
 		g.t.Fatalf("the first poll gave %+v, %v", f, err)
+	}
+	if shot, ok := g.pool.SignInShot(g.store.TenantID(), f.Shot); !ok || len(shot) < 2 || shot[0] != 0xff {
+		g.t.Fatalf("the first poll's screenshot is not served: %v", ok)
+	}
+	if _, ok := g.pool.SignInShot("0123456789abcdef", f.Shot); ok {
+		g.t.Fatal("another person was served the view's screenshot")
 	}
 	value := ""
 	deadline := time.Now().Add(5 * time.Second)

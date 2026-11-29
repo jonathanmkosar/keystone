@@ -5572,11 +5572,11 @@
                     "idle_ms": {
                       "type": "integer"
                     },
-                    "image": {
-                      "type": "string"
-                    },
                     "open": {
                       "type": "boolean"
+                    },
+                    "shot": {
+                      "type": "integer"
                     },
                     "site": {
                       "type": "string"
@@ -5612,6 +5612,36 @@
           }
         },
         "summary": "One poll of the sign-in view (P10-09): the person's clicks, scrolls and keys since the last go to the page, and a screenshot comes back. What they type is written nowhere."
+      }
+    },
+    "/api/v1/browser/signin/shots/{shot}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shot",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The sign-in view's last screenshot (P10-09), as a JPEG, by the number its poll gave. Kept in memory only, and only while the view is open."
       }
     },
     "/api/v1/browser/sites": {
