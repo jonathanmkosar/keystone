@@ -136,7 +136,7 @@ The knowledge store is an interface: read the catalog, search, read a page or so
 - **Inline visuals.** Charts and diagrams in the reply.
 - **Styles.** Saved tone and format presets.
 - **Voice.** Dictation into the composer, and a voice mode.
-- **Browser use.** The agent drives a separate headless browser profile that holds none of the person's sign-ins, except for a site the person listed and signed in to themselves in Keystone's sign-in view (`docs/plan/SPEC-browser-sign-in.md`, changed by the owner on November 28, 2026). Pages it reads are outside content, and every click and typing on a signed-in site asks first.
+- **Browser use.** The agent drives a separate headless browser profile that holds none of the person's sign-ins, except for a site the person listed and signed in to themselves in Keystone's sign-in view (`docs/plan/SPEC-browser-sign-in.md`, changed by the owner on November 28, 2026). From the chat, the agent asks for a site's password with a card, and Keystone saves it in the person's vault and types it only on that site's own pages, never shown to a model (`docs/plan/SPEC-browser-sign-in-chat.md`). Pages it reads are outside content, and every click and typing on a signed-in site asks first.
 - **Share.** A read-only link to one chat.
 
 ### Settings, operations and monitoring
