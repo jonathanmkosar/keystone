@@ -1,0 +1,290 @@
+/* The Settings home (P10-16): rounded groups of rows, the Appearance tiles
+   and Sign out. On a phone the home or one screen with a back arrow; with
+   room the home is a left column beside the screen (decision 0975). Every
+   colour is a token; a tile draws its theme from that theme's own tokens
+   (--light-page, --dark-page), which the build writes beside the page's. */
+
+.settings.set-wrap {
+  max-width: 1180px;
+  container-type: inline-size;
+}
+
+.set-split {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.set-split.at-home .set-screen,
+.set-split.has-screen .set-home {
+  display: none;
+}
+
+.set-home,
+.set-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.set-home .page-title {
+  margin: 0;
+}
+
+/* A group: its name, a rounded list, and a small grey line under it. */
+
+.set-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.set-group-name {
+  margin: 0 0 0 16px;
+  color: var(--muted);
+  font: 600 12px/16px var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.set-group-note {
+  margin: 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.set-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+  overflow: hidden;
+}
+
+.set-list > li {
+  position: relative;
+}
+
+/* A hairline between rows, starting after the icon. */
+.set-list > li + li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 48px;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.set-list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 15px/20px var(--font-sans);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.set-list-row:hover {
+  background: var(--sunk);
+}
+
+.set-list-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.set-list-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--muted);
+}
+
+.set-list-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.set-list-value {
+  flex: 0 1 auto;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.set-list-end {
+  display: inline-flex;
+  flex: none;
+  color: var(--strong);
+}
+
+/* The open screen's row, lit while the home stands beside it. */
+.set-list-row.active {
+  background: var(--soft);
+  color: var(--softink);
+}
+
+.set-list-row.active .set-list-icon,
+.set-list-row.active .set-list-end {
+  color: var(--softink);
+}
+
+.set-signout,
+.set-signout .set-list-icon {
+  color: var(--err);
+}
+
+/* Appearance: Light, Dark and System, each a small window in that theme. */
+
+.set-tiles-card {
+  padding: 14px 10px;
+}
+
+.set-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.set-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 6px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font: 500 14px/18px var(--font-sans);
+  cursor: pointer;
+}
+
+.set-tile-art {
+  display: block;
+  width: 100%;
+  max-width: 104px;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.set-tile-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.set-tile:hover .set-tile-art {
+  box-shadow: 0 0 0 1px var(--strong);
+}
+
+.set-tile.is-on .set-tile-art {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.set-tile.is-on .set-tile-label {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.set-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tile-light .tw-page {
+  fill: var(--light-page);
+  stroke: var(--light-line);
+}
+
+.tile-light .tw-ink {
+  fill: var(--light-ink);
+}
+
+.tile-light .tw-muted {
+  fill: var(--light-strong);
+}
+
+.tile-light .tw-copper {
+  fill: var(--light-accent);
+}
+
+.tile-dark .tw-page {
+  fill: var(--dark-page);
+  stroke: var(--dark-line);
+}
+
+.tile-dark .tw-ink {
+  fill: var(--dark-ink);
+}
+
+.tile-dark .tw-muted {
+  fill: var(--dark-strong);
+}
+
+.tile-dark .tw-copper {
+  fill: var(--dark-accent);
+}
+
+/* A screen's way back to the home, on a phone. */
+
+.set-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 2px;
+  min-height: 44px;
+  margin: -12px 0 -12px -8px;
+  padding: 0 10px 0 4px;
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.set-back:hover {
+  background: var(--raised);
+}
+
+.set-pick {
+  padding: 56px 0;
+  text-align: center;
+}
+
+/* With room, the home is a left column and the screen sits beside it. */
+@container (min-width: 920px) {
+  .set-split {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: start;
+    gap: 40px;
+    max-width: none;
+  }
+
+  .set-split.at-home .set-screen,
+  .set-split.has-screen .set-home {
+    display: flex;
+  }
+
+  .set-back {
+    display: none;
+  }
+}
