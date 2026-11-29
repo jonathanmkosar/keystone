@@ -13,6 +13,8 @@ import { useState, useSyncExternalStore } from "react";
 import { useParams } from "react-router";
 import { answerApproval, ApiError, onApproval, type Approval } from "./api";
 import { toolTitle } from "./steps";
+import { LocationApprovalCard } from "./LocationApproval"; // P10-08: get_location's card has three answers
+import { locationTool } from "./locationAsk";
 import { onEnd } from "./turns";
 import "./approval.css";
 
@@ -135,7 +137,7 @@ export function Approvals({ chatId }: { chatId: string }) {
   return (
     <div className="approvals">
       {list.map((a) => (
-        <ApprovalCard key={a.id} approval={a} />
+        a.tool === locationTool ? <LocationApprovalCard key={a.id} approval={a} onAnswered={put} /> : <ApprovalCard key={a.id} approval={a} />
       ))}
     </div>
   );

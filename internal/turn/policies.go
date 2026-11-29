@@ -121,7 +121,7 @@ func (r *Runner) policyRows(ctx context.Context, s *tenant.Store) ([]ToolPolicy,
 	}
 	out := r.knownTools(ctx, s)
 	for i := range out {
-		out[i].Default = string(approval.Default(out[i].ReadOnly))
+		out[i].Default = string(approval.DefaultFor(out[i].Name, out[i].ReadOnly)) // P10-08: get_location asks first
 		out[i].Policy = out[i].Default
 		if p, set := pols[out[i].Name]; set {
 			out[i].Policy, out[i].Overridden = string(p), true

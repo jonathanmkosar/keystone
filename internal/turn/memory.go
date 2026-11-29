@@ -359,6 +359,7 @@ func (r *Runner) exchange(s *tenant.Store, t row) (memory.Exchange, error) {
 		return x, err
 	}
 	x.Reply, err = text(t.ReplyMessageID)
+	x.Reply = withoutPositions(s, t.ID, x.Reply) // P10-08: no position get_location gave reaches the pass (getlocation.go)
 	return x, err
 }
 

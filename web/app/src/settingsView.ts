@@ -101,6 +101,7 @@ const headings: [prefix: string, heading: string][] = [
   ["data.", "The server"],
   ["secrets.", "The server"],
   ["test_tenant.", "The server"],
+  ["location.sweep_", "The server"], // P10-08: the install's, so Location holds only a person's own
   ["backup.", "Backups"],
   ["chats.import_", "Import from New Keystone"],
   ["chats.test_model_", "The test person"],

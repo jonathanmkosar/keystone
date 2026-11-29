@@ -169,6 +169,7 @@ func (r *Runner) keepLocation(ctx context.Context, s *tenant.Store, t row, messa
 		messageID, sent.Latitude, sent.Longitude, sent.Decimals, sent.Line); err != nil {
 		return nil, err
 	}
+	r.keepTapped(ctx, s, &sent) // P10-08: the last known position (getlocation.go)
 	return &sent, nil
 }
 

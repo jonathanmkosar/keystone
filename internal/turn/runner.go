@@ -49,6 +49,8 @@ type Runner struct {
 
 	downs localDowns // when each tenant's local endpoint last did not answer (P14-04, auto.go)
 
+	places locators // which turns a page reads, and get_location's requests that wait (P10-08, getlocation.go)
+
 	once     sync.Once
 	setupErr error
 	reg      []settings.Setting
