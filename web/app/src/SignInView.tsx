@@ -19,9 +19,11 @@ type Props = {
   domain: string;
   onClosed: (said: string) => void;
   onSignedOut: () => void;
+  /** P10-10: told Done (keep) or Cancel once the server closed the view, before onClosed. */
+  onFinished?: (keep: boolean) => void;
 };
 
-export function SignInView({ domain, onClosed, onSignedOut }: Props) {
+export function SignInView({ domain, onClosed, onSignedOut, onFinished }: Props) {
   const [frame, setFrame] = useState<Frame | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -100,6 +102,7 @@ export function SignInView({ domain, onClosed, onSignedOut }: Props) {
     queue.current.length = 0;
     try {
       const c: Closed = await finishSignIn(keep);
+      onFinished?.(keep); // P10-10: the check card answers Done
       onClosed(keep ? keptWords(c) : "Cancelled. Nothing of that sign-in was kept.");
     } catch (e) {
       if (e instanceof ApiError && e.kind === "signed-out") onSignedOut();

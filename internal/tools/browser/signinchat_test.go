@@ -529,7 +529,10 @@ func TestASavedSignInIsCheckedAndCut(t *testing.T) {
 	if n := passwordName(strings.Repeat("a", 60) + "." + strings.Repeat("b", 60) + ".example"); len(n) > 100 || !strings.HasPrefix(n, "site.") {
 		t.Errorf("a long site's entry is %q", n)
 	}
-	if !errors.Is(func() error { _, err := RemovePassword(reqCtx(), g.store, "0123456789abcdef0123456789abcdef"); return err }(), ErrNoSite) {
+	if !errors.Is(func() error {
+		_, err := RemovePassword(reqCtx(), g.store, "0123456789abcdef0123456789abcdef")
+		return err
+	}(), ErrNoSite) {
 		t.Error("removing the password of no site did not say so")
 	}
 }

@@ -218,6 +218,11 @@ const known: Record<string, (args: Args, result: string | undefined) => ToolLine
   },
   browser_screenshot: () => ({ icon: "web", running: "Taking a screenshot of the agent's browser", asked: "Take a screenshot of the agent's browser", done: "Took a screenshot", meta: "" }),
   browser_back: () => ({ icon: "web", running: "Going back a page", asked: "Go back a page in the agent's browser", done: "Went back a page", meta: "" }),
+  // P10-10: Keystone signs in; the step never shows a user name or a password.
+  browser_sign_in: (args) => {
+    const site = typeof args.site === "string" ? args.site.slice(0, 80) : "a site";
+    return { icon: "web", running: `Signing in to ${site}`, asked: `Sign in to ${site} in the agent's browser`, done: `Signed in to ${site}`, meta: "" };
+  },
 };
 
 /** The title of the page a browser step's result names, from the server's own first line, or "". */
