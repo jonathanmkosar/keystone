@@ -24,6 +24,8 @@ import { TaskNote } from "./Tasks";
 import { isSubagentsStep, SubagentLanes } from "./Subagents";
 import { BrowserShot } from "./BrowserShot";
 import { ReplySpinner, SpinMark } from "./Spinner";
+import { WaitSpinner } from "./WaitLine"; // P10-12: waiting words and songs
+import { waitsAtFoot } from "./waiting";
 import { ResearchOfferBelow, ResearchOfferReply, useOfferedInPlace } from "./ResearchOffer";
 import { useResearchOffer } from "./researchCalls";
 import { withoutCardMessage } from "./proposedWords";
@@ -233,7 +235,11 @@ function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
   // A note last in a reply still running says it is waiting or connecting
   // again; it wears the turning mark on its line, as a running step does.
   const noteLast = item.streaming && item.parts[item.parts.length - 1]?.kind === "note";
-  const inline = spinsInline(item) || noteLast;
+  // P10-12: with no words yet, and nothing come or the model only thinking,
+  // the mark at the foot rotates its words or sings (WaitLine.tsx), and the
+  // thinking box keeps its own line without the mark.
+  const waits = item.streaming && waitsAtFoot(item.parts);
+  const inline = (spinsInline(item) || noteLast) && !waits;
   // P8-07: research offered on this turn, as the card in place of the reply or below it (ResearchOffer.tsx).
   const offer = useResearchOffer(chatId, item.turnId);
   const inPlace = useOfferedInPlace(chatId, offer);
@@ -302,7 +308,7 @@ function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
           a running step is the last thing, the mark is on that step's line
           instead, so the working and its words are one line. */}
       {proposed && offer && <ResearchOfferReply chatId={chatId} offer={offer} />}
-      {item.streaming && !inline && <ReplySpinner words={empty ? "Thinking" : undefined} />}
+      {item.streaming && !inline && (waits ? <WaitSpinner /> : <ReplySpinner words={empty ? "Thinking" : undefined} />)}
       {/* On Auto: the model, the effort, the reason and any notice (P14-04, AutoParts.tsx). */}
       <RouteFootnote route={item.route} />
       {!item.streaming && (text !== "" || item.turnId) && (

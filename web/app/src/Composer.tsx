@@ -6,6 +6,7 @@ import { Icon } from "./Icon";
 import { LocationButton, LocationChip, useLocation } from "./LocationControl";
 import type { SentPosition } from "./location";
 import { mayTakeFocus, Sheet, useNarrow } from "./PhoneSheet";
+import { loadWaitSettings, wakeWaitSound } from "./WaitLine"; // P10-12: the send wakes the waiting tune
 
 // How long after the focus leaves the phone's composer it folds back into
 // its idle pill (P10-07, decision 0610): long enough for a tap's click to land
@@ -103,11 +104,15 @@ export function Composer({
 
   const ready = (text.trim() !== "" || attach.files.length > 0) && !busy;
 
+  // P10-12: the waiting line's settings are read before the first send.
+  useEffect(() => loadWaitSettings(), []);
+
   function send() {
     // While dictation listens, Send and Enter finish the transcript for the
     // person to review, and nothing is sent (P10-01).
     if (dictation.holdsSend()) return;
     if (!ready) return;
+    wakeWaitSound(); // P10-12: the send is the gesture the tune may start from
     onSend(text.trim(), attach.files, location.take());
     setText("");
     attach.clear();
