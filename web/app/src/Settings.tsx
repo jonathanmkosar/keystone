@@ -29,6 +29,7 @@ import type { ThemeChoice } from "./theme";
 import { UsageSettings } from "./UsageSettings";
 import { ShareSettings } from "./ShareSettings";
 import { AdminAccessSettings } from "./AdminAccessSettings";
+import { WebSearchSettings } from "./WebSearchSettings"; // your search providers and the admin's you get (P7-08)
 
 // The settings screens (P11-01). docs/architecture/settings-screens.md
 // describes them. Every server call they make is in api.ts.
@@ -39,6 +40,7 @@ const screens: { to: string; label: string }[] = [
   { to: "models", label: "Models and keys" },
   { to: "general", label: "General" },
   { to: "connectors", label: "Connectors" },
+  { to: "web-search", label: "Web search" }, // search providers (P7-08)
   { to: "approvals", label: "Approvals" },
   { to: "styles", label: "Styles" },
   { to: "usage", label: "Usage" },
@@ -78,6 +80,7 @@ export function Settings(props: Props) {
         <Route path="general" element={<GeneralSettings theme={props.theme} onSignedOut={props.onSignedOut} onThemeKept={props.onThemeKept} />} />
         <Route path="connectors" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
         <Route path="connectors/google" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
+        <Route path="web-search" element={<WebSearchSettings onSignedOut={props.onSignedOut} />} />
         <Route path="styles" element={<StyleSettings onSignedOut={props.onSignedOut} />} />
         <Route path="approvals" element={<ApprovalSettings onSignedOut={props.onSignedOut} />} />
         <Route path="usage" element={<UsageSettings onSignedOut={props.onSignedOut} />} />
