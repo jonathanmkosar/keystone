@@ -466,5 +466,9 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0892 | [A tool may say one call only reads, and the browser looks twice](decisions/0892-a-tool-may-say-one-call-only-reads-and-the-browser-looks-twice.md) |
 | 0893 | [Browsing sends nothing to a signed-in site](decisions/0893-browsing-sends-nothing-to-a-signed-in-site.md) |
 | 0894 | [The agent asks a plain question when a step fails twice, from a paragraph of the standing instructions](decisions/0894-the-agent-asks-a-plain-question-when-a-step-fails-twice.md) |
+| 0920 | [propose_research always asks, and its asking is the research card](decisions/0920-propose-research-always-asks-and-its-asking-is-the-research-card.md) |
+| 0921 | [The step ends with the card, and Just answer goes on from the tool's answer](decisions/0921-the-step-ends-with-the-card-and-just-answer-goes-on-from-the-tool-answer.md) |
+| 0922 | [A proposal is a card task with no verdict, kept in research_proposals, and offered only where someone can answer it](decisions/0922-a-proposal-is-a-card-task-with-no-verdict-kept-in-research-proposals.md) |
+| 0923 | [When to propose research is a paragraph of its own, right after the one on asking when unsure](decisions/0923-when-to-propose-is-a-paragraph-beside-the-one-on-asking-when-unsure.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.
