@@ -53,7 +53,8 @@ func (p *Pool) ForCall(ctx context.Context, s *tenant.Store, chatID string, mess
 		p.logf("connectors: tenant %s: reading the connectors, so none is offered: %v", s.TenantID(), err)
 		return nil, nil
 	}
-	p.sweep(s, kept)
+	shared := p.sharedOffered(ctx, s) // the admin's for the person, then the general ones not switched off (P7-10)
+	p.sweep(s, kept, sharedNames(shared)...)
 	switches, err := Switches(ctx, s, chatID)
 	if err != nil {
 		p.logf("connectors: tenant %s: reading the chat's switches, so none is offered: %v", s.TenantID(), err)
@@ -99,6 +100,25 @@ func (p *Pool) ForCall(ctx context.Context, s *tenant.Store, chatID string, mess
 			inside = false
 		}
 	}
+	// Then the admin's connectors the person gets, after their own (P7-10,
+	// shared.go): each switched per chat as their own are.
+	for _, sk := range p.offerShared(ctx, s, shared, switches, taken, run) {
+		kept = append(kept, sk)
+		for _, t := range sk.Tools {
+			if _, ok := run[t.Name]; !ok {
+				continue
+			}
+			if loaded[t.Name] {
+				offer = append(offer, seam.Tool{Name: t.Name, Description: fullDescription(sk.Connector, t), InputSchema: t.Schema})
+				continue
+			}
+			unloaded = true
+			offer = append(offer, seam.Tool{Name: t.Name, Description: p.line(sk.Connector, t), InputSchema: stubSchema})
+		}
+		if sk.Outside && len(sk.Tools) > 0 {
+			inside = false
+		}
+	}
 	if len(run) == 0 {
 		return nil, nil
 	}
@@ -117,7 +137,7 @@ func (p *Pool) ForCall(ctx context.Context, s *tenant.Store, chatID string, mess
 // Known is every tool of the person's connectors that a policy can be set
 // for, from what each last listed. It reaches no server.
 func (p *Pool) Known(ctx context.Context, s *tenant.Store) []tools.Info {
-	return Known(ctx, s)
+	return p.withSharedKnown(ctx, s, Known(ctx, s)) // and the admin's the person gets (P7-10)
 }
 
 // Known is every tool of the person's connectors, from what each last

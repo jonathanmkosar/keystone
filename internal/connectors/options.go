@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/jonathanmkosar/keystone/internal/google"
+	"github.com/jonathanmkosar/keystone/internal/tenant"
 )
 
 // Options are the values connectors run with, from settings/agents.json.
@@ -23,6 +24,14 @@ type Options struct {
 
 	// Google is what the Gmail and Calendar connectors run with (P12-02).
 	Google GoogleOptions
+
+	// Shared is how the admin's connectors' states move (P7-10): the
+	// connectors.* settings.
+	Shared SharedOptions
+	// Install is the install the admin's connectors are kept in
+	// (data/admin/). It is not a setting: internal/app sets it. Nil means
+	// no admin connectors.
+	Install *tenant.Install
 }
 
 // GoogleOptions are the install's values for the Google connectors. The
@@ -49,6 +58,9 @@ var Keys = []string{
 	"agents.connector_max_bytes", "agents.connector_line_chars", "agents.load_tools_max", "agents.connector_retry_after",
 	"agents.google_auth_endpoint", "agents.google_token_endpoint", "agents.google_revoke_endpoint", "agents.google_gmail_endpoint",
 	"agents.google_calendar_endpoint", "agents.google_timeout", "agents.google_sign_in_window", "agents.google_list_max",
+	// The admin's connectors' (P7-10, shared.go).
+	"connectors.reserve_percent", "connectors.cooling_for", "connectors.cooling_max", "connectors.fail_after",
+	"connectors.fail_cooldown", "connectors.test_first", "connectors.test_max",
 }
 
 // ReadOptions reads the options from wherever setting values are kept.
@@ -87,6 +99,13 @@ func ReadOptions(get func(key string) (string, bool)) (Options, error) {
 	dur("agents.google_timeout", &o.Google.Timeout)
 	dur("agents.google_sign_in_window", &o.Google.Window)
 	num("agents.google_list_max", &o.Google.ListMax)
+	num("connectors.reserve_percent", &o.Shared.Rules.ReservePercent)
+	num("connectors.fail_after", &o.Shared.Rules.FailAfter)
+	dur("connectors.cooling_for", &o.Shared.Rules.CoolingFor)
+	dur("connectors.cooling_max", &o.Shared.Rules.CoolingMax)
+	dur("connectors.fail_cooldown", &o.Shared.Rules.FailCooldown)
+	dur("connectors.test_first", &o.Shared.Rules.TestFirst)
+	dur("connectors.test_max", &o.Shared.Rules.TestMax)
 	if err == nil {
 		if o.MaxBytes, err = strconv.ParseInt(v["agents.connector_max_bytes"], 10, 64); err != nil {
 			err = fmt.Errorf("agents.connector_max_bytes: %w", err)
@@ -119,6 +138,9 @@ func (o Options) check() error {
 		return errors.New("agents.google_timeout and agents.google_sign_in_window must be longer than nothing")
 	case o.Google.ListMax < 1 || o.Google.ListMax > 100:
 		return errors.New("agents.google_list_max must be from 1 to 100")
+	}
+	if err := o.Shared.Rules.Check(); err != nil {
+		return fmt.Errorf("the connectors.* settings: %w", err)
 	}
 	for key, address := range map[string]string{
 		"agents.google_auth_endpoint": o.Google.Endpoints.Auth, "agents.google_token_endpoint": o.Google.Endpoints.Token,

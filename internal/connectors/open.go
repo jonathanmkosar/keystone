@@ -79,6 +79,13 @@ func (o Options) reachFor(s *tenant.Store, c Connector) (reach, error) {
 		}
 		token = v
 	}
+	return o.reachWith(c, token)
+}
+
+// reachWith makes the transport for one connector with the token given: a
+// person's own, read from their vault by reachFor, or an admin
+// connector's, read from the install vault (P7-10, shared.go).
+func (o Options) reachWith(c Connector, token string) (reach, error) {
 	entry, _ := json.Marshal(c)
 	sum := sha256.Sum256(append(append(entry, 0), token...))
 	r := reach{fingerprint: hex.EncodeToString(sum[:]), redact: redactor(token)}

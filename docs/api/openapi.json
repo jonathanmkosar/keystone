@@ -41,6 +41,1226 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/default-connectors": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "connectors": {
+                      "items": {
+                        "properties": {
+                          "added_by": {
+                            "type": "string"
+                          },
+                          "args": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "back": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "caps": {
+                            "properties": {
+                              "per_day": {
+                                "type": "integer"
+                              },
+                              "per_hour": {
+                                "type": "integer"
+                              },
+                              "per_minute": {
+                                "type": "integer"
+                              },
+                              "per_month": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "per_minute",
+                              "per_hour",
+                              "per_day",
+                              "per_month"
+                            ],
+                            "type": "object"
+                          },
+                          "command": {
+                            "type": "string"
+                          },
+                          "created": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "day": {
+                            "type": "integer"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "env_names": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "for": {
+                            "type": "string"
+                          },
+                          "for_name": {
+                            "type": "string"
+                          },
+                          "has_token": {
+                            "type": "boolean"
+                          },
+                          "hour": {
+                            "type": "integer"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "limits": {
+                            "properties": {
+                              "per_day": {
+                                "type": "integer"
+                              },
+                              "per_hour": {
+                                "type": "integer"
+                              },
+                              "per_minute": {
+                                "type": "integer"
+                              },
+                              "per_month": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "per_minute",
+                              "per_hour",
+                              "per_day",
+                              "per_month"
+                            ],
+                            "type": "object"
+                          },
+                          "listed": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "local": {
+                            "type": "boolean"
+                          },
+                          "minute": {
+                            "type": "integer"
+                          },
+                          "month": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "outside": {
+                            "type": "boolean"
+                          },
+                          "problem": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "token_env": {
+                            "type": "string"
+                          },
+                          "tools": {
+                            "items": {
+                              "properties": {
+                                "description": {
+                                  "type": "string"
+                                },
+                                "read_only": {
+                                  "type": "boolean"
+                                },
+                                "schema": {},
+                                "title": {
+                                  "type": "string"
+                                },
+                                "tool": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "tool",
+                                "description",
+                                "schema",
+                                "read_only"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "transport": {
+                            "type": "string"
+                          },
+                          "updated": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "use": {
+                            "items": {
+                              "properties": {
+                                "calls": {
+                                  "type": "integer"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "person": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "person",
+                                "name",
+                                "calls"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "why": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "label",
+                          "transport",
+                          "args",
+                          "env_names",
+                          "local",
+                          "for",
+                          "limits",
+                          "enabled",
+                          "outside",
+                          "has_token",
+                          "added_by",
+                          "created",
+                          "updated",
+                          "tools",
+                          "state",
+                          "minute",
+                          "hour",
+                          "day",
+                          "month",
+                          "caps",
+                          "use"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "connectors"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "The admin's connectors, for everyone and for one person: each entry, whether its token is stored (never the token), the tools it listed, its state, its calls this minute, hour, day and month for the whole install against its limits less the reserve, and each person's calls this month.",
+        "x-keystone-admin": true
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "args": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "check": {
+                    "type": "boolean"
+                  },
+                  "command": {
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "env": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "for": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "limits": {
+                    "properties": {
+                      "per_day": {
+                        "type": "integer"
+                      },
+                      "per_hour": {
+                        "type": "integer"
+                      },
+                      "per_minute": {
+                        "type": "integer"
+                      },
+                      "per_month": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "per_minute",
+                      "per_hour",
+                      "per_day",
+                      "per_month"
+                    ],
+                    "type": "object"
+                  },
+                  "local": {
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "outside": {
+                    "type": "boolean"
+                  },
+                  "token": {
+                    "type": "string"
+                  },
+                  "token_env": {
+                    "type": "string"
+                  },
+                  "transport": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "label",
+                  "url",
+                  "local",
+                  "for",
+                  "limits"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "connector": {
+                      "properties": {
+                        "added_by": {
+                          "type": "string"
+                        },
+                        "args": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "back": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "caps": {
+                          "properties": {
+                            "per_day": {
+                              "type": "integer"
+                            },
+                            "per_hour": {
+                              "type": "integer"
+                            },
+                            "per_minute": {
+                              "type": "integer"
+                            },
+                            "per_month": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "per_minute",
+                            "per_hour",
+                            "per_day",
+                            "per_month"
+                          ],
+                          "type": "object"
+                        },
+                        "command": {
+                          "type": "string"
+                        },
+                        "created": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "day": {
+                          "type": "integer"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "env_names": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "for": {
+                          "type": "string"
+                        },
+                        "for_name": {
+                          "type": "string"
+                        },
+                        "has_token": {
+                          "type": "boolean"
+                        },
+                        "hour": {
+                          "type": "integer"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "limits": {
+                          "properties": {
+                            "per_day": {
+                              "type": "integer"
+                            },
+                            "per_hour": {
+                              "type": "integer"
+                            },
+                            "per_minute": {
+                              "type": "integer"
+                            },
+                            "per_month": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "per_minute",
+                            "per_hour",
+                            "per_day",
+                            "per_month"
+                          ],
+                          "type": "object"
+                        },
+                        "listed": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "local": {
+                          "type": "boolean"
+                        },
+                        "minute": {
+                          "type": "integer"
+                        },
+                        "month": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "outside": {
+                          "type": "boolean"
+                        },
+                        "problem": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "token_env": {
+                          "type": "string"
+                        },
+                        "tools": {
+                          "items": {
+                            "properties": {
+                              "description": {
+                                "type": "string"
+                              },
+                              "read_only": {
+                                "type": "boolean"
+                              },
+                              "schema": {},
+                              "title": {
+                                "type": "string"
+                              },
+                              "tool": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "tool",
+                              "description",
+                              "schema",
+                              "read_only"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "transport": {
+                          "type": "string"
+                        },
+                        "updated": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "use": {
+                          "items": {
+                            "properties": {
+                              "calls": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "person": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "person",
+                              "name",
+                              "calls"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "label",
+                        "transport",
+                        "args",
+                        "env_names",
+                        "local",
+                        "for",
+                        "limits",
+                        "enabled",
+                        "outside",
+                        "has_token",
+                        "added_by",
+                        "created",
+                        "updated",
+                        "tools",
+                        "state",
+                        "minute",
+                        "hour",
+                        "day",
+                        "month",
+                        "caps",
+                        "use"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "connector"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Add a remote connector for everyone or for one person, with its token written to the install vault and never shown again, and reach it to list its tools. A connector that runs a command is 403 command_line_only: it is added with go run ./tools/admin connector add. A name a person's own connector has, or another of the admin's, is 409 exists. A connector for one person is written in their audit log.",
+        "x-keystone-admin": true
+      }
+    },
+    "/api/v1/admin/default-connectors/{name}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "removed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "removed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Remove one of the admin's connectors, its token and its counts.",
+        "x-keystone-admin": true
+      },
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "clear_token": {
+                    "type": "boolean"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "for": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "limits": {
+                    "properties": {
+                      "per_day": {
+                        "type": "integer"
+                      },
+                      "per_hour": {
+                        "type": "integer"
+                      },
+                      "per_minute": {
+                        "type": "integer"
+                      },
+                      "per_month": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "per_minute",
+                      "per_hour",
+                      "per_day",
+                      "per_month"
+                    ],
+                    "type": "object"
+                  },
+                  "local": {
+                    "type": "boolean"
+                  },
+                  "outside": {
+                    "type": "boolean"
+                  },
+                  "token": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "connector": {
+                      "properties": {
+                        "added_by": {
+                          "type": "string"
+                        },
+                        "args": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "back": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "caps": {
+                          "properties": {
+                            "per_day": {
+                              "type": "integer"
+                            },
+                            "per_hour": {
+                              "type": "integer"
+                            },
+                            "per_minute": {
+                              "type": "integer"
+                            },
+                            "per_month": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "per_minute",
+                            "per_hour",
+                            "per_day",
+                            "per_month"
+                          ],
+                          "type": "object"
+                        },
+                        "command": {
+                          "type": "string"
+                        },
+                        "created": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "day": {
+                          "type": "integer"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "env_names": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "for": {
+                          "type": "string"
+                        },
+                        "for_name": {
+                          "type": "string"
+                        },
+                        "has_token": {
+                          "type": "boolean"
+                        },
+                        "hour": {
+                          "type": "integer"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "limits": {
+                          "properties": {
+                            "per_day": {
+                              "type": "integer"
+                            },
+                            "per_hour": {
+                              "type": "integer"
+                            },
+                            "per_minute": {
+                              "type": "integer"
+                            },
+                            "per_month": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "per_minute",
+                            "per_hour",
+                            "per_day",
+                            "per_month"
+                          ],
+                          "type": "object"
+                        },
+                        "listed": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "local": {
+                          "type": "boolean"
+                        },
+                        "minute": {
+                          "type": "integer"
+                        },
+                        "month": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "outside": {
+                          "type": "boolean"
+                        },
+                        "problem": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "token_env": {
+                          "type": "string"
+                        },
+                        "tools": {
+                          "items": {
+                            "properties": {
+                              "description": {
+                                "type": "string"
+                              },
+                              "read_only": {
+                                "type": "boolean"
+                              },
+                              "schema": {},
+                              "title": {
+                                "type": "string"
+                              },
+                              "tool": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "tool",
+                              "description",
+                              "schema",
+                              "read_only"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "transport": {
+                          "type": "string"
+                        },
+                        "updated": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "use": {
+                          "items": {
+                            "properties": {
+                              "calls": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "person": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "person",
+                              "name",
+                              "calls"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "label",
+                        "transport",
+                        "args",
+                        "env_names",
+                        "local",
+                        "for",
+                        "limits",
+                        "enabled",
+                        "outside",
+                        "has_token",
+                        "added_by",
+                        "created",
+                        "updated",
+                        "tools",
+                        "state",
+                        "minute",
+                        "hour",
+                        "day",
+                        "month",
+                        "caps",
+                        "use"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "connector"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Change one of the admin's connectors: its label, address, who it is for, limits, switches, or its token (written, never shown). A command connector's address and command stay as the command line set them. A change to a connector for one person is written in their audit log.",
+        "x-keystone-admin": true
+      }
+    },
+    "/api/v1/admin/default-connectors/{name}/check": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "connector": {
+                      "properties": {
+                        "added_by": {
+                          "type": "string"
+                        },
+                        "args": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "back": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "caps": {
+                          "properties": {
+                            "per_day": {
+                              "type": "integer"
+                            },
+                            "per_hour": {
+                              "type": "integer"
+                            },
+                            "per_minute": {
+                              "type": "integer"
+                            },
+                            "per_month": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "per_minute",
+                            "per_hour",
+                            "per_day",
+                            "per_month"
+                          ],
+                          "type": "object"
+                        },
+                        "command": {
+                          "type": "string"
+                        },
+                        "created": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "day": {
+                          "type": "integer"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "env_names": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "for": {
+                          "type": "string"
+                        },
+                        "for_name": {
+                          "type": "string"
+                        },
+                        "has_token": {
+                          "type": "boolean"
+                        },
+                        "hour": {
+                          "type": "integer"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "limits": {
+                          "properties": {
+                            "per_day": {
+                              "type": "integer"
+                            },
+                            "per_hour": {
+                              "type": "integer"
+                            },
+                            "per_minute": {
+                              "type": "integer"
+                            },
+                            "per_month": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "per_minute",
+                            "per_hour",
+                            "per_day",
+                            "per_month"
+                          ],
+                          "type": "object"
+                        },
+                        "listed": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "local": {
+                          "type": "boolean"
+                        },
+                        "minute": {
+                          "type": "integer"
+                        },
+                        "month": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "outside": {
+                          "type": "boolean"
+                        },
+                        "problem": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "token_env": {
+                          "type": "string"
+                        },
+                        "tools": {
+                          "items": {
+                            "properties": {
+                              "description": {
+                                "type": "string"
+                              },
+                              "read_only": {
+                                "type": "boolean"
+                              },
+                              "schema": {},
+                              "title": {
+                                "type": "string"
+                              },
+                              "tool": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "tool",
+                              "description",
+                              "schema",
+                              "read_only"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "transport": {
+                          "type": "string"
+                        },
+                        "updated": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "use": {
+                          "items": {
+                            "properties": {
+                              "calls": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "person": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "person",
+                              "name",
+                              "calls"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "label",
+                        "transport",
+                        "args",
+                        "env_names",
+                        "local",
+                        "for",
+                        "limits",
+                        "enabled",
+                        "outside",
+                        "has_token",
+                        "added_by",
+                        "created",
+                        "updated",
+                        "tools",
+                        "state",
+                        "minute",
+                        "hour",
+                        "day",
+                        "month",
+                        "caps",
+                        "use"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "connector"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Reach one of the admin's connectors now and keep the tools it lists, or why it could not be reached. The check costs no call and moves its state as a soft test does.",
+        "x-keystone-admin": true
+      }
+    },
     "/api/v1/admin/install": {
       "get": {
         "responses": {
@@ -7491,6 +8711,9 @@
                           "problem": {
                             "type": "string"
                           },
+                          "shared": {
+                            "type": "boolean"
+                          },
                           "switched": {
                             "type": "boolean"
                           },
@@ -7595,6 +8818,9 @@
                           },
                           "problem": {
                             "type": "string"
+                          },
+                          "shared": {
+                            "type": "boolean"
                           },
                           "switched": {
                             "type": "boolean"
@@ -20802,6 +22028,83 @@
                     "max": {
                       "type": "integer"
                     },
+                    "shared": {
+                      "items": {
+                        "properties": {
+                          "back": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "calls": {
+                            "type": "integer"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "for": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "outside": {
+                            "type": "boolean"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "tools": {
+                            "items": {
+                              "properties": {
+                                "description": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "read_only": {
+                                  "type": "boolean"
+                                },
+                                "schema": {},
+                                "title": {
+                                  "type": "string"
+                                },
+                                "tool": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "tool",
+                                "description",
+                                "schema",
+                                "read_only"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "why": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "label",
+                          "for",
+                          "enabled",
+                          "state",
+                          "calls",
+                          "outside",
+                          "tools"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "transports": {
                       "items": {
                         "type": "string"
@@ -20812,7 +22115,8 @@
                   "required": [
                     "connectors",
                     "max",
-                    "transports"
+                    "transports",
+                    "shared"
                   ],
                   "type": "object"
                 }

@@ -138,6 +138,97 @@ Gmail and Google Calendar are meant to be connectors of this kind:
 
 Built in P12-02 ([google.md](google.md)): Gmail and Calendar are connectors with a third transport, `google`, named `gmail` and `calendar`, whose tools are Keystone's own functions (decision [0350](decisions/0350-gmail-and-calendar-are-built-in-connectors.md)); `reachFor` reads the Google sign-in and gives each call an access token; `ForCall` makes their tools with `googleTool`, `listNow` and `Check` keep their tools without reaching a server, and `acquire` never opens a session for one. The flag is `approval.Call.Others`, from `tools.Tool.ReachesOthers` (decision [0351](decisions/0351-a-call-that-reaches-other-people-always-asks.md)). The connectors' tables were made again with `google` among the transports (migration `20261125T190000_google_connectors.sql`).
 
+## The admin's connectors
+
+P7-10, from `docs/plan/SPEC-connectors-and-weather.md`, Part 1. Folders: `internal/sharedconnectors` (the entries), `internal/sharedservice` (limits and states, [shared-services.md](shared-services.md)), `internal/connectors/shared.go` and `sharedroutes.go` (a person's side), `internal/adminview/connectors.go` and `internal/adminapi/connectors.go` (the admin's routes), `tools/admin/connector.go` (the command), and the screens in `web/app/src/` (`AdminConnectors.tsx`, `adminConnectorsCalls.ts`, `SharedConnectors.tsx`, `admin-connectors.css`). Decisions [0780](decisions/0780-shared-service-states-are-a-package-of-their-own.md) to [0786](decisions/0786-what-moves-an-admin-connectors-state.md).
+
+### Three groups
+
+- **General connectors**: the admin's, for everyone.
+- **Connectors for one person**: the admin's, for that person only.
+- **Own connectors**: each person's, as above. A person manages only what they added.
+
+A chat is offered the person's own connectors, then the admin's for them, then the general ones not named in their `tenant-admin` setting `connectors.general_off`, each still switched per chat (a person's switches for the admin's connectors are kept in `chat_shared_connectors`, tenant migration `20261128T170000_shared_connector_switches.sql`). The tools menu lists them in that order, the admin's marked `shared`. A connector for one person is never offered to another, and one disabled by the admin offers nothing.
+
+### Kept in data/admin/
+
+`internal/sharedconnectors` keeps them in `data/admin/connectors.db` (decision [0782](decisions/0782-the-admins-connectors-are-kept-in-data-admin-by-a-package-that-reaches-no-server.md)):
+
+| Field | Meaning |
+| --- | --- |
+| `name`, `label`, `transport` | As a person's: `http` (a remote server, under a person's address rules, decision 0311) or `stdio` (a program on this machine, from the command line only, decision 0310). P7-11 adds `builtin`. |
+| `command`, `args`, `env`, `token_env`, `url`, `local` | As a person's. |
+| `for` | `everyone`, or one person's id. |
+| `limits` | `per_minute`, `per_hour`, `per_day`, `per_month`: calls for the whole install; zero is none. |
+| `enabled`, `outside` | As a person's. |
+| `secret` | `connector.<name>` in the install vault, `data/admin/secrets.bin`, once a token is stored. No route returns a token; a view says `has_token`. |
+| `added_by` | `admin` (the routes) or `command line`. |
+
+with the tools each last listed in `admin_connector_tools`, listed once for everyone. An entry is checked by `connectors.Check`, the same rules as a person's, handed in as a function (`Hooks`).
+
+### Names
+
+A person's own new connector may not take the name of an admin connector they get (409 `reserved`, and `tools/tenant connector add` refuses it); the admin may not take a name a person's own connector has (409 `exists`). Decision [0784](decisions/0784-an-admin-connectors-name-is-reserved-for-those-who-get-it-and-its-switches-are-a-table-of-their-own.md).
+
+### A call
+
+An admin connector's tool runs for the person who called it, through the tool loop's one path, so it is in their own audit log and under their own policy for each tool (decision [0785](decisions/0785-an-admin-connector-runs-for-the-caller-with-a-session-for-each-person.md)). Before it is made it is read again: a connector no longer theirs is not called. Then the shared service ledger lets it through, counting it for the install and the caller, or refuses it with when it is expected back:
+
+    the House notes connector could not take the call: it takes no calls now for anyone on this install:
+    it is out (the install's 100 calls a day are spent, less the 20% held in reserve), and is expected back at 00:00 UTC on 29 November 2026
+
+A session is kept for each person and connector, under the pool key `<tenant>/shared:<name>`, with the token read from the install vault and taken out of anything the server sends back. What each answer means for the connector's state (ready, cooling, out, failing, refused) is decision [0786](decisions/0786-what-moves-an-admin-connectors-state.md); HTTP 429 is `mcp.RateLimited`, with its `Retry-After`.
+
+### Routes
+
+A person's, as above: `GET /api/v1/connectors` gains `shared`, each of the admin's connectors the person gets as a `SharedRow` (name, label, `for` as `everyone` or `you`, enabled, state, why, when it is back, the person's own calls this month, outside, and its tools, so a policy can be set for each); never a token, an address, a command, the limits or anyone else's use. The chat's tools menu lists them, and `PUT /api/v1/chats/{id}/connectors/{name}` switches one. `PUT` and `DELETE /api/v1/connectors/{name}` answer 404 for one of the admin's.
+
+The admin's, behind the admin door (decision [0783](decisions/0783-the-admins-connector-routes-are-default-connectors-and-a-change-for-one-person-is-in-their-log.md)):
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/v1/admin/default-connectors` | Every admin connector as an `adminview.AdminConnector`: the entry (a command's environment by its names), `has_token`, its tools, its state, its calls this minute, hour, day and month against its `caps` (each limit less the reserve), and `use`, each person's calls this month by id and name. |
+| `POST /api/v1/admin/default-connectors` | Add a remote connector (`AddConnectorBody`) for `everyone` or one person, with its `token`, and reach it to list its tools unless `check` is false. A command is 403 `command_line_only`; a name taken is 409 `exists`; an entry refused is 400 `bad_connector`. |
+| `PUT /api/v1/admin/default-connectors/{name}` | `adminview.ConnectorChange`: label, address, `for`, limits, `enabled`, `outside`, `token`, `clear_token`. A command connector's address stays. |
+| `DELETE /api/v1/admin/default-connectors/{name}` | Remove it, its token and its counts. |
+| `POST /api/v1/admin/default-connectors/{name}/check` | Reach it now and keep what it lists: a forced soft test that costs no call. |
+
+A change to a connector for one person is written in their own log, before and after, with the key `connector <name>`; they see it in Settings → Admin access. A general connector is switched off for one person with their setting `connectors.general_off` on `PUT /api/v1/admin/people/{id}/settings`.
+
+### The command
+
+    go run ./tools/admin connector add entry.json
+    go run ./tools/admin connector token <name>      (the token is read from standard input; an empty line takes it away)
+    go run ./tools/admin connector list
+    go run ./tools/admin connector check <name>
+    go run ./tools/admin connector remove <name>
+
+An entry for a program on this machine, for everyone, with its token stored after with `connector token files`:
+
+    {"name": "files", "label": "Shared files", "transport": "stdio",
+     "command": "C:\\Tools\\files-mcp.exe", "args": ["--folder", "C:\\Shared"],
+     "token_env": "FILES_TOKEN", "for": "everyone", "limits": {"per_day": 500}}
+
+A token is never in the entry: the entry is refused if it has one.
+
+### Settings
+
+`connectors.general_off` (tenant-admin, empty), and, in `settings/agents.json`, install scope, read at start:
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `connectors.reserve_percent` | 20 | The share of each limit held back from everyone, 0 to 90. |
+| `connectors.cooling_for` | 60s | How long a rate limit that gave no wait cools an admin connector. |
+| `connectors.cooling_max` | 10m | A wait this long or longer is a spent limit. |
+| `connectors.fail_after` | 3 | Failures in a row that make an admin connector failing. |
+| `connectors.fail_cooldown` | 15m | When a failing one's first soft test is due. |
+| `connectors.test_first` | 30m | When an out one with no known return is first tested. |
+| `connectors.test_max` | 24h | The longest wait between soft tests, which double. |
+
+### For P7-11
+
+Weather is a built-in connector in this set: P7-11 adds the transport `builtin` to `sharedconnectors` (and `Check`), an entry `weather` for everyone made on a new install, and a branch in `Pool.offerShared` and `callShared` that makes Keystone's own tools for it, as `googleTool` does for Gmail and Calendar, instead of a session. `connectors.general_off` and the per-chat switch already reach it, and Open-Meteo's counts are the ledger's (`shared-services.md`, "For P7-11").
+
 ## Checked by
 
 - `go test ./internal/mcp`: over HTTP answered as JSON with tools on several pages, and as event streams with a server that pings and notifies before each response; a token sent and a refused token named without the token or the server's body; an unreachable address not repeated in the error; a redirect not followed; versions taken and refused; a forgotten session; a message too large, as JSON and as a stream; over stdio with the test binary as the server, with a banner line, a chatty server and the token in its environment; a command that breaks, with its standard error redacted; a command that is not there; a cancelled call, after which the session goes on.
@@ -152,15 +243,25 @@ Built in P12-02 ([google.md](google.md)): Gmail and Calendar are connectors with
 - From the command line, on November 25, 2026, against a data folder inside the worktree with the test tenant: `tenant secret set` stored an invented token as `connector.files`, and `tenant connector add` added a stdio connector whose command was a throwaway build of the test server, a program of its own; it was reached and listed its five tools, and `connector list` named the token without showing it.
 - In a browser, the same day, against a server built from this branch on port 7981 with that data folder, signed in as the test tenant, with the test server served over HTTP on port 7982 asking for an invented token: Settings → Connectors listed the stdio connector as added from the command line; the add form refused the HTTP address until it was marked as the person's own server, then added it with its token, reached it, and listed five tools. On the new chat screen the tools menu showed both connectors; the stdio one was switched off there, and the chat the first message made had it off. The recorded connector turn drew "Loaded notes_search, notes_add" with "2 tools", "Used notes_search: query “harbour”" with the marked result when opened, and an approval card, "Use the Invented notes connector's add with text “…”, title “Tide”", asking because the chat read outside content; approved, the add ran and the reply finished. The Approvals screen listed the five `notes_` tools. The menu and the screen at phone width, in dark. The console's only errors were the sign-in probe's 401 and the refused add's 400. The servers were stopped and the data folder removed.
 
+- **The admin's connectors (P7-10)**:
+  - `go test ./internal/sharedservice` ([shared-services.md](shared-services.md)) and `go test ./internal/connectors` (`shared_test.go`), on servers on this machine with a clock of the test's own: the three groups offered in order to one person and the other's for-one connector never; a general one switched off by the admin's setting never offered, and a person refused that setting; the menu's order; a switch in one chat; a person's `PUT` and `DELETE` of an admin connector 404, their own named as one of the admin's they get 409 `reserved`, another's for-one name free, the admin refused a person's name; a call for each person with a session each and a line of use each, a person seeing only their own calls; policies for the admin's tools; no token in a reply or a file; four calls of five a minute less 20% from two people, the fifth refused with when it is back, back at the next minute; a 429 cooling for its `Retry-After`; three 502s failing, a failed soft test doubling the wait; a refused token refused two days later and back with a new one; the check listing tools at no cost; a connector moved to another person, disabled or removed not called; the entry rules a person's, and a stdio admin connector from the command line.
+  - `go test ./internal/turn` (`sharedconnectors_test.go`): a real turn loads, searches and adds with a general admin connector, the add asking; each call in the test tenant's own audit log with no token; the admin's count two, for that person.
+  - `go test ./internal/app` (`defaultconnectors_test.go`): the admin's routes on the real handler, a command refused, a person's token refused, the person seeing both groups by name and state and each change for them in their own log, `connectors.general_off` taking a general one away, no token in a reply or a file.
+  - `go test ./tools/admin` (`connector_test.go`): add, a token in the entry refused, the token from standard input, check, list, a command connector, remove, nothing printed of the token.
+  - `verify`: `no keys in output` has a surface, "the admin's connectors" (`tools/verify/sharedconnectors.go`), with the token in the install vault repeated by one server in a result and by another in a refusal's body; `admin isolation` walks the five new admin routes; `offline` lets `tools/admin` use the network for its check.
+  - In a browser, on November 28, 2026, against a server built from this branch on port 7984 with a data folder inside the worktree, the test tenant and an admin account: `tools/admin connector add` added a stdio admin connector for everyone (a throwaway build of the test server), its token from standard input, and `check` listed five tools; the admin's Connectors screen showed it with its counts against 80 of 100 a day and 1600 of 2000 a month; two more were added through the route, one for the test tenant; on the test tenant's Connectors page the admin switched the general "Town notices" off for them; signed in as the test tenant, Settings → Connectors listed "Tide tables" for you and "House notes" for everyone with its five tools, and not Town notices; Operations listed both with their state; the admin's Install tab listed all three with today and this month against their caps. The admin screen at phone width. The console's only error was the sign-in probe's 401. The server was stopped and the data folder removed.
+
 ## Not here yet
 
 - OAuth sign-in for a remote server (P12-02 brings Google's), and resources, prompts, sampling, roots and elicitation.
 - The server's own event stream, so a notification outside a call is not heard, and resuming a broken stream.
 - Images, audio and files a tool returns are named, not passed on to the model.
-- A per-connector budget of calls or time beyond the turn's step limit and the tool timeout.
+- A per-connector budget of calls or time beyond the turn's step limit and the tool timeout, for a person's own connector. The admin's connectors have install-wide limits since P7-10.
 
 ## Provisional
 
 - **Who may add a command connector.** Built as the command line only, the recommended answer to the owner's question in the journal (agents 005). If the answer is "the admin through the browser", it waits on an admin role.
 - **The screens** have no mockup; they follow the settings screens and the model picker, and are provisional with P1-05.
 - No real MCP server has been reached: only the test server, on this machine.
+- **The admin's connectors' screens (P7-10)** have no mockup: drawn from the settings screens, the admin settings screens and Operations with the tokens, and provisional on the settings mockups (P1-07).
+- **The reserve** is held back from everyone, the recommended answer to the owner's question in the journal (agents 020, decision 0781).

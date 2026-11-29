@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"text/tabwriter"
 
@@ -122,6 +123,13 @@ func runConnector(in *tenant.Install, args []string, stdin io.Reader, out io.Wri
 		}
 		c := e.Connector
 		c.Enabled, c.Outside = e.Enabled == nil || *e.Enabled, e.Outside == nil || *e.Outside
+		// An admin connector's name is reserved for the people who get it (P7-10).
+		o.Install = in
+		if reserved, err := o.Reserved(ctx, s); err != nil {
+			return err
+		} else if slices.Contains(reserved, c.Name) {
+			return connectors.ErrReserved
+		}
 		k, err := connectors.Add(ctx, s, c, connectors.ByCommandLine, o.Max)
 		if err != nil {
 			if errors.Is(err, connectors.ErrExists) {

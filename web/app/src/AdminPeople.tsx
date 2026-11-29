@@ -6,6 +6,8 @@
 // written in that person's own log, so the lists are read on opening and
 // on Read again, never on a timer. docs/architecture/admin.md.
 
+// The admin's connectors in Install (P7-10).
+import { AdminConnectorsWatch } from "./AdminConnectors";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError } from "./api";
 import {
@@ -376,6 +378,10 @@ export function AdminPersonView({ id, onBack }: { id: string; onBack: () => void
           <a className="button" href={`/admin/people/${encodeURIComponent(id)}/settings`}>
             Settings
           </a>
+          {/* Their connectors and the general ones switched off for them (P7-10, AdminConnectors.tsx). */}
+          <a className="button" href={`/admin/people/${encodeURIComponent(id)}/connectors`}>
+            Connectors
+          </a>
           <button type="button" className="button" onClick={() => void makeCode()} disabled={!person || !person.enabled}>
             New setup code
           </button>
@@ -522,6 +528,7 @@ export function AdminInstall() {
           <ModelTable models={install.models} />
           <h3 className="ops-over">Failures by kind</h3>
           <Failures failures={install.failures} />
+          <AdminConnectorsWatch />
           <p className="ops-small">The install settings that were changed are shown with admin settings, when they come.</p>
         </>
       )}
