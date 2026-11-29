@@ -5,6 +5,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { siteLine } from "../src/signInWords.ts";
 import { codeAnswer, isSignInRequest, onSignInRequest, passwordLine, settledWords, signInAnswer, stillWaiting, tellSignInRequest, type SignInRequest } from "../src/signInCardWords.ts";
 
 const card: SignInRequest = {
@@ -67,4 +68,6 @@ test("the words a card and a site's row say", () => {
   assert.equal(passwordLine({}), "No password saved.");
   assert.equal(passwordLine({ password: true, signin: "self" }), "Password saved. Signs in by itself.");
   assert.equal(passwordLine({ password: true, signin: "ask" }), "Password saved. Asks you first each time.");
+  const s = { id: "a", domain: "harbour.example", sensitive: false, added: "", signed_in: "", used: "", password: true, signin: "self" };
+  assert.equal(siteLine(s, new Date()), "Not signed in yet. The agent signs in from the chat with your saved password.");
 });

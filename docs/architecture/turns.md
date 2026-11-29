@@ -490,6 +490,8 @@ Since P10-06 the send body may carry `location: {"latitude", "longitude"}`, the 
 
 Since P10-08 an agent can also read the position itself, through the tool `get_location`, under one approval for the account ([location.md](location.md)). The per-message path above is unchanged and stays behind `location.composer_control`, off as shipped; a position sent with a message also becomes the last known position (`keepTapped`). In this package: `getlocation.go` (the tool, the waits, the fallbacks, the sweep), `locationroutes.go` (`POST /chats/{id}/turns/{turn}/location`), the `location_request` stream event, the reader count in `stream`, the call's context in `runPlanned`, and the positions taken out of the reply the memory pass reads. Decision [0826](decisions/0826-what-of-0600-to-0603-still-holds.md) says which parts of 0600 to 0603 still hold.
 
+Since P10-10 the stream also carries `signin_request` events: browser_sign_in's cards (the user name and password, a code, or a check), answered with `POST /api/v1/chats/{id}/turns/{turn}/signin`. Like `location_request`, an event never holds a value, and a turn no page reads never waits ([browser-use.md](browser-use.md), "Signing in from the chat").
+
 ## Auto
 
 Since P14-04 a chat is on **Auto**, where the router ([router.md](router.md)) chooses the model and the effort for each message, or on the model picked. `internal/turn/auto.go` and `autoroutes.go`.

@@ -2,7 +2,7 @@
 
 Folders: `internal/tools/browser` (the browser, the pool and the tools), the guard `internal/tools/browser/guard`, one filter in `internal/turn/browser.go`, and the steps in `web/app/src` (`BrowserShot.tsx`, `browser.css`, `steps.ts`)
 
-The plan: the agent drives a separate headless browser profile that holds none of the person's sign-ins, except for a site the person listed and signed in to themselves (P10-09, "Signed-in sites" below), and pages it reads are outside content. Built in P10-03. Decisions [0580](decisions/0580-the-agents-browser-is-driven-over-its-devtools-pipe.md) to [0585](decisions/0585-browser-use-is-off-until-each-person-switches-it-on.md) say why it is built this way. It is provisional on the agent mockups (P1-05) for how the steps and screenshots look.
+The plan: the agent drives a separate headless browser profile that holds none of the person's sign-ins, except for a site the person listed and signed in to themselves (P10-09, "Signed-in sites" below), and pages it reads are outside content. Since P10-10 the agent signs in from the chat: it asks for a site's password with a card, and Keystone, never the model, types it on that site's own pages ("Signing in from the chat" below). Built in P10-03. Decisions [0580](decisions/0580-the-agents-browser-is-driven-over-its-devtools-pipe.md) to [0585](decisions/0585-browser-use-is-off-until-each-person-switches-it-on.md) say why it is built this way. It is provisional on the agent mockups (P1-05) for how the steps and screenshots look.
 
 ## The switch
 
@@ -103,6 +103,9 @@ No sign-in of the person's can be in it: it is never one of their profiles, it s
 | `UnderSite`, `SiteOf` | Whether a host is a listed site or under it, and which. |
 | `Unblock` | The block list with a person's listed sites' names taken off, for that person. |
 | `CheckCookiesFor` | `CheckCookies`, with a listed site's cookies taken as asked for; with no sites, `CheckCookies`. |
+| `SecureAddress` | A page Keystone may type a saved value on is https, or http to a `localhost` name (P10-10). |
+| `PasswordInput`, `UsernameInput`, `CodeInput` | The fields Keystone types a saved password, a user name or a code into (P10-10). |
+| `CheckFill(address, site, element, what)` | A saved value goes only to a page whose address, read from the browser, is secure and under its site, into its own kind of field (P10-10). |
 
 ## Screenshots
 
@@ -159,6 +162,63 @@ Decision [0852](decisions/0852-a-sites-cookies-are-sealed-with-the-files-key-one
 
 Each is a person's own route; none is an admin's, so the shell refuses an admin token on every one.
 
+## Signing in from the chat
+
+Built in P10-10 (`docs/plan/SPEC-browser-sign-in-chat.md`), after the owner tried the sign-in view and asked for the agent to handle the user name and password from the chat. It changes P10-09 in one way: **Keystone itself may type a password the person saved**, on a page of the site it was saved for. The model never sees, types or holds one, and `browser_type` still refuses every password, one-time-code and sign-in field. The sign-in view stays, as the fallback for a bot check. Decisions [0870](decisions/0870-what-of-0850-to-0855-still-holds.md) (what of 0850 to 0855 still holds) to [0875](decisions/0875-a-check-opens-the-sign-in-view-where-the-check-is.md).
+
+Files: `internal/tools/browser/{signinchat,signinask,signinfill,password,signinchatroutes}.go`, the guard's `guard/fill.go`, the migration `20261128T230000_browser_signin_chat.sql`, `internal/turn/{signincards,signinroutes}.go`, and on the screen `web/app/src/{SignInCards.tsx,signInCardWords.ts,signInCardCalls.ts,signin-cards.css}`.
+
+### The flow
+
+1. The agent opens a site's sign-in page with `browser_open`, then calls **`browser_sign_in`** with the site's main domain (`{"site":"yahoo.com"}`). A name under a listed site is read as that site. With no page open in the chat, the site's front page is opened first; a page with a sign-in link on the site and no form has the link followed.
+2. **No password saved**: the turn shows the **sign-in card** in the chat and the call waits: "Sign in to yahoo.com", User name or email, Password (with Show), **Remember for the agent** (on), **Sign in** and **Not now**. Sign in posts to Keystone's own route; with Remember on the values are saved in the person's vault and the site is listed in Signed-in sites. Not now ends the call: "The person chose not to sign in."
+3. **A password saved**: no card. With the site set to **Ask first**, the call asks first by the approval card, as any tool under `ask`.
+4. **Keystone signs in**: it reads the page by the guard, types the user name and the password into the fields the guard reads as theirs, presses the form's own button, and follows the sign-in page by page, up to `agents.browser_signin_steps` pages.
+5. **A code**: the **code card** asks for it (a one-time-code field with a numeric keyboard); Keystone types it and keeps it nowhere. **A bot check, a passkey, a new password or a page it cannot read**: the **check card**, "yahoo.com wants to check it's you", with **Open the sign-in view** (P10-09's view over the chat, opened at the page of the check), **Done** and **Not now**. The agent never touches the check.
+6. **Signed in**: the cookies are kept as P10-09 keeps them, the site is marked signed in, and the result's first line says "Signed in to yahoo.com as j…@…" (the user name cut, never the password). Every click and typing on the site afterwards asks, as before.
+7. **The password refused**: the sign-in card comes back, saying the site did not take it, with the user name filled.
+
+A run no page reads (a schedule, a background task, a sub-agent) signs in by itself with a saved password, while `agents.browser_sites_unattended` is on; with none, or when a code or a check is asked for, the call ends at once with "Signing in to yahoo.com needs you: open a chat and ask again." Nothing waits.
+
+### Where a password may be typed
+
+`guard.CheckFill(address, site, field, what)`, decided from plain values (decision [0873](decisions/0873-keystone-types-only-on-the-sites-own-page-by-the-browsers-own-address.md)):
+
+| Rule | How |
+| --- | --- |
+| Only on the site's own page | The tab's address is read from the browser itself (`Target.getTargetInfo`), never from the page's script or the model, before the field is focused and again after; both must agree, and the host must be the site or a name under it. A look-alike page of another host gets nothing, and the tool says why. |
+| Only over https | Or http to `localhost` or a name under `.localhost`, which never leaves this machine; the browser opens no local address in use, so only the tests reach it. |
+| Into its own field | A password into a real password input (`type=password`, not `new-password`); a user name into a sign-in, email or user-name field; a code into a one-time-code field or one that names itself a code. Never a payment field. |
+| Never by the model | `browser_type` still refuses every password, one-time-code and sign-in field, and no tool's input or result holds a value. |
+
+The driver's side is `filler` (`signinfill.go`), beside the `Browser` interface and met by Chromium and the fake: `Address`, `Fill` (focus, read the field and the address, check, select what the field held, `Input.insertText`) and `Submit` (a real click on the form's own button, or Enter in the field). The page may send only while Keystone types and presses the button, as for an approved click.
+
+### What is kept, and what is never written
+
+- The user name and password: one entry a site in the person's vault, `site.<domain>`, sealed with their data key (decision [0872](decisions/0872-a-saved-sign-in-is-one-vault-entry-a-site-and-no-route-gives-it-back.md)); read only by the code that types it; no route gives it back. Saving writes one audit entry, `browser password saved`, and removing one, `browser password removed`, each naming the site alone.
+- Never in a model call, a chat message, a stream event, the server's log, a tool's input or result, or an audit entry. The API's log line and audit entry hold a call's method, path and status, never its body; an error never quotes a value. A code is kept nowhere. A user name is in no event; a refused card gets it from `GET …/signin/{request}`, to the person's own page.
+- Not remembered, the values are held in memory for that call alone.
+
+### The approval
+
+`browser_sign_in` is **read-only to the approval policy** (decision [0871](decisions/0871-browser-sign-in-is-approved-by-the-person-on-the-card-or-by-remember.md)): its default policy is `always`, and its own approval is the person's: their answer on the card, or Remember for the agent, their standing approval for that one site. Signed-in sites gives each site **Sign in by itself** (`self`, as shipped) or **Ask first** (`ask`); with a password saved, Ask first makes the call's policy `ask` (`browser.SignInAsks`, one added line in `approveStep`), and the card says "Asking because you set yahoo.com to ask first". A tool policy of `never` still refuses it.
+
+### The cards
+
+`signin_request` events on the turn's stream (decision [0874](decisions/0874-the-cards-are-stream-events-answered-at-a-route-and-hold-no-value.md)), following get_location's request (P10-08): sent pending and again when answered, `not_now`, `timed_out` or `stopped`; each waits `agents.browser_signin_wait`. The event holds the card (`sign_in`, `code` or `check`), the site and its id, whether the site refused the last answer, and how long it waits: never a value. The call waits outside the person's browser lock, so the sign-in view can open while a check card waits.
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/v1/chats/{id}/turns/{turn}/signin` | The page's answer: `username`, `password` and `remember` (sign_in), `code` (code), `done` (check), or `not_now`. 409 `not_waiting` for a card that no longer waits; another person's turn is 404. |
+| `GET /api/v1/chats/{id}/turns/{turn}/signin/{request}` | The user name a refused sign-in card is filled with, while it waits. Never a password. |
+| `PUT /api/v1/browser/sites/{site}/password` | Change password: saves a site's user name and password. |
+| `DELETE /api/v1/browser/sites/{site}/password` | Remove password. |
+| `PUT /api/v1/browser/sites/{site}/signin` | `self` (Sign in by itself) or `ask` (Ask first). |
+
+`GET /api/v1/browser/sites` gains `password` (one is saved) and `signin` for each site. Forget removes the password with the cookies.
+
+On the screen the cards are drawn under the reply, as the approval cards are, from the tokens and the approval card's look: real inputs with `autocomplete="username"` and `"current-password"` so a phone's keyboard and a password manager fill them, `"one-time-code"` and a numeric keyboard for the code, 16px so a phone does not zoom; the inputs are emptied as soon as the answer is sent. Signed-in sites gains, for each site, its password line ("Password saved. Signs in by itself."), Sign in by itself or Ask first, Change password and Remove password. Provisional on the agent mockups (P1-05).
+
 ## Settings
 
 In `settings/agents.json`.
@@ -177,6 +237,8 @@ In `settings/agents.json`.
 | `agents.browser_width`, `agents.browser_height` | 1280, 800 | install | The window, and so the screenshot. |
 | `agents.browser_signin_idle` | 10m | install | The sign-in view closes, as Cancel, after this long with no click, scroll or key (P10-09). |
 | `agents.browser_sites_unattended` | true | tenant | Scheduled runs and background tasks may read signed-in sites; their clicks and typing still ask (P10-09). |
+| `agents.browser_signin_steps` | 4 | install | The most pages Keystone follows to sign in from the chat: a user name page, a password page, a code page (P10-10). From 1 to 20. |
+| `agents.browser_signin_wait` | 10m | install | How long the sign-in card, the code card or the check card waits for the person before the call ends (P10-10). |
 
 ## Checked by
 
@@ -192,7 +254,11 @@ In `settings/agents.json`.
 - Signed-in sites (P10-09): `go test ./internal/tools/browser/guard` (`sites_test.go`: sites, the block list, cookies), `go test ./internal/tools/browser` (`signin_test.go` with the fake: the view's keys sign in, only the listed site's cookies kept and sealed, no value or password in plain text anywhere or in the audit log, signed in after Done and signed out after Forget, a click asks and an undecided one is not made, the password field refused, an unlisted cookie closes the browser, another person never gets the site, a scheduled run with the switch on and off, a sensitive site's hold, the idle close, the routes; `chromium_signin_test.go`, the same against the real browser and a stand-in site on `harbour.localhost` and `other.localhost`, skipped where no browser is installed), `go test ./internal/tools/approval` (`signedin_test.go`), and `go test ./internal/turn` (`TestAClickOnASignedInSiteAsksUnderAlwaysInAChatThatHasReadNothing`).
 - `verify`, the standing check `browser use` (`tools/verify/browser.go`, and since P10-09 `browsersignin.go`: on the real server with the fake browser, the test tenant signs in through the view's routes and the check fails if the kept file is not sealed or holds a value in plain text, if the typed password is in the server's log, an audit entry or a model call, or if a click on the signed-in site does not ask with the reason `signed_in` and the site on its card): the switch ships off for each person; the guard is a guard of rule 2; every tool is outside and only click and type change something; the guard's rules on plain values; on the real server with the fake browser and the recorded turns in `fixtures/test-tenant/turns/browser.json`, off then on through the settings route, the planted page as above with the declined click and its screenshot kept, and a password never typed even when approved; and, where a browser is installed, the real browser against a page on this machine. `fixed rules` lists the guard; `offline` lists `internal/tools/browser` among the folders that may use the network; the isolation drill asks for one of the first person's screenshots as the second.
 
+- Signing in from the chat (P10-10): `go test ./internal/tools/browser/guard` (`fill_test.go`: only the site's own page, only https or a `localhost` name, each value into its own kind of field, and `CheckType` still refusing all of them), `go test ./internal/tools/browser` (`signinchat_test.go` with the fake: the card saves the password and Keystone signs in through two pages, a second sign-in with no card, a sign-in link followed, a one-page sign-in not remembered, the code card, the check card and the view's address, a refused password bringing the card back with the user name, a look-alike page and plain http getting nothing, Not now and no answer, Ask first, a scheduled run, Forget and another person, the saved sign-in's bounds; `chromium_signinchat_test.go`, the two-page sign-in, the saved password and the look-alike against the real browser on `harbour.localhost` and `other.localhost`, skipped where no browser is installed), `go test ./internal/turn` (`signinchat_test.go`: the card in a turn, the route, a second chat with no card, Ask first's approval card, the code card and Not now, another person's answer refused, and no password, code or user name in any event, message, audit entry or plain file), and `verify`'s `browser use` check (`tools/verify/browsersigninchat.go` with `fixtures/test-tenant/turns/browser-sign-in-chat.json`: on the real server with the fake browser, the password or the code typed in a card in no model call, audit entry, server log, stream event, chat message or plain file, the user name in no event or log, and nothing typed on a look-alike page of another host). The isolation drill fills `{request}`.
+
 ## Provisional
+
+- **Signing in from the chat** (P10-10) waits on the owner's live check with his Yahoo account: what Yahoo asks for (a code each time, a bot check or "press and hold", a refused headless browser, Account Key on his phone, "Stay signed in?") is what the code card, the check card and the sign-in view are for, and the live check says which come up. The cards and the Signed-in sites rows wait on the agent mockups (P1-05).
 
 - **How the steps and screenshots look** waits on the agent mockups (P1-05).
 - **Nothing has driven a real site.** The real-browser tests use a server on this machine, and Edge 158 on Windows 11 is the only browser driven so far. The first real use is the owner's.

@@ -163,6 +163,7 @@ export function agoWords(iso: string, now: Date): string {
 
 /** The short line under a site's name. */
 export function siteLine(site: Site, now: Date): string {
+  if (!site.signed_in && site.password) return "Not signed in yet. The agent signs in from the chat with your saved password."; // P10-10
   if (!site.signed_in) return "Not signed in yet. Sign in to let the agent use it as you.";
   const used = site.used ? `Last used ${agoWords(site.used, now)}` : "Not used by the agent yet";
   return `${used}. Signed in ${agoWords(site.signed_in, now)}.`;
