@@ -494,5 +494,10 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0951 | [Songs are data, one note per syllable, only from the item's list, and a test holds them to it](decisions/0951-songs-are-data-from-the-items-list-checked-by-a-test.md) |
 | 0952 | [The tune is made in the browser, woken only by the send or the speaker, and a hidden page silences it for the rest of the wait](decisions/0952-the-tune-is-made-in-the-browser-and-woken-only-by-a-gesture.md) |
 | 0953 | [The speaker button is the person's setting, and the song's place is kept in the browser](decisions/0953-the-speaker-is-the-setting-and-the-songs-place-is-kept-in-the-browser.md) |
+| 0965 | [The side menu's foot floats over the list, with the initial and New chat](decisions/0965-the-side-menus-foot-floats-over-the-list-with-the-initial-and-new-chat.md) |
+| 0966 | [One row menu, with a card of the last reply, for the side menu and Recents](decisions/0966-one-row-menu-with-a-card-of-the-last-reply.md) |
+| 0967 | [The side menu reads kinds from the chats table, and unread from this browser](decisions/0967-the-side-menu-reads-kinds-from-the-chats-table-and-unread-from-this-browser.md) |
+| 0968 | [Recents is a list, with its views in a menu and the chips behind it on a phone](decisions/0968-recents-is-a-list-with-views-in-a-menu-and-the-chips-behind-it-on-a-phone.md) |
+| 0969 | [Star becomes Pin on screen, and the API keeps `starred`](decisions/0969-star-becomes-pin-on-screen-and-the-api-keeps-starred.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.
