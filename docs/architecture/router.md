@@ -80,6 +80,10 @@ A turn the person stopped while the verdict was asked returns the context's erro
 
 A held chat's result is checked a last time before it is returned: a model that may not read sensitive content is refused as `sensitive`, whatever the verdict said. `Candidates` never leaves one, so this never happens; it is there so that nothing a verdict says can put one back.
 
+### The kind question (P8-07)
+
+When the caller gives `Input.Kinds`, the verdict asks a third question on the same decision call, `kind`: a choice among those kinds, each described in `kind.go` (`answer`, `search`, `research`; P8-09 adds `extend`). Its answer is read after the whole verdict was checked, into `Record.Kind` and `Record.KindProbability`. With no `Kinds` the request is the two questions it always was. No verdict means no kind; a verdict that leaves the question out is the rules alone, as any incomplete answer is. The turn gives the kinds only for the person's own message with `research.suggest` on, and decides what to do with the answer ([research-mode.md](research-mode.md), "Suggested before the reply"; decision [0800](decisions/0800-the-kind-question-rides-on-the-verdict-and-no-verdict-means-no-suggestion.md)). The change here is `kind.go` and four lines of `router.go`.
+
 ## The reason line
 
 One line, written by Keystone and never by a model:

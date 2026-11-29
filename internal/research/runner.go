@@ -80,6 +80,7 @@ func (r *Runner) Bind(t *turn.Runner) {
 	defer r.mu.Unlock()
 	if r.turns == nil {
 		r.turns = t
+		t.SetResearchOffers(r) // P8-07: the turn shows the card through this runner (card.go)
 	}
 }
 
@@ -196,7 +197,8 @@ func open(ctx context.Context, q interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
 }) (int, error) {
 	var n int
-	err := q.QueryRowContext(ctx, "SELECT count(*) FROM research WHERE status IN ('queued', 'running')").Scan(&n)
+	// A card waiting for its answer, its plan made, is not counted (P8-07).
+	err := q.QueryRowContext(ctx, "SELECT count(*) FROM research WHERE status IN ('queued', 'running') AND NOT (card = 'waiting' AND stage = 'parts')").Scan(&n)
 	return n, err
 }
 
@@ -299,11 +301,13 @@ func (r *Runner) Start(ctx context.Context, s *tenant.Store, chatID, startedRequ
 			return err
 		}
 		requestID := audit.NewRequestID()
+		card := body.card.columns() // P8-07: empty for a task the Research switch started (card.go)
 		if _, err := tx.ExecContext(ctx, `INSERT INTO research(id, chat_id, work_chat_id, title, question, status, request_id, started_request,
-			actor, model, budget_micros, max_parts, sources_per_part, report_words, call_id, progress, created_at)
-			VALUES(?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			id, chatID, work.ID, title, question, requestID, startedRequest, actor, model, budget,
-			c.Parts, c.SourcesPerPart, c.ReportWords, "research-"+id, "Waiting to start", stamp()); err != nil {
+			actor, model, budget_micros, max_parts, sources_per_part, report_words, call_id, progress, created_at,
+			card, card_offer, card_turn_id, verdict_id, card_probability)
+			VALUES(?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			append([]any{id, chatID, work.ID, title, question, requestID, startedRequest, actor, model, budget,
+				c.Parts, c.SourcesPerPart, c.ReportWords, "research-" + id, "Waiting to start", stamp()}, card...)...); err != nil {
 			return err
 		}
 		// The task is an unattended run, with its whole budget, before any of
@@ -423,6 +427,10 @@ func (r *Runner) work(ctx context.Context, tenantID, id string) {
 			return
 		}
 		last = j
+		if cardHolds(j) { // P8-07: a card's task waits for the person's answer, or was answered (card.go)
+			r.wake(key + "/ended")
+			return
+		}
 		if ended(j.stored) {
 			r.deliver(ctx, s, j)
 			r.wake(key + "/ended")

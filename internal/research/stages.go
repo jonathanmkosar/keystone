@@ -658,6 +658,7 @@ func noteText(j row, pass bool) string {
 // read so far, and where it is, read now for one that has not ended.
 func (r *Runner) show(ctx context.Context, s *tenant.Store, j row) Research {
 	out := j.Research
+	r.withCard(ctx, s, j, &out) // P8-07 (card.go)
 	out.Parts = []subagents.Subagent{}
 	if j.Stage == "" && !ended(j.stored) || r.o.Subagents == nil {
 		return out

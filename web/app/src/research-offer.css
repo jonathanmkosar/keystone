@@ -1,0 +1,242 @@
+/* The research card (P8-07): in place of a reply, or below one that carries
+   "Research this instead". Provisional: there is no mockup of it yet
+   (P1-05). It follows the approval card, which asks in the same way, and
+   the research task's card it becomes once started. Every colour is a
+   token of design/README.md. */
+
+.offer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+}
+
+.offer.is-asking {
+  border-color: var(--strong);
+  border-left: 2px solid var(--accent);
+}
+
+.offer-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.offer-head > .ico {
+  flex: none;
+  color: var(--accent);
+}
+
+.offer-kind {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.offer-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.offer-question {
+  margin: 0;
+  color: var(--softink);
+  font-size: 14px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.offer-planning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.offer-heading {
+  margin-top: 4px;
+  color: var(--muted);
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.offer-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.offer-facts > div {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.offer-facts dt {
+  color: var(--muted);
+}
+
+.offer-facts dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.offer-why,
+.offer-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.offer-button {
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+.offer-quiet,
+.offer-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--link);
+  font: 500 14px var(--font-sans);
+  cursor: pointer;
+}
+
+.offer-add {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 4px;
+}
+
+.offer-quiet:disabled,
+.offer-add:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.offer-problem {
+  margin: 0;
+  color: var(--err);
+  font-size: 14px;
+}
+
+.offer-done {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--softink);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.offer-done > .ico {
+  flex: none;
+  margin-top: 3px;
+  color: var(--accent);
+}
+
+/* Edit plan: each part a title and what to find out. */
+
+.offer-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.offer-edit-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.offer-edit-part {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sunk);
+}
+
+.offer-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.offer-edit-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.offer-edit-task {
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  font: 14px/22px var(--font-sans);
+}
+
+.offer-edit-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.offer-edit-remove:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+/* "Research this instead", among the reply's actions. */
+
+.offer-instead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}

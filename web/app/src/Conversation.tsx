@@ -24,6 +24,8 @@ import { TaskNote } from "./Tasks";
 import { isSubagentsStep, SubagentLanes } from "./Subagents";
 import { BrowserShot } from "./BrowserShot";
 import { ReplySpinner, SpinMark } from "./Spinner";
+import { ResearchOfferBelow, ResearchOfferReply, useOfferedInPlace } from "./ResearchOffer";
+import { useResearchOffer } from "./researchCalls";
 
 export type Step =
   | { kind: "thinking"; text: string; running: boolean; seconds?: number }
@@ -231,6 +233,17 @@ function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
   // again; it wears the turning mark on its line, as a running step does.
   const noteLast = item.streaming && item.parts[item.parts.length - 1]?.kind === "note";
   const inline = spinsInline(item) || noteLast;
+  // P8-07: research offered on this turn, as the card in place of the reply or below it (ResearchOffer.tsx).
+  const offer = useResearchOffer(chatId, item.turnId);
+  const inPlace = useOfferedInPlace(chatId, offer);
+  if (inPlace && offer && !item.streaming) {
+    return (
+      <div className="reply">
+        <ResearchOfferReply chatId={chatId} offer={offer} />
+        <RouteFootnote route={item.route} />
+      </div>
+    );
+  }
   return (
     <div className="reply" aria-busy={item.streaming}>
       {item.parts.map((p, i) => {
@@ -293,6 +306,7 @@ function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
           {chatId !== "" && item.turnId && <StrongerButton chatId={chatId} turnId={item.turnId} route={item.route} />}
         </div>
       )}
+      {!item.streaming && offer?.offer === "action" && <ResearchOfferBelow chatId={chatId} offer={offer} />}
     </div>
   );
 }

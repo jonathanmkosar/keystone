@@ -1,0 +1,37 @@
+{
+  "test_data": true,
+  "scripts": [
+    {
+      "name": "research suggested: a report sorted as research, sure enough for the card",
+      "when": { "decision": true, "user_text_contains": "write me a report on how the tide mills of the north coast compare" },
+      "steps": [
+        {
+          "decision": {
+            "answers": [
+              { "question": "step", "choice": "recorded-small", "probabilities": { "recorded-small": 0.82, "recorded-middle": 0.13, "recorded-large": 0.05 } },
+              { "question": "effort", "choice": "medium", "probabilities": { "low": 0.2, "medium": 0.65, "high": 0.15 } },
+              { "question": "kind", "choice": "research", "probabilities": { "answer": 0.04, "search": 0.1, "research": 0.86 } }
+            ],
+            "usage": { "input_tokens": 262, "output_tokens": 3 }
+          }
+        }
+      ]
+    },
+    {
+      "name": "research suggested: a question sorted as research, not sure enough, so the reply carries the action",
+      "when": { "decision": true, "user_text_contains": "how did the old tide mills on the north coast work" },
+      "steps": [
+        {
+          "decision": {
+            "answers": [
+              { "question": "step", "choice": "recorded-small", "probabilities": { "recorded-small": 0.88, "recorded-middle": 0.09, "recorded-large": 0.03 } },
+              { "question": "effort", "choice": "low", "probabilities": { "low": 0.7, "medium": 0.25, "high": 0.05 } },
+              { "question": "kind", "choice": "research", "probabilities": { "answer": 0.3, "search": 0.15, "research": 0.55 } }
+            ],
+            "usage": { "input_tokens": 258, "output_tokens": 3 }
+          }
+        }
+      ]
+    }
+  ]
+}
