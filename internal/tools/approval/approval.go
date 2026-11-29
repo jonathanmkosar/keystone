@@ -138,6 +138,24 @@ func Default(readOnly bool) Policy {
 	return Ask
 }
 
+// askFirst names the tools that ask until the person sets a policy,
+// although they only read: what they read is the person's own and private,
+// so a person is asked once before an agent first reads it (P10-08). It is
+// stricter than Default and never weaker: a person who wants such a tool to
+// run without asking sets it to always.
+var askFirst = map[string]bool{
+	"get_location": true, // the person's position, from their open page
+}
+
+// DefaultFor is a tool's policy until the person sets one: Default, except
+// for a tool that asks first, which asks whatever it does.
+func DefaultFor(tool string, readOnly bool) Policy {
+	if askFirst[tool] {
+		return Ask
+	}
+	return Default(readOnly)
+}
+
 // ParsePolicy reads a policy from text.
 func ParsePolicy(s string) (Policy, error) {
 	switch p := Policy(strings.TrimSpace(s)); p {
@@ -217,7 +235,7 @@ type Decision struct {
 func Decide(c Call) Decision {
 	p := c.Policy
 	if p == "" {
-		p = Default(c.ReadOnly)
+		p = DefaultFor(c.Tool, c.ReadOnly)
 	}
 	switch {
 	case p == Never:

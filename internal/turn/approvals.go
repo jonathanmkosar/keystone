@@ -255,7 +255,7 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			plans[i] = planned{verdict: approval.VerdictAsk, row: got.ID}
 			waiting = waiting || got.Status == ApprovalPending
 		case d.Verdict == approval.VerdictAsk:
-			a, err := r.ask(s, t, step, tail, c, tool, d.Reason, askWhy(d.Reason, why, set, polsOK))
+			a, err := r.ask(s, t, step, tail, c, tool, d.Reason, whyAsk(c.Name, d.Reason, why, set, polsOK)) // P10-08: get_location's own sentence (getlocation.go)
 			if err != nil {
 				r.logf("turns: %s turn %s: asking about the call to %s: %v", t.requestID, t.ID, c.Name, err)
 				plans[i] = planned{verdict: approval.VerdictRefuse, refusal: textUnasked}
@@ -336,6 +336,7 @@ func (r *Runner) runPlanned(ctx context.Context, s *tenant.Store, t row, c tools
 		return r.o.Tools.Decline(c, textUsed)
 	}
 	c.Approval = p.grant
+	ctx = r.withLocating(ctx, t) // P10-08: get_location, and a tool that uses PersonPosition, may ask the page that follows this turn (getlocation.go)
 	var res tools.Result
 	if l, ok := t.lookup(c.Name); ok {
 		res = runLookup(ctx, c, l) // a knowledge lookup (lookups.go)

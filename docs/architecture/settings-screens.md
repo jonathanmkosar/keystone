@@ -143,6 +143,8 @@ The screen is three files in `web/app/src/`:
 | `GeneralSettings.tsx` | The drawing, and the calls that keep a change. It takes every word it shows from `rowOf` and `moreOf` of the file above. It names one setting, the theme, which the page wears at once. |
 | `settings-general.css` | The rows, from the tokens. |
 
+One row on General is not a setting: since P10-08 the Location group starts with "Agents may use my location" (`LocationAccess.tsx`), the person's policy for the tool `get_location`, Allowed, Ask first or Off, read from `GET /api/v1/tools` and kept with `PUT /api/v1/tools/get_location/policy` ([location.md](location.md)). `location.sweep_every`, the install's, goes under "The server", so the Location group holds only a person's own.
+
 `SettingsParts.tsx` holds what every settings screen shares (how a refusal is said, how a screen reads what it shows, a section with its heading), which was in `Settings.tsx` until General got a file of its own.
 
 **Above the list** are a search box, a select of the sections, and a Changed button with the number of settings that differ from their default. The search looks in names, short lines, keys (typed with dots and underscores, or with spaces) and headings, and every word typed must match. The three narrow the list together, a line says how many are left, and "Show all" clears them. Nothing takes the focus when the screen opens.

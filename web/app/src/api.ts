@@ -9,6 +9,7 @@
 
 import { readEvents } from "./sse";
 import { autoPick } from "./autoWords";
+import { tellLocationRequest } from "./locationAsk";
 
 const paths = {
   people: "/api/v1/signin/people",
@@ -417,6 +418,7 @@ async function readTurn(method: "GET" | "POST", path: string, body: unknown, las
   try {
     await readEvents(res.body, (e) => {
       if (e.name === "approval") return tellApproval(e.data); // P7-02: for the approval card, Approval.tsx
+      if (e.name === "location_request") return tellLocationRequest(e.data); // P10-08: get_location asks the page, LocationRequests.ts
       if (!turnEventNames.has(e.name)) return true; // an event a later server adds
       let data: unknown;
       try {
@@ -752,6 +754,11 @@ export async function listToolPolicies(): Promise<{ tools: ToolPolicy[]; policie
   const data = await object("GET", "/api/v1/tools");
   if (!Array.isArray(data.tools) || !Array.isArray(data.policies)) throw new ApiError("not-ready", 200);
   return { tools: data.tools.map(toolPolicyFrom), policies: data.policies as string[] };
+}
+
+/** The page's answer to get_location's request (P10-08): the position the page rounded, or the browser's problem. The server rounds again. */
+export async function answerLocationRequest(chatId: string, turnId: string, body: { request: string; latitude?: number; longitude?: number; problem?: string }): Promise<void> {
+  await call("POST", `${turnPath(chatId, turnId)}/location`, body);
 }
 
 export async function setToolPolicy(name: string, policy: string): Promise<ToolPolicy> {

@@ -286,6 +286,7 @@ func routes(c Config, log *api.Log) []api.Route {
 	c.research.Bind(runner) // research mode (P8-04)
 	all = append(all, turn.Routes(runner)...)
 	all = append(all, turn.ApprovalRoutes(runner)...) // the approval policy's (P7-02)
+	all = append(all, turn.LocationRoutes(runner)...) // the page's answer to get_location (P10-08)
 	all = append(all, turn.MemoryRoutes(runner)...)   // the memory pass's: a chat's passes and its incognito flag (P6-06)
 	// The Memory screen's, view, correct and forget, and incognito chats
 	// that keep no record (P6-07).
@@ -380,6 +381,9 @@ func Handler(c Config) (http.Handler, error) {
 	// Page vectors that are missing or stale are made now and from then on
 	// (P6-08).
 	c.runner.SweepEmbeddings()
+	// Last known positions older than each person's location.keep_for are
+	// removed now and every location.sweep_every (P10-08).
+	c.runner.SweepLocations()
 	// Then a background task whose round the stop cut short goes on (P8-01).
 	c.jobs.Bind(c.runner)
 	c.jobs.Recover()

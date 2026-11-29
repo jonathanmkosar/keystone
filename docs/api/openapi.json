@@ -14574,6 +14574,50 @@
                     },
                     "description": "A tool call needs the person's answer before it runs (status pending), or was answered (approved, declined, expired or stopped). It replaces an earlier approval event with the same id. Answer it with POST .../approvals/{approval}/approve or /decline.",
                     "event": "approval"
+                  },
+                  {
+                    "data": {
+                      "properties": {
+                        "asked": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "call_id": {
+                          "type": "string"
+                        },
+                        "chat_id": {
+                          "type": "string"
+                        },
+                        "decimals": {
+                          "type": "integer"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "timeout_ms": {
+                          "type": "integer"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "turn_id",
+                        "chat_id",
+                        "call_id",
+                        "decimals",
+                        "timeout_ms",
+                        "status",
+                        "asked"
+                      ],
+                      "type": "object"
+                    },
+                    "description": "get_location asks the page for the person's position (status pending), or is done asking (answered, refused, timed_out or stopped). It replaces an earlier location_request event with the same id. The page asks the browser once, rounds the position to decimals, and answers with POST .../location. It never holds a position (P10-08).",
+                    "event": "location_request"
                   }
                 ]
               }
@@ -16159,6 +16203,50 @@
                     },
                     "description": "A tool call needs the person's answer before it runs (status pending), or was answered (approved, declined, expired or stopped). It replaces an earlier approval event with the same id. Answer it with POST .../approvals/{approval}/approve or /decline.",
                     "event": "approval"
+                  },
+                  {
+                    "data": {
+                      "properties": {
+                        "asked": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "call_id": {
+                          "type": "string"
+                        },
+                        "chat_id": {
+                          "type": "string"
+                        },
+                        "decimals": {
+                          "type": "integer"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "timeout_ms": {
+                          "type": "integer"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "turn_id",
+                        "chat_id",
+                        "call_id",
+                        "decimals",
+                        "timeout_ms",
+                        "status",
+                        "asked"
+                      ],
+                      "type": "object"
+                    },
+                    "description": "get_location asks the page for the person's position (status pending), or is done asking (answered, refused, timed_out or stopped). It replaces an earlier location_request event with the same id. The page asks the browser once, rounds the position to decimals, and answers with POST .../location. It never holds a position (P10-08).",
+                    "event": "location_request"
                   }
                 ]
               }
@@ -17140,6 +17228,115 @@
           }
         },
         "summary": "What went into each model call of one turn: every part of the call (standing instructions, tools, profile, person map, the current turn, recalled items with their sources, the summary, pinned messages, earlier turns sent and left out) with its tokens, each call's usage records and cost, and the totals of every usage record of the turn. Also the turn's recall record, the summaries its calls were given, and the chat's pins and what its next turn leaves out."
+      }
+    },
+    "/api/v1/chats/{id}/turns/{turn}/location": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "latitude": {
+                    "type": "number"
+                  },
+                  "longitude": {
+                    "type": "number"
+                  },
+                  "problem": {
+                    "type": "string"
+                  },
+                  "request": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "request"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "asked": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "call_id": {
+                      "type": "string"
+                    },
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "decimals": {
+                      "type": "integer"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "timeout_ms": {
+                      "type": "integer"
+                    },
+                    "turn_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "turn_id",
+                    "chat_id",
+                    "call_id",
+                    "decimals",
+                    "timeout_ms",
+                    "status",
+                    "asked"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The page's answer to a location_request event of the turn: the position, already rounded by the page, or the problem the browser gave instead. The server rounds the position again to the person's location.decimals before anything holds it. A position out of range is refused with 400; a request that no longer waits (answered, or its wait ended) with 409 not_waiting (P10-08)."
       }
     },
     "/api/v1/chats/{id}/turns/{turn}/stop": {
@@ -18384,6 +18581,50 @@
                     },
                     "description": "A tool call needs the person's answer before it runs (status pending), or was answered (approved, declined, expired or stopped). It replaces an earlier approval event with the same id. Answer it with POST .../approvals/{approval}/approve or /decline.",
                     "event": "approval"
+                  },
+                  {
+                    "data": {
+                      "properties": {
+                        "asked": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "call_id": {
+                          "type": "string"
+                        },
+                        "chat_id": {
+                          "type": "string"
+                        },
+                        "decimals": {
+                          "type": "integer"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "timeout_ms": {
+                          "type": "integer"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "turn_id",
+                        "chat_id",
+                        "call_id",
+                        "decimals",
+                        "timeout_ms",
+                        "status",
+                        "asked"
+                      ],
+                      "type": "object"
+                    },
+                    "description": "get_location asks the page for the person's position (status pending), or is done asking (answered, refused, timed_out or stopped). It replaces an earlier location_request event with the same id. The page asks the browser once, rounds the position to decimals, and answers with POST .../location. It never holds a position (P10-08).",
+                    "event": "location_request"
                   }
                 ]
               }

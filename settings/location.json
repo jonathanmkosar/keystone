@@ -37,6 +37,34 @@
       "default": "The person's approximate location: {latitude}, {longitude} (rounded to about {distance}), shared with this message.",
       "scope": "tenant",
       "description": "The sentence a model is given at the start of a message sent with a location, before the person's words. {latitude} and {longitude} are the rounded position in decimal degrees and {distance} how far it was rounded, such as 1 km. It is written once, when the message is placed, and the same words go with that message in every later call. Empty uses the default."
+    },
+    {
+      "key": "location.keep_for",
+      "title": "Keep the last position",
+      "summary": "How long Keystone keeps your last position, for work with no page open.",
+      "type": "duration",
+      "default": "6h",
+      "scope": "tenant",
+      "description": "How long Keystone keeps the last position it read, rounded, such as 6h. A run with no page open, such as a scheduled run, a background task or a sub-agent, uses it when an agent asks for your location and it is younger than this, then your home place. Each new reading replaces it, and it is removed once it is older than this. 0s keeps none. At most 720h."
+    },
+    {
+      "key": "location.composer_control",
+      "title": "Location button in the composer",
+      "summary": "Shows the button that sends your location with one message.",
+      "type": "bool",
+      "default": "false",
+      "scope": "tenant",
+      "description": "Whether the composer draws its Use my location button, which sends your approximate position with one message on a tap. Since agents read the position themselves when they need it, once you allow it, the button is hidden unless you switch this on. It also needs Use my location on."
+    },
+    {
+      "key": "location.sweep_every",
+      "title": "Old positions removed every",
+      "summary": "How often Keystone removes last positions kept longer than allowed.",
+      "type": "duration",
+      "default": "10m",
+      "restart": true,
+      "scope": "install",
+      "description": "How often Keystone looks through every person's data for a last known position older than their own Keep the last position, and removes it, such as 10m. A position is also passed over and removed whenever an agent asks for one. From 1m to 24h. Read once, when Keystone starts."
     }
   ]
 }
