@@ -184,4 +184,9 @@ type Options struct {
 	// agents.subagent_max_steps, subagents.Runner.MaxSteps). Nil, or an
 	// answer below 1, means chats.turn_max_steps.
 	MaxSteps func(ctx context.Context, s *tenant.Store, chatID string) int
+	// ResearchChat says a chat's turns are research's: a research task's own
+	// chat or one of its parts' (P8-10: research.InResearch). On Auto they
+	// share the person's research.local_slots on the local machine
+	// (researchslots.go). Nil: no chat is research's.
+	ResearchChat func(ctx context.Context, s *tenant.Store, chatID string) bool
 }

@@ -36,6 +36,10 @@ type Facts struct {
 	// LocalFailedAt is when a call to a local endpoint, a decision call
 	// included, last failed with unavailable. Zero means none has.
 	LocalFailedAt time.Time
+	// LocalBusy says the call is research's and every one of the person's
+	// research slots on the local machine is taken (P8-10, busy.go): local
+	// steps are skipped as a down machine's are. A live chat never sets it.
+	LocalBusy bool
 	// Now is the time the message is routed. Zero means the clock's.
 	Now time.Time
 }
@@ -140,6 +144,8 @@ func Candidates(s Settings, f Facts, usable []models.Model) ([]Candidate, []Skip
 			skip(SkipWindow)
 		case down && m.Class == models.ClassLocal:
 			skip(SkipLocalDown)
+		case f.LocalBusy && m.Class == models.ClassLocal:
+			skip(SkipLocalBusy)
 		default:
 			cands = append(cands, Candidate{Model: m, Step: i + 1, Limit: r.Limit})
 		}
@@ -168,6 +174,8 @@ func refusal(s Settings, skipped []Skip) *Refusal {
 	switch {
 	case hasSkip(skipped, SkipLocalDown):
 		return &Refusal{Code: CodeLocalUnavailable, Skipped: skipped, Message: "The local machine is not answering, and no other step of the ladder may take this message. Try again when the machine is back."}
+	case hasSkip(skipped, SkipLocalBusy):
+		return localBusyRefusal(skipped)
 	case hasSkip(skipped, SkipSensitive):
 		return &Refusal{Code: CodeSensitive, Skipped: skipped, Message: "This chat holds content from a sensitive space, and no step of the ladder that may take it is local or trusted, so it was not sent."}
 	}
