@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"regexp"
+	"strconv"
 
 	"github.com/jonathanmkosar/keystone/internal/api"
 	"github.com/jonathanmkosar/keystone/internal/tenant"
@@ -62,6 +63,8 @@ func signInRoutes() []api.Route {
 			Summary: "Opens the sign-in view for one of the person's sites (P10-09): the agent's browser, started for them alone with their kept sign-ins, at the site's front page. A person's page, never a tool."},
 		{Method: "POST", Path: api.Prefix + "browser/signin/frame", Handle: signInFrame, Body: FrameBody{}, Reply: Frame{},
 			Summary: "One poll of the sign-in view (P10-09): the person's clicks, scrolls and keys since the last go to the page, and a screenshot comes back. What they type is written nowhere."},
+		{Method: "GET", Path: api.Prefix + "browser/signin/shots/{shot}", Handle: signInShot,
+			Summary: "The sign-in view's last screenshot (P10-09), as a JPEG, by the number its poll gave. Kept in memory only, and only while the view is open."},
 		{Method: "POST", Path: api.Prefix + "browser/signin/done", Handle: signInDone, Reply: Closed{},
 			Summary: "Done in the sign-in view (P10-09): the listed sites' cookies are kept, sealed in the person's folder, and the browser is closed."},
 		{Method: "POST", Path: api.Prefix + "browser/signin/cancel", Handle: signInCancel, Reply: Closed{},
@@ -217,6 +220,28 @@ func signInFrame(w http.ResponseWriter, r *http.Request, c api.Call) {
 		return
 	}
 	api.WriteJSON(w, http.StatusOK, f)
+}
+
+func signInShot(w http.ResponseWriter, r *http.Request, c api.Call) {
+	p := live.Load()
+	n, err := strconv.Atoi(r.PathValue("shot"))
+	if p == nil || err != nil || n < 1 {
+		api.Error(w, r, http.StatusNotFound, "not_found", "there is no such screenshot of the sign-in view")
+		return
+	}
+	data, ok := p.SignInShot(c.Store.TenantID(), n)
+	if !ok {
+		api.Error(w, r, http.StatusNotFound, "not_found", "there is no such screenshot of the sign-in view")
+		return
+	}
+	head := w.Header()
+	head.Set("Content-Type", "image/jpeg")
+	head.Set("Content-Length", strconv.Itoa(len(data)))
+	head.Set("Cache-Control", "no-store")
+	head.Set("X-Content-Type-Options", "nosniff")
+	head.Set("Content-Security-Policy", "default-src 'none'; sandbox")
+	w.WriteHeader(http.StatusOK)
+	w.Write(data)
 }
 
 func signInDone(w http.ResponseWriter, r *http.Request, c api.Call)   { closeSignIn(w, r, c, true) }

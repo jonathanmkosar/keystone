@@ -92,6 +92,7 @@ const headings: [prefix: string, heading: string][] = [
   ["agents.schedule", "Scheduled tasks"],
   ["agents.time_zone", "Scheduled tasks"],
   ["agents.wiki_", "Wiki jobs"],
+  ["agents.browser_", "Browser use"], // P10-09: with Signed-in sites above its rows
 
   ["usage.", "Usage and spending"],
   ["operations.", "Operations"],

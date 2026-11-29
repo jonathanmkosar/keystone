@@ -2,7 +2,6 @@ package browser
 
 import (
 	"context"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -53,6 +52,12 @@ type signInView struct {
 	idle   *time.Timer
 	// last is when the person last clicked, scrolled or pressed a key.
 	last time.Time
+	// shot is the last poll's screenshot, and shotN its number: the page
+	// asks for it by number from a route of its own, since its own content
+	// policy takes images from Keystone's own address only. It is kept in
+	// memory alone, until the next poll or the view's close.
+	shot  []byte
+	shotN int
 }
 
 func newView(site Site, b Browser) *signInView {
@@ -103,12 +108,13 @@ type Frame struct {
 	Site   string `json:"site,omitempty"`
 	URL    string `json:"url,omitempty"`
 	Title  string `json:"title,omitempty"`
-	// Image is the screenshot, a JPEG, in base64. Width and Height are the
+	// Shot numbers the screenshot this poll took, a JPEG the page reads from
+	// GET /api/v1/browser/signin/shots/{shot}. Width and Height are the
 	// browser's window, the screenshot's pixels, which a click's X and Y
 	// are in.
-	Image  string `json:"image,omitempty"`
-	Width  int    `json:"width,omitempty"`
-	Height int    `json:"height,omitempty"`
+	Shot   int `json:"shot,omitempty"`
+	Width  int `json:"width,omitempty"`
+	Height int `json:"height,omitempty"`
 	// IdleMS is how long until the view closes by itself with nothing done.
 	IdleMS int64 `json:"idle_ms,omitempty"`
 }
@@ -236,14 +242,32 @@ func (p *Pool) SignInFrame(ctx context.Context, s *tenant.Store, events []InputE
 	f := Frame{Open: true, Site: v.site.Domain, Width: p.o.Width, Height: p.o.Height, IdleMS: time.Until(v.last.Add(p.o.SignInIdle)).Milliseconds()}
 	sctx, cancel := context.WithTimeout(ctx, p.o.PageTimeout)
 	defer cancel()
-	if shot, err := sess.b.Screenshot(sctx); err == nil {
-		f.Image = base64.StdEncoding.EncodeToString(shot)
+	if shot, err := sess.b.Screenshot(sctx); err == nil && len(shot) > 0 {
+		v.shot = shot
+		v.shotN++
 	}
+	f.Shot = v.shotN
 	if pg, err := sess.b.Page(sctx, -1); err == nil {
 		f.URL, f.Title = pg.URL, clip(pg.Title, 180)
 	}
 	sess.b.Notes()
 	return f, nil
+}
+
+// SignInShot is the last screenshot of the person's open view, asked for
+// by its number n, or the one before it (a poll may have taken a newer one
+// meanwhile); ok is false otherwise.
+func (p *Pool) SignInShot(tenantID string, n int) ([]byte, bool) {
+	sess := p.existing(tenantID)
+	if sess == nil {
+		return nil, false
+	}
+	sess.mu.Lock()
+	defer sess.mu.Unlock()
+	if sess.view == nil || n < sess.view.shotN-1 || n > sess.view.shotN || len(sess.view.shot) == 0 {
+		return nil, false
+	}
+	return sess.view.shot, true
 }
 
 // CloseSignIn closes the view: with keep, Done, which keeps the listed

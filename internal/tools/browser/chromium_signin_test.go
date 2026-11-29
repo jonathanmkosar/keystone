@@ -165,7 +165,7 @@ func TestARealBrowserSignsInToAStandInSite(t *testing.T) {
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	if !strings.HasSuffix(f.URL, "/berths") || f.Title != "Your berths" || f.Image == "" {
+	if !strings.HasSuffix(f.URL, "/berths") || f.Title != "Your berths" || f.Shot < 1 {
 		t.Fatalf("the person's keys did not sign in: the view shows %q at %s", f.Title, f.URL)
 	}
 	all, _ := sess.b.AllCookies(context.Background())
