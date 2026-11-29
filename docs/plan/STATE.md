@@ -13,7 +13,7 @@ Branch: `reboot` on github.com/jonathanmkosar/keystone, a public repo. Where the
 | models | nothing | P14-08 the router's live check (needs the owner); the live checks of the adapters and embeddings, with the owner's keys and models |
 | chats | nothing | P10-02 voice mode with interface; streamed events removed a week after a turn ends, if the owner agrees |
 | knowledge | nothing | P12-01 Waymarks cutover (needs the owner and P8-06) |
-| agents | nothing | P7-12 keyed weather, ready now; P7-05 skills, held (a commit on its branch) |
+| agents | nothing | P7-12 keyed weather, held: the owner keeps the free weather for now (November 29); P7-05 skills, held (a commit on its branch) |
 | interface | nothing | the screen half of P7-10, P8-07, P10-08, P14-04, P14-05, P14-07 and P15-02 to P15-04, each once its contract is merged; P10-02 voice mode, P10-05 phone (needs the owner) |
 | design | nothing | P1-05 agent, P1-06 workspace and P1-07 settings mockups for the screens built without one; P1-01 the Claude reference library, with the owner's go-ahead |
 
@@ -49,7 +49,7 @@ Work claimed and not yet merged into `reboot`. `go run ./tools/doctor` shows the
 | Location when the agent needs it: a new person is asked once ("Allow for my account"); with no page open, the last position for up to 6 hours, then the home place; the composer's per-message control hidden | The recommendations in `docs/briefs/location-on-demand.md` | The recommendations | P10-08 |
 | Should weather work in a chat held for sensitive content? | Yes, with coordinates only: the position from `get_location` or the home place, never a typed place; coordinates the model gives are refused even when they match the chat's position (agents 025, decision 0903) | The recommendation, built | P7-11's held-chat part |
 | Should the admin see Open-Meteo's own counts against its limits on the Connectors screen? (agents 025) | Yes, a line under the weather row, with P7-12 | Not shown; the ledger keeps them | Nothing |
-| Keys for OpenWeatherMap, Visual Crossing, WeatherAPI.com and Tomorrow.io, for the weather live check | Give them before P7-12's live check | | P7-12's live check only |
+| Keys for OpenWeatherMap, Visual Crossing, WeatherAPI.com and Tomorrow.io, for the weather live check | Give them before P7-12's live check. Now: the owner chose the free weather for now (November 29), so P7-12 is not started | | P7-12's live check only |
 | Keys for Brave, Exa and Serper, and the address of a SearXNG, for the search providers' live check | Give them before P7-07's live check | | P7-07's live check only |
 | A1. Is an admin a person with a mark, or a separate account? | Decided by the owner on November 27, 2026: a separate account that shows only admin controls | | Nothing: P15-01 was reworked and merged |
 | A2. What may an admin see of another person? | Decided by the owner on November 27, 2026: numbers and settings only, never their data or logs; each person's data is encrypted at rest with server-held keys (P15-06) | | Nothing |
