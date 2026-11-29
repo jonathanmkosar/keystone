@@ -494,5 +494,10 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0951 | [Songs are data, one note per syllable, only from the item's list, and a test holds them to it](decisions/0951-songs-are-data-from-the-items-list-checked-by-a-test.md) |
 | 0952 | [The tune is made in the browser, woken only by the send or the speaker, and a hidden page silences it for the rest of the wait](decisions/0952-the-tune-is-made-in-the-browser-and-woken-only-by-a-gesture.md) |
 | 0953 | [The speaker button is the person's setting, and the song's place is kept in the browser](decisions/0953-the-speaker-is-the-setting-and-the-songs-place-is-kept-in-the-browser.md) |
+| 0960 | [Archived is a flag of its own beside the star, and only the person's lists leave it out](decisions/0960-archived-is-a-flag-of-its-own-beside-the-star.md) |
+| 0961 | [A new message, whoever writes it, brings a chat back from the archive](decisions/0961-a-new-message-of-any-writer-brings-a-chat-back.md) |
+| 0962 | [The table's archived filter shows only archived chats, and without it they are nowhere in the table](decisions/0962-the-tables-archived-filter-shows-only-archived-chats.md) |
+| 0963 | [Archiving a project unpins it, a pin of an archived one is refused, and the table holds the rule](decisions/0963-archiving-a-project-unpins-it-and-the-table-holds-the-rule.md) |
+| 0964 | [The audit row is the call's own, and a pin alone reorders nothing](decisions/0964-the-audit-is-the-calls-own-entry-and-a-pin-alone-reorders-nothing.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.

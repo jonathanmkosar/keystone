@@ -39,6 +39,8 @@ export type TableRow = {
   /** A background task or a sub-agent that has not ended works in it or for it. */
   working: boolean;
   starred: boolean;
+  /** Set aside (P10-13); only the archived filter shows such a row. */
+  archived?: boolean;
   imported?: Imported;
   project?: { id: string; name: string };
   /** A background task's or a scheduled run's own chat. */
@@ -58,7 +60,8 @@ export const sorts = ["active", "title", "messages", "match"] as const;
 export type Sort = (typeof sorts)[number];
 export type Order = "asc" | "desc";
 
-export const filters = ["starred", "imported", "project", "task", "subagent"] as const;
+/** archived (P10-13) shows archived chats alone; without it they are left out. */
+export const filters = ["starred", "imported", "project", "task", "subagent", "archived"] as const;
 export type Filter = (typeof filters)[number];
 
 /** What the table is asked for. */

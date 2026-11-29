@@ -7231,6 +7231,14 @@
             }
           },
           {
+            "description": "only lists archived chats alone, the one with the newest message first. Absent leaves them out. No other value is taken.",
+            "in": "query",
+            "name": "archived",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "description": "The most chats to return. The server.page_limit setting is the most and the default.",
             "in": "query",
             "name": "limit",
@@ -7259,6 +7267,9 @@
                           "active": {
                             "format": "date-time",
                             "type": "string"
+                          },
+                          "archived": {
+                            "type": "boolean"
                           },
                           "busy": {
                             "type": "boolean"
@@ -7337,6 +7348,7 @@
                           "id",
                           "title",
                           "starred",
+                          "archived",
                           "created",
                           "active",
                           "busy"
@@ -7370,7 +7382,7 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The person's chats, the one with the newest message first."
+        "summary": "The person's chats, the one with the newest message first. Archived chats are left out unless archived=only asks for them alone."
       },
       "post": {
         "responses": {
@@ -7384,6 +7396,9 @@
                         "active": {
                           "format": "date-time",
                           "type": "string"
+                        },
+                        "archived": {
+                          "type": "boolean"
                         },
                         "busy": {
                           "type": "boolean"
@@ -7462,6 +7477,7 @@
                         "id",
                         "title",
                         "starred",
+                        "archived",
                         "created",
                         "active",
                         "busy"
@@ -8125,6 +8141,9 @@
                           "format": "date-time",
                           "type": "string"
                         },
+                        "archived": {
+                          "type": "boolean"
+                        },
                         "busy": {
                           "type": "boolean"
                         },
@@ -8202,6 +8221,7 @@
                         "id",
                         "title",
                         "starred",
+                        "archived",
                         "created",
                         "active",
                         "busy"
@@ -8873,7 +8893,7 @@
             }
           },
           {
-            "description": "Marks a chat must wear, separated by commas: starred, imported, project, task, subagent. A chat must wear every one named.",
+            "description": "Marks a chat must wear, separated by commas: starred, imported, project, task, subagent, archived. A chat must wear every one named. Archived chats are left out, and a search does not find them, unless archived is named; then only they are shown.",
             "in": "query",
             "name": "filter",
             "schema": {
@@ -8947,6 +8967,9 @@
                           "active": {
                             "format": "date-time",
                             "type": "string"
+                          },
+                          "archived": {
+                            "type": "boolean"
                           },
                           "busy": {
                             "type": "boolean"
@@ -9231,6 +9254,9 @@
                           "format": "date-time",
                           "type": "string"
                         },
+                        "archived": {
+                          "type": "boolean"
+                        },
                         "busy": {
                           "type": "boolean"
                         },
@@ -9308,6 +9334,7 @@
                         "id",
                         "title",
                         "starred",
+                        "archived",
                         "created",
                         "active",
                         "busy"
@@ -9887,6 +9914,9 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "archived": {
+                    "type": "boolean"
+                  },
                   "starred": {
                     "type": "boolean"
                   },
@@ -9909,6 +9939,9 @@
                     "active": {
                       "format": "date-time",
                       "type": "string"
+                    },
+                    "archived": {
+                      "type": "boolean"
                     },
                     "busy": {
                       "type": "boolean"
@@ -9987,6 +10020,7 @@
                     "id",
                     "title",
                     "starred",
+                    "archived",
                     "created",
                     "active",
                     "busy"
@@ -10008,7 +10042,7 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Rename a chat, star it or clear its star."
+        "summary": "Rename a chat, star it or clear its star, or archive it and bring it back. An archived chat keeps its star and everything it holds; it leaves the list of chats and the table of every chat until it is brought back or a new message is written in it."
       }
     },
     "/api/v1/chats/{id}/artifacts": {
@@ -10795,6 +10829,9 @@
                               "format": "date-time",
                               "type": "string"
                             },
+                            "archived": {
+                              "type": "boolean"
+                            },
                             "busy": {
                               "type": "boolean"
                             },
@@ -10872,6 +10909,7 @@
                             "id",
                             "title",
                             "starred",
+                            "archived",
                             "created",
                             "active",
                             "busy"
@@ -12150,6 +12188,9 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "pinned": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -12158,6 +12199,7 @@
                         "instructions",
                         "memory_space",
                         "archived",
+                        "pinned",
                         "created",
                         "changed"
                       ],
@@ -15376,6 +15418,9 @@
                           "format": "date-time",
                           "type": "string"
                         },
+                        "archived": {
+                          "type": "boolean"
+                        },
                         "busy": {
                           "type": "boolean"
                         },
@@ -15453,6 +15498,7 @@
                         "id",
                         "title",
                         "starred",
+                        "archived",
                         "created",
                         "active",
                         "busy"
@@ -27980,6 +28026,9 @@
                               },
                               "name": {
                                 "type": "string"
+                              },
+                              "pinned": {
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -27988,6 +28037,7 @@
                               "instructions",
                               "memory_space",
                               "archived",
+                              "pinned",
                               "created",
                               "changed"
                             ],
@@ -28050,6 +28100,9 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "pinned": {
+                    "type": "boolean"
                   }
                 },
                 "type": "object"
@@ -28070,6 +28123,9 @@
                           "active": {
                             "format": "date-time",
                             "type": "string"
+                          },
+                          "archived": {
+                            "type": "boolean"
                           },
                           "busy": {
                             "type": "boolean"
@@ -28148,6 +28204,7 @@
                           "id",
                           "title",
                           "starred",
+                          "archived",
                           "created",
                           "active",
                           "busy"
@@ -28257,6 +28314,9 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "pinned": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -28265,6 +28325,7 @@
                         "instructions",
                         "memory_space",
                         "archived",
+                        "pinned",
                         "created",
                         "changed"
                       ],
@@ -28365,6 +28426,9 @@
                             "format": "date-time",
                             "type": "string"
                           },
+                          "archived": {
+                            "type": "boolean"
+                          },
                           "busy": {
                             "type": "boolean"
                           },
@@ -28442,6 +28506,7 @@
                           "id",
                           "title",
                           "starred",
+                          "archived",
                           "created",
                           "active",
                           "busy"
@@ -28551,6 +28616,9 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "pinned": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -28559,6 +28627,7 @@
                         "instructions",
                         "memory_space",
                         "archived",
+                        "pinned",
                         "created",
                         "changed"
                       ],
@@ -28617,6 +28686,9 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "pinned": {
+                    "type": "boolean"
                   }
                 },
                 "type": "object"
@@ -28637,6 +28709,9 @@
                           "active": {
                             "format": "date-time",
                             "type": "string"
+                          },
+                          "archived": {
+                            "type": "boolean"
                           },
                           "busy": {
                             "type": "boolean"
@@ -28715,6 +28790,7 @@
                           "id",
                           "title",
                           "starred",
+                          "archived",
                           "created",
                           "active",
                           "busy"
@@ -28824,6 +28900,9 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "pinned": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -28832,6 +28911,7 @@
                         "instructions",
                         "memory_space",
                         "archived",
+                        "pinned",
                         "created",
                         "changed"
                       ],
@@ -28861,7 +28941,7 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Rename a project, change its instructions or its memory space, or archive it and bring it back. A field that is absent is left as it is."
+        "summary": "Rename a project, change its instructions or its memory space, archive it and bring it back, or pin it to the side menu and take it off. A field that is absent is left as it is. An archived project cannot be pinned (400), and archiving a project takes its pin off. A pin alone leaves when the project was changed as it was."
       }
     },
     "/api/v1/projects/{id}/chats": {
@@ -28887,6 +28967,9 @@
                         "active": {
                           "format": "date-time",
                           "type": "string"
+                        },
+                        "archived": {
+                          "type": "boolean"
                         },
                         "busy": {
                           "type": "boolean"
@@ -28965,6 +29048,7 @@
                         "id",
                         "title",
                         "starred",
+                        "archived",
                         "created",
                         "active",
                         "busy"
@@ -29582,6 +29666,9 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "pinned": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -29590,6 +29677,7 @@
                         "instructions",
                         "memory_space",
                         "archived",
+                        "pinned",
                         "created",
                         "changed"
                       ],
@@ -29670,6 +29758,9 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "pinned": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -29678,6 +29769,7 @@
                         "instructions",
                         "memory_space",
                         "archived",
+                        "pinned",
                         "created",
                         "changed"
                       ],

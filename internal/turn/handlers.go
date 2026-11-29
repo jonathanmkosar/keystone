@@ -37,7 +37,7 @@ func refused(w http.ResponseWriter, req *http.Request, why string) {
 }
 
 func shown(c chat.Chat, busy bool) Chat {
-	return Chat{ID: c.ID, Title: c.Title, Starred: c.Starred, Created: c.Created, Active: c.Active, Busy: busy}
+	return Chat{ID: c.ID, Title: c.Title, Starred: c.Starred, Archived: c.Archived, Created: c.Created, Active: c.Active, Busy: busy}
 }
 
 // whole builds a chat's reply: the chat, its current branch, its model and
@@ -93,8 +93,18 @@ func (r *Runner) list(w http.ResponseWriter, req *http.Request, c api.Call) {
 		}
 		offset = n
 	}
+	// Archived chats are left out unless they are asked for alone (P10-13).
+	archived := chat.ArchivedLeftOut
+	switch q.Get("archived") {
+	case "":
+	case chat.ArchivedOnly:
+		archived = chat.ArchivedOnly
+	default:
+		refused(w, req, "archived is only, or absent")
+		return
+	}
 	// One more than asked for is read, to know whether there are more.
-	chats, err := chat.List(c.Store, chat.Filter{Starred: q.Get("starred") == "true", Limit: limit + 1, Offset: offset})
+	chats, err := chat.List(c.Store, chat.Filter{Starred: q.Get("starred") == "true", Archived: archived, Limit: limit + 1, Offset: offset})
 	if err != nil {
 		r.answer(w, req, c, err)
 		return
@@ -177,8 +187,8 @@ func (r *Runner) patch(w http.ResponseWriter, req *http.Request, c api.Call) {
 	if !api.ReadJSON(w, req, &body) {
 		return
 	}
-	if body.Title == nil && body.Starred == nil {
-		refused(w, req, "give a title, starred, or both")
+	if body.Title == nil && body.Starred == nil && body.Archived == nil {
+		refused(w, req, "give a title, starred or archived")
 		return
 	}
 	if body.Title != nil {
@@ -193,13 +203,19 @@ func (r *Runner) patch(w http.ResponseWriter, req *http.Request, c api.Call) {
 			return
 		}
 	}
+	if body.Archived != nil { // P10-13: the star is kept either way
+		if got, err = chat.Archive(c.Store, id, *body.Archived); err != nil {
+			r.answer(w, req, c, err)
+			return
+		}
+	}
 	busy, err := busyChats(req.Context(), c.Store)
 	if err != nil {
 		r.answer(w, req, c, err)
 		return
 	}
 	changed := []Chat{shown(got, busy[id])}
-	r.withImports(req.Context(), c.Store, changed) // a renamed or starred chat keeps its mark (P12-03)
+	r.withImports(req.Context(), c.Store, changed) // a renamed, starred or archived chat keeps its mark (P12-03)
 	api.WriteJSON(w, http.StatusOK, changed[0])
 }
 

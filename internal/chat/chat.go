@@ -1,5 +1,5 @@
 // Package chat is the chat record: chats, their messages and branches,
-// titles, stars, search and deletion.
+// titles, stars, archiving, search and deletion.
 //
 // Every function works on one tenant's store, so it can only reach that
 // tenant's chats. There are no routes here. The API and the turn runner
@@ -97,18 +97,34 @@ func DefaultLimits() (Limits, error) {
 type Chat struct {
 	ID string `json:"id"`
 	// Title is empty until the chat is given one.
-	Title   string    `json:"title"`
-	Starred bool      `json:"starred"`
-	Created time.Time `json:"created"`
+	Title   string `json:"title"`
+	Starred bool   `json:"starred"`
+	// Archived says the chat is set aside (P10-13): kept whole, out of the
+	// person's list. A new message in it brings it back.
+	Archived bool      `json:"archived"`
+	Created  time.Time `json:"created"`
 	// Active is when the last message was written, or when the chat was
 	// made if it has none.
 	Active time.Time `json:"active"`
 }
 
+// Which archived chats List returns.
+const (
+	// ArchivedToo returns every chat, archived or not. It is the zero
+	// value, so a caller that counts chats counts them all.
+	ArchivedToo = ""
+	// ArchivedLeftOut leaves archived chats out: the person's list.
+	ArchivedLeftOut = "left_out"
+	// ArchivedOnly returns archived chats only.
+	ArchivedOnly = "only"
+)
+
 // Filter narrows List.
 type Filter struct {
 	// Starred keeps starred chats only.
 	Starred bool
+	// Archived is ArchivedToo, ArchivedLeftOut or ArchivedOnly.
+	Archived string
 	// Limit is the most chats to return. Zero means all of them.
 	Limit int
 	// Offset skips that many chats from the top of the list.
@@ -135,12 +151,12 @@ func inTx(s *tenant.Store, f func(tx *sql.Tx) error) error {
 	return tx.Commit()
 }
 
-const chatColumns = "id, title, starred, created_at, active_at"
+const chatColumns = "id, title, starred, archived, created_at, active_at"
 
 func scanChat(row interface{ Scan(...any) error }) (Chat, error) {
 	var c Chat
 	var created, active string
-	if err := row.Scan(&c.ID, &c.Title, &c.Starred, &created, &active); err != nil {
+	if err := row.Scan(&c.ID, &c.Title, &c.Starred, &c.Archived, &created, &active); err != nil {
 		return Chat{}, err
 	}
 	var err error
@@ -183,9 +199,22 @@ func List(s *tenant.Store, f Filter) ([]Chat, error) {
 	if f.Limit < 0 || f.Offset < 0 {
 		return nil, invalid("a limit or an offset cannot be negative")
 	}
-	q := "SELECT " + chatColumns + " FROM chats"
+	var where []string
 	if f.Starred {
-		q += " WHERE starred = 1"
+		where = append(where, "starred = 1")
+	}
+	switch f.Archived {
+	case ArchivedToo:
+	case ArchivedLeftOut:
+		where = append(where, "archived = 0")
+	case ArchivedOnly:
+		where = append(where, "archived = 1")
+	default:
+		return nil, invalid("archived is %q, %q or %q", ArchivedToo, ArchivedLeftOut, ArchivedOnly)
+	}
+	q := "SELECT " + chatColumns + " FROM chats"
+	if len(where) > 0 {
+		q += " WHERE " + strings.Join(where, " AND ")
 	}
 	limit := f.Limit
 	if limit == 0 {
@@ -237,6 +266,16 @@ func Rename(s *tenant.Store, lim Limits, chatID, title string) (Chat, error) {
 func Star(s *tenant.Store, chatID string, starred bool) (Chat, error) {
 	c, err := scanChat(s.DB().QueryRow(
 		"UPDATE chats SET starred = ? WHERE id = ? RETURNING "+chatColumns, starred, chatID))
+	return c, noChat(chatID, err)
+}
+
+// Archive sets a chat aside, or brings it back. The chat keeps its star,
+// its messages, its files and its place by activity; only the lists that
+// leave archived chats out stop showing it. Archiving an archived chat
+// changes nothing.
+func Archive(s *tenant.Store, chatID string, archived bool) (Chat, error) {
+	c, err := scanChat(s.DB().QueryRow(
+		"UPDATE chats SET archived = ? WHERE id = ? RETURNING "+chatColumns, archived, chatID))
 	return c, noChat(chatID, err)
 }
 

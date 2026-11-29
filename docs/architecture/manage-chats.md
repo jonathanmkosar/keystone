@@ -17,7 +17,7 @@ Decisions: [0550](decisions/0550-the-table-searches-by-chat-with-a-route-of-its-
 | `q` | The words to look for. See "The search". |
 | `sort` | `active` (the last message; the default), `title`, `messages`, or `match` (the best match first; the default while searching, and read as `active` when there is no search). |
 | `order` | `asc` or `desc`. The default is `desc` for `active` and `messages`, `asc` for `title` and `match`. |
-| `filter` | Marks a chat must wear, separated by commas: `starred`, `imported`, `project`, `task`, `subagent`. A chat must wear every one named. |
+| `filter` | Marks a chat must wear, separated by commas: `starred`, `imported`, `project`, `task`, `subagent`, `archived`. A chat must wear every one named. Archived chats are left out, of the rows, the total, the ids and a search, unless `archived` is named; then only they are shown (P10-13, decision 0962). |
 | `limit`, `offset` | A page. `chats.table_page_rows` is the most rows and the default. |
 | `ids` | `true` also returns the ids of every chat that matches, in the table's order, at most `chats.table_select_max`, with `ids_cut` when there were more. It is what "select all that match" reads. |
 
@@ -42,6 +42,7 @@ Decisions: [0550](decisions/0550-the-table-searches-by-chat-with-a-route-of-its-
 | `project` | The `id` and `name` of the project it is in ([projects.md](projects.md)). |
 | `task` | A background task or a scheduled run worked in it ([jobs.md](jobs.md), [schedules.md](schedules.md)). |
 | `subagent` | A sub-agent worked in it ([sub-agents.md](sub-agents.md)). |
+| `archived` | It is set aside (P10-13, [chat.md](chat.md), "Archived chats"). Only the `archived` filter shows such a row, so the mark is there only then. |
 | `held` | It was sent content from a sensitive space, so only a local or trusted model answers in it ([knowledge-recall.md](knowledge-recall.md)). |
 | `shared` | How many share links to it are open ([share.md](share.md)). |
 | `incognito` | No memory pass reads it ([memory-screens.md](memory-screens.md)). |

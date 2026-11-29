@@ -44,9 +44,12 @@ type Project struct {
 	MemorySpace string `json:"memory_space"`
 	// Archived says the project is set aside. It is kept, and its chats are
 	// still in it; the screens show it apart.
-	Archived bool      `json:"archived"`
-	Created  time.Time `json:"created"`
-	Changed  time.Time `json:"changed"`
+	Archived bool `json:"archived"`
+	// Pinned keeps the project in the side menu's Pinned group (P10-13).
+	// An archived project is never pinned.
+	Pinned  bool      `json:"pinned"`
+	Created time.Time `json:"created"`
+	Changed time.Time `json:"changed"`
 }
 
 // File is one knowledge file of a project.
