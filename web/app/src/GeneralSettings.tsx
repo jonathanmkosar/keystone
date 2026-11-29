@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useId, useState } from "react";
 import { ApiError, listSettings, resetSetting, setSetting, type FixedRule, type Setting } from "./api";
 import { Icon } from "./Icon";
+import { LocationAccess } from "./LocationAccess"; // P10-08: Location, the answer for get_location
 import { said, Section, useLoaded, Waiting } from "./SettingsParts";
 import { groupsOf, isChanged, keeps, moreOf, optionText, rowOf, type Filter } from "./settingsView";
 import type { ThemeChoice } from "./theme";
@@ -276,6 +277,7 @@ function Groups({ settings, onChanged, onSignedOut }: { settings: Setting[]; onC
         <section key={g.heading} className="sg-group" aria-label={g.heading}>
           <h3 className="sg-group-name">{g.heading}</h3>
           <div className="set-card">
+            {g.heading === "Location" && <LocationAccess onSignedOut={onSignedOut} />}
             {g.settings.map((s) => (
               <Row key={s.key} setting={s} onChanged={onChanged} onSignedOut={onSignedOut} />
             ))}

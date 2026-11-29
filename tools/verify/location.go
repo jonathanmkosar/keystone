@@ -126,6 +126,7 @@ func checkLocation(root string) error {
 	problems = append(problems, locationSourceProblems(root)...)
 	problems = append(problems, locationSettingsProblems()...)
 	problems = append(problems, locationTestProblems(root)...)
+	problems = append(problems, locationOnDemandProblems(root)...) // P10-08: location when the agent needs it (locationdemand.go)
 	if len(problems) > 0 {
 		return errors.New(strings.Join(problems, "\n"))
 	}

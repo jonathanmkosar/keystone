@@ -7,6 +7,7 @@ import (
 	"github.com/jonathanmkosar/keystone/internal/tools/browser"
 	"github.com/jonathanmkosar/keystone/internal/tools/builtin"
 	"github.com/jonathanmkosar/keystone/internal/tools/web"
+	"github.com/jonathanmkosar/keystone/internal/turn"
 )
 
 // Tools returns the registry of the tools this server's turns may use,
@@ -53,6 +54,12 @@ func Tools(c Config) (*tools.Registry, error) {
 	// they ask. Each person's browser closes after its idle time, and with
 	// Keystone.
 	if _, err := browser.Add(r, c.Browser); err != nil {
+		return nil, err
+	}
+	// Location when the agent needs it (P10-08): get_location reads the
+	// person's approximate position from their open page, and asks first
+	// until they allow it for their account (approval.DefaultFor).
+	if err := turn.AddLocationTool(r); err != nil {
 		return nil, err
 	}
 	return r, nil
