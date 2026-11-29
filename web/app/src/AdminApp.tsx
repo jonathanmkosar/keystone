@@ -11,6 +11,8 @@ import { adminSignIn, adminSignOut, adminWho, type AdminSession } from "./adminC
 import { AdminSections } from "./AdminPeople";
 // Settings from the browser (P15-03): the install's settings and a person's tenant-admin settings.
 import { AdminSettingsPage, isAdminSettingsPath } from "./AdminSettings";
+// The admin's connectors, for everyone or one person (P7-10).
+import { AdminConnectorsPage, isAdminConnectorsPath } from "./AdminConnectors";
 import { Icon } from "./Icon";
 import { Mark } from "./Mark";
 import { ThemeSwitch } from "./ThemeSwitch";
@@ -55,7 +57,7 @@ export function AdminApp() {
     try {
       const session = await adminWho();
       setState({ kind: "signed-in", session });
-      if (!isAdminSettingsPath(window.location.pathname)) go("/admin");
+      if (!isAdminSettingsPath(window.location.pathname) && !isAdminConnectorsPath(window.location.pathname)) go("/admin");
     } catch (e) {
       if (e instanceof ApiError && e.kind === "signed-out") {
         setState({ kind: "signed-out" });
@@ -105,6 +107,7 @@ export function AdminApp() {
   const { account, session } = state.session;
   // The settings screens (P15-03) are drawn for their own paths.
   if (isAdminSettingsPath(window.location.pathname)) return <AdminSettingsPage path={window.location.pathname} onSignedOut={() => void check()} />;
+  if (isAdminConnectorsPath(window.location.pathname)) return <AdminConnectorsPage path={window.location.pathname} onSignedOut={() => void check()} />;
   async function leave() {
     try {
       await adminSignOut();
@@ -133,6 +136,8 @@ export function AdminApp() {
       </div>
       <p className="quiet adm-links">
         <a href="/admin/settings">Settings for the whole install</a>, and each person's own settings from their page (P15-03).
+        {" "}
+        <a href="/admin/connectors">Connectors</a> for everyone, and for one person from their page (P7-10).
       </p>
       <AdminSections />
     </div>

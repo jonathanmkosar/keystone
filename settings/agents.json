@@ -82,6 +82,85 @@
       "description": "How long Keystone waits before it tries again to reach a connector that has never listed its tools and could not be reached when a chat asked for tools."
     },
     {
+      "key": "connectors.general_off",
+      "title": "General connectors switched off",
+      "summary": "The admin's connectors for everyone that this person does not get.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant-admin",
+      "description": "The names of the admin's general connectors this person does not get, separated by commas. A chat of theirs is offered none of those connectors' tools, and they do not see them in Settings → Connectors. Empty means they get every general connector."
+    },
+    {
+      "key": "connectors.reserve_percent",
+      "title": "Shared connector reserve",
+      "summary": "The share of each limit on an admin connector held back.",
+      "type": "int",
+      "default": "20",
+      "restart": true,
+      "scope": "install",
+      "description": "An admin connector's limits (calls a minute, an hour, a day and a month) are counted for the whole install. Calls stop when what is used reaches each limit less this share, so no one person can spend the last of a window's calls. From 0 to 90."
+    },
+    {
+      "key": "connectors.cooling_for",
+      "title": "Shared connector cooling",
+      "summary": "How long a rate limit pauses an admin connector that gave no wait.",
+      "type": "duration",
+      "default": "60s",
+      "restart": true,
+      "scope": "install",
+      "description": "When an admin connector's server answers that it is rate limiting calls without saying how long, nobody's calls go to it for this long."
+    },
+    {
+      "key": "connectors.cooling_max",
+      "title": "Shared connector cooling limit",
+      "summary": "A rate limit this long or longer counts as a spent limit.",
+      "type": "duration",
+      "default": "10m",
+      "restart": true,
+      "scope": "install",
+      "description": "A wait an admin connector's server asks for that is this long or longer puts the connector out until the wait is over, as a spent limit does, instead of cooling it."
+    },
+    {
+      "key": "connectors.fail_after",
+      "title": "Shared connector failures",
+      "summary": "Failures in a row that take an admin connector out until a test.",
+      "type": "int",
+      "default": "3",
+      "restart": true,
+      "scope": "install",
+      "description": "After this many calls in a row that an admin connector's server could not take (unreachable, timed out, an answer it should not give), the connector is failing: nobody's calls go to it until a soft test answers."
+    },
+    {
+      "key": "connectors.fail_cooldown",
+      "title": "Shared connector cooldown",
+      "summary": "When a failing admin connector is first tested again.",
+      "type": "duration",
+      "default": "15m",
+      "restart": true,
+      "scope": "install",
+      "description": "How long after an admin connector became failing the first soft test may run: one person's next call let through alone."
+    },
+    {
+      "key": "connectors.test_first",
+      "title": "Shared connector first test",
+      "summary": "When an admin connector out with no known return is first tested.",
+      "type": "duration",
+      "default": "30m",
+      "restart": true,
+      "scope": "install",
+      "description": "How long after an admin connector's server said its own limit was spent, without saying when it starts again, the first soft test may run. A limit Keystone counts itself ends with its window and needs no test."
+    },
+    {
+      "key": "connectors.test_max",
+      "title": "Shared connector longest test wait",
+      "summary": "The longest wait between soft tests of an admin connector.",
+      "type": "duration",
+      "default": "24h",
+      "restart": true,
+      "scope": "install",
+      "description": "Each soft test that does not bring an admin connector back doubles the wait before the next one, up to this."
+    },
+    {
       "key": "agents.google_client_id",
       "title": "Google client ID",
       "summary": "The Google client a person's Gmail and Calendar sign in with.",

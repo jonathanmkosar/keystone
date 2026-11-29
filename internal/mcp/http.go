@@ -142,6 +142,8 @@ func (w *httpWire) refusal(resp *http.Response) error {
 		return fmt.Errorf("%w (HTTP status %d)", ErrRefused, resp.StatusCode)
 	case resp.StatusCode >= 300 && resp.StatusCode < 400:
 		return ErrRedirect
+	case resp.StatusCode == http.StatusTooManyRequests:
+		return rateLimited(resp.Header.Get("Retry-After")) // P7-10, ratelimit.go
 	}
 	return fmt.Errorf("the server answered with HTTP status %d", resp.StatusCode)
 }

@@ -18,6 +18,7 @@ import {
 } from "./api";
 import { GoogleSettings } from "./GoogleSettings";
 import { Icon } from "./Icon";
+import { SharedConnectors } from "./SharedConnectors"; // the admin's connectors the person gets (P7-10)
 import "./connectors.css";
 
 /** What a refused or failed call is told to the person as. */
@@ -361,6 +362,7 @@ export function ConnectorSettings({ onSignedOut }: { onSignedOut: () => void }) 
           </>
         )}
       </section>
+      <SharedConnectors onSignedOut={onSignedOut} />
       <section className="set-section">
         <div className="set-section-head">
           <h2 className="set-heading">A program on this machine</h2>
