@@ -136,7 +136,7 @@ The knowledge store is an interface: read the catalog, search, read a page or so
 - **Inline visuals.** Charts and diagrams in the reply.
 - **Styles.** Saved tone and format presets.
 - **Voice.** Dictation into the composer, and a voice mode.
-- **Browser use.** The agent drives a separate headless browser profile that holds none of the person's sign-ins. Pages it reads are outside content.
+- **Browser use.** The agent drives a separate headless browser profile that holds none of the person's sign-ins, except for a site the person listed and signed in to themselves in Keystone's sign-in view (`docs/plan/SPEC-browser-sign-in.md`, changed by the owner on November 28, 2026). Pages it reads are outside content, and every click and typing on a signed-in site asks first.
 - **Share.** A read-only link to one chat.
 
 ### Settings, operations and monitoring
@@ -190,7 +190,7 @@ Phases group the work; they are not a queue. Several lanes build at once, an ite
 | 7. Agent loop and tools | Tool loop, approval policy, web search and fetch, several search providers with fallback (`docs/plan/SPEC-web-search.md`), connectors, default connectors and weather (`docs/plan/SPEC-connectors-and-weather.md`), skills. | An agent finishes a multi-step task with visible steps, and a side effect after outside content always asks. |
 | 8. Agents | Background tasks, sub-agents, scheduled tasks, research mode, research suggested and proposed when it is needed (`docs/plan/SPEC-research-suggested.md`), unattended spend, wiki upkeep jobs. | Sub-agents run in parallel lanes, a background task survives a restart, the pause switch stops everything, and a fact told in chat becomes a cited Waymarks page. |
 | 9. Workspace | Projects, uploads, artifacts, inline visuals, styles. | Each works in the test tenant and matches its mockup. |
-| 10. Voice, browser, sharing, phone | Dictation, voice mode, browser use, share links, phone layouts and access, location when the agent needs it (`docs/plan/SPEC-location.md`). | Jonathan uses Keystone from the phone, and browser use never touches his own sign-ins. |
+| 10. Voice, browser, sharing, phone | Dictation, voice mode, browser use, share links, phone layouts and access, location when the agent needs it (`docs/plan/SPEC-location.md`), sites the agent's browser is signed in to (`docs/plan/SPEC-browser-sign-in.md`). | Jonathan uses Keystone from the phone, and browser use holds a sign-in only for a site he listed and signed in to himself, and never reads his own browsers. |
 | 11. Settings and operations | Settings screens, usage and cost, Operations and Monitor. | Every setting in the registry has a screen, and spend matches the usage records. |
 | 12. Cutover | Own Waymarks tokens, New Keystone's wiki writes switched off, Gmail and Calendar as connectors, import of old chats and routines. | Only Keystone writes to Waymarks for Jonathan, and the morning brief runs here. |
 | 13. Hardening | Tricked-agent drill, tenant isolation drill, load test, backup and restore, rebuild drill, final screen comparison. | Every drill passes and the results are in the journal. |
