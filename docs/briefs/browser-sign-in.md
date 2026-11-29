@@ -4,6 +4,8 @@ The owner's ask, November 28, 2026: "I want to be able sign in. For example I ne
 
 Asked whether Keystone should reach Yahoo Fantasy through Yahoo's API (an OAuth connector) or through a signed-in browser, he chose **the signed-in browser**: the agent's browser may keep a sign-in that the person makes themselves, for sites the person lists.
 
+**Later the same day**, after trying the sign-in view: "I would like the agent to handle the user and password sign-in. No bad experience. I need a more streamlined experience. I want the experience in the agent chat." Asked how to give the password, he chose a card in the chat over typing it in a message. That is P10-10 (`docs/plan/SPEC-browser-sign-in-chat.md`): the agent asks with a card, Keystone saves the password in his vault and types it into the site itself, and the model never sees it. The sign-in view stays for bot checks. The first build of the view also took keys only on the screenshot, which a phone cannot type into; a typing box under it was added the same day.
+
 ## What this changes
 
 `PLAN.md` said the agent's browser "holds none of the person's sign-ins", and phase 10's exit was that browser use "never touches his own sign-ins". That was the plan's intent, not one of the four fixed rules. It becomes: the agent's browser holds a sign-in only for a site the person listed and signed in to themselves, and acts on it only under the approval policy. The four fixed rules are unchanged; rule 2 (a side effect only under the approval policy, never approved by content the agent read) is what keeps a signed-in browser safe.
