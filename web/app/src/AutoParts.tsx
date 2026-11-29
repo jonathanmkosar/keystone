@@ -57,6 +57,7 @@ const rulesOnlyWhy: Record<string, string> = {
   decision_model_unusable: "the decision model cannot be used",
   held: "the decision model may not read this chat",
   local_unavailable: "the local machine was not answering",
+  local_busy: "research was using its share of the local machine",
   timeout: "the decision took too long",
   error: "the decision failed",
   stronger_asked: "a stronger model was asked for",
@@ -79,6 +80,7 @@ export function VerdictSection({ verdict }: { verdict: Verdict | undefined }) {
     `${v.decision_model && !v.rules_only ? "the message's text and " : ""}${shown.tokens.toLocaleString()} estimated tokens, ${shown.tools} tools offered, ${shown.images ? "an image" : "no image"}, ${shown.files ? "a file" : "no file"}, ${shown.turns} earlier turns${shown.previous_step ? `, the last on ${shown.previous_step}` : ""}`,
   ]);
   if (v.notice === "local_unavailable" || v.local_unavailable) rows.push(["Notice", "the local machine was not answering"]);
+  else if (v.notice === "local_busy") rows.push(["Notice", "research was using its share of the local machine"]);
   if (v.stronger_asked) rows.push(["Afterwards", "you asked for a stronger model"]);
   return (
     <section className="inspector-section" aria-label="How Auto chose the model">

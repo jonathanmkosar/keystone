@@ -537,6 +537,15 @@
       "description": "How long after a call to a local endpoint, the decision call included, failed as unavailable that Auto passes over local steps and says so on the reply. A held chat with only local steps then fails and says to try again when the machine is back."
     },
     {
+      "key": "research.local_slots",
+      "title": "Research on the local machine",
+      "summary": "How many research steps may use the local machine at once.",
+      "type": "int",
+      "default": "1",
+      "scope": "install",
+      "description": "How many calls to local models one person's research may have at once, across all their research tasks, so live chat on the local model is never stuck behind research. A research step past the limit goes to the next step of the ladder at once, as when the local machine is not answering, and never waits. Live chat is never counted. Zero keeps research off the local machine. Only research on Auto is counted."
+    },
+    {
       "key": "usage.monthly_cap_usd",
       "title": "Monthly cap",
       "summary": "The most one person may spend in a month on paid models.",

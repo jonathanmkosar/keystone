@@ -49,6 +49,8 @@ type Runner struct {
 
 	downs localDowns // when each tenant's local endpoint last did not answer (P14-04, auto.go)
 
+	slots researchSlots // which research turns hold one of each person's local slots (P8-10, researchslots.go)
+
 	once     sync.Once
 	setupErr error
 	reg      []settings.Setting
@@ -377,6 +379,7 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 	if ctx.Err() != nil {
 		return nil, true
 	}
+	defer r.giveResearchSlot(s, t.ID) // P8-10: a research turn's local slot, however the turn ends (researchslots.go)
 
 	t.recalled = r.searchKnowledge(ctx, s, t) // before the route: what it finds decides the route (P6-05)
 	t.media = r.mediaOf(s, t)                 // P9-02: so do the turn's images (uploads.go)
