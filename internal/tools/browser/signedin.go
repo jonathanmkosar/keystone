@@ -24,7 +24,9 @@ import (
 // unless the chat is a background task's or a scheduled run's and
 // agents.browser_sites_unattended is off. A result from a signed-in site
 // says so in its first line. Every click and every typing on one asks,
-// whatever the policy: the turn asks SiteForCall which site a call acts on
+// whatever the policy, but a plain link, a tab or a menu that sends no form,
+// and typing into a search field (P10-11, browse.go): the turn asks
+// SiteForCall which site a call acts on
 // and gives approval.Decide SignedIn, and the call itself runs only if it
 // was decided for the site its page is on when it runs. A sensitive site
 // holds the chat that reads it (fixed rule 3). After each call the listed

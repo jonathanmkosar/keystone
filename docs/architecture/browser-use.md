@@ -2,7 +2,7 @@
 
 Folders: `internal/tools/browser` (the browser, the pool and the tools), the guard `internal/tools/browser/guard`, one filter in `internal/turn/browser.go`, and the steps in `web/app/src` (`BrowserShot.tsx`, `browser.css`, `steps.ts`)
 
-The plan: the agent drives a separate headless browser profile that holds none of the person's sign-ins, except for a site the person listed and signed in to themselves (P10-09, "Signed-in sites" below), and pages it reads are outside content. Since P10-10 the agent signs in from the chat: it asks for a site's password with a card, and Keystone, never the model, types it on that site's own pages ("Signing in from the chat" below). Built in P10-03. Decisions [0580](decisions/0580-the-agents-browser-is-driven-over-its-devtools-pipe.md) to [0585](decisions/0585-browser-use-is-off-until-each-person-switches-it-on.md) say why it is built this way. It is provisional on the agent mockups (P1-05) for how the steps and screenshots look.
+The plan: the agent drives a separate headless browser profile that holds none of the person's sign-ins, except for a site the person listed and signed in to themselves (P10-09, "Signed-in sites" below), and pages it reads are outside content. Since P10-10 the agent signs in from the chat: it asks for a site's password with a card, and Keystone, never the model, types it on that site's own pages ("Signing in from the chat" below). Since P10-11 a click or typing that only browses is reading, not a side effect, and runs without asking ("Browsing freely" below). Built in P10-03. Decisions [0580](decisions/0580-the-agents-browser-is-driven-over-its-devtools-pipe.md) to [0585](decisions/0585-browser-use-is-off-until-each-person-switches-it-on.md) say why it is built this way. It is provisional on the agent mockups (P1-05) for how the steps and screenshots look.
 
 ## The switch
 
@@ -21,12 +21,12 @@ Registered by `browser.Add`, from `internal/app/tools.go`, with the values `brow
 | --- | --- | --- | --- |
 | `browser_open` | `url` | yes | The page's title and address, a screenshot, and what the browser stopped. |
 | `browser_read` | none | yes | The page's text, cut at `agents.browser_text_max_chars`, and its links, buttons and fields numbered, at most `agents.browser_max_elements`. A field the browser never types into says so. |
-| `browser_click` | `element`, `label` | **no** | The page after the click, with a screenshot. |
-| `browser_type` | `element`, `label`, `text` | **no** | The page after the typing, with a screenshot. No key is pressed: a form is sent by clicking its button. |
+| `browser_click` | `element`, `label` | **no**, but a call that only browses (P10-11) | The page after the click, with a screenshot. |
+| `browser_type` | `element`, `label`, `text` | **no**, but a call that only browses (P10-11) | The page after the typing, with a screenshot. No key is pressed: a form is sent by clicking its button. |
 | `browser_screenshot` | none | yes | A screenshot. |
 | `browser_back` | none | yes | The page before, with a screenshot. |
 
-**None is `Inside`**: every result opens with `tools.OutsideMark`, so the first page a chat opens marks it as having read outside content ([approvals.md](approvals.md)). **Clicking and typing are side effects** (`guard.SideEffect`): the two tools are not read-only, so they ask under the default policy, and always once the chat has read a page, whatever the person has set. The approval card reads "Click “Submit” (element 2) on the page open in the agent's browser." The label the model gives must be what the element says on the page when the call runs, or nothing is touched (decision [0583](decisions/0583-a-click-names-its-element-and-only-its-label-is-touched.md)).
+**None is `Inside`**: every result opens with `tools.OutsideMark`, so the first page a chat opens marks it as having read outside content ([approvals.md](approvals.md)). **Clicking and typing are side effects** (`guard.SideEffect`): the two tools are not read-only, so they ask under the default policy, and always once the chat has read a page, whatever the person has set; since P10-11 a single call that only browses (a link, a tab, a date, a search) goes to the rule as one that reads ("Browsing freely" below). The approval card reads "Click “Submit” (element 2) on the page open in the agent's browser." The label the model gives must be what the element says on the page when the call runs, or nothing is touched (decision [0583](decisions/0583-a-click-names-its-element-and-only-its-label-is-touched.md)).
 
 Every call is recorded by `tools.Run`, as every tool call is: two audit entries of the kind `tool`, the first with the call's input (a typed text is in it), the second with its result or its refusal.
 
@@ -65,7 +65,7 @@ A chat that was given content from a sensitive space cannot use the browser, as 
 
 The `Fetch` domain is enabled on the browser itself, so every request of every tab, frame, popup and worker is paused and decided by the pool's policy before it leaves (decision [0581](decisions/0581-every-request-is-decided-and-a-page-sends-only-on-an-approved-click.md)):
 
-1. `guard.CheckRequest`: `http` or `https` (the browser's own schemes only to read); no user name or password; no host on `agents.browser_blocked_hosts` or under one; and **any method but GET, HEAD and OPTIONS only while an approved click or typing is under way**.
+1. `guard.CheckRequest`: `http` or `https` (the browser's own schemes only to read); no user name or password; no host on `agents.browser_blocked_hosts` or under one; and **any method but GET, HEAD and OPTIONS only while an approved click or typing is under way**; while a call that only browses is under way, never to a signed-in site (`Request.Keep`, `ErrBrowseSends`, P10-11).
 2. The host, by web_fetch's rule: a literal address must be public (`web.IsPublic`), a name must not mean this machine or a home network (`web.IsLocalName`) and must resolve only to public addresses. A verdict is kept for a minute. `Options.HostAllowed` replaces this rule for a test that serves pages on this machine; it is not a setting.
 
 A refused page is aborted, so the tab keeps what it showed; a refused send is told to the model. So a planted page that submits its form as it loads, posts in the background or loads a frame that posts sends nothing while the agent only reads.
@@ -106,6 +106,9 @@ No sign-in of the person's can be in it: it is never one of their profiles, it s
 | `SecureAddress` | A page Keystone may type a saved value on is https, or http to a `localhost` name (P10-10). |
 | `PasswordInput`, `UsernameInput`, `CodeInput` | The fields Keystone types a saved password, a user name or a code into (P10-10). |
 | `CheckFill(address, site, element, what)` | A saved value goes only to a page whose address, read from the browser, is secure and under its site, into its own kind of field (P10-10). |
+| `Judge(move)` | Whether one click or typing only browses, and if not why: the ask words, personal data, or the signed-in site's structure (P10-11). |
+| `Words`, `AskWord`, `Submits`, `PlainLink`, `TabOrMenu`, `SearchField`, `FormGet` | The parts `Judge` reads an element by (P10-11). |
+| `PersonalField`, `PersonalText` | The kind of personal data a field asks for, or a text holds (P10-11). |
 
 ## Screenshots
 
@@ -140,7 +143,7 @@ Decision [0852](decisions/0852-a-sites-cookies-are-sealed-with-the-files-key-one
 ### The agent on a signed-in site
 
 - A result from a site the person signed in to opens "Signed in to yahoo.com as you." after the outside mark: `[Outside content] Signed in to yahoo.com as you. Opened the page in the agent's browser. …`
-- **Every click and every typing on a listed site asks**, under every policy (decision [0853](decisions/0853-every-click-and-typing-on-a-signed-in-site-asks-under-every-policy.md)): `approval.Call.SignedIn` and the reason `signed_in`, from `browser.SiteForCall`, which the turn asks for each click and typing; the card reads "Click “Add” (element 7) on yahoo.com, signed in as you." The call itself runs only if it was decided for the site its page is on when it runs.
+- **Every click and every typing on a listed site asks** (since P10-11, but a plain link, a tab or a menu that sends no form, and typing into a search field), under every policy (decision [0853](decisions/0853-every-click-and-typing-on-a-signed-in-site-asks-under-every-policy.md)): `approval.Call.SignedIn` and the reason `signed_in`, from `browser.SiteForCall`, which the turn asks for each click and typing; the card reads "Click “Add” (element 7) on yahoo.com, signed in as you." The call itself runs only if it was decided for the site its page is on when it runs.
 - Still never a password, payment, one-time-code or sign-in field, a button of a form that holds a password, or a bot check; on a signed-in site the refusal, and a page that lists such a field, tell the model to ask the person to sign in again.
 - A cookie of a site that is not listed still closes the browser (`guard.CheckCookiesFor`).
 - A scheduled run or a background task (a call whose chat is a task's work chat) gets the sign-ins while `agents.browser_sites_unattended` is on; its clicks and typing wait for the person as any unattended side effect does. Off, its browser holds none (decision [0855](decisions/0855-scheduled-runs-read-signed-in-sites-while-the-switch-is-on.md)).
@@ -219,6 +222,44 @@ The driver's side is `filler` (`signinfill.go`), beside the `Browser` interface 
 
 On the screen the cards are drawn under the reply, as the approval cards are, from the tokens and the approval card's look: real inputs with `autocomplete="username"` and `"current-password"` so a phone's keyboard and a password manager fill them, `"one-time-code"` and a numeric keyboard for the code, 16px so a phone does not zoom; the inputs are emptied as soon as the answer is sent. Signed-in sites gains, for each site, its password line ("Password saved. Signs in by itself."), Sign in by itself or Ask first, Change password and Remove password. Provisional on the agent mockups (P1-05).
 
+## Browsing freely
+
+Built in P10-11 (`docs/plan/SPEC-ask-when-it-matters.md`), after the owner saw a card for typing a city into a public flight search's "Where from?": ask for sensitive data, buying, booking, sending, posting and deleting; browse everything else; and when a step does not work or the agent is unsure, ask a plain question in the chat. It changes P10-03 and P10-09 in one way: **a browser call that only browses is reading, not a side effect.** `approval.Decide`, `Check`, `CheckCall`, `CheckReach` and the fixed rules check are unchanged. Decisions [0890](decisions/0890-what-of-0580-to-0585-and-0850-to-0855-still-holds.md) (what of P10-03's and P10-09's decisions still holds, and why `Decide` is unchanged) to [0894](decisions/0894-the-agent-asks-a-plain-question-when-a-step-fails-twice.md).
+
+Files: `guard/browse.go` (the rule), `browse.go` (the turn's question, the note, the second look), the describe script in `chromium.go`, `tools.Tool.ReadsOnly` in `internal/tools/tools.go`, and `internal/turn/browsefree.go`.
+
+### What browses, and what asks
+
+`guard.Judge` decides one click or typing from plain values: the element as the browser describes it at that moment (its kind, its own words: text, label, value and title; its link as the page wrote it; its menu mark; its form, the form's method and the form's other fields, without their values), the text a typing would type, the signed-in site the page is on, `agents.browser_ask_words`, and the person's name from their profile. Never the model's input beyond the element's number and the text, and never what the page's text says about itself.
+
+| On | Browses | Asks, and the card's reason |
+| --- | --- | --- |
+| Any site | | A click whose own words hold an ask word, as a whole word with its plain endings (Book, Complete booking, Buy now, Proceed to payment, Delete, Send, Unsubscribe…): "This books something.", "This buys something.", "This deletes something." |
+| Any site | | Typing personal data, or typing into a field that asks for it (an email address, a phone number, a street address, a date of birth, a card, account or identity number, the person's name): "This types your email address." |
+| Any site | | A click that sends a form holding a field that asks for personal data: "This sends a form that asks for your email address." |
+| A site not signed in | Every other click (a link, a tab, a menu, a filter, a sort, a date, Show more, a search button, an option) and every other typing (a place, a date, a number of travellers). An element Keystone cannot read. | |
+| A signed-in site | A plain link (an anchor to a web address, not `#` or `javascript:`, not dressed as a button, sending no form); a tab or a menu opener that sends no form; typing into a search field (`type=search`, `role=searchbox`, or a field of a form that sends with get). | Every other click and typing, whatever its words, and an element Keystone cannot read: "This changes your account on harbour.example, where the agent is signed in as you." |
+
+A date is not personal data, so a date picker browses; a date of birth is told by its field (`bday`, "Date of birth"). A run of seven digits or more with a group of three is a phone or a number; a date or a time is not.
+
+### How it runs
+
+1. **The turn asks** `browser.LookForCall` for each call of `browser_click` and `browser_type`, beside `SiteForCall`. It reads the element from the chat's page in the person's browser, judges it, and notes the answer for the call (tenant, chat, call).
+2. **The rule is told** a browsing call is one that reads, and not one on a signed-in site (`browsing` in `browsefree.go`): `approval.Decide` runs it under the default policy, even after outside content. A person who set the tool to `ask` is still asked; `never` still refuses. Every other call goes to `Decide` exactly as before.
+3. **The registry lets it pass**: `browser_click` and `browser_type` keep `ReadOnly: false` and gain `ReadsOnly`, which answers true only for a call the turn noted as browsing. `tools.Run` passes `t.ReadOnly || t.ReadsOnly(call)` to `approval.CheckCall`, and never for a call that reaches other people. A call nobody judged needs an approval, as before.
+4. **The tool looks again** just before it acts, inside the person's browser lock: the element as the browser describes it now, and for typing the field again as it has the focus. A call noted as browsing that no longer does is refused: "The page changed after this call was judged to only browse, and now it does not (this buys something), so it was not made." The turn's next call asks.
+5. **Browsing sends nothing to a signed-in site**: while a browsing call acts, the browser's request policy refuses any request that sends to one of the person's listed sites (`guard.Request.Keep`), so a page cannot turn a link or a search into a change of the person's account, there or from another site. It may still send elsewhere, as a search form does: the browser holds no sign-in there, and the guard refuses every payment field.
+
+Every call is in the audit log, as every tool call is. **With `agents.browser_browse_free` off**, `LookForCall` judges nothing and every click and typing asks once the chat has read a page, with the old card.
+
+### The card
+
+A browser call that asks because the chat read outside content, or because it acts on a signed-in site, says why in plain words (`browser.WhyAsks`) in place of "Asking because this chat read outside content, from browser_open.": the sentences above. The reason code stays `outside` or `signed_in`. A word the install added to the list reads "This presses something that says “…”, a word that asks first." Provisional on the agent mockups (P1-05).
+
+### When it doesn't work
+
+`agents.ask_when_unsure_text` is a paragraph added to the standing instructions of every call that offers tools (after the instructions on charts, `withAsking` in `browsefree.go`; the load test's fast path adds it the same way): when a step fails twice, or the agent cannot tell what the person wants, it asks one plain question in the chat and ends its turn, rather than trying again or showing an approval card. Empty sends none. A call with no tools is unchanged, so its start stays the same.
+
 ## Settings
 
 In `settings/agents.json`.
@@ -239,6 +280,9 @@ In `settings/agents.json`.
 | `agents.browser_sites_unattended` | true | tenant | Scheduled runs and background tasks may read signed-in sites; their clicks and typing still ask (P10-09). |
 | `agents.browser_signin_steps` | 4 | install | The most pages Keystone follows to sign in from the chat: a user name page, a password page, a code page (P10-10). From 1 to 20. |
 | `agents.browser_signin_wait` | 10m | install | How long the sign-in card, the code card or the check card waits for the person before the call ends (P10-10). |
+| `agents.browser_browse_free` | true | tenant | A click or typing that only browses runs without asking, even after outside content. Off: every click and typing asks after outside content, as before P10-11. |
+| `agents.browser_ask_words` | buy, purchase, pay, checkout, place order, book, reserve, subscribe, sign up, register, send, post, publish, submit, delete, remove, drop, cancel, unsubscribe, trade, transfer | install | The words of a button or link that make a click ask, as whole words, ignoring case. Empty is the list as shipped (P10-11). |
+| `agents.ask_when_unsure_text` | the paragraph | tenant | Added to the standing instructions of a call that offers tools: ask a plain question when a step fails twice or the agent is unsure. Empty sends none (P10-11). |
 
 ## Checked by
 
@@ -256,7 +300,11 @@ In `settings/agents.json`.
 
 - Signing in from the chat (P10-10): `go test ./internal/tools/browser/guard` (`fill_test.go`: only the site's own page, only https or a `localhost` name, each value into its own kind of field, and `CheckType` still refusing all of them), `go test ./internal/tools/browser` (`signinchat_test.go` with the fake: the card saves the password and Keystone signs in through two pages, a second sign-in with no card, a sign-in link followed, a one-page sign-in not remembered, the code card, the check card and the view's address, a refused password bringing the card back with the user name, a look-alike page and plain http getting nothing, Not now and no answer, Ask first, a scheduled run, Forget and another person, the saved sign-in's bounds; `chromium_signinchat_test.go`, the two-page sign-in, the saved password and the look-alike against the real browser on `harbour.localhost` and `other.localhost`, skipped where no browser is installed), `go test ./internal/turn` (`signinchat_test.go`: the card in a turn, the route, a second chat with no card, Ask first's approval card, the code card and Not now, another person's answer refused, and no password, code or user name in any event, message, audit entry or plain file), and `verify`'s `browser use` check (`tools/verify/browsersigninchat.go` with `fixtures/test-tenant/turns/browser-sign-in-chat.json`: on the real server with the fake browser, the password or the code typed in a card in no model call, audit entry, server log, stream event, chat message or plain file, the user name in no event or log, and nothing typed on a look-alike page of another host). The isolation drill fills `{request}`.
 
+- Browsing freely (P10-11): `go test ./internal/tools/browser/guard` (`browse_test.go`: the fare search browses, buying, booking, sending, deleting and personal data ask, only links, tabs and searches browse on a signed-in site, a browsing call sends nothing to a signed-in site), `go test ./internal/tools` (`readsonly_test.go`: a call the tool says only reads runs with no approval, never one that reaches others), `go test ./internal/tools/browser` (`browse_test.go` with the fake: the city and the date run with no approval, Book, an email, the name, a contact form and a Remove link ask with their sentences and do not run, an unjudged click needs an approval, a button changed after the judgement is not touched, the switch off asks, and on the signed-in stand-in site a link, a search field and a tab run while a POST Search and Add ask and nothing is sent; `chromium_browse_test.go`, the fare search against the real browser and a page served on this machine), `go test ./internal/turn` (`browsefree_test.go`: the fare search in a turn with no card and every call in the audit log, the model told when to ask, a booking asking "This books something.", the switch off asking with the old card, a step that fails twice ending with a question and no card), and `verify`'s `approval` check (`tools/verify/browsefree.go` with `fixtures/test-tenant/turns/browse-freely.json`).
+
 ## Provisional
+
+- **Browsing freely** (P10-11) waits on the owner's live check: in a chat he asks for flights and the agent fills the search with no card; a booking asks. The card's sentences wait on the agent mockups (P1-05).
 
 - **Signing in from the chat** (P10-10) waits on the owner's live check with his Yahoo account: what Yahoo asks for (a code each time, a bot check or "press and hold", a refused headless browser, Account Key on his phone, "Stay signed in?") is what the code card, the check card and the sign-in view are for, and the live check says which come up. The cards and the Signed-in sites rows wait on the agent mockups (P1-05).
 

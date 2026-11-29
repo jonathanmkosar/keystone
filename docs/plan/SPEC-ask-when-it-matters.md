@@ -43,7 +43,7 @@ The agent's instructions gain one paragraph. When a step fails twice, or the age
 | Key | Default | Scope | Meaning |
 | --- | --- | --- | --- |
 | `agents.browser_browse_free` | on | person | Browsing runs without asking, even after outside content. Off: every click and typing asks after outside content, as before P10-11. |
-| `agents.browser_ask_words` | buy, purchase, pay, checkout, place order, book, reserve, subscribe, sign up, register, apply, send, post, publish, submit, delete, remove, drop, cancel, unsubscribe, trade, transfer, confirm | install | The words of a button or link that make a click ask. Matched as whole words, ignoring case. |
+| `agents.browser_ask_words` | buy, purchase, pay, checkout, place order, book, reserve, subscribe, sign up, register, send, post, publish, submit, delete, remove, drop, cancel, unsubscribe, trade, transfer | install | The words of a button or link that make a click ask. Matched as whole words, ignoring case. "Apply" and "confirm" were dropped on merge (November 29, 2026): date pickers and dialogs use them, and a real booking or payment still asks by its other words. |
 
 ## Proof
 

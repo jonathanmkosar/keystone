@@ -247,7 +247,11 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			pol, set = approval.Ask, true // P10-10: a site set to Ask first asks, as any tool under ask (signincards.go)
 		}
 		site := browser.SiteForCall(ctx, r.o.Tools, s, t.ChatID, c.ID, c.Name) // P10-09: a click or typing on a signed-in site asks (browser.go)
-		d := approval.Decide(approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: tool.ReadOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), SignedIn: site != ""})
+		// P10-11: a click or typing that only browses goes to the rule as a
+		// call that reads, and not as one that acts on a signed-in site.
+		look := browser.LookForCall(ctx, r.o.Tools, s, t.ChatID, c.ID, c.Name, inputOf(c.Input))
+		readOnly, signedIn := browsing(tool.ReadOnly, site, look)
+		d := approval.Decide(approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: readOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), SignedIn: signedIn})
 		got, kept := have[c.ID]
 		switch {
 		case kept && got.used:
@@ -259,7 +263,8 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			plans[i] = planned{verdict: approval.VerdictAsk, row: got.ID}
 			waiting = waiting || got.Status == ApprovalPending
 		case d.Verdict == approval.VerdictAsk:
-			a, err := r.ask(s, t, step, tail, c, tool, d.Reason, whyAsk(c.Name, d.Reason, why, set, polsOK)) // P10-08: get_location's own sentence (getlocation.go)
+			// P10-08: get_location's own sentence (getlocation.go); P10-11: a browser call's plain one (browsefree.go).
+			a, err := r.ask(s, t, step, tail, c, tool, d.Reason, plainWhy(look, d.Reason, whyAsk(c.Name, d.Reason, why, set, polsOK)))
 			if err != nil {
 				r.logf("turns: %s turn %s: asking about the call to %s: %v", t.requestID, t.ID, c.Name, err)
 				plans[i] = planned{verdict: approval.VerdictRefuse, refusal: textUnasked}
@@ -267,6 +272,9 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			}
 			if d.Reason == approval.ReasonSignedIn {
 				a = r.signedInCard(s, t, a, c, site) // P10-09: the card names the site (browser.go)
+
+				// P10-11: and says in plain words why (browsefree.go).
+				a = r.plainCard(s, t, a, look)
 			}
 			if c.Name == browser.SignInName && d.Reason == approval.ReasonPolicy {
 				a = r.signInAskCard(ctx, s, t, a, c) // P10-10: the card says the site is set to ask first (signincards.go)
@@ -274,7 +282,7 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			say(EventApproval, a.Approval)
 			plans[i] = planned{verdict: approval.VerdictAsk, row: a.ID}
 			waiting = true
-		case !tool.ReadOnly:
+		case !readOnly:
 			// It runs under the person's standing policy, once.
 			id, err := r.standing(s, t, step, tail, c, tool)
 			if err != nil {

@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/jonathanmkosar/keystone/internal/audit"
@@ -41,6 +42,10 @@ type Pool struct {
 	// viewAt is the page the next sign-in view of a site opens at, by
 	// tenant and site: where a sign-in from the chat met a check (P10-10).
 	viewAt map[string]string
+	// browsed is how the turn judged each click or typing (P10-11), by
+	// tenant, chat and call: LookForCall writes it, the tool's hook reads
+	// it, and the call takes it.
+	browsed map[string]browseNote
 }
 
 // mode is how a person's browser was started (P10-09).
@@ -72,6 +77,11 @@ type person struct {
 	blocked []string
 	kept    map[string][32]byte
 	view    *signInView
+
+	// browsing says a click or a typing that only browses is under way
+	// (P10-11): the page may then send nothing to a signed-in site. It is
+	// read by the browser's request policy, outside the person's lock.
+	browsing atomic.Bool
 }
 
 type hostVerdict struct {
@@ -93,7 +103,7 @@ func NewPool(o Options) *Pool {
 	if o.SignInWait <= 0 {
 		o.SignInWait = defaultSignInWait
 	}
-	return &Pool{o: o, people: map[string]*person{}, hosts: map[string]hostVerdict{}, decided: map[string]string{}, pending: map[string][]audit.Entry{}}
+	return &Pool{o: o, people: map[string]*person{}, hosts: map[string]hostVerdict{}, decided: map[string]string{}, pending: map[string][]audit.Entry{}, browsed: map[string]browseNote{}}
 }
 
 // Close closes every browser and removes its profile.
@@ -298,7 +308,14 @@ func (p *Pool) start(ctx context.Context, s *tenant.Store, sess *person, m mode)
 	if err := guard.CheckProfile(profile, folder, len(entries)); err != nil {
 		return err
 	}
+	var keep []string // P10-11: the sites a browsing call may not send to
+	if m == modeSignedIn {
+		keep = domainsOf(sites)
+	}
 	policy := func(ctx context.Context, address, method string, sending bool) error {
+		if sess.browsing.Load() {
+			return p.policyKeeping(ctx, address, method, sending, blocked, keep)
+		}
 		return p.policyWith(ctx, address, method, sending, blocked)
 	}
 	b, err := driver.Start(ctx, Launch{Program: program, Profile: profile, Width: p.o.Width, Height: p.o.Height, Policy: policy})
@@ -346,7 +363,13 @@ func (p *Pool) policy(ctx context.Context, address, method string, sending bool)
 
 // policyWith is policy with a person's own block list (P10-09).
 func (p *Pool) policyWith(ctx context.Context, address, method string, sending bool, blocked []string) error {
-	if err := guard.CheckRequest(guard.Request{URL: address, Method: method, Sending: sending}, blocked); err != nil {
+	return p.policyKeeping(ctx, address, method, sending, blocked, nil)
+}
+
+// policyKeeping is policyWith while a call that only browses is under way:
+// nothing may be sent to the sites in keep (P10-11).
+func (p *Pool) policyKeeping(ctx context.Context, address, method string, sending bool, blocked, keep []string) error {
+	if err := guard.CheckRequest(guard.Request{URL: address, Method: method, Sending: sending, Keep: keep}, blocked); err != nil {
 		return err
 	}
 	u, err := url.Parse(address)

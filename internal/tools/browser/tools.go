@@ -8,7 +8,8 @@
 // tools. Every result opens with tools.OutsideMark: a page is outside
 // content, so once a chat has read one, every tool that changes something
 // asks. browser_click and browser_type change something and are never
-// read-only, so they ask before they run in every case.
+// read-only, so they ask before they run, except a single call the turn
+// judged to only browse (P10-11, browse.go).
 //
 // docs/architecture/browser-use.md is the whole of it.
 package browser
@@ -130,19 +131,21 @@ func (p *Pool) Tools() []tools.Tool {
 		},
 		{
 			Name: ClickName,
-			Description: "Click a link, a button or a box on the page open in the agent's browser, by its number from browser_read. The person is asked first. " +
+			Description: "Click a link, a button or a box on the page open in the agent's browser, by its number from browser_read. A click that only browses runs at once; one that buys, books, sends, posts or deletes, or that sends personal data, asks the person first. " +
 				"It never presses a sign-in button or a file chooser." + outside,
 			InputSchema: json.RawMessage(`{"type":"object","properties":{` + element + `},"required":["element","label"],"additionalProperties":false}`),
 			Describe:    func(in json.RawMessage) string { return describe(guard.Click, in) },
 			Run:         p.run(guard.Click, p.click),
+			ReadsOnly:   p.browsesNoted, // P10-11: a click that only browses (browse.go)
 		},
 		{
 			Name: TypeName,
-			Description: "Type text into a field on the page open in the agent's browser, by its number from browser_read. The person is asked first. It presses no key: send a form by clicking its button. " +
+			Description: "Type text into a field on the page open in the agent's browser, by its number from browser_read. Typing a search, a place or a date runs at once; typing personal data asks the person first. It presses no key: send a form by clicking its button. " +
 				"It never types into a password, payment, one-time-code or sign-in field." + outside,
 			InputSchema: json.RawMessage(`{"type":"object","properties":{` + element + `,"text":{"type":"string","description":"The text to type."}},"required":["element","label","text"],"additionalProperties":false}`),
 			Describe:    func(in json.RawMessage) string { return describe(guard.Type, in) },
 			Run:         p.run(guard.Type, p.typeText),
+			ReadsOnly:   p.browsesNoted, // P10-11: typing that only browses (browse.go)
 		},
 		{
 			Name:        ScreenshotName,
@@ -193,6 +196,11 @@ type call struct {
 	// site is the signed-in site the page was on when the call began, or
 	// "" (P10-09).
 	site string
+	// browsing says the call was judged to only browse, and still does
+	// (P10-11): while it acts the page may send nothing to a signed-in site.
+	// note is how the turn judged it.
+	browsing bool
+	note     browseNote
 }
 
 // run is the frame every tool runs in: the switch, the held-chat rule, the
@@ -239,6 +247,13 @@ func (p *Pool) run(a guard.Action, act func(ctx context.Context, c *call) (strin
 					return fmt.Errorf("the page could not be read, so it was not touched: %w", serr)
 				case site != "" && decided != site:
 					return notDecided(site)
+				}
+				// P10-11: a call noted as browsing runs only if it still does.
+				if n, noted := p.takeBrowse(in.Store.TenantID(), in.ChatID, in.CallID); noted && n.browses {
+					if err := p.stillBrowses(actx, c, a, n); err != nil {
+						return err
+					}
+					c.browsing = true
 				}
 			}
 			var err error
@@ -492,9 +507,11 @@ func (p *Pool) click(ctx context.Context, c *call) (string, error) {
 		return "", c.askSignIn(err, e)
 	}
 	// Only while an approved click is under way may the page send.
+	c.sess.browsing.Store(c.browsing) // P10-11: a browsing click sends nothing to a signed-in site
 	c.b.SetSending(true)
 	err = c.b.Click(ctx, c.args.Element)
 	c.b.SetSending(false)
+	c.sess.browsing.Store(false)
 	if err != nil {
 		return "", err
 	}
@@ -509,9 +526,16 @@ func (p *Pool) typeText(ctx context.Context, c *call) (string, error) {
 	if err := guard.CheckType(e, c.args.Text); err != nil {
 		return "", c.askSignIn(err, e)
 	}
+	c.sess.browsing.Store(c.browsing) // P10-11
 	c.b.SetSending(true)
-	err = c.b.Type(ctx, c.args.Element, c.args.Text, func(focused guard.Element) error { return guard.CheckType(focused, c.args.Text) })
+	err = c.b.Type(ctx, c.args.Element, c.args.Text, func(focused guard.Element) error {
+		if err := guard.CheckType(focused, c.args.Text); err != nil {
+			return err
+		}
+		return c.stillBrowsingAt(focused) // P10-11: the field as it has the focus (browse.go)
+	})
 	c.b.SetSending(false)
+	c.sess.browsing.Store(false)
 	if err != nil {
 		return "", err
 	}

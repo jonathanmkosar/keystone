@@ -13,6 +13,10 @@
 // over a pipe only this process holds, and no cookie but those of the
 // hosts this browser itself asked for.
 //
+// Since P10-11 Judge (browse.go) says which single clicks and typings only
+// browse, from the element as the browser reads it: such a call goes to the
+// approval rule as one that reads, and everything else asks as before.
+//
 // It imports nothing of Keystone's, so it can read no setting: the block
 // list comes in as a value. The fixed rules check in verify fails if that
 // ever changes. docs/architecture/browser-use.md is the whole of it.
@@ -149,7 +153,16 @@ type Request struct {
 	// Sending says a click or a typing that the person approved is under
 	// way, so a form it sends may go.
 	Sending bool
+	// Keep are the signed-in sites a request that sends may not reach even
+	// while Sending: set while a click or a typing that only browses is
+	// under way (P10-11), so browsing can change nothing where the browser
+	// acts as the person.
+	Keep []string
 }
+
+// ErrBrowseSends is the reason a request that would send something to a
+// signed-in site is refused while a call that only browses is under way.
+var ErrBrowseSends = errors.New("the page tried to send something to a site where the agent's browser is signed in as the person, during a click or typing that only browses, so it was stopped")
 
 // Kinds of browser address that never leave the machine: the browser's own
 // pages and the parts of itself it loads. A page cannot open them.
@@ -192,6 +205,8 @@ func CheckRequest(r Request, blocked []string) error {
 		return fmt.Errorf("%s is on the list of sites the browser does not open", u.Hostname())
 	case !readMethods[method] && !r.Sending:
 		return ErrSends
+	case !readMethods[method] && SiteOf(u.Hostname(), r.Keep) != "":
+		return ErrBrowseSends
 	}
 	return nil
 }
@@ -217,6 +232,26 @@ type Element struct {
 	// Href is a link's address, and FormAction the address its form
 	// sends to.
 	Href, FormAction string
+
+	// P10-11: what Judge reads to say whether a click or a typing only
+	// browses. All of it is read from the page by the browser, never from
+	// the model's input.
+
+	// Text is the element's own visible text, Value a button's value and
+	// Title its title: with Label, the element's words.
+	Text, Value, Title string
+	// HrefAttr is a link's address as the page wrote it, so a link to
+	// "#" or "javascript:" is known for a script's button.
+	HrefAttr string
+	// HasPopup is the element's aria-haspopup: it opens a menu.
+	HasPopup string
+	// InForm says the element belongs to a form, FormMethod is the method
+	// that form sends with ("get", "post" or "dialog"; a form with none
+	// sends with get), and FormFields are the form's other fields that
+	// can be filled, as the browser describes them, without their values.
+	InForm     bool
+	FormMethod string
+	FormFields []Element
 }
 
 var (

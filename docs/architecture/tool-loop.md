@@ -170,6 +170,8 @@ Since P7-04 a person's connectors bring tools too, made like the knowledge looku
 
 Since P12-02 a tool may say, from one call's input, that the call reaches other people (`Tool.ReachesOthers`, `Info.ReachesOthers`): an email sent, an invitation or an update to an event's guests. `Run` refuses such a call unless its approval is the person's own answer to it (`approval.CheckReach`), and never runs it as a tool that only reads. See [approvals.md](approvals.md) and [google.md](google.md).
 
+Since P10-11 a tool that changes something may say, for one call, that the call only reads (`Tool.ReadsOnly(Input)`): `Run` then passes `t.ReadOnly || t.ReadsOnly(call)` to `approval.CheckCall`, never for a call that reaches other people. Nil means no call does, and it must answer false for a call it cannot tell. The browser's click and typing are the first such tools: their hook answers true only for a call the turn judged to only browse ([browser-use.md](browser-use.md), "Browsing freely").
+
 ## Artifacts' tools
 
 Since P9-03, `create_artifact`, `update_artifact` and `read_artifact` are in the server's registry, added in `app.Tools` by `artifacts.Add` ([artifacts.md](artifacts.md)). Each acts on the chat it is called from. All three say `ReadOnly` and `Inside`, although two of them write: for these tools `ReadOnly` means what the approval rule reads it as, that nothing outside Keystone changes and nothing is lost, since every version is kept. So they run under the default `always`, and do not ask because a chat read outside content; a person can set each to ask or never (decision [0420](decisions/0420-artifact-tools-run-without-asking.md)). The chat screen draws a call that made or changed an artifact as its card, not as a row.

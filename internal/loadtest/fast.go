@@ -119,6 +119,15 @@ func (g *rig) templateFrom(ctx context.Context, s *tenant.Store, requestID strin
 			}
 		}
 	}
+	// What the agent does when a step fails twice or it is unsure follows, in
+	// a call that offers tools (P10-11, turn/browsefree.go).
+	if words := strings.TrimSpace(text(turn.KeyAskWhenUnsure)); words != "" && len(req.Tools) > 0 {
+		if opts.SystemText == "" {
+			opts.SystemText = words
+		} else {
+			opts.SystemText += "\n\n" + words
+		}
+	}
 	c := g.cfg.Turns
 	t := &template{
 		tools: req.Tools, options: opts, budget: c.Budget, maxOutput: max(number(turn.KeyMaxOutputTokens), 0),
