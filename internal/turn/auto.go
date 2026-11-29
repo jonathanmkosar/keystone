@@ -163,6 +163,15 @@ type Verdict struct {
 	Reason        string    `json:"reason"`
 	Notice        string    `json:"notice,omitempty"`
 	Created       time.Time `json:"created"`
+	// Kind and KindProbability are the verdict's answer to the kind
+	// question, when it was asked; ResearchOffer, ResearchID and
+	// ResearchAnswer say how research was offered on the turn, the task made
+	// for its card, and the person's answer (P8-07, research.go).
+	Kind            string  `json:"kind,omitempty"`
+	KindProbability float64 `json:"kind_probability,omitempty"`
+	ResearchOffer   string  `json:"research_offer,omitempty"`
+	ResearchID      string  `json:"research_id,omitempty"`
+	ResearchAnswer  string  `json:"research_answer,omitempty"`
 }
 
 // turnRoute is the route of the turn being worked.
@@ -174,6 +183,7 @@ type turnRoute struct {
 	in       router.Input
 	routed   bool
 	rerouted bool
+	rec      router.Record // the routing's record, its kind among it (P8-07, research.go)
 }
 
 // effort is the effort every call of the turn asks for: empty off Auto.
@@ -535,7 +545,7 @@ func (r *Runner) takeRoute(ctx context.Context, s *tenant.Store, t *row, test bo
 	tr := &turnRoute{
 		TurnRoute: TurnRoute{Auto: true, Model: res.Model.Name, Label: modelLabel(res.Model), Step: res.Step, Steps: res.Steps,
 			Effort: string(res.Effort), Reason: res.Reason, Notice: res.Notice, Switched: res.Switched, StrongerOf: t.strongerOf},
-		in: in, routed: true, rerouted: t.route != nil && t.route.rerouted,
+		in: in, routed: true, rerouted: t.route != nil && t.route.rerouted, rec: res.Record,
 	}
 	id, err := saveVerdict(s, *t, res, tr.TurnRoute)
 	if err != nil {
@@ -650,7 +660,8 @@ func (r *Runner) autoInput(ctx context.Context, s *tenant.Store, t row, test boo
 	if test {
 		canDecide = func(m models.Model) bool { return m.Adapter == models.AdapterFake }
 	}
-	return router.Input{Settings: st, Facts: f, Usable: usable, Verdict: r.verdict(s, t, test), CanDecide: canDecide}, nil
+	return router.Input{Settings: st, Facts: f, Usable: usable, Verdict: r.verdict(s, t, test), CanDecide: canDecide,
+		Kinds: r.researchKinds(ctx, s, t)}, nil // P8-07: the kind question (research.go)
 }
 
 // routingBranch is the branch a turn's first call will be built from, with
@@ -736,11 +747,12 @@ func saveVerdict(s *tenant.Store, t row, res router.Result, tr TurnRoute) (strin
 		return "", err
 	}
 	_, err = s.DB().Exec(`INSERT INTO router_verdicts (id, turn_id, request_id, decision_model, shown, step_answered, probability,
-		effort_answered, step, effort, moved_up, timed_out, rules_only, rules_only_why, latency_ms, local_unavailable, reason, notice, created_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		effort_answered, step, effort, moved_up, timed_out, rules_only, rules_only_why, latency_ms, local_unavailable, reason, notice, created_at,
+		kind, kind_probability)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		id, t.ID, t.requestID, rec.DecisionModel, string(shown), rec.StepAnswered, rec.Probability, string(rec.EffortAnswered),
 		rec.Step, string(rec.Effort), rec.MovedUp, rec.TimedOut, rec.RulesOnly, rec.RulesOnlyWhy, rec.LatencyMS, rec.LocalUnavailable,
-		tr.Reason, tr.Notice, stamp())
+		tr.Reason, tr.Notice, stamp(), rec.Kind, rec.KindProbability)
 	return id, err
 }
 
@@ -751,14 +763,16 @@ func markStronger(s *tenant.Store, verdictID string) error {
 }
 
 const verdictColumns = `id, turn_id, request_id, decision_model, shown, step_answered, probability, effort_answered, step, effort,
-	moved_up, timed_out, rules_only, rules_only_why, latency_ms, local_unavailable, stronger_asked, reason, notice, created_at`
+	moved_up, timed_out, rules_only, rules_only_why, latency_ms, local_unavailable, stronger_asked, reason, notice, created_at,
+	kind, kind_probability, research_offer, research_id, research_answer`
 
 func scanVerdict(sc interface{ Scan(...any) error }) (Verdict, error) {
 	var v Verdict
 	var shown, created string
 	if err := sc.Scan(&v.ID, &v.TurnID, &v.RequestID, &v.DecisionModel, &shown, &v.StepAnswered, &v.Probability, &v.EffortAnswered,
 		&v.Step, &v.Effort, &v.MovedUp, &v.TimedOut, &v.RulesOnly, &v.RulesOnlyWhy, &v.LatencyMS, &v.LocalUnavailable,
-		&v.StrongerAsked, &v.Reason, &v.Notice, &created); err != nil {
+		&v.StrongerAsked, &v.Reason, &v.Notice, &created,
+		&v.Kind, &v.KindProbability, &v.ResearchOffer, &v.ResearchID, &v.ResearchAnswer); err != nil {
 		return Verdict{}, err
 	}
 	if err := json.Unmarshal([]byte(shown), &v.Shown); err != nil {

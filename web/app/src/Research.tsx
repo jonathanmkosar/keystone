@@ -204,7 +204,7 @@ function Parts({ task, onChange }: { task: Research; onChange: () => void }) {
   );
 }
 
-function ResearchCard({ chatId, task, onChange }: { chatId: string; task: Research; onChange: () => void }) {
+export function ResearchCard({ chatId, task, onChange }: { chatId: string; task: Research; onChange: () => void }) {
   const [stopping, setStopping] = useState(false);
   const [problem, setProblem] = useState("");
   const own = chatId === task.work_chat_id;
@@ -349,7 +349,7 @@ export function ResearchCards({ chatId, onEnded }: { chatId: string; onEnded: ()
     if (over) ended.current();
   }, [tasks]);
 
-  const shown = tasks.filter(researchUnderWay);
+  const shown = tasks.filter((t) => researchUnderWay(t) && !t.card); // a card's task is drawn at its reply (P8-07, ResearchOffer.tsx)
   if (shown.length === 0 && problem === "") return null;
   return (
     <div className="tasks research-cards">

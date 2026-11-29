@@ -98,6 +98,9 @@ type Input struct {
 	// CanDecide says whether this build can open a model as a decision
 	// model (adapters.Decides on its adapter). nil takes every model.
 	CanDecide func(models.Model) bool
+	// Kinds are the choices of the verdict's kind question (P8-07, kind.go).
+	// Empty asks no kind question.
+	Kinds []string
 }
 
 // Why the rules alone decided, in Record.RulesOnlyWhy.
@@ -164,6 +167,11 @@ type Record struct {
 	// machine not answering. The turn keeps the time as LocalFailedAt for
 	// the messages after it.
 	LocalUnavailable bool `json:"local_unavailable,omitempty"`
+	// Kind and KindProbability are the verdict's answer to the kind
+	// question (P8-07, kind.go). Empty and zero when it was not asked or
+	// there was no verdict.
+	Kind            string  `json:"kind,omitempty"`
+	KindProbability float64 `json:"kind_probability,omitempty"`
 }
 
 // Result is the router's answer for one message.
@@ -237,6 +245,9 @@ func Route(ctx context.Context, in Input) (Result, error) {
 	}
 
 	req := request(s, f, cands, dm, in.Usable)
+	if len(in.Kinds) > 0 {
+		req.Questions = append(req.Questions, kindQuestion(in.Kinds)) // P8-07 (kind.go)
+	}
 	vctx, cancel := context.WithTimeout(ctx, s.VerdictTimeout)
 	began := time.Now()
 	out, err := in.Verdict(vctx, dm, f.Held, req)
@@ -283,6 +294,7 @@ func Route(ctx context.Context, in Input) (Result, error) {
 	}
 	p := step.Probabilities[step.Choice]
 	res.Record.StepAnswered, res.Record.Probability, res.Record.EffortAnswered = step.Choice, p, effort
+	res.Record.Kind, res.Record.KindProbability = readKind(req, out) // P8-07 (kind.go)
 	reason := fmt.Sprintf("%s, effort %s, decision %.2f", label(cands[at].Model), s.capped(effort), p)
 	if p < s.MinConfidence && at+1 < len(cands) {
 		at++

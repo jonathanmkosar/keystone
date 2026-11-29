@@ -45,12 +45,19 @@ type row struct {
 	// stored is the status in the database, which Status shows as paused
 	// while the switch holds the task.
 	stored string
+	// The card's columns (P8-07, card.go).
+	card            string
+	cardOffer       string
+	cardTurnID      string
+	verdictID       string
+	cardProbability float64
 }
 
 const columns = `id, chat_id, work_chat_id, title, question, status, stage, paused, stop_requested, request_id,
 	started_request, actor, model, budget_micros, spent_micros, max_parts, sources_per_part, report_words, plan,
 	plan_turn_id, call_id, write_turn_id, sources, sources_read, dropped, report, summary, at_budget, notice, artifact_id,
-	artifact_chat_id, error, progress, note_turn_id, note_message_id, created_at, started_at, ended_at`
+	artifact_chat_id, error, progress, note_turn_id, note_message_id, created_at, started_at, ended_at,
+	card, card_offer, card_turn_id, verdict_id, card_probability`
 
 func scan(sc interface{ Scan(...any) error }) (row, error) {
 	var j row
@@ -58,7 +65,8 @@ func scan(sc interface{ Scan(...any) error }) (row, error) {
 	err := sc.Scan(&j.ID, &j.ChatID, &j.WorkChatID, &j.Title, &j.Question, &j.Status, &j.Stage, &j.paused, &j.stopAsked, &j.requestID,
 		&j.startedRequest, &j.actor, &j.model, &j.BudgetMicros, &j.SpentMicros, &j.maxParts, &j.sourcesPerPart, &j.reportWords, &plan,
 		&j.planTurnID, &j.callID, &j.writeTurnID, &sources, &j.SourcesRead, &j.Dropped, &j.report, &j.Summary, &j.AtBudget, &j.Notice, &j.ArtifactID,
-		&j.ArtifactChatID, &failure, &j.Progress, &j.noteTurnID, &j.NoteMessageID, &created, &started, &finished)
+		&j.ArtifactChatID, &failure, &j.Progress, &j.noteTurnID, &j.NoteMessageID, &created, &started, &finished,
+		&j.card, &j.cardOffer, &j.cardTurnID, &j.verdictID, &j.cardProbability)
 	if errors.Is(err, sql.ErrNoRows) {
 		return row{}, errNoResearch
 	}
