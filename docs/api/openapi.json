@@ -11429,6 +11429,9 @@
                           "answer": {
                             "type": "string"
                           },
+                          "kind": {
+                            "type": "string"
+                          },
                           "offer": {
                             "type": "string"
                           },
@@ -11480,6 +11483,33 @@
                           },
                           "card": {
                             "properties": {
+                              "extends": {
+                                "properties": {
+                                  "artifact_id": {
+                                    "type": "string"
+                                  },
+                                  "parts": {
+                                    "type": "integer"
+                                  },
+                                  "research_id": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "version": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "research_id",
+                                  "artifact_id",
+                                  "version",
+                                  "title",
+                                  "parts"
+                                ],
+                                "type": "object"
+                              },
                               "minutes": {
                                 "type": "integer"
                               },
@@ -11860,6 +11890,33 @@
                     },
                     "card": {
                       "properties": {
+                        "extends": {
+                          "properties": {
+                            "artifact_id": {
+                              "type": "string"
+                            },
+                            "parts": {
+                              "type": "integer"
+                            },
+                            "research_id": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "research_id",
+                            "artifact_id",
+                            "version",
+                            "title",
+                            "parts"
+                          ],
+                          "type": "object"
+                        },
                         "minutes": {
                           "type": "integer"
                         },
@@ -12227,6 +12284,33 @@
                     },
                     "card": {
                       "properties": {
+                        "extends": {
+                          "properties": {
+                            "artifact_id": {
+                              "type": "string"
+                            },
+                            "parts": {
+                              "type": "integer"
+                            },
+                            "research_id": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "research_id",
+                            "artifact_id",
+                            "version",
+                            "title",
+                            "parts"
+                          ],
+                          "type": "object"
+                        },
                         "minutes": {
                           "type": "integer"
                         },
@@ -12584,6 +12668,33 @@
                     },
                     "card": {
                       "properties": {
+                        "extends": {
+                          "properties": {
+                            "artifact_id": {
+                              "type": "string"
+                            },
+                            "parts": {
+                              "type": "integer"
+                            },
+                            "research_id": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "research_id",
+                            "artifact_id",
+                            "version",
+                            "title",
+                            "parts"
+                          ],
+                          "type": "object"
+                        },
                         "minutes": {
                           "type": "integer"
                         },
@@ -12943,6 +13054,33 @@
                         },
                         "card": {
                           "properties": {
+                            "extends": {
+                              "properties": {
+                                "artifact_id": {
+                                  "type": "string"
+                                },
+                                "parts": {
+                                  "type": "integer"
+                                },
+                                "research_id": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "version": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "research_id",
+                                "artifact_id",
+                                "version",
+                                "title",
+                                "parts"
+                              ],
+                              "type": "object"
+                            },
                             "minutes": {
                               "type": "integer"
                             },
@@ -13477,6 +13615,33 @@
                     },
                     "card": {
                       "properties": {
+                        "extends": {
+                          "properties": {
+                            "artifact_id": {
+                              "type": "string"
+                            },
+                            "parts": {
+                              "type": "integer"
+                            },
+                            "research_id": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "research_id",
+                            "artifact_id",
+                            "version",
+                            "title",
+                            "parts"
+                          ],
+                          "type": "object"
+                        },
                         "minutes": {
                           "type": "integer"
                         },
@@ -13834,6 +13999,33 @@
                     },
                     "card": {
                       "properties": {
+                        "extends": {
+                          "properties": {
+                            "artifact_id": {
+                              "type": "string"
+                            },
+                            "parts": {
+                              "type": "integer"
+                            },
+                            "research_id": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "research_id",
+                            "artifact_id",
+                            "version",
+                            "title",
+                            "parts"
+                          ],
+                          "type": "object"
+                        },
                         "minutes": {
                           "type": "integer"
                         },

@@ -207,17 +207,26 @@ func fill(prompt string, j row) string {
 
 // planMessage is the message of the plan step.
 func planMessage(c Config, j row) string {
+	if j.ext != nil { // P8-09: the report it extends and the follow-up (followups.go)
+		return extendPlanMessage(j)
+	}
 	return fill(c.PlanPrompt, j) + "\n\nThe research question:\n" + j.Question
 }
 
 // partContext is what each part is given beside its own task.
 func partContext(c Config, j row) string {
+	if j.ext != nil { // P8-09 (followups.go)
+		return extendPartContext(c, j)
+	}
 	return fill(c.PartBrief, j) + "\n\nThe research question:\n" + j.Question
 }
 
 // writeMessage is the message of the report step: the prompt, the
 // question, what each part found, and the sources that were read.
 func writeMessage(c Config, j row, findings []finding, sources []cite.Source) string {
+	if j.ext != nil { // P8-09: one new section for the report it extends (followups.go)
+		return extendWriteMessage(j, findings, sources)
+	}
 	var b strings.Builder
 	b.WriteString(fill(c.ReportPrompt, j))
 	b.WriteString("\n\nThe research question:\n" + j.Question)

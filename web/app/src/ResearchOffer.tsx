@@ -25,6 +25,7 @@ import {
   type ResearchOffered,
 } from "./researchCalls";
 import { budgetWords, cardAfter, cardHead, cardProblem, minutesWords, planProblem, tidyPlan } from "./researchOfferWords";
+import { extendsWords, insteadWords } from "./researchOfferWords"; // P8-09: a card that extends the chat's report
 import { SpinMark } from "./Spinner";
 import { isActive, join, useLive } from "./turns";
 import "./research-offer.css";
@@ -84,11 +85,12 @@ function OfferCard({ chatId, task }: { chatId: string; task: Research }) {
 
   useEffect(() => {
     if (!editing || most > 0) return;
+    if (card.extends) return setMost(card.extends.parts); // P8-09: an extension's own most parts
     researchTerms().then(
       (t) => setMost(t.parts),
       () => {}, // the server checks it either way
     );
-  }, [editing, most]);
+  }, [editing, most, card.extends]);
 
   // Started: the task's own card, under way, then its note below.
   if (card.state === "started" || card.state === "edited") {
@@ -98,7 +100,7 @@ function OfferCard({ chatId, task }: { chatId: string; task: Research }) {
       <p className="offer-done">
         <Icon name="search" size={16} />
         <span>
-          {cardHead(card, task)}: “{task.title}”. {task.status === "done" ? "Its report is further down this chat." : "It ended; its note is further down this chat."}
+          {cardHead(card, task)}: “{task.title}”. {task.status === "done" ? (card.extends ? "The report's new version is further down this chat." : "Its report is further down this chat.") : "It ended; its note is further down this chat."}
         </span>
       </p>
     );
@@ -132,6 +134,7 @@ function OfferCard({ chatId, task }: { chatId: string; task: Research }) {
         <span className="offer-title">{cardHead(card, task)}</span>
       </div>
       <p className="offer-question">{task.question}</p>
+      {asking && card.extends && <p className="offer-why">{extendsWords(card)}</p>}
       {asking && !card.ready && (
         <p className="offer-planning" role="status">
           <SpinMark size={18} />
@@ -210,6 +213,7 @@ export function ResearchOfferBelow({ chatId, offer }: { chatId: string; offer: R
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   if (task?.card) return <OfferCard chatId={chatId} task={task} />;
+  const instead = insteadWords(offer.kind); // P8-09: "Extend the report instead" for a follow-up on the chat's report
   async function open() {
     setBusy(true);
     setProblem("");
@@ -223,9 +227,9 @@ export function ResearchOfferBelow({ chatId, offer }: { chatId: string; offer: R
   }
   return (
     <div className="offer-instead">
-      <button type="button" className="copy-button" title="Make a plan for research on this question, and see it before anything starts" disabled={busy} onClick={() => void open()}>
+      <button type="button" className="copy-button" title={instead.title} disabled={busy} onClick={() => void open()}>
         <Icon name="search" size={14} />
-        <span className="action-label">Research this instead</span>
+        <span className="action-label">{instead.label}</span>
       </button>
       {problem && (
         <p className="offer-problem" role="alert">

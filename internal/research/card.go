@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/jonathanmkosar/keystone/internal/chat"
+	"github.com/jonathanmkosar/keystone/internal/router"
 	"github.com/jonathanmkosar/keystone/internal/seam"
 	"github.com/jonathanmkosar/keystone/internal/tenant"
 	"github.com/jonathanmkosar/keystone/internal/tenantsettings"
@@ -90,6 +91,9 @@ type Card struct {
 	// Minutes is about how long the research would take from the start, by
 	// the plan's parts, or by the most parts while the plan is made.
 	Minutes int `json:"minutes"`
+	// Extends is the report the task extends, on a card for a follow-up on a
+	// report (P8-09, followups.go). Absent on a card for new research.
+	Extends *CardExtends `json:"extends,omitempty"`
 }
 
 // CardStartBody is the body of POST chats/{id}/research/{research}/start.
@@ -187,6 +191,9 @@ func (r *Runner) OpenCard(ctx context.Context, s *tenant.Store, chatID, startedR
 	}
 	if o.Offer != turn.OfferAction {
 		return Research{}, false, fmt.Errorf("%w: that turn's card is in place of its reply", errInvalid)
+	}
+	if kind, _ := turn.VerdictKind(ctx, s, o.VerdictID); kind == router.KindExtend { // P8-09: "Extend the report instead" (followups.go)
+		return r.openExtendCard(ctx, s, chatID, startedRequest, actor, o)
 	}
 	asked, err := chat.GetMessage(s, chatID, o.UserMessageID)
 	if err != nil {
@@ -403,6 +410,7 @@ func (r *Runner) withCard(ctx context.Context, s *tenant.Store, j row, out *Rese
 	case j.card == CardWaiting && !ended(j.stored):
 		out.Progress = "Making the plan"
 	}
+	withExtendCard(j, c) // P8-09: what it extends, and why (followups.go)
 	out.Card = c
 }
 
