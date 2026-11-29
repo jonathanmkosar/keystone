@@ -29,8 +29,22 @@ type Options struct {
 	Blocked      []string      // agents.browser_blocked_hosts
 	Width        int           // agents.browser_width
 	Height       int           // agents.browser_height
+	SignInIdle   time.Duration // agents.browser_signin_idle (P10-09); zero is its shipped value
 
 	// The rest are not settings: a test or a check passes its own.
+
+	// SitesUnattended says whether a background task's or a scheduled
+	// run's calls get the person's signed-in sites (P10-09). Nil reads
+	// agents.browser_sites_unattended from the person's own settings.
+	SitesUnattended func(ctx context.Context, s *tenant.Store) bool
+	// SiteAddress is the address the sign-in view opens for a site. Nil
+	// means its front page, https://<site>/. A test that serves the site on
+	// this machine passes its own.
+	SiteAddress func(domain string) string
+	// Install is the data folder, so a sign-in view the idle time closes
+	// writes its audit entry at once. Nil writes it at the person's next
+	// call to the browser.
+	Install *tenant.Install
 
 	// Driver starts the browsers. Nil means Chromium, the real one.
 	Driver Driver
@@ -50,6 +64,7 @@ var Keys = []string{
 	"agents.browser_path", "agents.browser_idle_timeout", "agents.browser_page_timeout", "agents.browser_max_pages",
 	"agents.browser_max_steps", "agents.browser_text_max_chars", "agents.browser_max_elements", "agents.browser_blocked_hosts",
 	"agents.browser_width", "agents.browser_height",
+	"agents.browser_signin_idle", // P10-09
 }
 
 // ReadOptions reads the browser's settings. get returns a setting's value
@@ -81,6 +96,7 @@ func ReadOptions(get func(key string) (string, bool)) (Options, error) {
 	}
 	dur("agents.browser_idle_timeout", &o.IdleTimeout)
 	dur("agents.browser_page_timeout", &o.PageTimeout)
+	dur("agents.browser_signin_idle", &o.SignInIdle) // P10-09
 	num("agents.browser_max_pages", &o.MaxPages)
 	num("agents.browser_max_steps", &o.MaxSteps)
 	num("agents.browser_text_max_chars", &o.TextMaxChars)
@@ -99,6 +115,8 @@ func (o Options) check() error {
 		return errors.New("agents.browser_idle_timeout must be longer than nothing")
 	case o.PageTimeout <= 0:
 		return errors.New("agents.browser_page_timeout must be longer than nothing")
+	case o.SignInIdle < 0:
+		return errors.New("agents.browser_signin_idle must be longer than nothing")
 	case o.MaxPages < 1:
 		return errors.New("agents.browser_max_pages must be 1 or more")
 	case o.MaxSteps < 1:

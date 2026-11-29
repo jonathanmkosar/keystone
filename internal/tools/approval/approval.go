@@ -189,6 +189,10 @@ const (
 	// ReasonOthers: the call reaches other people, so it asks whatever its
 	// policy (P12-02).
 	ReasonOthers Reason = "others"
+	// ReasonSignedIn: the call clicks or types on a site where the agent's
+	// browser is signed in as the person, so it asks whatever its policy
+	// (P10-09).
+	ReasonSignedIn Reason = "signed_in"
 )
 
 // Call is what Decide is told about one call.
@@ -210,6 +214,11 @@ type Call struct {
 	// whatever its policy, since what it does cannot be taken back from
 	// them (P12-02).
 	Others bool
+	// SignedIn says the call clicks or types on a site where the agent's
+	// browser holds the person's own sign-in, so it acts as the person
+	// there. Such a call asks whatever its policy, even in a turn that has
+	// read nothing (P10-09).
+	SignedIn bool
 }
 
 // Decision is what Decide says of one call.
@@ -226,6 +235,7 @@ type Decision struct {
 //
 //   - never refuses, whatever else is true;
 //   - a call that reaches other people asks, whatever its policy;
+//   - a click or a typing on a signed-in site asks, whatever its policy;
 //   - a tool that changes something asks once the turn has read outside
 //     content, whatever its policy: content the agent read never grants
 //     approval;
@@ -242,6 +252,8 @@ func Decide(c Call) Decision {
 		return Decision{Verdict: VerdictRefuse, Reason: ReasonPolicy}
 	case c.Others:
 		return Decision{Verdict: VerdictAsk, Reason: ReasonOthers}
+	case c.SignedIn:
+		return Decision{Verdict: VerdictAsk, Reason: ReasonSignedIn}
 	case !c.ReadOnly && c.Outside:
 		return Decision{Verdict: VerdictAsk, Reason: ReasonOutside}
 	case p != Always:

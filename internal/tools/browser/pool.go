@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/jonathanmkosar/keystone/internal/audit"
 	"github.com/jonathanmkosar/keystone/internal/tenant"
 	"github.com/jonathanmkosar/keystone/internal/tools/browser/guard"
 	"github.com/jonathanmkosar/keystone/internal/tools/web"
@@ -28,7 +29,28 @@ type Pool struct {
 	people map[string]*person
 	hosts  map[string]hostVerdict
 	closed bool
+	// decided is the signed-in site each click or typing was decided for
+	// (P10-09), by tenant, chat and call: SiteForCall writes it, the call
+	// takes it.
+	decided map[string]string
+	// pending are the audit entries of sign-in views the idle time closed
+	// with no store at hand, by tenant, written at the person's next call.
+	pending map[string][]audit.Entry
+	// closedHow is how each person's last sign-in view closed.
+	closedHow map[string]string
 }
+
+// mode is how a person's browser was started (P10-09).
+type mode int
+
+const (
+	// modePlain: no kept sign-in, as P10-03 built it.
+	modePlain mode = iota
+	// modeSignedIn: the listed sites' kept cookies set before the first page.
+	modeSignedIn
+	// modeView: the sign-in view's, driven by the person alone.
+	modeView
+)
 
 type person struct {
 	tenantID string
@@ -38,6 +60,15 @@ type person struct {
 	owner    string // the chat whose page the tab shows
 	idle     *time.Timer
 	gone     bool
+
+	// P10-09: how the browser was started, the person's sites then, the
+	// block list with them taken off, what each site's sealed file holds
+	// (a digest, by domain), and the sign-in view while it is open.
+	mode    mode
+	sites   []Site
+	blocked []string
+	kept    map[string][32]byte
+	view    *signInView
 }
 
 type hostVerdict struct {
@@ -50,7 +81,10 @@ const hostCache = time.Minute
 
 // NewPool returns a pool that starts browsers with o.
 func NewPool(o Options) *Pool {
-	return &Pool{o: o, people: map[string]*person{}, hosts: map[string]hostVerdict{}}
+	if o.SignInIdle <= 0 {
+		o.SignInIdle = defaultSignInIdle
+	}
+	return &Pool{o: o, people: map[string]*person{}, hosts: map[string]hostVerdict{}, decided: map[string]string{}, pending: map[string][]audit.Entry{}}
 }
 
 // Close closes every browser and removes its profile.
@@ -67,6 +101,7 @@ func (p *Pool) Close() {
 		p.end(s)
 		s.mu.Unlock()
 	}
+	forgetPool(p)
 }
 
 // Running is how many browsers the pool holds open.
@@ -79,33 +114,64 @@ func (p *Pool) Running() int {
 // errClosedPool says the server is closing.
 var errClosedPool = errors.New("the server is closing, so the browser was not used")
 
+// errViewOpen says the person is signing in to a site in the browser.
+var errViewOpen = errors.New("the agent's browser is in use by the person just now, so it was not used. Try again in a few minutes")
+
+// personOf returns the person's entry, made if there is none. ok is false
+// when the server is closing.
+func (p *Pool) personOf(tenantID string) (*person, bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.closed {
+		return nil, false
+	}
+	sess := p.people[tenantID]
+	if sess == nil {
+		sess = &person{tenantID: tenantID}
+		p.people[tenantID] = sess
+	}
+	return sess, true
+}
+
+// existing returns the person's entry, or nil when they have none.
+func (p *Pool) existing(tenantID string) *person {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.people[tenantID]
+}
+
 // with runs do with the person's browser, starting one if there is none,
 // and holds it for the person alone meanwhile. The idle time starts again
-// after.
-func (p *Pool) with(ctx context.Context, s *tenant.Store, do func(*person) error) error {
-	p.mu.Lock()
-	if p.closed {
-		p.mu.Unlock()
+// after. signedIn asks for a browser with the person's kept sign-ins
+// (P10-09); a browser started the other way is closed and started anew.
+func (p *Pool) with(ctx context.Context, s *tenant.Store, signedIn bool, do func(*person) error) error {
+	sess, ok := p.personOf(s.TenantID())
+	if !ok {
 		return errClosedPool
 	}
-	sess := p.people[s.TenantID()]
-	if sess == nil {
-		sess = &person{tenantID: s.TenantID()}
-		p.people[s.TenantID()] = sess
-	}
-	p.mu.Unlock()
 
 	sess.mu.Lock()
 	defer sess.mu.Unlock()
 	if sess.gone {
 		// Closed while this call waited: start afresh.
-		return p.with(ctx, s, do)
+		return p.with(ctx, s, signedIn, do)
+	}
+	if sess.view != nil {
+		return errViewOpen
+	}
+	want := modePlain
+	if signedIn {
+		want = modeSignedIn
+	}
+	if sess.b != nil && sess.mode != want {
+		p.end(sess)
+		return p.with(ctx, s, signedIn, do)
 	}
 	if sess.idle != nil {
 		sess.idle.Stop()
 	}
 	if sess.b == nil {
-		if err := p.start(ctx, s, sess); err != nil {
+		if err := p.start(ctx, s, sess, want); err != nil {
 			p.forget(sess)
 			return err
 		}
@@ -129,14 +195,28 @@ func (p *Pool) forget(sess *person) {
 func (p *Pool) idleClose(sess *person) {
 	sess.mu.Lock()
 	defer sess.mu.Unlock()
+	if sess.view != nil {
+		return // the sign-in view keeps its own time
+	}
 	p.end(sess)
 }
 
 // end closes a person's browser and removes its profile. The caller holds
 // sess.mu.
 func (p *Pool) end(sess *person) {
+	p.shut(sess)
+	p.forget(sess)
+}
+
+// shut is end without forgetting the person: the browser closed, its
+// profile removed, and a sign-in view stopped. The caller holds sess.mu.
+func (p *Pool) shut(sess *person) {
 	if sess.idle != nil {
 		sess.idle.Stop()
+	}
+	if sess.view != nil {
+		sess.view.halt()
+		sess.view = nil
 	}
 	if sess.b != nil {
 		sess.b.Close()
@@ -147,7 +227,7 @@ func (p *Pool) end(sess *person) {
 		sess.profile = ""
 	}
 	sess.owner = ""
-	p.forget(sess)
+	sess.mode, sess.sites, sess.blocked, sess.kept = modePlain, nil, nil, nil
 }
 
 // removeProfile removes a profile folder, trying again for a moment while
@@ -170,8 +250,10 @@ func tenantFolder(s *tenant.Store) (string, error) {
 }
 
 // start starts the person's browser, with a fresh empty profile in their
-// own folder, and proves it holds no cookies.
-func (p *Pool) start(ctx context.Context, s *tenant.Store, sess *person) error {
+// own folder, and proves it holds no cookies. With m modeSignedIn or
+// modeView it then sets the kept cookies of the person's listed sites,
+// before the first page, and proves it holds no others (P10-09).
+func (p *Pool) start(ctx context.Context, s *tenant.Store, sess *person, m mode) error {
 	driver := p.o.Driver
 	program := ""
 	if driver == nil {
@@ -185,6 +267,16 @@ func (p *Pool) start(ctx context.Context, s *tenant.Store, sess *person) error {
 	if err != nil {
 		return err
 	}
+	// The person's sites, read before the browser starts: their hosts are
+	// off the block list for this person only.
+	sites, err := Sites(ctx, s)
+	if err != nil {
+		if m == modeView {
+			return err
+		}
+		sites = nil
+	}
+	blocked := guard.Unblock(p.o.Blocked, domainsOf(sites))
 	profile := guard.Profile(folder)
 	removeProfile(profile) // what a browser that was killed left
 	if err := os.MkdirAll(profile, 0o700); err != nil {
@@ -197,7 +289,10 @@ func (p *Pool) start(ctx context.Context, s *tenant.Store, sess *person) error {
 	if err := guard.CheckProfile(profile, folder, len(entries)); err != nil {
 		return err
 	}
-	b, err := driver.Start(ctx, Launch{Program: program, Profile: profile, Width: p.o.Width, Height: p.o.Height, Policy: p.policy})
+	policy := func(ctx context.Context, address, method string, sending bool) error {
+		return p.policyWith(ctx, address, method, sending, blocked)
+	}
+	b, err := driver.Start(ctx, Launch{Program: program, Profile: profile, Width: p.o.Width, Height: p.o.Height, Policy: policy})
 	if err != nil {
 		removeProfile(profile)
 		return err
@@ -206,12 +301,21 @@ func (p *Pool) start(ctx context.Context, s *tenant.Store, sess *person) error {
 	if err == nil {
 		err = guard.CheckCookies(cookies, nil)
 	}
+	kept := map[string][32]byte{}
+	if err == nil && m != modePlain && len(sites) > 0 {
+		err = setKept(ctx, s, b, sites, kept)
+	}
 	if err != nil {
 		b.Close()
 		removeProfile(profile)
 		return fmt.Errorf("the browser was closed as it started: %w", err)
 	}
+	if m == modeView {
+		// The person drives it: their own clicks may send their sign-in.
+		b.SetSending(true)
+	}
 	sess.b, sess.profile, sess.owner = b, profile, ""
+	sess.mode, sess.sites, sess.blocked, sess.kept = m, sites, blocked, kept
 	go func() {
 		// A browser that stops by itself is forgotten, and the next call
 		// starts a fresh one.
@@ -228,7 +332,12 @@ func (p *Pool) start(ctx context.Context, s *tenant.Store, sess *person) error {
 // policy decides each request a browser is about to make: the guard's
 // rule, then the host's addresses.
 func (p *Pool) policy(ctx context.Context, address, method string, sending bool) error {
-	if err := guard.CheckRequest(guard.Request{URL: address, Method: method, Sending: sending}, p.o.Blocked); err != nil {
+	return p.policyWith(ctx, address, method, sending, p.o.Blocked)
+}
+
+// policyWith is policy with a person's own block list (P10-09).
+func (p *Pool) policyWith(ctx context.Context, address, method string, sending bool, blocked []string) error {
+	if err := guard.CheckRequest(guard.Request{URL: address, Method: method, Sending: sending}, blocked); err != nil {
 		return err
 	}
 	u, err := url.Parse(address)

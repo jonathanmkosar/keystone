@@ -57,6 +57,9 @@ type first struct {
 	// browserShot is a screenshot the agent's browser took in chat A
 	// (P10-03), put in the first person's record.
 	browserShot string
+	// browserSite is a signed-in site of the first person's (P10-09), put
+	// in their record.
+	browserSite string
 	// googleAuth are the credentials the stand-in Google saw with the
 	// first person's calls.
 	googleAuth []string
@@ -328,6 +331,16 @@ func (g *rig) fillFirst() error {
 	if err != nil {
 		return err
 	}
+	// A signed-in site of the first person's (P10-09): the second person
+	// asks to mark it, forget it and sign in to it by its id.
+	f.browserSite = "5d2e8b1a9c4f7e3d6b0a2c8e4f1d9b7a"
+	err = g.with(one.id, func(s *tenant.Store) error {
+		_, err := s.DB().Exec(`INSERT INTO browser_sites(id, domain, added_at) VALUES(?, 'lantern-ledger.example', '2026-11-28T00:00:00.000Z')`, f.browserSite)
+		return err
+	})
+	if err != nil {
+		return err
+	}
 	// The memory pass of chat A's turn, into the built-in store.
 	err = waitFor("the first person's memory pass", 20*time.Second, func() (bool, error) {
 		var p memory.Pass
@@ -545,6 +558,9 @@ func (g *rig) idText(s string) string {
 	if f.browserShot != "" { // P10-03
 		s = strings.ReplaceAll(s, f.browserShot, "<one's screenshot>")
 	}
+	if f.browserSite != "" { // P10-09
+		s = strings.ReplaceAll(s, f.browserSite, "<one's signed-in site>")
+	}
 	return s
 }
 
@@ -564,6 +580,9 @@ func (g *rig) longIDs() []string {
 	}
 	if len(f.browserShot) >= 12 { // P10-03
 		out = append(out, f.browserShot)
+	}
+	if len(f.browserSite) >= 12 { // P10-09
+		out = append(out, f.browserSite)
 	}
 	return out
 }
