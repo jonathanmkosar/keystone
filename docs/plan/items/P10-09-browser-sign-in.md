@@ -1,6 +1,6 @@
 # P10-09. Sites the agent's browser is signed in to
 
-Status: doing (agents)
+Status: provisional (the owner's live check with his Yahoo account; the agent mockups, P1-05, for the screens)
 Lane: agents + interface
 Depends on: P10-03, P15-06
 Owner gate: The live check with the owner's Yahoo account, which he signs in to himself; the agent mockups (P1-05), for the screens only.
@@ -45,3 +45,9 @@ Branch: `agents/p10-09-browser-sign-in`, cut from `reboot` at 85bf3c8. Built to 
 - Old guard and tool tests unchanged: a person with no listed sites gets the P10-03 browser.
 
 **Left for the owner:** the live Yahoo check (Yahoo may refuse a headless browser or ask for a bot check each time), the agent mockups.
+
+## Result
+
+Built as planned, with one change: the sign-in view's screenshot is read from a route of its own, `GET /api/v1/browser/signin/shots/{shot}`, since the page's content policy takes no `data:` image. Everything in the spec is built and proven on a stand-in site on this machine, with the fake driver and with the real browser (Edge on Windows 11): the view relays the person's keys and the password is in no log, audit entry, model call or plain file; after Done a new browser opens the page behind the sign-in, after Forget it is signed out and the file is gone; only the listed site's cookies are kept, sealed, no value in plain text; a click on the site asks under `always` in a chat that has read nothing, declined nothing is sent; the password field is still refused; an unlisted cookie closes the browser; another person never gets the site; a scheduled run reads it with `agents.browser_sites_unattended` on and is signed out with it off; a sensitive site holds the chat. `verify`'s `browser use` check gains `tools/verify/browsersignin.go`. `docs/architecture/browser-use.md` ("Signed-in sites"), decisions 0850 to 0855, journal `docs/journal/2026-11-28-agents-022.md`.
+
+Provisional: the owner's live check (he adds `yahoo.com` and signs in himself; Yahoo may refuse a headless browser or ask for a bot check each time, and the check says which), the brief's recommended answers, and the screens (P1-05).
