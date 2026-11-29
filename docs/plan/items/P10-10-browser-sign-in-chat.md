@@ -1,6 +1,6 @@
 # P10-10. Signing in from the chat
 
-Status: doing (agents)
+Status: provisional (the owner's live check with his Yahoo account, signing in through the card; the agent mockups, P1-05, for the cards)
 Lane: agents + interface
 Depends on: P10-09, P2-03
 Owner gate: The live check with the owner's Yahoo account, signing in through the card; the agent mockups (P1-05), for the cards only.
@@ -25,3 +25,9 @@ Built in its own worktree, on `agents/p10-10-browser-sign-in-chat`, cut from `re
 9. **verify**: `tools/verify/browsersigninchat.go`, joined to the `browser use` check by added lines, with a recorded turn: on the real server with the fake browser, the card's password and a code must reach no model call, message, stream event, server log, audit entry or plain file; a password must never be typed on a look-alike page of another host.
 10. **Tests**: guard, fake and real browser (stand-in sites on `*.localhost` from one `httptest` server, as P10-09 did), the turn with the fake model (every line of the spec's proof), the routes (another person's ids answer 404; fixed rule 1), the web words.
 11. **Write-up**: `browser-use.md` (signing in from the chat, the settings), decisions 0870 onward, journal agents-023, this item's status and result.
+
+## Result
+
+Built on `agents/p10-10-browser-sign-in-chat` (journal `docs/journal/2026-11-28-agents-023.md`). `browser_sign_in` asks for a site's user name and password with a sign-in card in the chat, saves them in the person's vault with Remember on, and Keystone types them itself only on a page whose host, read from the browser at that moment, is under the saved site, over https, into the fields the guard reads as theirs, following the sign-in page by page; a code card, a check card that opens the sign-in view at the check, a refused password bringing the card back with the user name filled; Sign in by itself or Ask first per site; Change password and Remove password in Signed-in sites, and Forget removing the password; unattended runs sign in by themselves or end without waiting. `browser_type` still refuses password, code and sign-in fields, and the model never gets a value. Every line of the spec's proof passes on stand-in sites on this machine, with the fake driver and with the real browser (Edge on Windows 11). `verify` gains `tools/verify/browsersigninchat.go` in the `browser use` check. Decisions 0870 to 0875.
+
+Provisional on the owner's live check with his Yahoo account (what Yahoo asks for: a code, a bot check, a headless refusal, Account Key) and on the agent mockups (P1-05) for the cards and the Signed-in sites rows.
