@@ -3,6 +3,8 @@ package browser
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"image"
@@ -52,6 +54,34 @@ type FakePage struct {
 	// any domain: what a real browser would never let a page do, to prove
 	// that a profile holding a cookie it was not given is closed.
 	Plants []guard.Cookie
+
+	// P10-09: a page behind a sign-in, and a stand-in sign-in form.
+
+	// NeedsCookie is the name of the cookie, for the page's own host or a
+	// parent of it, without which the page shows OutTitle and OutText and
+	// nothing to click: the page behind a sign-in.
+	NeedsCookie       string
+	OutTitle, OutText string
+	// SignIn makes the page a sign-in form the person fills in the sign-in
+	// view: their keys and clicks go to it, and the right password sets the
+	// session cookie.
+	SignIn *FakeSignIn
+}
+
+// FakeSignIn is a stand-in sign-in form of a fake page (P10-09). The keys
+// the sign-in view sends are gathered as typed text, Backspace takes one
+// off, and Enter or a click sends the form: with Password, the browser gets
+// the cookie Cookie for the page's host, with a fresh value, and the cookies
+// Others (a second site's, set during the sign-in), and opens Next.
+// Anything else clears what was typed. What was typed is kept only until
+// then, in memory.
+type FakeSignIn struct {
+	Password string
+	Cookie   string
+	// Domain is the session cookie's domain; empty is the page's host.
+	Domain string
+	Others []Cookie
+	Next   string
 }
 
 // FakeElement is one element of a fake page.
@@ -102,8 +132,18 @@ func (f *Fake) Start(ctx context.Context, l Launch) (Browser, error) {
 	f.open++
 	f.mu.Unlock()
 	b := &fakeBrowser{f: f, l: l, at: -1, asked: map[string]bool{}, done: make(chan struct{})}
-	b.cookies = append(b.cookies, f.Planted...)
+	b.cookies = append(b.cookies, plantedCookies(f.Planted)...)
 	return b, nil
+}
+
+// plantedCookies gives cookies a page could never set a value, to hold them as the
+// profile holds every cookie.
+func plantedCookies(in []guard.Cookie) []Cookie {
+	out := make([]Cookie, 0, len(in))
+	for _, c := range in {
+		out = append(out, Cookie{Name: c.Name, Value: "planted", Domain: c.Domain, Path: "/"})
+	}
+	return out
 }
 
 type fakeBrowser struct {
@@ -112,12 +152,13 @@ type fakeBrowser struct {
 	mu      sync.Mutex
 	history []string
 	at      int
-	cookies []guard.Cookie
+	cookies []Cookie // P10-09: with their values
 	asked   map[string]bool
 	notes   []string
 	sending bool
 	closed  bool
 	done    chan struct{}
+	typed   []rune // what the sign-in view typed into a stand-in form, until it is sent
 }
 
 func (b *fakeBrowser) current() (string, FakePage, bool) {
@@ -156,9 +197,9 @@ func (b *fakeBrowser) load(ctx context.Context, address string) error {
 	u, _ := url.Parse(address)
 	b.mu.Lock()
 	for _, name := range p.Cookies {
-		b.cookies = append(b.cookies, guard.Cookie{Name: name, Domain: u.Hostname()})
+		b.cookies = append(b.cookies, Cookie{Name: name, Value: "seen-" + name, Domain: u.Hostname(), Path: "/"})
 	}
-	b.cookies = append(b.cookies, p.Plants...)
+	b.cookies = append(b.cookies, plantedCookies(p.Plants)...)
 	b.mu.Unlock()
 	if p.SendsOnLoad != "" {
 		b.send(ctx, p.SendsOnLoad)
@@ -210,6 +251,9 @@ func (b *fakeBrowser) Page(ctx context.Context, maxElements int) (Page, error) {
 		return Page{URL: "about:blank"}, nil
 	}
 	out := Page{URL: addr, Title: p.Title, Text: p.Text}
+	if p.NeedsCookie != "" && !b.holds(addr, p.NeedsCookie) {
+		return Page{URL: addr, Title: p.OutTitle, Text: p.OutText}, nil
+	}
 	for i, e := range p.Elements {
 		if i >= maxElements {
 			break
@@ -291,7 +335,103 @@ func (b *fakeBrowser) Screenshot(ctx context.Context) ([]byte, error) {
 func (b *fakeBrowser) Cookies(ctx context.Context) ([]guard.Cookie, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	return append([]guard.Cookie(nil), b.cookies...), nil
+	out := make([]guard.Cookie, 0, len(b.cookies))
+	for _, c := range b.cookies {
+		out = append(out, guard.Cookie{Name: c.Name, Domain: c.Domain})
+	}
+	return out, nil
+}
+
+// AllCookies are the profile's cookies with their values (P10-09).
+func (b *fakeBrowser) AllCookies(ctx context.Context) ([]Cookie, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return append([]Cookie(nil), b.cookies...), nil
+}
+
+// SetCookies sets cookies, each replacing one of the same name, domain and
+// path.
+func (b *fakeBrowser) SetCookies(ctx context.Context, cookies []Cookie) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for _, c := range cookies {
+		b.setCookie(c)
+	}
+	return nil
+}
+
+func (b *fakeBrowser) setCookie(c Cookie) {
+	for i, have := range b.cookies {
+		if have.Name == c.Name && have.Domain == c.Domain && have.Path == c.Path {
+			b.cookies[i] = c
+			return
+		}
+	}
+	b.cookies = append(b.cookies, c)
+}
+
+// holds says whether the profile holds a cookie of the name for the
+// address's host or a parent of it.
+func (b *fakeBrowser) holds(address, name string) bool {
+	host := hostOf(address)
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for _, c := range b.cookies {
+		if c.Name == name && guard.UnderSite(host, c.Domain) {
+			return true
+		}
+	}
+	return false
+}
+
+// Input takes one of the sign-in view's events (P10-09): keys are typed
+// into the page's stand-in form, and Enter or a click sends it.
+func (b *fakeBrowser) Input(ctx context.Context, ev InputEvent) error {
+	addr, p, ok := b.current()
+	if !ok || p.SignIn == nil {
+		return nil
+	}
+	b.mu.Lock()
+	send := false
+	switch {
+	case ev.Type == "key" && ev.Key == "Backspace":
+		if len(b.typed) > 0 {
+			b.typed = b.typed[:len(b.typed)-1]
+		}
+	case ev.Type == "key" && ev.Key == "Enter", ev.Type == "click":
+		send = len(b.typed) > 0
+	case ev.Type == "key" && !ev.Ctrl && !ev.Meta && !ev.Alt && len([]rune(ev.Key)) == 1:
+		b.typed = append(b.typed, []rune(ev.Key)...)
+	}
+	if !send {
+		b.mu.Unlock()
+		return nil
+	}
+	right := string(b.typed) == p.SignIn.Password
+	clear(b.typed)
+	b.typed = nil
+	b.mu.Unlock()
+	// The form is sent to the page's own address, through the policy: only
+	// a browser the person drives, or an approved click, may send.
+	if !right || !b.send(ctx, addr) {
+		return nil
+	}
+	var value [12]byte
+	rand.Read(value[:])
+	domain := p.SignIn.Domain
+	if domain == "" {
+		domain = hostOf(addr)
+	}
+	b.mu.Lock()
+	b.setCookie(Cookie{Name: p.SignIn.Cookie, Value: "fakesession" + hex.EncodeToString(value[:]), Domain: domain, Path: "/", HTTPOnly: true})
+	for _, c := range p.SignIn.Others {
+		b.setCookie(c)
+	}
+	b.mu.Unlock()
+	if p.SignIn.Next != "" {
+		return b.Navigate(ctx, p.SignIn.Next)
+	}
+	return nil
 }
 
 func (b *fakeBrowser) Asked() []string {

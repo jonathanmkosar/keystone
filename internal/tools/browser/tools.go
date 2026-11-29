@@ -23,7 +23,6 @@ import (
 	"sync"
 
 	"github.com/jonathanmkosar/keystone/internal/chat"
-	"github.com/jonathanmkosar/keystone/internal/knowledge/recall"
 	"github.com/jonathanmkosar/keystone/internal/seam"
 	"github.com/jonathanmkosar/keystone/internal/tenant"
 	"github.com/jonathanmkosar/keystone/internal/tenantsettings"
@@ -60,7 +59,7 @@ func IsTool(name string) bool {
 
 // What the tools say when they do not run.
 const (
-	Off    = "Browser use is off for this person. They can switch it on in Settings, General, under Tools."
+	Off    = "Browser use is off for this person. They can switch it on in Settings, General, under Browser use."
 	held   = "The browser is off in this chat: it was given content from a sensitive space, and the browser sends addresses and words outside Keystone. A new chat can use the browser"
 	noPage = "No page is open for this chat in the browser. Open one with browser_open first"
 )
@@ -74,7 +73,11 @@ func Add(r *tools.Registry, o Options) (*Pool, error) {
 	if o.Enabled == nil {
 		o.Enabled = enabledInSettings
 	}
+	if o.SitesUnattended == nil {
+		o.SitesUnattended = unattendedInSettings // P10-09
+	}
 	p := NewPool(o)
+	rememberPool(r, p) // P10-09: for SiteForCall and the sign-in view's routes
 	for _, t := range p.Tools() {
 		if err := r.Add(t); err != nil {
 			return nil, err
@@ -186,6 +189,9 @@ type call struct {
 	args args
 	sess *person
 	b    Browser
+	// site is the signed-in site the page was on when the call began, or
+	// "" (P10-09).
+	site string
 }
 
 // run is the frame every tool runs in: the switch, the held-chat rule, the
@@ -203,33 +209,55 @@ func (p *Pool) run(a guard.Action, act func(ctx context.Context, c *call) (strin
 		if !p.o.Enabled(ctx, in.Store) {
 			return "", errors.New(Off)
 		}
-		if h, err := recall.Held(ctx, in.Store, in.ChatID); err != nil || h {
-			return "", errors.New(held)
+		p.flush(ctx, in.Store) // P10-09: a sign-in view the idle time closed with no store at hand
+		// A held chat (P10-03), or one held by sensitive signed-in sites
+		// alone, which opens only their pages (P10-09).
+		if err := heldCheck(ctx, in.Store, in.ChatID, a, x.URL); err != nil {
+			return "", err
 		}
 		if err := p.limits(in, a); err != nil {
 			return "", err
 		}
+		signedIn := p.wantSignIn(ctx, in.Store, in.ChatID) // P10-09
 		var out string
-		err := p.with(ctx, in.Store, func(sess *person) error {
+		err := p.with(ctx, in.Store, signedIn, func(sess *person) error {
 			if a != guard.Open && sess.owner != in.ChatID {
 				return errors.New(noPage)
 			}
 			actx, cancel := context.WithTimeout(ctx, p.o.PageTimeout)
 			defer cancel()
+			c := &call{in: in, args: x, sess: sess, b: sess.b}
+			// P10-09: a click or a typing on a signed-in site runs only if
+			// the turn decided it as one there.
+			site, serr := pageSite(actx, sess)
+			c.site = site
+			if guard.SideEffect(a) {
+				decided, _ := p.takeDecided(in.Store.TenantID(), in.ChatID, in.CallID)
+				switch {
+				case serr != nil:
+					return fmt.Errorf("the page could not be read, so it was not touched: %w", serr)
+				case site != "" && decided != site:
+					return notDecided(site)
+				}
+			}
 			var err error
-			out, err = act(actx, &call{in: in, args: x, sess: sess, b: sess.b})
+			out, err = act(actx, c)
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
 			// The profile holds no cookie but those of the hosts this
-			// browser asked for; one from anywhere else closes it.
+			// browser asked for, and of the person's listed sites when it
+			// holds their sign-ins; one from anywhere else closes it.
 			cookies, cerr := sess.b.Cookies(ctx)
 			if cerr == nil {
-				cerr = guard.CheckCookies(cookies, sess.b.Asked())
+				cerr = guard.CheckCookiesFor(cookies, sess.b.Asked(), sess.checkSites())
 			}
 			if cerr != nil {
 				p.end(sess)
 				return fmt.Errorf("the browser was closed: %w", cerr)
+			}
+			if err == nil {
+				out, err = p.after(ctx, c, out) // P10-09
 			}
 			return err
 		})
@@ -343,7 +371,7 @@ func (p *Pool) finish(ctx context.Context, c *call, what, next string) (string, 
 	}
 	shot, missing := p.shoot(ctx, c, pg)
 	var b strings.Builder
-	b.WriteString(header(what, pg, shot))
+	b.WriteString(header(c.markFor(pg)+what, pg, shot))
 	notes := c.b.Notes()
 	if missing != "" {
 		notes = append(notes, missing)
@@ -358,7 +386,7 @@ func (p *Pool) finish(ctx context.Context, c *call, what, next string) (string, 
 }
 
 func (p *Pool) open(ctx context.Context, c *call) (string, error) {
-	u, err := guard.CheckAddress(c.args.URL, p.o.Blocked)
+	u, err := guard.CheckAddress(c.args.URL, c.sess.blocked)
 	if err != nil {
 		return "", err
 	}
@@ -381,7 +409,7 @@ func (p *Pool) read(ctx context.Context, c *call) (string, error) {
 		return "", err
 	}
 	var b strings.Builder
-	b.WriteString(header("Read the page in the agent's browser.", pg, ""))
+	b.WriteString(header(c.markFor(pg)+"Read the page in the agent's browser.", pg, ""))
 	if notes := c.b.Notes(); len(notes) > 0 {
 		b.WriteString("\n\n" + strings.Join(notes, "\n"))
 	}
@@ -401,6 +429,7 @@ func (p *Pool) read(ctx context.Context, c *call) (string, error) {
 		b.WriteString("\n\nThe page has nothing listed to click or type into.")
 		return b.String(), nil
 	}
+	asksSignIn := false // P10-09
 	b.WriteString("\n\nWhat can be clicked or typed into, by number:")
 	for _, e := range pg.Elements {
 		line := fmt.Sprintf("\n[%d] %s", e.Ref, e.Kind)
@@ -412,8 +441,12 @@ func (p *Pool) read(ctx context.Context, c *call) (string, error) {
 		}
 		if guard.Refused(e.Kind) {
 			line += " (the browser never types here)"
+			asksSignIn = asksSignIn || e.Kind != "file chooser"
 		}
 		b.WriteString(line)
+	}
+	if site := c.signedInSite(pg); site != "" && asksSignIn {
+		fmt.Fprintf(&b, "\n\nThis page asks for a sign-in on %s, and the browser never signs in: ask the person to sign in to %s again, in Settings, General, Browser use, Signed-in sites.", site, site)
 	}
 	return b.String(), nil
 }
@@ -454,8 +487,8 @@ func (p *Pool) click(ctx context.Context, c *call) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := guard.CheckClick(e, p.o.Blocked); err != nil {
-		return "", err
+	if err := guard.CheckClick(e, c.sess.blocked); err != nil {
+		return "", c.askSignIn(err, e)
 	}
 	// Only while an approved click is under way may the page send.
 	c.b.SetSending(true)
@@ -473,7 +506,7 @@ func (p *Pool) typeText(ctx context.Context, c *call) (string, error) {
 		return "", err
 	}
 	if err := guard.CheckType(e, c.args.Text); err != nil {
-		return "", err
+		return "", c.askSignIn(err, e)
 	}
 	c.b.SetSending(true)
 	err = c.b.Type(ctx, c.args.Element, c.args.Text, func(focused guard.Element) error { return guard.CheckType(focused, c.args.Text) })

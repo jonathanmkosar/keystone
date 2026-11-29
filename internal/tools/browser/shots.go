@@ -37,12 +37,13 @@ func saveShot(ctx context.Context, s *tenant.Store, chatID, callID, pageURL, tit
 	return id, err
 }
 
-// Routes are the browser's routes: one screenshot, as an image.
+// Routes are the browser's routes: one screenshot, as an image, and the
+// person's signed-in sites and sign-in view (P10-09, signinroutes.go).
 func Routes() []api.Route {
-	return []api.Route{
+	return append([]api.Route{
 		{Method: "GET", Path: api.Prefix + "browser/shots/{shot}", Handle: serveShot,
 			Summary: "One screenshot the agent's browser took (P10-03), as a JPEG. Only the person whose chat it is in can read it."},
-	}
+	}, signInRoutes()...)
 }
 
 func serveShot(w http.ResponseWriter, r *http.Request, c api.Call) {

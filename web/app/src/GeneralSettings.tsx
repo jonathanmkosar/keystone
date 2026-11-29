@@ -3,6 +3,7 @@ import { ApiError, listSettings, resetSetting, setSetting, type FixedRule, type 
 import { Icon } from "./Icon";
 import { LocationAccess } from "./LocationAccess"; // P10-08: Location, the answer for get_location
 import { said, Section, useLoaded, Waiting } from "./SettingsParts";
+import { SignedInSites } from "./SignedInSites"; // P10-09: Browser use, Signed-in sites
 import { groupsOf, isChanged, keeps, moreOf, optionText, rowOf, type Filter } from "./settingsView";
 import type { ThemeChoice } from "./theme";
 import "./settings-general.css";
@@ -278,6 +279,7 @@ function Groups({ settings, onChanged, onSignedOut }: { settings: Setting[]; onC
           <h3 className="sg-group-name">{g.heading}</h3>
           <div className="set-card">
             {g.heading === "Location" && <LocationAccess onSignedOut={onSignedOut} />}
+            {g.heading === "Browser use" && g.settings.some((s) => s.key === "agents.browser_use") && <SignedInSites onSignedOut={onSignedOut} />}
             {g.settings.map((s) => (
               <Row key={s.key} setting={s} onChanged={onChanged} onSignedOut={onSignedOut} />
             ))}
