@@ -1,6 +1,6 @@
 # P7-08. Web search screens and monitoring
 
-Status: doing (agents)
+Status: provisional (the settings mockups, P1-07, for the screens)
 Lane: agents + interface
 Depends on: P7-06, P7-09, P15-02
 Owner gate: Approval of the settings mockups (P1-07), for the screens only.
@@ -23,3 +23,12 @@ The contract first, then the screens on it.
 - **Proof**: Go tests on stand-ins on this machine: a person's routes never reach the admin's providers or another person's; no reply holds a key, for both vaults, through `verify`'s `no keys in output` (a new surface); the admin's per-person figures equal the count of answered searches in each person's audit log; a gone person's provider listed and removable. `npm test` for the words and the record line. A look in a browser on port 7996 with a data folder inside the worktree.
 
 Not built here: the live check with real providers (P7-07's gate); the mockups (P1-07).
+
+## Result
+
+Provisional on the settings mockups (P1-07), for the screens only; the server side is done. Journal `docs/journal/2026-11-29-agents-026.md`, decisions 0910 to 0915, `docs/architecture/web-search.md`, "The screens (P7-08)".
+
+- A person's routes (`/api/v1/web-search`, five) and the admin's (`/api/v1/admin/web-search`, six), keys written and never returned; the admin's view handed the web tools' functions by `internal/app/search.go`.
+- Settings → Web search, Operations' Web search rows, the admin's Web search → General and A person → Web search, the Install tab's rows (each out or refused provider linking to its settings), and the `web_search` step row naming the provider that answered after another.
+- A provider for a person who is gone is listed so, with only a remove button; its key stays until the admin removes it (the owner's answer).
+- Proof: `routes_test.go`, `internal/app/websearch_test.go` (the admin's figures equal the audit log's), `searchWords.test.ts`, and `no keys in output`'s new surface "the web search screens". Seen in a browser on port 7996.
