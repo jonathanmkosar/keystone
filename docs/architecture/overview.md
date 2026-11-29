@@ -490,5 +490,9 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0932 | [An extension is an ordinary research task that builds on the version it read](decisions/0932-an-extension-is-an-ordinary-research-task-that-builds-on-the-version-it-read.md) |
 | 0933 | [The new version is the report and one new section, numbered after it](decisions/0933-the-new-version-is-the-report-and-one-new-section-numbered-after-it.md) |
 | 0934 | [An extension writes one version, once, and a note of its own](decisions/0934-an-extension-writes-one-version-once-and-its-own-note.md) |
+| 0950 | [The waiting line shows until the first words or a tool, and the thinking box gives up its mark meanwhile](decisions/0950-the-waiting-line-shows-until-the-first-words-or-a-tool.md) |
+| 0951 | [Songs are data, one note per syllable, only from the item's list, and a test holds them to it](decisions/0951-songs-are-data-from-the-items-list-checked-by-a-test.md) |
+| 0952 | [The tune is made in the browser, woken only by the send or the speaker, and a hidden page silences it for the rest of the wait](decisions/0952-the-tune-is-made-in-the-browser-and-woken-only-by-a-gesture.md) |
+| 0953 | [The speaker button is the person's setting, and the song's place is kept in the browser](decisions/0953-the-speaker-is-the-setting-and-the-songs-place-is-kept-in-the-browser.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.
