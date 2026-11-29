@@ -162,6 +162,37 @@ What it added to other parts, each in a file of its own:
 
 `StartParts` starts sub-agents for Keystone's own code: no model calls `run_subagents` for them, so each one's budget is the caller's and the limit on what one turn may start does not apply. Everything else is a sub-agent's: its own chat and request id, its registration as an unattended run, the supervisor, the pause switch, the marks carried down, the step limit, the routes and the lanes.
 
+## The local machine
+
+Files: `internal/turn/researchslots.go`, `internal/router/busy.go`, `internal/research/localslots.go`, with lines in `internal/turn/auto.go`, `runner.go`, `config.go`, `internal/router/rules.go`, `router.go`, `verdict.go` and `internal/app/app.go`
+
+Research never takes every slot of the local machine, so live chat on the local model is not stuck behind it (P8-10, built to the recommended answer of one slot in `docs/briefs/research-suggested.md` and **provisional** on the owner's). The design is `docs/plan/SPEC-research-suggested.md`, "The local machine". Decisions [0840](decisions/0840-research-local-slots-are-counted-per-person-in-the-turn-runner-for-the-whole-turn.md) to [0842](decisions/0842-only-research-on-auto-is-counted.md) say why it is built this way.
+
+**What is counted.** A turn on Auto of a research task's own chat (its plan and its report) or of one of its parts' chats: `research.InResearch(ctx, store, chatID)`, given to the turn runner as `turn.Options.ResearchChat`. Since P14-06 a task and its parts are on Auto whenever Auto is offered ([unattended-auto.md](unattended-auto.md)), so each of those turns is routed by the router ([router.md](router.md)). A live chat's turn is never counted, reads no count, and is never moved or refused by research.
+
+**The count** is kept by the turn runner, in memory, for each person, across every research task they have (decision 0840). One slot is one turn: the turn holds its step for every tool step, so it holds its slot from its routing to its end.
+
+| A research turn on Auto | Then |
+| --- | --- |
+| A slot is free | It takes it before the router is asked, so a verdict asked of a local decision model is inside the slot too. |
+| The router chose a step that is not local, or the local machine did not answer and the message was routed again | The slot is given back at once. |
+| It runs on a local step | It keeps the slot until the turn ends, however it ends: done, failed, stopped or at a restart. |
+| Every slot is taken | It is routed with `router.Facts.LocalBusy`: every local step is skipped (`local_busy`), a local decision model is not asked (rules only, "Rules only: research is using its share of the local machine"), a decision model that is not local chooses among the steps left, and the reply carries the notice `local_busy`. It never waits (decision 0841). |
+| Every slot is taken and no other step may take it | It ends at once with the code `local_busy`, which may be tried again, as a down machine ends it with `local_unavailable`. A part that ends so is missing from the report, which says so. |
+| Every slot is taken and the machine is down | The down machine says so: `local_down`, `local_unavailable`. |
+
+A held chat is never moved to a hosted step by any of this: `LocalBusy` only takes candidates away, and the router's checks of fixed rule 3 run after it as before.
+
+**Not counted** (decision 0842): research off Auto (no ladder, so no next step: it uses the model named), a research turn going on after an approval (its step was chosen before), "Try a stronger model" asked by the person, and the fallback chain's local model at the cap or a run's budget. The task's budget and the monthly cap hold for whatever answers, as before.
+
+In code:
+
+    o.ResearchChat = research.InResearch                 // internal/app: which chats are research's
+    in = r.takeResearchSlot(ctx, s, *t, in)              // internal/turn: before router.Route
+    res, err := router.Route(ctx, in)
+    r.keepResearchSlot(s, *t, res, err)                  // kept only on a local step
+    defer r.giveResearchSlot(s, t.ID)                    // in work: when the turn ends
+
 ## Settings
 
 In `settings/agents.json`. `research.ReadConfig` reads the install's, and `app.ReadConfig` calls it. The budget is read from the person's stored value when a task starts, and the number of parts, the sources for each and the report's length are kept on the task as it starts.
@@ -180,6 +211,12 @@ In `settings/agents.json`. `research.ReadConfig` reads the install's, and `app.R
 | `agents.research_part_brief` | see the file | install | What each part is given beside its task. `{sources}` becomes `agents.research_sources_per_part`. |
 | `agents.research_report_prompt` | see the file | install | The report step's instructions. `{words}` becomes `agents.research_report_words`. |
 
+In `settings/models.json`, beside the router's, since P8-10:
+
+| Key | Default | Scope | Meaning |
+| --- | --- | --- | --- |
+| `research.local_slots` | 1 | install | How many calls to local models one person's research may have at once, across all their tasks. A research turn past it goes to the next step of the ladder and never waits. Zero keeps research off the local machine, and a value below zero counts as zero. Read at every research turn, so no restart. |
+
 `agents.subagents_at_once`, `agents.subagent_max_steps`, `agents.subagent_timeout`, `agents.subagent_result_max_chars` (the most of each part's findings the report step reads) and `agents.subagent_brief` ([sub-agents.md](sub-agents.md)) hold for the parts; `agents.unattended_fallback` and `agents.paused` ([unattended-spend.md](unattended-spend.md)) for the task and its parts; the web tools' settings ([web-search.md](web-search.md)); `artifacts.max_bytes` and `artifacts.title_max_chars` ([artifacts.md](artifacts.md)); and `chats.stream_poll` and `chats.stop_wait` ([turns.md](turns.md)).
 
 ## The test tenant
@@ -195,6 +232,11 @@ In `settings/agents.json`. `research.ReadConfig` reads the install's, and `app.R
   - **Stop, the switch and a restart** (`flow_test.go`): Stop ends both parts and writes no report; the pause switch stops the plan step, holds a task started meanwhile with no call made, and both finish when it goes off; a restart while one part worked ends that part, and the task goes on to a report that says which part did not finish; an empty question, a start from a task's own chat and one task too many are refused.
   - **The plain functions** (`report_test.go`): the plan read as a list; the summary; a model's own list of sources taken off; only recorded `web_search` and `web_fetch` results are sources, not a number in a reply, another tool's result, a failed call or a source inside a page's text; a page searched and then fetched is one source read in full; a held part gives a chat that is not held nothing; and the report Keystone puts together.
   - `internal/research/cite`: a citation with no source is dropped and the rest renumbered; with nothing read no citation stands; a group of numbers; a link, a definition and a code block left alone; a part's numbers remapped.
+- **The local machine** (P8-10), with stand-in providers for the local and the hosted model and nothing off this machine:
+  - `go test ./internal/turn` (`researchslots_test.go`), on the real HTTP server: **with one slot, a second local call of a research task goes to the next step and never waits** (a research turn held inside its local call, a second research turn answered by the hosted step with the notice `local_busy` while the first is still held, the local model called once); **live chat on the local model is answered while research runs** (on the local step, no notice, no slot taken, while the research turn holds its own); the slot given back when the turn ends; zero slots, as the install's value, sending research to the hosted step and leaving live chat on the local one; with only a local step, the second research turn ending at once with `local_busy`, retryable; a research turn on a hosted step holding no slot during its call; and the count itself (take, give back, two people apart, zero and below, two slots).
+  - `go test ./internal/router` (`busy_test.go`): local steps skipped as `local_busy` after a down machine's `local_down`, the notice, a local decision model not asked and a hosted one offered no local step, the refusals, and a held chat never moved to a hosted step whatever the verdict says.
+  - `go test ./internal/research` (`localslots_test.go`): after a real task, its own chat and both parts' chats are research's; the chat it was started from, another chat, an unknown one and another person's store are not.
+  - Not in `verify`: no standing check of its own.
 - `go test ./internal/unattended`: a run's budget is changed, and a negative one and a run that is not registered are refused.
 - `verify`, the standing check `research mode` (`tools/verify/research.go`): on the real server with the shipped settings and prompts, the test tenant's recorded research gives a Markdown artifact in the chat that asked, every citation in it names a source the stand-in returned to a part's recorded search, the two invented citations are gone and counted, the note is the chat's last message, the runs could together spend no more than the budget, and every call is in the audit log; and an invented person's task on a hosted model, with a budget too small for its plan, stops and says so without calling it. It was seen to fail with the citation check switched off. The routes are walked with every other route: `tenant isolation`, `calls recorded`, `no keys in output` and the isolation drill, whose `pathValue` has `{research}`.
 
@@ -211,3 +253,9 @@ In `settings/agents.json`. `research.ReadConfig` reads the install's, and `app.R
 - **Citations as links inside the panel.** The note's citations are links; the report in the artifact panel has its numbers as text and its sources as a linked list.
 - **Two calls at once** can each pass a budget's check and together spend more than it by one call's cost, as at the cap.
 - **Reading PDFs and pages built by script**, which `web_fetch` does not do yet.
+- **The local machine's slots are provisional** on the owner's answer (P8-10). Not yet:
+  - A part past the slots with no other step it may use is refused, not run over the limit; an owner question asks which (decision 0841).
+  - Research off Auto, a turn going on after an approval and "Try a stronger model" are not counted (decision 0842).
+  - The slots are each person's, not the machine's: two people's research can each hold their share of one machine.
+  - The web's words for `local_busy` are in `web/app/src` (`autoWords.ts`, `AutoParts.tsx`); `web/dist` is rebuilt by the integrator.
+  - No case in `verify`, and no run on a real local machine: that is P14-08's live check.

@@ -1,6 +1,6 @@
 # P8-10. Research and the local machine
 
-Status: doing
+Status: provisional
 Lane: models
 Depends on: P14-06
 Owner gate: The owner's assumed answer on local slots.
@@ -44,3 +44,14 @@ Reserving the slot before the verdict means a research verdict asked of a local 
 - The turn: with one slot, a research turn holding a local step, a second research turn routed while it runs goes to the next step at once, with the notice, and never waits; a live chat's turn on the local step is answered while the research turn still holds its slot; the slot is given back when the turn ends, and when the step chosen is not local.
 
 **Write-up:** `research-mode.md` and `router.md`, decisions from 0840, journal models 012.
+
+## Result
+
+Provisional on the owner's answer on local slots (STATE's "Research follow-ups and the local machine" row), built to the recommended one slot. Journal models 012; decisions 0840 to 0842; `docs/architecture/research-mode.md`, "The local machine", and `router.md`.
+
+- `research.local_slots` (int, 1, install) in `settings/models.json`, read at every research turn.
+- The turn runner counts, in memory, for each person and across tasks, the research turns on Auto that hold a slot (`internal/turn/researchslots.go`). A slot is taken before the router is asked and held for the whole turn on a local step; it is given back at once when the step chosen is not local or the message is routed again, and otherwise when the turn ends.
+- With every slot taken, the router is given `Facts.LocalBusy`: local steps are skipped (`local_busy`), a local decision model is not asked, and the reply carries the notice `local_busy`; with no other step the turn ends at once with `local_busy`, retryable. It never waits. A down machine is said first.
+- `research.InResearch` says which chats are research's (a task's own and its parts'); `internal/app` gives it to the turn runner as `Options.ResearchChat`. Live chat is never counted.
+- Proof: `go test ./internal/turn` (`TestResearchUsesOneLocalSlotAndLiveChatIsNeverHeld` and three more), `./internal/router` (`busy_test.go`), `./internal/research` (`TestInResearch`). No case in `verify`.
+- Not counted: research off Auto, a turn going on after an approval, "Try a stronger model", the fallback chain's local model at the cap. The web's words for `local_busy` are in the source; `web/dist` was not rebuilt.
