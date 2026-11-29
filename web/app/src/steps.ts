@@ -9,6 +9,7 @@
 import type { IconName } from "./Icon";
 import { sourcesOfText } from "./citations";
 import { proposalLabel } from "./proposedWords";
+import { answeredWords } from "./searchWords";
 
 export type ToolLine = {
   icon: IconName;
@@ -164,12 +165,15 @@ const known: Record<string, (args: Args, result: string | undefined) => ToolLine
   web_search: (args, result) => {
     const q = quoted(args.query);
     const found = result === undefined ? -1 : sourcesOfText(result).length;
+    // Who answered, when it was not the first provider tried (P7-08).
+    const from = answeredWords(result);
+    const count = found < 0 ? "" : found === 0 ? "nothing found" : found === 1 ? "1 result" : `${found} results`;
     return {
       icon: "web",
       running: q ? `Searching the web for ${q}` : "Searching the web",
       asked: q ? `Search the web for ${q}` : "Search the web",
       done: q ? `Searched the web for ${q}` : "Searched the web",
-      meta: found < 0 ? "" : found === 0 ? "nothing found" : found === 1 ? "1 result" : `${found} results`,
+      meta: [count, from].filter(Boolean).join(" · "),
     };
   },
   web_fetch: (args, result) => {

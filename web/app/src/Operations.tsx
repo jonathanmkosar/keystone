@@ -13,6 +13,7 @@ import { ApiError } from "./api";
 import { AgentsSwitch } from "./AgentsSwitch";
 import { Icon } from "./Icon";
 import { ConnectorsWatch } from "./SharedConnectors"; // each connector's state and use (P7-10)
+import { SearchWatch } from "./WebSearchSettings"; // each search provider's state, quota and searches (P7-08)
 import { openInspector } from "./Inspector";
 import {
   amount,
@@ -271,6 +272,7 @@ export function Operations({ onSignedOut }: { onSignedOut?: () => void }) {
       )}
       {loaded.state === "ready" && <Report report={loaded.report} now={now} />}
       {loaded.state === "ready" && <ConnectorsWatch read={loaded.read} />}
+      {loaded.state === "ready" && <SearchWatch read={loaded.read} />}
     </div>
   );
 }

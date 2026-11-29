@@ -8,6 +8,8 @@
 
 // The admin's connectors in Install (P7-10).
 import { AdminConnectorsWatch } from "./AdminConnectors";
+// The admin's web search providers and each person's search use in Install (P7-08).
+import { AdminSearchWatch } from "./AdminWebSearch";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError } from "./api";
 import {
@@ -382,6 +384,10 @@ export function AdminPersonView({ id, onBack }: { id: string; onBack: () => void
           <a className="button" href={`/admin/people/${encodeURIComponent(id)}/connectors`}>
             Connectors
           </a>
+          {/* Their search providers and the general ones switched off for them (P7-08, AdminWebSearch.tsx). */}
+          <a className="button" href={`/admin/people/${encodeURIComponent(id)}/web-search`}>
+            Web search
+          </a>
           <button type="button" className="button" onClick={() => void makeCode()} disabled={!person || !person.enabled}>
             New setup code
           </button>
@@ -529,6 +535,7 @@ export function AdminInstall() {
           <h3 className="ops-over">Failures by kind</h3>
           <Failures failures={install.failures} />
           <AdminConnectorsWatch />
+          <AdminSearchWatch />
           <p className="ops-small">The install settings that were changed are shown with admin settings, when they come.</p>
         </>
       )}

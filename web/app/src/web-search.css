@@ -1,0 +1,14 @@
+/* Web search providers (P7-08): a person's Settings → Web search and
+   Operations rows, and the admin's Web search screens. No mockup: drawn
+   like the settings screens and Operations, whose classes they share
+   (settings.css, operations.css, connectors.css, admin-connectors.css).
+   Every colour is a token (design/README.md). Provisional on the settings
+   mockups (P1-07). */
+
+.sc-name .ops-small {
+  color: var(--muted);
+}
+
+.ws-meta {
+  overflow-wrap: anywhere;
+}
