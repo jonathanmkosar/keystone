@@ -80,6 +80,10 @@ type ProjectBody struct {
 	Instructions *string `json:"instructions,omitempty"`
 	// Archived sets the project aside, or brings it back.
 	Archived *bool `json:"archived,omitempty"`
+	// Pinned pins the project to the side menu's Pinned group, or takes it
+	// off (P10-13). An archived project is refused; archiving one takes its
+	// pin off.
+	Pinned *bool `json:"pinned,omitempty"`
 	// MemorySpace is the knowledge store space the project's chats keep
 	// their facts in from now on. Empty keeps them with the person's other
 	// facts.
@@ -133,7 +137,7 @@ func ProjectRoutes(r *Runner) []api.Route {
 		{Method: "GET", Path: one, Handle: r.projectRead, Reply: ProjectReply{},
 			Summary: "One project: its name, instructions and memory space, its knowledge files, and its chats."},
 		{Method: "PATCH", Path: one, Handle: r.projectPatch, Body: ProjectBody{}, Reply: ProjectReply{},
-			Summary: "Rename a project, change its instructions or its memory space, or archive it and bring it back. A field that is absent is left as it is."},
+			Summary: "Rename a project, change its instructions or its memory space, archive it and bring it back, or pin it to the side menu and take it off. A field that is absent is left as it is. An archived project cannot be pinned (400), and archiving a project takes its pin off. A pin alone leaves when the project was changed as it was."},
 		{Method: "DELETE", Path: one, Handle: r.projectDelete, Reply: DeletedReply{},
 			Summary: "Delete a project and its knowledge files. Its chats are kept, as ordinary chats."},
 		{Method: "POST", Path: files, Handle: r.projectFileAdd, Reply: ProjectFileReply{},
@@ -325,8 +329,8 @@ func (r *Runner) projectCreate(w http.ResponseWriter, req *http.Request, c api.C
 		refused(w, req, "a project needs a name")
 		return
 	}
-	if body.Archived != nil || body.MemorySpace != nil {
-		refused(w, req, "a project is made with a name and instructions; archive it or change its memory space afterwards")
+	if body.Archived != nil || body.MemorySpace != nil || body.Pinned != nil {
+		refused(w, req, "a project is made with a name and instructions; archive it, pin it or change its memory space afterwards")
 		return
 	}
 	text := ""
@@ -363,11 +367,11 @@ func (r *Runner) projectPatch(w http.ResponseWriter, req *http.Request, c api.Ca
 	if !api.ReadJSON(w, req, &body) {
 		return
 	}
-	if body.Name == nil && body.Instructions == nil && body.Archived == nil && body.MemorySpace == nil {
-		refused(w, req, "give a name, instructions, archived or memory_space")
+	if body.Name == nil && body.Instructions == nil && body.Archived == nil && body.Pinned == nil && body.MemorySpace == nil {
+		refused(w, req, "give a name, instructions, archived, pinned or memory_space")
 		return
 	}
-	change := projects.Change{Name: body.Name, Instructions: body.Instructions, Archived: body.Archived, MemorySpace: body.MemorySpace}
+	change := projects.Change{Name: body.Name, Instructions: body.Instructions, Archived: body.Archived, Pinned: body.Pinned, MemorySpace: body.MemorySpace}
 	if _, err := projects.Update(req.Context(), c.Store, o, id, change); err != nil {
 		r.projectFailed(w, req, c, err)
 		return

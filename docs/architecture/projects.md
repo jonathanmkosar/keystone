@@ -14,7 +14,7 @@ Migration `20261125T214700_projects.sql`, three tables `internal/projects` owns:
 
 | Table | One row for | Columns |
 | --- | --- | --- |
-| `projects` | each project | `id`, `name`, `instructions`, `memory_space`, `archived_at` (set while archived), `created_at`, `updated_at` |
+| `projects` | each project | `id`, `name`, `instructions`, `memory_space`, `archived_at` (set while archived), `pinned` (since P10-13: 0 or 1, and never 1 while `archived_at` is set), `created_at`, `updated_at` |
 | `project_files` | each knowledge file of a project | `project_id` (goes with the project), `hash` (the file's SHA-256 in lower-case hex: its id and its name in `files/`), `name`, `media_type`, `size`, `text` (read once, when it is added), `sensitive`, `added_at`. The same file twice in one project is one row. |
 | `project_chats` | each chat in a project | `chat_id` (the key: a chat is in one project or none), `project_id`, `added_at`. Both refer to this tenant's own rows with `ON DELETE CASCADE`. |
 
@@ -24,7 +24,7 @@ The package's functions, each on one tenant's store:
 | --- | --- |
 | `Create(ctx, store, options, name, instructions)` | A project. The name is put on one line, 1 to `projects.name_max_chars` characters; the instructions keep their lines, up to `projects.instructions_max_chars`. Its memory space is named from `projects.memory_space` (`SpaceFor`). Past `projects.max_projects`, `ErrFull`. |
 | `Get`, `List` | One project, or all of them, the one changed last first, archived ones included. |
-| `Update(ctx, store, options, id, Change)` | Rename, change the instructions, archive or bring back, change the memory space. A field that is nil is left as it is. |
+| `Update(ctx, store, options, id, Change)` | Rename, change the instructions, archive or bring back, pin or unpin, change the memory space. A field that is nil is left as it is. See "Pinned projects". |
 | `Delete(ctx, store, options, id)` | The project and its files' rows, and each file nothing else holds. Its chats are kept, as ordinary chats (decision 0402). |
 | `AddFile(ctx, store, options, project, name, data)` | A knowledge file: its text read by the `TextReader`, its bytes kept by the `Blobs`. The same file again is returned with `added` false. Refused with `ErrInvalid` (a reason a person can act on) or, past `projects.max_files`, `ErrFull`. |
 | `GetFile`, `Files`, `MarkFile`, `RemoveFile`, `Sensitive` | One file with its text, all of a project's in the order they were added, the sensitive mark, taking one off (and its bytes when nothing else holds them), and whether a project holds a sensitive file. |
@@ -94,7 +94,7 @@ In `internal/turn/projects.go`, listed in `internal/app` from `turn.ProjectRoute
 | `GET /projects` | The projects, archived ones included, the one changed last first | `ProjectsReply`: each project with its counts of files and chats, and the limits |
 | `POST /projects` | Make one: `{"name", "instructions"}` | 201 `ProjectReply` |
 | `GET /projects/{id}` | One project | `ProjectReply`: the project, its files (no text), its chats (newest message first), the limits |
-| `PATCH /projects/{id}` | `name`, `instructions`, `archived`, `memory_space`; absent fields are left | `ProjectReply` |
+| `PATCH /projects/{id}` | `name`, `instructions`, `archived`, `pinned`, `memory_space`; absent fields are left. An archived project cannot be pinned (400). | `ProjectReply` |
 | `DELETE /projects/{id}` | Delete it; its chats are kept | `{"deleted": true}` |
 | `POST /projects/{id}/files?name=` | Add a file: the body is its bytes | 201 `ProjectFileReply` (with its text), or 200 with `new` false for the same file again |
 | `GET /projects/{id}/files/{file}` | One file, with its text | `ProjectFileReply` |
@@ -108,6 +108,19 @@ In `internal/turn/projects.go`, listed in `internal/app` from `turn.ProjectRoute
 The limits carry `file_max_bytes` as the smaller of `projects.file_max_bytes` and `server.max_body_bytes`, since the API refuses a larger body before the route reads it.
 
 `ProjectFileReply` embeds the file, whose `added` is when it was added, so the flag that says the file was new to the project is `new`.
+
+## Pinned projects
+
+Since P10-13, a project can be pinned to the side menu's Pinned group (P10-14 draws it). The contract is `docs/plan/SPEC-menus-and-settings.md`, "The archive and pin contract"; `pinProject` and `isPinnedProject` in `web/app/src/archiveCalls.ts` are the screens' side.
+
+- **The flag.** `projects.pinned`, from the migration `20261129T140000_archive_and_pins.sql`. `Project.Pinned` carries it, so the list and one project both say `pinned`.
+- **`Change.Pinned`** pins or unpins. `PATCH /projects/{id}` takes `{"pinned": true|false}`; `POST /projects` refuses it, as it refuses `archived`.
+- **An archived project cannot be pinned.** A pin of an archived project is `ErrInvalid`, 400 with "an archived project cannot be pinned; bring it back from the archive first". The UPDATE asks that the project is not archived in its own `WHERE`, so an archive between a read and the write cannot slip through, and the table's `CHECK` refuses a pinned row with `archived_at` set, whatever writes it. A change that brings the project back may pin it at once (`{"archived": false, "pinned": true}`); one that archives it may not (decision [0963](decisions/0963-archiving-a-project-unpins-it-and-the-table-holds-the-rule.md)).
+- **Archiving a project unpins it**, in the same statement. Bringing it back does not pin it again.
+- **A pin alone does not change `changed`** (`updated_at`), so pinning does not reorder the list, as a star does not move a chat (decision [0964](decisions/0964-the-audit-is-the-calls-own-entry-and-a-pin-alone-reorders-nothing.md)). A pin with another change moves it as that change does.
+- **The audit log** has each pin as the call it is: `PATCH /api/v1/projects/{id}`, ok or refused.
+
+`go test ./internal/projects` (`pin_test.go`) and `go test ./internal/turn` (`archive_test.go`) hold it.
 
 ## The screens
 
