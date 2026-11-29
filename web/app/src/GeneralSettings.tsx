@@ -5,27 +5,21 @@ import { LocationAccess } from "./LocationAccess"; // P10-08: Location, the answ
 import { said, Section, useLoaded, Waiting } from "./SettingsParts";
 import { SignedInSites } from "./SignedInSites"; // P10-09: Browser use, Signed-in sites
 import { groupsOf, isChanged, keeps, moreOf, optionText, rowOf, type Filter } from "./settingsView";
-import type { ThemeChoice } from "./theme";
+import { onGeneral } from "./settingsHome";
 import "./settings-general.css";
 
 // General, at a glance (P11-04): every setting of the registry, each as a
 // name, one short line and its value, with the long explanation, the box to
 // change it in, its default and its key opened in place. It is drawn from
-// GET /api/v1/settings and names no setting but the theme, which the page
-// wears at once. What a row and its opened part show is worked out in
+// GET /api/v1/settings and names no setting. The theme is left out: since
+// P10-16 it is the Appearance tiles on the Settings home (onGeneral,
+// decision 0978). What a row and its opened part show is worked out in
 // settingsView.ts, which has the tests; this file draws it.
 // docs/architecture/settings-screens.md describes the screen, and decision
 // 0560 says why it is this one of the three that were tried.
 
-/** The one setting this screen names: the page wears it at once. */
-const themeKey = "appearance.theme";
-
 type Props = {
-  /** The theme the page wears now. */
-  theme: ThemeChoice;
   onSignedOut: () => void;
-  /** Wears a theme that has just been kept by a change here. */
-  onThemeKept: (c: ThemeChoice) => void;
 };
 
 type All = { settings: Setting[]; rules: FixedRule[] };
@@ -292,7 +286,7 @@ function Groups({ settings, onChanged, onSignedOut }: { settings: Setting[]; onC
   );
 }
 
-export function GeneralSettings({ theme, onSignedOut, onThemeKept }: Props) {
+export function GeneralSettings({ onSignedOut }: Props) {
   const [loaded, reload, put] = useLoaded<All>(listSettings, onSignedOut);
   const [query, setQuery] = useState("");
   const [section, setSection] = useState("");
@@ -307,14 +301,11 @@ export function GeneralSettings({ theme, onSignedOut, onThemeKept }: Props) {
     );
   }
   const { rules, settings: read } = loaded.data;
-  // The theme can be chosen in the sidebar while this screen is open, and
-  // the row says what the page wears, not what was read when it opened.
-  const settings = read.map((s) => (s.key === themeKey && s.value !== theme ? { ...s, value: theme, overridden: true } : s));
+  // The theme is the Settings home's Appearance tiles, so it is not listed here too.
+  const settings = read.filter((s) => onGeneral(s.key));
 
   function changed(next: Setting) {
     put({ rules, settings: read.map((s) => (s.key === next.key ? next : s)) });
-    // The theme is a setting like any other, and the page wears it at once.
-    if (next.key === themeKey && (next.value === "dark" || next.value === "light" || next.value === "system")) onThemeKept(next.value);
   }
 
   const mine = settings.filter((s) => s.changeable);

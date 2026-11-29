@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Navigate, NavLink, Route, Routes } from "react-router";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router";
 import {
   addModel,
   ApiError,
@@ -24,72 +24,210 @@ import { GeneralSettings } from "./GeneralSettings";
 import { Icon } from "./Icon";
 import { said, Section, sentence, useLoaded, Waiting } from "./SettingsParts";
 import { StyleSettings } from "./StyleSettings";
-import { ThemeSwitch } from "./ThemeSwitch";
 import type { ThemeChoice } from "./theme";
 import { UsageSettings } from "./UsageSettings";
 import { ShareSettings } from "./ShareSettings";
 import { AdminAccessSettings } from "./AdminAccessSettings";
 import { WebSearchSettings } from "./WebSearchSettings"; // your search providers and the admin's you get (P7-08)
+import { appearanceNote, homeGroups, hrefOf, screenOf, signOutLabel, tilesFor, type HomeGroup, type Theme } from "./settingsHome";
+import "./settings-home.css";
 
-// The settings screens (P11-01). docs/architecture/settings-screens.md
-// describes them. Every server call they make is in api.ts.
-
-const screens: { to: string; label: string }[] = [
-  { to: "profile", label: "Profile" },
-  { to: "appearance", label: "Appearance" },
-  { to: "models", label: "Models and keys" },
-  { to: "general", label: "General" },
-  { to: "connectors", label: "Connectors" },
-  { to: "web-search", label: "Web search" }, // search providers (P7-08)
-  { to: "approvals", label: "Approvals" },
-  { to: "styles", label: "Styles" },
-  { to: "usage", label: "Usage" },
-  { to: "operations", label: "Operations" }, // the page at /operations (P11-03)
-  { to: "sharing", label: "Shared links" },
-  { to: "admin-access", label: "Admin access" }, // what admin accounts read of yours (P15-01)
-];
+// The settings screens (P11-01), reached since P10-16 from a home of grouped
+// rows: on a phone the home or one screen with a back arrow, and with room
+// the home as a left column beside the screen (decision 0975).
+// settingsHome.ts holds the groups and their words, and its test holds every
+// row to a route below. docs/architecture/settings-screens.md describes
+// them. Every server call they make is in api.ts.
 
 type Props = {
   person: Person;
   theme: ThemeChoice;
   /** Wears a theme and keeps it with the person's settings. */
   onTheme: (c: ThemeChoice) => void;
-  /** Wears a theme that has just been kept by another call. */
-  onThemeKept: (c: ThemeChoice) => void;
   /** Called when a call finds the session has ended. */
   onSignedOut: () => void;
+  /** Signs the person out: App's own sign-out, the one the sidebar calls (decision 0979). */
+  onSignOut: () => void;
 };
 
-/** The settings screens, under /settings. */
+/** The settings home and screens, under /settings. */
 export function Settings(props: Props) {
+  const screen = screenOf(useLocation().pathname);
+  const top = useRef<HTMLDivElement>(null);
+
+  // A screen opened from a row starts at its top, wherever the list was scrolled to.
+  useEffect(() => {
+    const scroller = top.current?.closest(".content");
+    if (scroller && scroller.scrollTop > 0) scroller.scrollTo({ top: 0 });
+  }, [screen]);
+
   return (
-    <div className="settings">
+    <div ref={top} className="settings set-wrap">
+      <div className={screen === "" ? "set-split at-home" : "set-split has-screen"}>
+        <Home {...props} />
+        <div className="set-screen">
+          <Link to="/settings" className="set-back">
+            <Icon name="back" size={20} />
+            Settings
+          </Link>
+          <Routes>
+            <Route index element={<Pick />} />
+            <Route path="profile" element={<ProfileScreen {...props} />} />
+            <Route path="appearance" element={<Navigate to="/settings" replace />} />
+            <Route path="models" element={<ModelsAndKeys {...props} />} />
+            <Route path="general" element={<GeneralSettings onSignedOut={props.onSignedOut} />} />
+            <Route path="connectors" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
+            <Route path="connectors/google" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
+            <Route path="web-search" element={<WebSearchSettings onSignedOut={props.onSignedOut} />} />
+            <Route path="styles" element={<StyleSettings onSignedOut={props.onSignedOut} />} />
+            <Route path="approvals" element={<ApprovalSettings onSignedOut={props.onSignedOut} />} />
+            <Route path="usage" element={<UsageSettings onSignedOut={props.onSignedOut} />} />
+            <Route path="sharing" element={<ShareSettings onSignedOut={props.onSignedOut} />} />
+            <Route path="admin-access" element={<AdminAccessSettings onSignedOut={props.onSignedOut} />} />
+            <Route path="spend" element={<Navigate to="/settings/usage" replace />} />
+            <Route path="operations" element={<Navigate to="/operations" replace />} />
+            <Route path="*" element={<Navigate to="/settings" replace />} />
+          </Routes>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// The home
+
+/**
+ * The groups of rows, the Appearance tiles and Sign out. With room it stays
+ * beside the open screen, and the row of that screen is lit.
+ */
+function Home({ person, theme, onTheme, onSignOut }: Props) {
+  const [first, ...rest] = homeGroups();
+  return (
+    <div className="set-home">
       <h1 className="page-title">Settings</h1>
-      <nav className="set-tabs" aria-label="Settings">
-        {screens.map((s) => (
-          <NavLink key={s.to} to={`/settings/${s.to}`} className="set-tab">
-            {s.label}
-          </NavLink>
+      {first && <Group group={first} values={{ profile: person.name }} />}
+      <section className="set-group" aria-labelledby="set-group-appearance">
+        <h2 className="set-group-name" id="set-group-appearance">
+          Appearance
+        </h2>
+        <div className="set-list set-tiles-card">
+          <ThemeTiles choice={theme} onChoose={onTheme} />
+        </div>
+        <p className="set-group-note">{appearanceNote}</p>
+      </section>
+      {rest.map((g) => (
+        <Group key={g.name} group={g} />
+      ))}
+      <div className="set-group">
+        <ul className="set-list">
+          <li>
+            <button type="button" className="set-list-row set-signout" onClick={onSignOut}>
+              <span className="set-list-icon">
+                <Icon name="signout" size={20} />
+              </span>
+              <span className="set-list-name">{signOutLabel}</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** One rounded group: its name, its rows, and the grey line under it. */
+function Group({ group, values = {} }: { group: HomeGroup; values?: Record<string, string> }) {
+  const id = `set-group-${group.name.toLowerCase()}`;
+  return (
+    <section className="set-group" aria-labelledby={id}>
+      <h2 className="set-group-name" id={id}>
+        {group.name}
+      </h2>
+      <ul className="set-list">
+        {group.rows.map((r) => (
+          <li key={r.to}>
+            <NavLink to={hrefOf(r)} className="set-list-row">
+              <span className="set-list-icon">
+                <Icon name={r.icon} size={20} />
+              </span>
+              <span className="set-list-name">{r.label}</span>
+              {values[r.to] && <span className="set-list-value">{values[r.to]}</span>}
+              <span className="set-list-end">
+                <Icon name="caret" size={16} />
+              </span>
+            </NavLink>
+          </li>
         ))}
-      </nav>
-      <Routes>
-        <Route index element={<Navigate to="profile" replace />} />
-        <Route path="profile" element={<ProfileScreen {...props} />} />
-        <Route path="appearance" element={<Appearance {...props} />} />
-        <Route path="models" element={<ModelsAndKeys {...props} />} />
-        <Route path="general" element={<GeneralSettings theme={props.theme} onSignedOut={props.onSignedOut} onThemeKept={props.onThemeKept} />} />
-        <Route path="connectors" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
-        <Route path="connectors/google" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
-        <Route path="web-search" element={<WebSearchSettings onSignedOut={props.onSignedOut} />} />
-        <Route path="styles" element={<StyleSettings onSignedOut={props.onSignedOut} />} />
-        <Route path="approvals" element={<ApprovalSettings onSignedOut={props.onSignedOut} />} />
-        <Route path="usage" element={<UsageSettings onSignedOut={props.onSignedOut} />} />
-        <Route path="sharing" element={<ShareSettings onSignedOut={props.onSignedOut} />} />
-        <Route path="admin-access" element={<AdminAccessSettings onSignedOut={props.onSignedOut} />} />
-        <Route path="spend" element={<Navigate to="/settings/usage" replace />} />
-        <Route path="operations" element={<Navigate to="/operations" replace />} />
-        <Route path="*" element={<Navigate to="/settings/profile" replace />} />
-      </Routes>
+      </ul>
+      <p className="set-group-note">{group.note}</p>
+    </section>
+  );
+}
+
+/**
+ * Light, Dark and System, each a small window drawn in that theme's tokens.
+ * A choice is worn at once and kept, as the theme switch does (decision 0978).
+ */
+function ThemeTiles({ choice, onChoose }: { choice: ThemeChoice; onChoose: (c: ThemeChoice) => void }) {
+  return (
+    <div className="set-tiles" role="radiogroup" aria-label="Theme">
+      {tilesFor(choice).map((t) => (
+        <button
+          key={t.value}
+          type="button"
+          role="radio"
+          aria-checked={t.chosen}
+          className={t.chosen ? "set-tile is-on" : "set-tile"}
+          onClick={() => onChoose(t.value)}
+        >
+          <span className="set-tile-art">
+            <TileArt theme={t.value} />
+          </span>
+          <span className="set-tile-label">{t.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A window with two lines of text and a copper dot. System is split corner to corner. */
+function TileArt({ theme }: { theme: Theme }) {
+  const clip = useId();
+  if (theme !== "system") {
+    return (
+      <svg viewBox="0 0 64 44" aria-hidden="true">
+        <TileWindow theme={theme} />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 64 44" aria-hidden="true">
+      <clipPath id={clip}>
+        <path d="M64 0V44H0Z" />
+      </clipPath>
+      <TileWindow theme="light" />
+      <g clipPath={`url(#${clip})`}>
+        <TileWindow theme="dark" />
+      </g>
+    </svg>
+  );
+}
+
+function TileWindow({ theme }: { theme: "light" | "dark" }) {
+  return (
+    <g className={`tile-${theme}`}>
+      <rect className="tw-page" x="0.5" y="0.5" width="63" height="43" rx="6" />
+      <rect className="tw-ink" x="9" y="12" width="28" height="4" rx="2" />
+      <rect className="tw-muted" x="9" y="21" width="20" height="4" rx="2" />
+      <circle className="tw-copper" cx="51" cy="32" r="4.5" />
+    </g>
+  );
+}
+
+/** What sits beside the home, with room, before a screen is chosen. */
+function Pick() {
+  return (
+    <div className="set-pick">
+      <p className="quiet">Choose a screen from the list. A change is kept as soon as you make it.</p>
     </div>
   );
 }
@@ -173,24 +311,6 @@ function ProfileScreen({ person, onSignedOut }: Props) {
           )}
         </div>
       </form>
-    </Section>
-  );
-}
-
-// Appearance
-
-function Appearance({ theme, onTheme }: Props) {
-  return (
-    <Section title="Appearance" note="Dark is copper and ivory on basalt. Light is copper on limestone. System follows your device.">
-      <div className="set-card set-stack">
-        <div className="field">
-          <span className="field-label">Theme</span>
-          <div className="set-theme">
-            <ThemeSwitch choice={theme} onChoose={onTheme} />
-          </div>
-          <span className="set-hint">The choice is kept with your settings, so it follows you to another browser when you sign in there.</span>
-        </div>
-      </div>
     </Section>
   );
 }
