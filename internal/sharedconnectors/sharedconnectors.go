@@ -47,12 +47,18 @@ const ForEveryone = "everyone"
 const (
 	TransportStdio = "stdio"
 	TransportHTTP  = "http"
+	// TransportBuiltin is a connector whose tools are Keystone's own, run
+	// in process: weather (P7-11). Keystone makes it; the admin switches it
+	// off and never removes it, and it takes no token.
+	TransportBuiltin = "builtin"
 )
 
 // Who added one.
 const (
 	ByAdmin       = "admin"
 	ByCommandLine = "command line"
+	// ByKeystone is a built-in connector Keystone made for the install.
+	ByKeystone = "keystone"
 )
 
 // ServicePrefix starts the name an admin's connector has in the shared
@@ -404,8 +410,8 @@ func (st *Set) check(e Entry) error {
 		return fmt.Errorf("%w: %s", ErrBad, strings.TrimPrefix(err.Error(), "the connector is refused: "))
 	}
 	switch {
-	case e.Transport != TransportHTTP && e.Transport != TransportStdio:
-		return bad("the admin's connector is a remote one (http) or a program on this machine (stdio)")
+	case e.Transport != TransportHTTP && e.Transport != TransportStdio && e.Transport != TransportBuiltin:
+		return bad("the admin's connector is a remote one (http), a program on this machine (stdio) or one built into Keystone (builtin)")
 	case e.For != ForEveryone && !personShape.MatchString(e.For):
 		return bad("it is for everyone, or for one person, named by their id")
 	case e.For != ForEveryone && st.hooks.People != nil && !st.hooks.People(e.For):
@@ -521,11 +527,15 @@ func (st *Set) Update(ctx context.Context, e Entry) (Kept, error) {
 // empty token takes it away. The token is never read back but by the
 // session code.
 func (st *Set) SetToken(ctx context.Context, name, token string) (Kept, error) {
-	if _, err := st.Get(ctx, name); err != nil {
+	k, err := st.Get(ctx, name)
+	if err != nil {
 		return Kept{}, err
 	}
+	if k.Transport == TransportBuiltin && token != "" {
+		return Kept{}, bad("a connector built into Keystone takes no token")
+	}
 	secret := SecretPrefix + name
-	err := st.use(true, func(db *sql.DB) error {
+	err = st.use(true, func(db *sql.DB) error {
 		if token == "" {
 			if err := st.vault.Delete(secret); err != nil {
 				return err
@@ -575,6 +585,9 @@ func (st *Set) Remove(ctx context.Context, name string) error {
 	k, err := st.Get(ctx, name)
 	if err != nil {
 		return err
+	}
+	if k.Transport == TransportBuiltin {
+		return bad("a connector built into Keystone is switched off, for everyone or for one person, and never removed")
 	}
 	return st.use(true, func(db *sql.DB) error {
 		if k.Secret != "" {
