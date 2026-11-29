@@ -268,6 +268,9 @@ func routes(c Config, log *api.Log) []api.Route {
 		Routes:       func() []api.Route { return all },
 		Log:          log,
 	})...)
+	// The admin's connectors and the install's shared service ledger are
+	// kept in data/admin/ (P7-10).
+	c.Connectors.Install = c.Install
 	if c.jobs == nil {
 		c.jobs = c.newJobs(log) // background tasks (P8-01), before the turn runner and its tools
 	}
@@ -352,6 +355,11 @@ func routes(c Config, log *api.Log) []api.Route {
 	all = append(all, setupapi.Routes(setupapi.Options{Install: c.Install, SignIn: c.SignIn, SecureCookie: c.SecureCookie, Log: log})...)
 	// Settings from the browser (P15-03): a person's tenant-admin settings and the install's values.
 	all = append(all, adminapi.SettingsRoutes(adminapi.Options{View: adminview.New(c.Install), Log: log})...)
+	// The admin's connectors, for everyone or one person (P7-10), through a
+	// view handed the connectors' checks and reach, never the package.
+	all = append(all, adminapi.ConnectorRoutes(adminapi.ConnectorOptions{View: adminview.NewConnectors(c.Install, adminview.ConnectorOptions{
+		Hooks: c.Connectors.Hooks(), Check: c.Connectors.ListShared, Stand: c.Connectors.Standing,
+	}), Log: log})...)
 	// A person's own view of what admin accounts read of theirs (P15-01).
 	all = append(all, api.AdminEntriesRoute(c.PageLimit, log))
 	return all
@@ -434,6 +442,8 @@ func (c Config) turnOptions(log *api.Log) turn.Options {
 	if !c.toolsPlaced {
 		c.toolsPlaced = true
 		o := c.turnOptions(log)
+		// The admin's connectors are kept in data/admin/ (P7-10).
+		c.Connectors.Install = c.Install
 		o.Connectors = connectors.NewPool(c.Connectors, log.Printf) // the connectors' sessions (P7-04), closed with the runner
 		if o.Tools = c.Tools; o.Tools == nil {
 			o.Tools = c.toolsOrNone(log)

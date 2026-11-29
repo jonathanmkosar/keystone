@@ -92,10 +92,22 @@ func (p *Pool) acquire(ctx context.Context, s *tenant.Store, c Connector) (*sess
 	if err != nil {
 		return nil, err
 	}
+	return p.acquireReach(ctx, key(s, c.Name), r, func(ctx context.Context, listed []mcp.Tool, problem string) {
+		if serr := SaveTools(ctx, s, c.Name, listed, problem, p.o.MaxTools); serr != nil {
+			p.logf("connectors: tenant %s: keeping what %s listed: %v", s.TenantID(), c.Name, serr)
+		}
+	})
+}
+
+// acquireReach returns an open session under the pool key k, opening one
+// with r when there is none or the one there was opened with another entry
+// or token. save keeps what a new session listed, or why it failed: in the
+// person's record for their own connector, in data/admin/ for an admin
+// connector (P7-10).
+func (p *Pool) acquireReach(ctx context.Context, k string, r reach, save func(ctx context.Context, listed []mcp.Tool, problem string)) (*session, error) {
 	if r.transport == nil {
 		return nil, errors.New("it is not reached through a session") // a Google connector (P12-02)
 	}
-	k := key(s, c.Name)
 	p.mu.Lock()
 	if p.closed {
 		p.mu.Unlock()
@@ -108,7 +120,7 @@ func (p *Pool) acquire(ctx context.Context, s *tenant.Store, c Connector) (*sess
 	if !ok {
 		ses = &session{key: k, fingerprint: r.fingerprint, ready: make(chan struct{}), redact: r.redact}
 		p.sessions[k] = ses
-		go p.open(s, c.Name, ses, r)
+		go p.open(ses, r, save)
 	}
 	ses.users++
 	if ses.idle != nil {
@@ -131,7 +143,7 @@ func (p *Pool) acquire(ctx context.Context, s *tenant.Store, c Connector) (*sess
 
 // open opens a session beside the call that asked for it, so a call that
 // is stopped does not leave it half open, and keeps the tools it listed.
-func (p *Pool) open(s *tenant.Store, name string, ses *session, r reach) {
+func (p *Pool) open(ses *session, r reach, save func(ctx context.Context, listed []mcp.Tool, problem string)) {
 	ctx := context.Background()
 	client, listed, err := p.o.connect(ctx, r)
 	if err != nil {
@@ -143,9 +155,7 @@ func (p *Pool) open(s *tenant.Store, name string, ses *session, r reach) {
 	if err != nil {
 		problem = ses.err.Error()
 	}
-	if serr := SaveTools(ctx, s, name, listed, problem, p.o.MaxTools); serr != nil {
-		p.logf("connectors: tenant %s: keeping what %s listed: %v", s.TenantID(), name, serr)
-	}
+	save(ctx, listed, problem)
 	p.mu.Lock()
 	ses.client = client
 	if err != nil {
@@ -217,12 +227,15 @@ func (p *Pool) closeLater(ses *session) {
 
 // sweep closes the sessions of one person's connectors that are gone or
 // switched off.
-func (p *Pool) sweep(s *tenant.Store, kept []Kept) {
+func (p *Pool) sweep(s *tenant.Store, kept []Kept, shared ...string) {
 	on := map[string]bool{}
 	for _, k := range kept {
 		if k.Enabled {
 			on[key(s, k.Name)] = true
 		}
+	}
+	for _, name := range shared { // the admin's connectors the person gets (P7-10)
+		on[sharedKey(s, name)] = true
 	}
 	prefix := s.TenantID() + "/"
 	p.mu.Lock()
@@ -239,8 +252,15 @@ func (p *Pool) sweep(s *tenant.Store, kept []Kept) {
 // it. A session whose server went away is dropped, and the call is not made
 // again, since the server may have taken it.
 func (p *Pool) call(ctx context.Context, s *tenant.Store, c Connector, tool string, args json.RawMessage) (mcp.CallResult, func(string) string, error) {
+	return p.callOn(ctx, func() (*session, error) { return p.acquire(ctx, s, c) }, func(ses *session) { p.relist(s, c.Name, ses) }, tool, args)
+}
+
+// callOn is call with the session from acquire, and relist to keep the
+// tools again when the server says they changed: a person's connector's,
+// or an admin connector's (P7-10).
+func (p *Pool) callOn(ctx context.Context, acquire func() (*session, error), relist func(*session), tool string, args json.RawMessage) (mcp.CallResult, func(string) string, error) {
 	for try := 0; ; try++ {
-		ses, err := p.acquire(ctx, s, c)
+		ses, err := acquire()
 		if err != nil {
 			return mcp.CallResult{}, redactor(""), err
 		}
@@ -250,18 +270,30 @@ func (p *Pool) call(ctx context.Context, s *tenant.Store, c Connector, tool stri
 			p.dropLocked(ses)
 			p.mu.Unlock()
 		} else if err == nil && ses.client.ToolsChanged() {
-			go p.relist(s, c.Name, ses)
+			go relist(ses)
 		}
 		p.release(ses)
 		if errors.Is(err, mcp.ErrSessionGone) && try == 0 {
 			continue
 		}
 		if err != nil {
-			err = errors.New(ses.redact(err.Error()))
+			err = redactedError{text: ses.redact(err.Error()), cause: err}
 		}
 		return res, ses.redact, err
 	}
 }
+
+// redactedError is a call's error with the token taken out of its words.
+// It keeps what it came from, so the kind of failure (a refused token, a
+// rate limit) can still be told for an admin connector's state (P7-10);
+// only its words are ever shown or kept.
+type redactedError struct {
+	text  string
+	cause error
+}
+
+func (e redactedError) Error() string { return e.text }
+func (e redactedError) Unwrap() error { return e.cause }
 
 // relist keeps a connector's tools again, after its server said they
 // changed.

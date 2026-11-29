@@ -41,6 +41,8 @@ One folder per part. Each lane owns its own folders, listed in `docs/plan/PARALL
 | `tools/web` | agents | `web_search` with Tavily and `web_fetch` of public pages, numbered sources, and results marked as outside content |
 | `mcp` | agents | A Model Context Protocol client, standard library only: initialize, list tools and call one, over stdio and the streamable HTTP transport; `mcp/mcptest`, a test server for tests and verify |
 | `connectors` | agents | Each person's connectors, what a turn is offered from them by name until loaded, the pool of sessions, the address and command rules, and the routes |
+| `sharedconnectors` | agents | The admin's connectors (P7-10), for everyone or one person, in `data/admin/connectors.db` with their tokens in the install vault. Reaches no server and no person's record: a person's connector rules and the names people use are functions its caller gives |
+| `sharedservice` | agents | A service the whole install shares, kept in bounds (P7-10): limits a minute, hour, day and month with a reserve, P7-06's five states and soft tests generalized, and the ledger in `data/admin/services.db`. Reads no setting |
 | `google` | agents | The Google OAuth client (PKCE, refresh, revoke) and the Gmail and Calendar tools as plain data and functions, for the built-in connectors; `google/googletest`, a stand-in Google for tests and verify |
 | `knowledge/recall` | knowledge | Recall on every message, the three knowledge lookups, and the sensitive mark a chat keeps |
 | `backup` | core | The sealed file one tenant's backup is written to: the passphrase's key, chunks a cut or changed file cannot pass, and names that cannot leave the folder |
