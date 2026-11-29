@@ -183,15 +183,6 @@
   font-size: 13px;
 }
 
-.set-theme {
-  max-width: 320px;
-}
-
-.set-theme .theme-option {
-  min-height: 38px;
-  font-size: 14px;
-}
-
 /* A row of a card: what it is on the left, what to do with it on the right. */
 
 .set-item {

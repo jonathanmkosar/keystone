@@ -25,9 +25,14 @@ function tokens(): Plugin {
       const { themes } = JSON.parse(readFileSync(tokensFile, "utf8")) as {
         themes: { dark: Record<string, string>; light: Record<string, string> };
       };
+      // Each theme's tokens also under its own name, whatever the page wears
+      // (--light-page, --dark-page), for a drawing of the other theme, such
+      // as the Settings home's theme tiles (P10-16, decision 0978).
+      const named = Object.entries(themes).flatMap(([t, values]) => Object.entries(values).map(([name, value]) => `  --${t}-${name}: ${value};`));
       // Dark leads. Light applies when the system asks for it and the person
       // has not chosen, or when the person chose light.
       return [
+        `:root {\n${named.join("\n")}\n}`,
         block(":root", themes.dark, "dark"),
         "@media (prefers-color-scheme: light) {",
         block(":root:not([data-theme])", themes.light, "light", "  "),

@@ -105,9 +105,9 @@ The profile is one text ([knowledge-profile-and-map.md](knowledge-profile-and-ma
 
 | Path | Screen |
 | --- | --- |
-| `/settings` | Goes to `/settings/profile`. |
+| `/settings` | Since P10-16, the Settings home: grouped rows, the Appearance tiles and Sign out. See "The home" below. Until then it went to `/settings/profile`. |
 | `/settings/profile` | The person's name, which cannot be changed yet, and the profile's text with a count against its limit. A sentence says the profile goes to every model, hosted ones too. |
-| `/settings/appearance` | The theme switch: dark, light or system. |
+| `/settings/appearance` | Since P10-16, goes to `/settings`, whose Appearance tiles took the place of this screen's theme switch. |
 | `/settings/models` | Keys and models. See below. |
 | `/settings/general` | Every setting of the registry as a name, one short line and its value, with a control for each that is the person's to change. See "How General is drawn". |
 | `/settings/connectors` | Since P7-04, each connector with its switch, its token, its tools and why it could not be reached, and a form to add a remote one. See [connectors.md](connectors.md). |
@@ -115,9 +115,39 @@ The profile is one text ([knowledge-profile-and-map.md](knowledge-profile-and-ma
 | `/settings/approvals` | Since P7-02, each tool with the person's policy for it: always, ask or never. See [approvals.md](approvals.md). |
 | `/settings/usage` | Since P11-02, what the person's model calls cost for a period against the monthly cap, by model, by chat and by kind of work. See [usage-report.md](usage-report.md). It took the place of the Spend placeholder. |
 | `/settings/spend` | Goes to `/settings/usage`. |
-| `/settings/operations` | Since P11-03, a tab that goes to the Operations page, `/operations`, which is wider than the settings column. See [operations.md](operations.md). Its twelve settings for a person (watch levels, windows and how much is listed) are drawn on General from the registry. |
+| `/settings/operations` | Since P11-03, goes to the Operations page, `/operations`, which is wider than the settings column. See [operations.md](operations.md). Its twelve settings for a person (watch levels, windows and how much is listed) are drawn on General from the registry. |
+| `/settings/web-search`, `/settings/styles`, `/settings/sharing`, `/settings/admin-access` | Web search (P7-08), Styles, Shared links and Admin access (P15-01), each described in its own part's doc. |
+| any other `/settings/...` | Since P10-16, goes to `/settings`. Until then it went to `/settings/profile`. |
 
-The seven are tabs in a row under the title, and the row scrolls sideways on a phone.
+Until P10-16 the screens were tabs in a row under the title. Since then they are reached from the home.
+
+### The home
+
+Since P10-16, after the owner's screenshot of a reference phone app's Settings (spec `docs/plan/SPEC-menus-and-settings.md`, section 5). The files are `Settings.tsx`, which draws it, `settingsHome.ts`, which holds its words and imports nothing, and `settings-home.css`.
+
+**The groups**, top to bottom, each a rounded card of rows with its name above it in small capitals and a grey line under it:
+
+| Group | Rows |
+| --- | --- |
+| Account | Profile (with the person's name as its value), Admin access |
+| Appearance | Three tiles: Light, Dark, System |
+| Chats | Models and keys, Styles, Approvals, Web search |
+| App | General, Connectors, Shared links (and Voice and dictation, between Connectors and Shared links, once a screen of that path is built: decision [0976](decisions/0976-the-homes-rows-are-data-held-to-the-routes-by-a-test.md)) |
+| Activity | Usage, Operations |
+| (none) | Sign out, in red |
+
+A row is a line icon, its name, a value when it has one, and a chevron. It is a link to its screen; Operations' row goes to `/operations` (decision [0977](decisions/0977-the-operations-row-opens-its-own-page.md)).
+
+**Narrow and wide** (decision [0975](decisions/0975-settings-is-a-home-of-grouped-rows-beside-the-screen-with-room.md)). The page draws the home and the screen side by side every time, and a container query on the settings column decides what shows:
+
+- under 920 pixels of column, the home alone at `/settings`, and anywhere else the screen alone with "‹ Settings" above it, a link back to the home;
+- at 920 or more, the home as a 300-pixel left column and the screen beside it, with no back arrow; the open screen's row is lit in the soft accent, and `/settings` shows a quiet line where a screen would be.
+
+Every address under `/settings` keeps working, including deep links, which open their screen directly at any width. A screen opened from a row starts at its top.
+
+**The Appearance tiles** (decision [0978](decisions/0978-the-theme-is-the-homes-tiles-drawn-from-each-themes-tokens.md)) are a `radiogroup` of three `radio` buttons. Each is a small window with two lines of text and a copper dot, drawn from that theme's own tokens (`--light-page`, `--dark-ink`, which the build writes beside the page's), so a Light tile is light on a dark page; System is the two split corner to corner. The chosen tile is outlined in `--accent` and its word is in `--accent`. A tile calls App's `chooseTheme`, as the theme switch did: see "The theme" below.
+
+**Sign out** (decision [0979](decisions/0979-sign-out-is-the-homes-last-row-and-calls-apps-own-sign-out.md)) is a row of its own at the foot, in `--err`, with the sign-out icon. It calls `onSignOut`, which `App.tsx` gives as its own `leave`, the sign-out the sidebar's button calls.
 
 ### Models and keys
 
@@ -140,7 +170,7 @@ The screen is three files in `web/app/src/`:
 | File | Holds |
 | --- | --- |
 | `settingsView.ts` | What the screen works out before it draws: a setting's name and short line, its heading, what a search finds, how a value reads, and what a row shows closed and open. It imports nothing, so its tests run in Node against the real `settings/*.json`. |
-| `GeneralSettings.tsx` | The drawing, and the calls that keep a change. It takes every word it shows from `rowOf` and `moreOf` of the file above. It names one setting, the theme, which the page wears at once. |
+| `GeneralSettings.tsx` | The drawing, and the calls that keep a change. It takes every word it shows from `rowOf` and `moreOf` of the file above. Since P10-16 it names no setting: it leaves out the ones `onGeneral` in `settingsHome.ts` says the home holds, which is the theme. |
 | `settings-general.css` | The rows, from the tokens. |
 
 One row on General is not a setting: since P10-08 the Location group starts with "Agents may use my location" (`LocationAccess.tsx`), the person's policy for the tool `get_location`, Allowed, Ask first or Off, read from `GET /api/v1/tools` and kept with `PUT /api/v1/tools/get_location/policy` ([location.md](location.md)). `location.sweep_every`, the install's, goes under "The server", so the Location group holds only a person's own.
@@ -191,7 +221,7 @@ Under the person's settings are two more parts. "Set for the whole install" hold
 
 ### The theme
 
-`appearance.theme` is a setting like any other, and it has a row on General. That row says the theme the page wears, so a choice made in the sidebar while General is open is shown at once. It is also what the theme switch sets, on Appearance and in the sidebar. Decision [0192](decisions/0192-the-theme-is-a-setting-once-chosen.md) says how the setting and the browser's own copy fit together:
+`appearance.theme` is a setting like any other. Since P10-16 it is chosen on the Settings home's Appearance tiles and has no row on General (decision [0978](decisions/0978-the-theme-is-the-homes-tiles-drawn-from-each-themes-tokens.md)); until then it had a row there, and the Appearance tab had the theme switch. The theme switch on the sign-in and setup pages, before anyone is signed in, changes only the browser's copy. Decision [0192](decisions/0192-the-theme-is-a-setting-once-chosen.md) says how the setting and the browser's own copy fit together:
 
 - A choice made while signed in is worn at once, kept in the browser as before, and stored as the person's `appearance.theme`.
 - At sign-in, the page reads the settings. A theme the person has stored replaces the browser's. A person who has stored none keeps what the browser has.
@@ -233,6 +263,7 @@ P11-04's proof is "every setting shows a short line of its own and its full expl
 - The `no keys in output` check has a walk of its own for these routes, `tools/verify/settingsroutes.go`. It stores an invented value through `PUT /api/v1/secrets/{name}`, then calls the routes that could hand it back, and sends the value where it does not belong: as a secret's name, a model's key name and endpoint, a setting's value. The value must be in no answer, not in the server's log, and in no file of the data folder.
 - The route walks in `tenant isolation`, `calls recorded` and `no keys in output` reach these routes with every other, because they read `app.Routes` ([tools.md](tools.md)).
 - In a browser, as the test tenant, on a server started from this branch with a data folder of its own. The journal, interface 003, lists what was done there and what was not.
+- Since P10-16: `web/app/test/settingsHome.test.ts`, in `npm test`: the four groups and their rows in the spec's order; Voice and dictation only once built; every row held to a route of `Settings.tsx` and every screen route to a row; every address that worked before still routed, `/settings/appearance` to the home; Operations to `/operations`; no tab row and no Appearance screen; the back arrow, hidden with room; every row's icon in `Icon.tsx`; the three tiles in order with exactly the chosen one lit, wired to App's `chooseTheme`, drawn from tokens that exist, outlined in `--accent`, with no colour written by hand; General without the theme; and Sign out last, red, calling App's `leave`. The journal, interface 018, lists what was looked at in a browser.
 - Since P11-04: `go test ./settings` for the titles and summaries, `npm test` in `web/app` for `settingsView.ts`, and the `settings at a glance` check in `tools/verify/settingsglance.go`, which runs both and reads the screen's source ([tools.md](tools.md)). "The proof of P11-04" above says what each shows. The journal, interface 010, lists what was looked at in a browser and what was not.
 
 ## Not built yet
@@ -253,4 +284,5 @@ P11-04's proof is "every setting shows a short line of its own and its full expl
 - **Standing instructions.** `chats.context_system_text` has the `tenant` scope, so it has a control on General, as the owner's open question (chats 003) recommends. If the answer is the admin only, the setting's scope changes in `settings/chats.json` and the control goes with it, with no change here.
 - **The profile goes to every model.** The screen says so in a sentence, as the open question (knowledge 004) recommends.
 - **The look of General (P11-04).** The rows, the Changed mark, the tools above the list, the 34 headings and every title and summary were chosen without a mockup, and the owner has not yet seen them on his phone. Decision [0560](decisions/0560-a-setting-is-a-name-a-short-line-and-a-value-and-opens-in-place.md) records the three sketches and the choice.
+- **The Settings home (P10-16)** waits on the owner's look on his phone. The groups' grey lines, the icons, the 920-pixel line between narrow and wide, and leaving out the reference app's close and info buttons (Settings is a page here, not a sheet) were chosen without a mockup.
 - **Install settings are shown to every person.** A person sees the value of every setting, the admin's too, and none of them holds a secret. See "For the owner" in the journal.

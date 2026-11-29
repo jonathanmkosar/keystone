@@ -71,7 +71,30 @@ const shapes = {
       <circle cx="9" cy="17" r="2" />
     </>
   ),
-  send: <path d="M12 19V5M6 11l6-6 6 6" />,
+  // The Settings home's rows (P10-16), and the back arrow of a screen opened from it.
+  person: (
+    <>
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+    </>
+  ),
+  shield: <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z" />,
+  key: (
+    <>
+      <circle cx="8" cy="15" r="4" />
+      <path d="m11 12 8-8M16 7l2 2M14 9l2 2" />
+    </>
+  ),
+  styles: <path d="M4 19h4M6 19 11 5h2l5 14M8.5 13h7M16 19h4" />,
+  approve: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+    </>
+  ),
+  usage: <path d="M5 20V12M10 20V6M15 20v-9M20 20V9M3 20h18" />,
+  back: <path d="m15 6-6 6 6 6" />,
+  send:<path d="M12 19V5M6 11l6-6 6 6" />,
   stop: <rect x="7" y="7" width="10" height="10" rx="2" />,
   copy: (
     <>

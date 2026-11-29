@@ -494,5 +494,10 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0951 | [Songs are data, one note per syllable, only from the item's list, and a test holds them to it](decisions/0951-songs-are-data-from-the-items-list-checked-by-a-test.md) |
 | 0952 | [The tune is made in the browser, woken only by the send or the speaker, and a hidden page silences it for the rest of the wait](decisions/0952-the-tune-is-made-in-the-browser-and-woken-only-by-a-gesture.md) |
 | 0953 | [The speaker button is the person's setting, and the song's place is kept in the browser](decisions/0953-the-speaker-is-the-setting-and-the-songs-place-is-kept-in-the-browser.md) |
+| 0975 | [Settings is a home of grouped rows, and with room the home stays beside the screen](decisions/0975-settings-is-a-home-of-grouped-rows-beside-the-screen-with-room.md) |
+| 0976 | [The home's rows are data, held to the routes by a test, and a row waits for its screen](decisions/0976-the-homes-rows-are-data-held-to-the-routes-by-a-test.md) |
+| 0977 | [The Operations row opens its own page](decisions/0977-the-operations-row-opens-its-own-page.md) |
+| 0978 | [The theme is chosen on the home's tiles, drawn from each theme's own tokens, and General no longer lists it](decisions/0978-the-theme-is-the-homes-tiles-drawn-from-each-themes-tokens.md) |
+| 0979 | [Sign out is the home's last row and calls App's own sign-out](decisions/0979-sign-out-is-the-homes-last-row-and-calls-apps-own-sign-out.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.
