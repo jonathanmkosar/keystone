@@ -70,6 +70,7 @@ const headings: [prefix: string, heading: string][] = [
   ["uploads.", "Attached files"],
   ["artifacts.", "Artifacts"],
   ["share.", "Shared links"],
+  ["interface.wait_", "While Keystone works"], // P10-12: waiting words and songs
 
   ["routing.", "Models"],
   ["models.", "Models"],

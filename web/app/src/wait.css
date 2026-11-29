@@ -1,0 +1,143 @@
+/* The turning mark's line while a reply has no words yet (P10-12,
+   WaitLine.tsx): waiting words that fade one into the next, or a song a line
+   at a time, the word being sung in copper, the sung words in full colour
+   and the rest quiet, with small notes rising from the mark. Every colour is
+   a token. With reduced motion nothing rises or fades; the line still
+   changes. */
+
+.wait-spinner {
+  gap: 4px;
+}
+
+.wait-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wait-mark {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.wait-text {
+  min-width: 0;
+}
+
+.wait-word,
+.wait-lyric {
+  animation: wait-in 0.35s ease-out;
+}
+
+.wait-w {
+  color: var(--muted);
+  transition: color 0.12s linear;
+}
+
+.wait-w.is-sung {
+  color: var(--ink);
+}
+
+.wait-w.is-lit {
+  color: var(--accent);
+}
+
+/* A note rising from the mark: it starts over the arches and drifts up as
+   it fades, on one of three paths. */
+.wait-note {
+  position: absolute;
+  left: 9px;
+  top: -6px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--c3);
+  pointer-events: none;
+  animation: wait-rise 1.6s ease-out forwards;
+}
+
+.wait-drift-0 {
+  --wait-drift: -9px;
+}
+
+.wait-drift-1 {
+  --wait-drift: 1px;
+}
+
+.wait-drift-2 {
+  --wait-drift: 10px;
+}
+
+@keyframes wait-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(0.75);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--wait-drift), -26px) scale(1);
+  }
+}
+
+@keyframes wait-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The speaker: plays and mutes the tune. Quiet until it is on. */
+.wait-sound {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.wait-sound:hover {
+  background: var(--soft);
+  color: var(--softink);
+}
+
+.wait-sound.is-on {
+  color: var(--accent);
+}
+
+.wait-sound:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@media (max-width: 760px) {
+  .wait-sound {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wait-word,
+  .wait-lyric,
+  .wait-note {
+    animation: none;
+  }
+
+  .wait-w {
+    transition: none;
+  }
+}
