@@ -430,7 +430,7 @@ export function Scheduled() {
       <AgentsSwitch onChange={() => void changed()} />
       {zone && (
         <p className="quiet sched-zone">
-          Times are in {zoneWords(zone)}. <Link to="/settings/general">Change it on General</Link>, under Agents.
+          Times are in {zoneWords(zone)}. <Link to="/settings/general">Change it on General</Link>, under Scheduled tasks.
           {zone.problem && <span className="sched-zone-problem"> {zone.problem}</span>}
         </p>
       )}

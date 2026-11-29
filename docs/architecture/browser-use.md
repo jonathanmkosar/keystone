@@ -9,7 +9,7 @@ The plan: the agent drives a separate headless browser profile that holds none o
 `agents.browser_use`, a setting each person sets for themselves (`tenant` scope), **off as shipped**. Settings draws it with the person's other agent settings, as it draws every setting of that scope ([settings-screens.md](settings-screens.md)). With it off:
 
 - a turn offers none of the six tools (`Runner.withoutBrowser` in `internal/turn/browser.go`), so a call offers what it offered before browser use was built, and the load test's fast path still leaves what a real turn leaves;
-- a call the model makes to one anyway is refused by the tool, before any browser starts: "Browser use is off for this person. They can switch it on in Settings, under Agents."
+- a call the model makes to one anyway is refused by the tool, before any browser starts: "Browser use is off for this person. They can switch it on in Settings, General, under Tools." (Settings has no Agents tab: General groups each setting under the heading of its key, and `agents.browser_use` falls under Tools.)
 
 Decision [0585](decisions/0585-browser-use-is-off-until-each-person-switches-it-on.md).
 
