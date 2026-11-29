@@ -171,12 +171,20 @@ func (f *finder) find(ctx context.Context, s *tenant.Store, q Query) (found, err
 	}
 	var (
 		got     found
-		groups  [2][]candidate
+		groups  [3][]candidate // own, the admin's for this person, the general ones (P7-09)
 		trial   *candidate
 		waiting []string // a line for each provider not tried, and why
 		usable  int
 	)
-	for gi, pl := range f.places(s) {
+	// The general providers the admin switched off for this person
+	// (web.general_off). Unread, none is tried.
+	person := s.TenantID()
+	off, offErr := GeneralOff(ctx, s)
+	if offErr != nil && f.install != nil {
+		f.logf("web search: tenant %s: reading %s: %v", person, KeyGeneralOff, offErr)
+		waiting = append(waiting, "the admin's general providers were not tried, since which of them are switched off for you could not be read")
+	}
+	for _, pl := range f.places(s) {
 		list, err := pl.list(ctx)
 		switch {
 		case err != nil && pl.group == GroupInstall:
@@ -188,6 +196,12 @@ func (f *finder) find(ctx context.Context, s *tenant.Store, q Query) (found, err
 			return got, errors.New("web search could not read its providers, so nothing was sent")
 		}
 		for _, p := range list {
+			// A provider for another person, or a general one switched off
+			// for this person, is not theirs: never tried, tested or named.
+			gi := groupFor(pl, p, person, off, offErr != nil)
+			if gi < 0 {
+				continue
+			}
 			if !p.Enabled {
 				continue
 			}
@@ -214,7 +228,7 @@ func (f *finder) find(ctx context.Context, s *tenant.Store, q Query) (found, err
 			if err != nil {
 				return got, errors.New("web search could not read its providers, so nothing was sent")
 			}
-			c := candidate{place: pl, p: p, kind: k, adapter: f.adapter(p, k), key: key, print: print, st: st}
+			c := candidate{place: pl, p: p, kind: k, adapter: f.adapter(p, k), key: key, print: print, st: st, person: person}
 			_, checks := c.adapter.(Checker)
 			switch {
 			case st.name() == StateReady:
@@ -238,6 +252,7 @@ func (f *finder) find(ctx context.Context, s *tenant.Store, q Query) (found, err
 	}
 	tries = append(tries, f.rot.order(groups[0], f.pick)...)
 	tries = append(tries, f.rot.order(groups[1], f.pick)...)
+	tries = append(tries, f.rot.order(groups[2], f.pick)...)
 	if len(tries) > f.rot.MaxAttempts {
 		for _, c := range tries[f.rot.MaxAttempts:] {
 			waiting = append(waiting, c.p.Name+": not tried, since web.max_attempts providers were tried before it")
@@ -295,6 +310,11 @@ func (f *finder) answered(ctx context.Context, c candidate, q Quota, now time.Ti
 	}
 	if err := c.place.count(ctx, c.p.Name, now, cost); err != nil {
 		f.logf("web search: counting a search of %s: %v", c.p.Name, err)
+	}
+	if c.place.group == GroupInstall && c.person != "" {
+		if err := c.place.personCount(ctx, c.p.Name, c.person, now, cost); err != nil {
+			f.logf("web search: counting a search of %s for a person: %v", c.p.Name, err)
+		}
 	}
 }
 
