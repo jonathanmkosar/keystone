@@ -71,6 +71,7 @@ const headings: [prefix: string, heading: string][] = [
   ["artifacts.", "Artifacts"],
   ["share.", "Shared links"],
   ["interface.wait_", "While Keystone works"], // P10-12: waiting words and songs
+  ["interface.sidebar_", "Side menu"], // P10-14: how many recents it lists
 
   ["routing.", "Models"],
   ["models.", "Models"],

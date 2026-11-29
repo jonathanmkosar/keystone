@@ -1,6 +1,7 @@
-/* The Chats screen (P4-06): the table of every chat. Built from the tokens;
-   provisional on the mockups, which draw no such screen. Below 760 pixels a
-   row is a few short lines and nothing scrolls sideways. */
+/* The Recents screen (P4-06, a list since P10-14): every chat as a row.
+   Built from the tokens; provisional, as no mockup draws it. Below 760
+   pixels the filters and the sort are behind the … menu and nothing scrolls
+   sideways. */
 
 .manage-page {
   display: flex;
@@ -12,9 +13,55 @@
   padding: 40px 20px 0;
 }
 
+/* The head: the title, the view, New chat and the … menu */
+
+.manage-page .page-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.recents-view-name {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--softink);
+  font: 500 14px/20px var(--font-sans);
+}
+
+.recents-head-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.recents-menu-wrap {
+  position: relative;
+}
+
+.recents-more {
+  width: 40px;
+  height: 40px;
+}
+
+.menu.recents-menu {
+  right: 0;
+  left: auto;
+  width: 230px;
+}
+
+.recents-check {
+  display: inline-flex;
+  justify-content: center;
+  width: 18px;
+  color: var(--accent);
+}
+
 /* Search, filters and sort */
 
-.manage-tools {
+.manage-tools,
+.recents-tools {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -108,11 +155,11 @@
   color: var(--softink);
 }
 
-/* The sort control is for a phone, where the table has no heading row. */
 .manage-sort {
-  display: none;
+  display: flex;
   align-items: center;
   gap: 8px;
+  max-width: 480px;
   color: var(--muted);
   font-size: 13px;
 }
@@ -141,111 +188,92 @@
   font-size: 13px;
 }
 
-/* The table */
+/* The list */
 
-.manage-table {
+.recents-list {
   display: flex;
   flex-direction: column;
   border-top: 1px solid var(--line);
 }
 
-.manage-row {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 90px 120px;
-  align-items: start;
+.recents-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
   border-bottom: 1px solid var(--line);
 }
 
-.manage-row:hover,
-.manage-row.is-picked {
+.recents-row:hover,
+.recents-row.is-picked,
+.recents-row.is-menu {
   background: var(--raised);
 }
 
-.manage-head {
-  align-items: center;
-  min-height: 40px;
-  color: var(--muted);
-  font: 600 11px/16px var(--font-sans);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.manage-head:hover {
-  background: none;
-}
-
-.manage-head-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  cursor: pointer;
-}
-
-.manage-head-button:hover {
-  color: var(--ink);
-}
-
-.manage-head-title {
-  padding: 0 10px 0 0;
-}
-
-.manage-arrow {
-  width: 0;
-  height: 0;
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-top: 5px solid currentColor;
-}
-
-.manage-arrow.is-up {
-  border-top: 0;
-  border-bottom: 5px solid currentColor;
-}
-
-/* The checkbox sits in a square a thumb can hit. */
-.manage-check {
+.recents-open {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  min-height: 52px;
-  cursor: pointer;
-}
-
-.manage-head .manage-check {
-  min-height: 40px;
-}
-
-.manage-check input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-/* The words beside the heading's checkbox are for a phone, where the
-   heading row has no columns. The checkbox itself carries its name. */
-.manage-check-words {
-  display: none;
-}
-
-.manage-open {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: flex-start;
+  flex: 1;
+  gap: 12px;
   min-width: 0;
-  padding: 12px 10px 12px 0;
+  padding: 12px 6px 12px 10px;
   color: var(--ink);
   text-decoration: none;
+  -webkit-touch-callout: none;
+}
+
+.recents-open .kind-icon {
+  margin-top: 2px;
+}
+
+.recents-open .row-dot {
+  align-self: center;
+}
+
+.recents-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.recents-when {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.recents-when.is-new {
+  color: var(--softink);
+}
+
+.recents-project {
+  color: var(--muted);
+}
+
+.recents-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.recents-actions .button {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.recents-row .row-more {
+  flex: none;
+  margin-right: 4px;
+}
+
+.pin-mark {
+  display: inline-flex;
+  flex: none;
+  color: var(--c3);
 }
 
 .manage-title-line {
@@ -284,28 +312,10 @@
   letter-spacing: 0.02em;
 }
 
-.manage-mark-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.manage-mark.is-project {
-  border-color: transparent;
-  background: var(--soft);
-  color: var(--softink);
-}
-
 .manage-mark.is-held {
   border-style: dashed;
   border-color: var(--c2);
   color: var(--c3);
-}
-
-.manage-mark.is-busy {
-  border-color: var(--ok);
-  color: var(--ok);
 }
 
 .manage-line {
@@ -335,32 +345,38 @@
   white-space: nowrap;
 }
 
-/* On a wide screen the count and the time have columns of their own, and
-   the line under the title that repeats them is left out. */
-.manage-facts {
-  display: none;
-  color: var(--muted);
-  font: 12px/18px var(--font-mono);
+/* Selecting: the checkbox sits in a square a thumb can hit. */
+.manage-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  min-height: 52px;
+  cursor: pointer;
 }
 
-.manage-size,
-.manage-when {
-  padding: 14px 10px 12px 0;
-  color: var(--muted);
-  font: 12px/20px var(--font-mono);
-  text-align: right;
+.manage-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 
-.manage-head .manage-size,
-.manage-head .manage-when {
-  padding-top: 0;
-  padding-bottom: 0;
-  font: inherit;
+.manage-check.manage-check-all {
+  justify-content: flex-start;
+  gap: 10px;
+  width: auto;
+  min-height: 40px;
+  padding-left: 13px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .manage-all {
-  padding: 8px 10px 8px 44px;
-  border-bottom: 1px solid var(--line);
+  padding: 8px 10px 8px 13px;
+  border-radius: 8px;
   background: var(--soft);
   color: var(--softink);
   font-size: 13px;
@@ -389,15 +405,16 @@
   padding: 8px 0;
 }
 
-/* The bar with the count and Delete stays at the foot of what can be seen
-   while anything is selected. margin-top: auto keeps it at the foot of a
-   short list too. */
+/* The bar with the count, Archive and Delete stays at the foot of what can
+   be seen while anything is selected. margin-top: auto keeps it at the foot
+   of a short list too. */
 .manage-bar {
   position: sticky;
   bottom: 0;
   z-index: 5;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin: auto -20px 0;
   padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px));
@@ -424,7 +441,7 @@
   border-color: var(--err);
 }
 
-/* What a delete did */
+/* What a delete or an archive did */
 
 .manage-report {
   display: flex;
@@ -537,24 +554,21 @@
     padding: 20px 14px 0;
   }
 
-  .manage-sort {
-    display: flex;
-  }
-
-  /* A row is the checkbox and, beside it, the title, the marks, a line of
-     summary or snippet, and the count and the time. */
-  .manage-row {
-    grid-template-columns: 44px minmax(0, 1fr);
-  }
-
-  .manage-row > .manage-size,
-  .manage-row > .manage-when,
-  .manage-head > .manage-head-title {
+  /* The filters and the sort are behind the … menu. */
+  .recents-tools {
     display: none;
   }
 
-  .manage-facts {
-    display: block;
+  .recents-tools.is-open {
+    display: flex;
+  }
+
+  .manage-marks {
+    display: none;
+  }
+
+  .recents-open {
+    padding-left: 6px;
   }
 
   /* A title takes two lines before it is cut, so a word the search found
@@ -572,30 +586,15 @@
     align-items: flex-start;
   }
 
-  .manage-title-line .star-mark {
+  .manage-title-line .pin-mark {
     margin-top: 5px;
   }
 
-  .manage-head {
-    grid-template-columns: minmax(0, 1fr);
-    text-transform: none;
-    letter-spacing: 0;
-    font: 500 13px/20px var(--font-sans);
-  }
-
-  .manage-head .manage-check {
-    justify-content: flex-start;
-    gap: 10px;
-    width: auto;
-    padding-left: 13px;
-  }
-
-  .manage-check-words {
-    display: inline;
-  }
-
-  .manage-all {
-    padding-left: 13px;
+  /* An archived chat's Unarchive and Delete go under its title. */
+  .recents-actions {
+    order: 3;
+    width: 100%;
+    padding: 0 10px 10px 36px;
   }
 
   .manage-bar {
