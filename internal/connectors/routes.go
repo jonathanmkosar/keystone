@@ -55,6 +55,9 @@ type ListReply struct {
 	// Transports are the transports Keystone speaks. Only http can be added
 	// through the API.
 	Transports []string `json:"transports"`
+	// Shared are the admin's connectors the person gets, by name and state
+	// (P7-10, sharedroutes.go). The person cannot change them.
+	Shared []SharedRow `json:"shared"`
 }
 
 // Body adds or changes a connector. Enabled and Outside are true when left
@@ -90,6 +93,8 @@ type ChatRow struct {
 	Switched bool   `json:"switched"`
 	Tools    int    `json:"tools"`
 	Problem  string `json:"problem,omitempty"`
+	// Shared says it is one of the admin's connectors (P7-10).
+	Shared bool `json:"shared,omitempty"`
 }
 
 // ChatReply answers the chat's connector routes.
@@ -199,7 +204,7 @@ func (h handlers) list(w http.ResponseWriter, r *http.Request, c api.Call) {
 		return
 	}
 	stored := storedSecrets(c.Store)
-	reply := ListReply{Connectors: []Row{}, Max: h.o.Max, Transports: []string{TransportHTTP, TransportStdio}}
+	reply := ListReply{Connectors: []Row{}, Max: h.o.Max, Transports: []string{TransportHTTP, TransportStdio}, Shared: h.o.sharedRows(r.Context(), c.Store)}
 	for _, k := range kept {
 		reply.Connectors = append(reply.Connectors, row(k, stored))
 	}
@@ -219,6 +224,9 @@ func (h handlers) add(w http.ResponseWriter, r *http.Request, c api.Call) {
 	}
 	if b.runsCommand() {
 		api.Error(w, r, http.StatusForbidden, "command_line_only", commandLineOnly)
+		return
+	}
+	if h.o.reservedName(w, r, c.Store, b.Name) { // an admin connector's name (P7-10)
 		return
 	}
 	k, err := Add(r.Context(), c.Store, Connector{
@@ -306,7 +314,7 @@ func (h handlers) check(w http.ResponseWriter, r *http.Request, c api.Call) {
 }
 
 // menu answers with a chat's tools menu.
-func menu(w http.ResponseWriter, r *http.Request, s *tenant.Store, chatID string) {
+func (h handlers) menu(w http.ResponseWriter, r *http.Request, s *tenant.Store, chatID string) {
 	kept, err := List(r.Context(), s)
 	if err != nil {
 		failed(w, r)
@@ -325,6 +333,7 @@ func menu(w http.ResponseWriter, r *http.Request, s *tenant.Store, chatID string
 			Tools: len(k.Tools), Problem: k.Problem,
 		})
 	}
+	reply.Connectors = append(reply.Connectors, h.o.sharedMenu(r.Context(), s, switches)...) // the admin's (P7-10)
 	api.WriteJSON(w, http.StatusOK, reply)
 }
 
@@ -347,7 +356,7 @@ func (h handlers) chatList(w http.ResponseWriter, r *http.Request, c api.Call) {
 	if !ok {
 		return
 	}
-	menu(w, r, c.Store, id)
+	h.menu(w, r, c.Store, id)
 }
 
 func (h handlers) chatSet(w http.ResponseWriter, r *http.Request, c api.Call) {
@@ -356,7 +365,10 @@ func (h handlers) chatSet(w http.ResponseWriter, r *http.Request, c api.Call) {
 		return
 	}
 	name := r.PathValue("name")
-	if _, err := Get(r.Context(), c.Store, name); err != nil {
+	set := SetSwitch
+	if _, err := Get(r.Context(), c.Store, name); errors.Is(err, ErrNotFound) && h.o.offersShared(r.Context(), c.Store, name) {
+		set = SetSharedSwitch // one of the admin's connectors (P7-10)
+	} else if err != nil {
 		refuse(w, r, err)
 		return
 	}
@@ -364,9 +376,9 @@ func (h handlers) chatSet(w http.ResponseWriter, r *http.Request, c api.Call) {
 	if !api.ReadJSON(w, r, &b) {
 		return
 	}
-	if err := SetSwitch(r.Context(), c.Store, id, name, b.On); err != nil {
+	if err := set(r.Context(), c.Store, id, name, b.On); err != nil {
 		failed(w, r)
 		return
 	}
-	menu(w, r, c.Store, id)
+	h.menu(w, r, c.Store, id)
 }

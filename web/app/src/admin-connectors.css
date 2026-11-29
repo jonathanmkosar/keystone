@@ -1,0 +1,78 @@
+/* The admin's connectors (P7-10): a person's "From the admin" section and
+   Operations rows, and the admin's Connectors screens. No mockup: drawn
+   like the settings screens and Operations, whose classes they share
+   (settings.css, operations.css, connectors.css). Every colour is a token
+   (design/README.md). Provisional on the settings mockups (P1-07). */
+
+.sc-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.sc-name .ops-tag {
+  margin-left: 0;
+}
+
+.sc-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.sc-tools code {
+  font: 400 12px var(--font-mono);
+}
+
+.ac-standing {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 6px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.ac-standing li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ac-bar {
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  height: 6px;
+}
+
+.ac-limits,
+.ac-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.ac-wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 560px) {
+  .ac-limits,
+  .ac-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.ac-standing .ops-mono {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

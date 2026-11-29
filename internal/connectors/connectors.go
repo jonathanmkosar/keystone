@@ -532,7 +532,9 @@ func schemaObject(raw json.RawMessage) bool {
 // Switches returns the person's switch for each connector in one chat. A
 // connector with no switch is not in the map, and is on.
 func Switches(ctx context.Context, s *tenant.Store, chatID string) (map[string]bool, error) {
-	rows, err := s.DB().QueryContext(ctx, "SELECT connector, switched_on FROM chat_connectors WHERE chat_id = ?", chatID)
+	// With the person's switches for the admin's connectors (P7-10), whose
+	// names a person's own never take.
+	rows, err := s.DB().QueryContext(ctx, "SELECT connector, switched_on FROM chat_connectors WHERE chat_id = ? UNION ALL SELECT connector, switched_on FROM chat_shared_connectors WHERE chat_id = ?", chatID, chatID)
 	if err != nil {
 		return nil, err
 	}

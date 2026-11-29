@@ -12,6 +12,7 @@ import { Link } from "react-router";
 import { ApiError } from "./api";
 import { AgentsSwitch } from "./AgentsSwitch";
 import { Icon } from "./Icon";
+import { ConnectorsWatch } from "./SharedConnectors"; // each connector's state and use (P7-10)
 import { openInspector } from "./Inspector";
 import {
   amount,
@@ -269,6 +270,7 @@ export function Operations({ onSignedOut }: { onSignedOut?: () => void }) {
         <p className="quiet">{loaded.signedOut ? "You are signed out. Sign in, then open this page again." : "The report could not be read. Check that the server is running, then read it again."}</p>
       )}
       {loaded.state === "ready" && <Report report={loaded.report} now={now} />}
+      {loaded.state === "ready" && <ConnectorsWatch read={loaded.read} />}
     </div>
   );
 }

@@ -9,6 +9,7 @@
 //	go run ./tools/admin list
 //	go run ./tools/admin remove <account-id> [--yes]
 //	go run ./tools/admin --data some/folder list
+//	go run ./tools/admin connector add entry.json   (P7-10, connector.go)
 //
 // password gives an account a password, or replaces it, and ends every
 // session the account had. The password is read from standard input, one
@@ -40,7 +41,8 @@ import (
 const usage = `usage: admin [--data <folder>] add <name>
        admin [--data <folder>] password <account-id>   (the password is read from standard input)
        admin [--data <folder>] list
-       admin [--data <folder>] remove <account-id> [--yes]   (--yes removes the last account)`
+       admin [--data <folder>] remove <account-id> [--yes]   (--yes removes the last account)
+       admin [--data <folder>] connector add|token|list|check|remove ...   (the admin's connectors)`
 
 var (
 	errUsage = errors.New(usage)
@@ -78,6 +80,9 @@ func main() {
 func run(dir string, args []string, in io.Reader, out io.Writer) error {
 	if len(args) == 0 {
 		return errUsage
+	}
+	if args[0] == "connector" {
+		return runConnector(dir, args[1:], in, out) // the admin's connectors (P7-10)
 	}
 	db, err := adminaccount.Open(dir)
 	if err != nil {
