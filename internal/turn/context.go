@@ -37,9 +37,13 @@ func (r *Runner) build(ctx context.Context, s *tenant.Store, t row, step int, m 
 	recalled, older.pins = r.leaveOut(s, t, step, recalled, older.pins)   // what the person took out of this turn (P5-04)
 	offered = r.withAttached(ctx, s, t, p, m, offered)                    // open_attached_chat, while the chat carries attached chats (P5-06, attach.go)
 	attached := r.attachedItems(ctx, s, t, step, p, m)                    // the attached chats, the one it continues from first (P5-06, attach.go)
+	offered = r.withoutProposal(ctx, s, t, offered)                       // propose_research only where someone can answer its card (P8-08, proposeresearch.go)
 	// What the agent does when a step fails twice or it cannot tell what the
 	// person wants, in a call that offers tools (P10-11, browsefree.go).
 	opts.SystemText = r.withAsking(ctx, s, opts.SystemText, offered)
+	// When to propose research, right after it, in a call that offers
+	// propose_research (P8-08, proposeresearch.go).
+	opts.SystemText = r.withProposing(ctx, s, opts.SystemText, offered)
 	// Images and files, as every model of the route can take them, and the
 	// files' text after the attached chats (P9-02, uploads.go).
 	messages, uploaded := r.withUploads(ctx, s, t, step, m, p, messages)
