@@ -13,7 +13,9 @@ import { siteLine, words, type Site, type SitesReply } from "./signInWords";
 import { SignInView } from "./SignInView";
 import { said } from "./SettingsParts";
 
-export function SignedInSites({ onSignedOut }: { onSignedOut: () => void }) {
+// browserUse is agents.browser_use's value as the row below shows it, so
+// switching browser use on or off reads the sites again at once.
+export function SignedInSites({ browserUse, onSignedOut }: { browserUse: string; onSignedOut: () => void }) {
   const [data, setData] = useState<SitesReply>();
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
@@ -37,7 +39,7 @@ export function SignedInSites({ onSignedOut }: { onSignedOut: () => void }) {
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [browserUse]);
 
   async function run(what: () => Promise<void>, failed: string) {
     if (busy) return;

@@ -279,7 +279,9 @@ function Groups({ settings, onChanged, onSignedOut }: { settings: Setting[]; onC
           <h3 className="sg-group-name">{g.heading}</h3>
           <div className="set-card">
             {g.heading === "Location" && <LocationAccess onSignedOut={onSignedOut} />}
-            {g.heading === "Browser use" && g.settings.some((s) => s.key === "agents.browser_use") && <SignedInSites onSignedOut={onSignedOut} />}
+            {g.heading === "Browser use" && g.settings.some((s) => s.key === "agents.browser_use") && (
+              <SignedInSites browserUse={g.settings.find((s) => s.key === "agents.browser_use")?.value ?? ""} onSignedOut={onSignedOut} />
+            )}
             {g.settings.map((s) => (
               <Row key={s.key} setting={s} onChanged={onChanged} onSignedOut={onSignedOut} />
             ))}

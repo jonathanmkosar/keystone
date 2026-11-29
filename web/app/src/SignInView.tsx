@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "./api";
 import { finishSignIn, pollSignIn } from "./signInCalls";
-import { clickEvent, idleWords, keptWords, keyEvent, pollMs, shotPath, takeBatch, wheelEvent, words, type Closed, type Frame, type InputEvent } from "./signInWords";
+import { clickEvent, idleWords, keptWords, keyEvent, pollMs, shotPath, takeBatch, textEvents, wheelEvent, words, type Closed, type Frame, type InputEvent } from "./signInWords";
 import "./signin.css";
 
 type Props = {
@@ -29,6 +29,23 @@ export function SignInView({ domain, onClosed, onSignedOut }: Props) {
   const screen = useRef<HTMLDivElement>(null);
   const img = useRef<HTMLImageElement>(null);
   const doneButton = useRef<HTMLButtonElement>(null);
+  // The typing box: a phone opens its keyboard only for a field, never for
+  // the screenshot, so every key goes through this box and on to the page.
+  // It is emptied as soon as it takes anything, so it never holds what was
+  // typed (a password field, so a phone's keyboard learns nothing from it).
+  const typer = useRef<HTMLInputElement>(null);
+  const composing = useRef(false);
+
+  function send(ev: InputEvent | null) {
+    if (ev) queue.current.push(ev);
+  }
+
+  function flushTyper() {
+    const el = typer.current;
+    if (!el || composing.current || el.value === "") return;
+    for (const ev of textEvents(el.value)) queue.current.push(ev);
+    el.value = "";
+  }
   const size = useRef({ width: 1280, height: 800 });
   const closing = useRef(false);
   const done = useRef(onClosed);
@@ -63,7 +80,7 @@ export function SignInView({ domain, onClosed, onSignedOut }: Props) {
       timer = setTimeout(tick, pollMs);
     }
     void tick();
-    screen.current?.focus();
+    typer.current?.focus();
     return () => {
       live = false;
       if (timer) clearTimeout(timer);
@@ -138,9 +155,10 @@ export function SignInView({ domain, onClosed, onSignedOut }: Props) {
             queue.current.push(ev);
           }}
           onClick={(e) => {
-            screen.current?.focus();
             const ev = clickEvent(e.clientX, e.clientY, box(), size.current.width, size.current.height);
             if (ev) queue.current.push(ev);
+            // Then the typing box, so a phone opens its keyboard for the field just tapped.
+            typer.current?.focus({ preventScroll: true });
           }}
           onWheel={(e) => {
             const ev = wheelEvent(e.clientX, e.clientY, e.deltaX, e.deltaY, box(), size.current.width, size.current.height);
@@ -148,6 +166,61 @@ export function SignInView({ domain, onClosed, onSignedOut }: Props) {
           }}
         >
           {shotPath(frame?.shot) ? <img ref={img} src={shotPath(frame?.shot)} alt="" draggable={false} /> : <p className="signin-waiting">{words.waiting}</p>}
+        </div>
+        <div className="signin-type">
+          <label className="signin-type-label" htmlFor="signin-typer">
+            {words.typeLabel}
+          </label>
+          <input
+            ref={typer}
+            id="signin-typer"
+            className="input signin-typer"
+            type="password"
+            name="keystone-signin-relay"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            enterKeyHint="send"
+            aria-describedby="signin-type-hint"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                doneButton.current?.focus();
+                return;
+              }
+              if (composing.current || e.nativeEvent.isComposing) return;
+              // A phone's keyboard gives its characters as input, with a keydown
+              // of no name ("Unidentified"), which keyEvent leaves to onInput. A
+              // real keyboard's keys are sent here, and kept out of the box.
+              const ev = keyEvent({ key: e.key, code: e.code, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey });
+              if (!ev) return;
+              e.preventDefault();
+              send(ev);
+            }}
+            onInput={flushTyper}
+            onCompositionStart={() => {
+              composing.current = true;
+            }}
+            onCompositionEnd={() => {
+              composing.current = false;
+              flushTyper();
+            }}
+            onBlur={flushTyper}
+          />
+          <div className="signin-keys">
+            <button type="button" className="button" onClick={() => { send({ type: "key", key: "Tab", code: "Tab" }); typer.current?.focus(); }}>
+              {words.tab}
+            </button>
+            <button type="button" className="button" aria-label={words.backspace} onClick={() => { send({ type: "key", key: "Backspace", code: "Backspace" }); typer.current?.focus(); }}>
+              ⌫
+            </button>
+            <button type="button" className="button" onClick={() => { send({ type: "key", key: "Enter", code: "Enter" }); typer.current?.focus(); }}>
+              {words.enter}
+            </button>
+          </div>
+          <p id="signin-type-hint" className="signin-type-hint">
+            {words.typeHint}
+          </p>
         </div>
         <p className="signin-foot" role="status">
           {problem || idle}

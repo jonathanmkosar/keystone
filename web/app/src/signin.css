@@ -171,6 +171,40 @@
   text-align: center;
 }
 
+/* The typing box: a phone's keyboard opens for it, and each key goes on to
+   the page. */
+.signin-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.signin-type-label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.signin-typer {
+  flex: 1 1 200px;
+  min-width: 0;
+  background: var(--sunk);
+  font-size: 16px; /* 16px or more, so a phone does not zoom in on it */
+}
+
+.signin-keys {
+  display: flex;
+  gap: 6px;
+}
+
+.signin-type-hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .signin-foot {
   min-height: 20px;
   margin: 0;
