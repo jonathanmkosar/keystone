@@ -455,6 +455,8 @@ func (c Config) turnOptions(log *api.Log) turn.Options {
 		o := c.turnOptions(log)
 		// The admin's connectors are kept in data/admin/ (P7-10).
 		c.Connectors.Install = c.Install
+		// P7-11: the position for a weather call with no place (weather.go).
+		c.Connectors.Weather.Locate = locateForWeather
 		o.Connectors = connectors.NewPool(c.Connectors, log.Printf) // the connectors' sessions (P7-04), closed with the runner
 		if o.Tools = c.Tools; o.Tools == nil {
 			o.Tools = c.toolsOrNone(log)

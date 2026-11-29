@@ -77,6 +77,9 @@ func (o Options) Hooks() sharedconnectors.Hooks {
 // its name, label, transport, and command or address (decisions 0310 and
 // 0311).
 func CheckShared(e sharedconnectors.Entry) error {
+	if e.Transport == TransportBuiltin {
+		return checkBuiltin(e) // P7-11, weather.go
+	}
 	return Check(Connector{Name: e.Name, Label: e.Label, Transport: e.Transport, Command: e.Command, Args: e.Args, Env: e.Env,
 		TokenEnv: e.TokenEnv, URL: e.URL, Local: e.Local, Secret: sharedconnectors.SecretPrefix + e.Name, Enabled: e.Enabled, Outside: e.Outside})
 }
@@ -161,6 +164,9 @@ func (p *Pool) sharedOffered(ctx context.Context, s *tenant.Store) []sharedconne
 	var out []sharedconnectors.Kept
 	for _, k := range all {
 		if k.Enabled {
+			if k.Transport == TransportBuiltin {
+				k = p.o.withBuiltin(k) // its tools are this build's (P7-11, weather.go)
+			}
 			out = append(out, k)
 		}
 	}
@@ -211,6 +217,10 @@ func (p *Pool) offerShared(ctx context.Context, s *tenant.Store, shared []shared
 			}
 			if _, dup := run[t.Name]; dup {
 				continue // a person's own connector's tool keeps its name
+			}
+			if kk.Transport == TransportBuiltin {
+				run[t.Name] = p.builtinTool(s.TenantID(), kk.Connector, t) // weather (P7-11)
+				continue
 			}
 			run[t.Name] = p.sharedTool(s.TenantID(), k.Name, kk.Connector, t)
 		}
@@ -430,6 +440,13 @@ func (o Options) ListShared(ctx context.Context, name string) (sharedconnectors.
 	k, err := set.Get(ctx, name)
 	if err != nil {
 		return sharedconnectors.Kept{}, err
+	}
+	if k.Transport == TransportBuiltin {
+		// Its tools are Keystone's own, with no server to reach (P7-11).
+		if err := set.SaveTools(ctx, name, o.builtinTools(name), "", o.MaxTools); err != nil {
+			return sharedconnectors.Kept{}, err
+		}
+		return set.Get(ctx, name)
 	}
 	token, terr := set.Token(k)
 	call := sharedservice.Call{Service: sharedconnectors.Service(name), KeyPrint: keyPrint(token), Limits: k.Limits, Rules: o.Shared.Rules, Now: o.Shared.now()}

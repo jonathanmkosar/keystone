@@ -9,6 +9,7 @@ import (
 
 	"github.com/jonathanmkosar/keystone/internal/google"
 	"github.com/jonathanmkosar/keystone/internal/tenant"
+	"github.com/jonathanmkosar/keystone/internal/weather"
 )
 
 // Options are the values connectors run with, from settings/agents.json.
@@ -32,6 +33,10 @@ type Options struct {
 	// (data/admin/). It is not a setting: internal/app sets it. Nil means
 	// no admin connectors.
 	Install *tenant.Install
+
+	// Weather is what the built-in weather connector runs with (P7-11,
+	// weather.go): the weather.* settings.
+	Weather WeatherOptions
 }
 
 // GoogleOptions are the install's values for the Google connectors. The
@@ -119,6 +124,12 @@ func ReadOptions(get func(key string) (string, bool)) (Options, error) {
 		Gmail: v["agents.google_gmail_endpoint"], Calendar: v["agents.google_calendar_endpoint"],
 	}
 	o.Google.tokens = newTokenCache()
+	// The weather connector's settings (P7-11), read and checked by
+	// internal/weather.
+	if o.Weather.Options, err = weather.ReadOptions(get); err != nil {
+		return Options{}, err
+	}
+	o.Weather.box = newWeatherBox(o.Weather.CacheMax)
 	return o, o.check()
 }
 

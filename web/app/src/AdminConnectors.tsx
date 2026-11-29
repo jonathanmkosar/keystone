@@ -165,6 +165,9 @@ function ConnectorRow({ c, onChanged, onRemoved, onSignedOut }: { c: AdminConnec
 
   const back = backWords(c.state, c.back, now);
   const command = c.transport === "stdio";
+  // P7-11: a connector built into Keystone, weather, takes no token and is
+  // switched off, never removed.
+  const builtin = c.transport === "builtin";
   return (
     <div className="set-item">
       <div className="set-item-main">
@@ -172,8 +175,9 @@ function ConnectorRow({ c, onChanged, onRemoved, onSignedOut }: { c: AdminConnec
           <strong>{c.label || c.name}</strong> <span className="ops-tag">{c.for === "everyone" ? "for everyone" : `for ${c.for_name || c.for}`}</span> <StatePill state={c.state} enabled={c.enabled} />
         </p>
         <p className="set-hint">
-          {c.name} · {command ? `a program on this machine, added from the command line: ${c.command}` : c.url}
-          {c.local && " (on this machine or the home network)"} · {c.has_token ? "token stored" : "no token"} · {c.tools.length} tools
+          {c.name} · {builtin ? "built into Keystone, needing no key" : command ? `a program on this machine, added from the command line: ${c.command}` : c.url}
+          {c.local && " (on this machine or the home network)"}
+          {!builtin && ` · ${c.has_token ? "token stored" : "no token"}`} · {c.tools.length} tools
           {c.enabled && back && ` · ${back}`}
         </p>
         {c.why && c.state !== "ready" && <p className="set-hint">Why: {c.why}.</p>}
@@ -248,24 +252,28 @@ function ConnectorRow({ c, onChanged, onRemoved, onSignedOut }: { c: AdminConnec
           <button type="button" className="button set-small" disabled={busy} onClick={() => setLimits(limits === null ? { ...c.limits } : null)}>
             Limits
           </button>
-          <button type="button" className="button set-small" disabled={busy} onClick={() => setToken(token === null ? "" : null)}>
-            {c.has_token ? "Replace the token" : "Store a token"}
-          </button>
-          <button
-            type="button"
-            className="button set-small"
-            disabled={busy}
-            onClick={() => {
-              const who = c.for === "everyone" ? "everyone" : c.for_name || "the person it is for";
-              if (!window.confirm(`Remove ${c.label || c.name}? It goes from ${who}'s chats at once, with its token and its counts.`)) return;
-              void run(async () => {
-                await removeAdminConnector(c.name);
-                onRemoved();
-              }, "The connector could not be removed.");
-            }}
-          >
-            Remove
-          </button>
+          {!builtin && (
+            <button type="button" className="button set-small" disabled={busy} onClick={() => setToken(token === null ? "" : null)}>
+              {c.has_token ? "Replace the token" : "Store a token"}
+            </button>
+          )}
+          {!builtin && (
+            <button
+              type="button"
+              className="button set-small"
+              disabled={busy}
+              onClick={() => {
+                const who = c.for === "everyone" ? "everyone" : c.for_name || "the person it is for";
+                if (!window.confirm(`Remove ${c.label || c.name}? It goes from ${who}'s chats at once, with its token and its counts.`)) return;
+                void run(async () => {
+                  await removeAdminConnector(c.name);
+                  onRemoved();
+                }, "The connector could not be removed.");
+              }}
+            >
+              Remove
+            </button>
+          )}
         </span>
       </div>
     </div>

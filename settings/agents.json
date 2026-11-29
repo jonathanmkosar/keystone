@@ -161,6 +161,225 @@
       "description": "Each soft test that does not bring an admin connector back doubles the wait before the next one, up to this."
     },
     {
+      "key": "weather.home",
+      "title": "Weather home place",
+      "summary": "The place weather answers for when you name none.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "description": "Your home place, used by the weather connector and by get_location when no position of yours is known: a place's name, such as a town with its region or country, or coordinates written as latitude, longitude. A name is looked up with Open-Meteo's place search when it is used. Empty means none."
+    },
+    {
+      "key": "weather.units",
+      "title": "Weather units",
+      "summary": "Whether weather comes in metric or imperial units.",
+      "type": "string",
+      "default": "metric",
+      "options": ["metric", "imperial"],
+      "scope": "tenant",
+      "description": "The units the weather connector answers in: metric is degrees Celsius, kilometres an hour and millimetres; imperial is degrees Fahrenheit, miles an hour and inches."
+    },
+    {
+      "key": "weather.max_days",
+      "title": "Weather forecast days",
+      "summary": "The most days one weather forecast may cover.",
+      "type": "int",
+      "default": "16",
+      "restart": true,
+      "scope": "install",
+      "description": "The most days ahead one call of weather_forecast may ask for, from 1 to 16, the most Open-Meteo forecasts."
+    },
+    {
+      "key": "weather.default_days",
+      "title": "Weather forecast days by default",
+      "summary": "The days a forecast covers when none are asked for.",
+      "type": "int",
+      "default": "7",
+      "restart": true,
+      "scope": "install",
+      "description": "How many days a call of weather_forecast covers when it does not say, from 1 to the most a forecast may cover."
+    },
+    {
+      "key": "weather.hourly_max",
+      "title": "Weather forecast hours",
+      "summary": "The most hours an hour-by-hour forecast gives.",
+      "type": "int",
+      "default": "48",
+      "restart": true,
+      "scope": "install",
+      "description": "The most hours a forecast asked for hour by hour gives, from 1 to 384, so a long forecast stays short enough to read."
+    },
+    {
+      "key": "weather.history_max_days",
+      "title": "Past weather days",
+      "summary": "The most past days one call for past weather covers.",
+      "type": "int",
+      "default": "31",
+      "restart": true,
+      "scope": "install",
+      "description": "The longest span of past days one call of weather_history may ask for, from 1 to 366."
+    },
+    {
+      "key": "weather.alert_chars",
+      "title": "Weather alert length",
+      "summary": "How much of each weather alert's text is kept.",
+      "type": "int",
+      "default": "600",
+      "restart": true,
+      "scope": "install",
+      "description": "The most characters of one alert's description, and of its instructions, a weather_alerts answer keeps; 100 or more."
+    },
+    {
+      "key": "weather.cache_max",
+      "title": "Weather answers kept",
+      "summary": "The most weather answers kept for reuse.",
+      "type": "int",
+      "default": "2000",
+      "restart": true,
+      "scope": "install",
+      "description": "The most weather answers Keystone keeps in memory for the whole install, so people asking about the same place share one call. A full cache lets go of the answer nearest its end first."
+    },
+    {
+      "key": "weather.max_bytes",
+      "title": "Weather answer size",
+      "summary": "The largest answer read from a weather source.",
+      "type": "int",
+      "default": "2000000",
+      "restart": true,
+      "scope": "install",
+      "description": "The most bytes of one answer Keystone reads from a weather source. A larger one is taken as a failure of that source."
+    },
+    {
+      "key": "weather.cache_for",
+      "title": "Weather kept for",
+      "summary": "How long a forecast or current weather is reused.",
+      "type": "duration",
+      "default": "20m",
+      "restart": true,
+      "scope": "install",
+      "description": "How long a weather answer for forecasts, current conditions, air quality and alerts is kept for the whole install, by source, rounded coordinates, tool, input and units, such as 20m. 0s keeps none."
+    },
+    {
+      "key": "weather.history_cache_for",
+      "title": "Past weather kept for",
+      "summary": "How long past weather and place lookups are reused.",
+      "type": "duration",
+      "default": "24h",
+      "restart": true,
+      "scope": "install",
+      "description": "How long an answer for past days, and a place's coordinates found by name, is kept for the whole install, such as 24h. 0s keeps none."
+    },
+    {
+      "key": "weather.timeout",
+      "title": "Weather source wait",
+      "summary": "How long Keystone waits for a weather source to answer.",
+      "type": "duration",
+      "default": "15s",
+      "restart": true,
+      "scope": "install",
+      "description": "How long one call to a weather source may take before it is given up as a failure of that source and the next is tried."
+    },
+    {
+      "key": "weather.user_agent",
+      "title": "Weather Service user agent",
+      "summary": "How Keystone names itself to the National Weather Service.",
+      "type": "string",
+      "default": "Keystone/1 (self-hosted assistant; weather connector)",
+      "restart": true,
+      "scope": "install",
+      "description": "The User-Agent header every call to the National Weather Service carries, which it asks of every caller. The shipped value names the software only; the admin may add a contact of their own here, on their install, so the Weather Service can reach them about a problem."
+    },
+    {
+      "key": "weather.openmeteo_per_minute",
+      "title": "Open-Meteo calls a minute",
+      "summary": "The most Open-Meteo calls a minute for the whole install.",
+      "type": "int",
+      "default": "600",
+      "restart": true,
+      "scope": "install",
+      "description": "Open-Meteo's limit of calls a minute, counted for the whole install, since every person's calls come from one address. Calls stop at this less the reserve held back. 0 is no limit."
+    },
+    {
+      "key": "weather.openmeteo_per_hour",
+      "title": "Open-Meteo calls an hour",
+      "summary": "The most Open-Meteo calls an hour for the whole install.",
+      "type": "int",
+      "default": "5000",
+      "restart": true,
+      "scope": "install",
+      "description": "Open-Meteo's limit of calls an hour, counted for the whole install. Calls stop at this less the reserve held back. 0 is no limit."
+    },
+    {
+      "key": "weather.openmeteo_per_day",
+      "title": "Open-Meteo calls a day",
+      "summary": "The most Open-Meteo calls a day for the whole install.",
+      "type": "int",
+      "default": "10000",
+      "restart": true,
+      "scope": "install",
+      "description": "Open-Meteo's limit of calls a day, counted for the whole install in UTC days. Calls stop at this less the reserve held back. 0 is no limit."
+    },
+    {
+      "key": "weather.reserve_percent",
+      "title": "Weather reserve",
+      "summary": "The share of each Open-Meteo limit held back.",
+      "type": "int",
+      "default": "20",
+      "restart": true,
+      "scope": "install",
+      "description": "Calls to Open-Meteo stop when what the install used reaches each limit less this share, from 0 to 90, so no one person can spend the last of a window's calls. A source that stopped is passed over to the next; with none left, weather says when it is back."
+    },
+    {
+      "key": "weather.openmeteo_forecast_endpoint",
+      "title": "Open-Meteo forecast address",
+      "summary": "Where forecasts and current weather are asked for.",
+      "type": "string",
+      "default": "https://api.open-meteo.com/v1/forecast",
+      "restart": true,
+      "scope": "install",
+      "description": "The address of Open-Meteo's forecast API, for forecasts and current conditions. It must start with https://."
+    },
+    {
+      "key": "weather.openmeteo_history_endpoint",
+      "title": "Open-Meteo history address",
+      "summary": "Where past weather is asked for.",
+      "type": "string",
+      "default": "https://archive-api.open-meteo.com/v1/archive",
+      "restart": true,
+      "scope": "install",
+      "description": "The address of Open-Meteo's historical weather API, for past days. It must start with https://."
+    },
+    {
+      "key": "weather.openmeteo_air_endpoint",
+      "title": "Open-Meteo air quality address",
+      "summary": "Where air quality is asked for.",
+      "type": "string",
+      "default": "https://air-quality-api.open-meteo.com/v1/air-quality",
+      "restart": true,
+      "scope": "install",
+      "description": "The address of Open-Meteo's air quality API. It must start with https://."
+    },
+    {
+      "key": "weather.openmeteo_geocoding_endpoint",
+      "title": "Open-Meteo place search address",
+      "summary": "Where a place's name is turned into coordinates.",
+      "type": "string",
+      "default": "https://geocoding-api.open-meteo.com/v1/search",
+      "restart": true,
+      "scope": "install",
+      "description": "The address of Open-Meteo's geocoding API, which turns a place's name into coordinates. It must start with https://."
+    },
+    {
+      "key": "weather.nws_endpoint",
+      "title": "Weather Service address",
+      "summary": "Where weather alerts in the United States are asked for.",
+      "type": "string",
+      "default": "https://api.weather.gov",
+      "restart": true,
+      "scope": "install",
+      "description": "The address of the National Weather Service's API, for active watches and warnings in the United States. It must start with https://."
+    },
+    {
       "key": "agents.google_client_id",
       "title": "Google client ID",
       "summary": "The Google client a person's Gmail and Calendar sign in with.",

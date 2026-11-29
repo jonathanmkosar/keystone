@@ -149,6 +149,7 @@ var checks = []check{
 	{"admin isolation", checkAdminIsolation}, // P15-01: adminisolation.go
 	{"encryption at rest", checkEncryption},  // P15-06: encryption.go
 	{"tricked-agent drill", checkTrickDrill}, // P13-01: trickdrill.go
+	{"weather", checkWeather},                // P7-11: weather.go
 }
 
 func main() {
