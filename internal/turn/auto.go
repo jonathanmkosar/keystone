@@ -447,7 +447,9 @@ func (r *Runner) openTurn(ctx context.Context, s *tenant.Store, t *row, say func
 	if err != nil {
 		return broke("reading the facts of the message", err)
 	}
+	in = r.takeResearchSlot(ctx, s, *t, in) // P8-10: research's share of the local machine (researchslots.go)
 	res, err := router.Route(ctx, in)
+	r.keepResearchSlot(s, *t, res, err) // P8-10: kept only on a local step
 	return r.takeRoute(ctx, s, t, test, in, res, err, say)
 }
 
@@ -465,6 +467,7 @@ func (r *Runner) reroute(ctx context.Context, s *tenant.Store, t *row, say func(
 	}
 	t.route.rerouted = true
 	res, err := router.Route(ctx, in)
+	r.keepResearchSlot(s, *t, res, err) // P8-10: local steps are skipped now, so a research slot is given back
 	return r.takeRoute(ctx, s, t, test, in, res, err, say)
 }
 
@@ -524,7 +527,7 @@ func (r *Runner) takeRoute(ctx context.Context, s *tenant.Store, t *row, test bo
 		case ctx.Err() != nil:
 			return none(&TurnError{Code: CodeFailed, Message: "The turn was stopped while its model was chosen."})
 		case errors.As(err, &refused):
-			return none(&TurnError{Code: refused.Code, Message: refused.Message, Retryable: refused.Code == CodeLocalUnavailable})
+			return none(&TurnError{Code: refused.Code, Message: refused.Message, Retryable: refused.Code == CodeLocalUnavailable || refused.Code == CodeLocalBusy})
 		}
 		return broke("routing the message", err)
 	}
