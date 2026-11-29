@@ -68,6 +68,7 @@ An agent stops and waits only when every remaining item in every lane rests on t
 | Keys for OpenWeatherMap, Visual Crossing, WeatherAPI.com and Tomorrow.io | P7-12 (live check only) | All four, proven on stand-ins |
 | His own sign-in to Yahoo in the sign-in view, and one roster change he approves | P10-09 (live check only) | Everything, proven on a stand-in site |
 | His Yahoo sign-in through the chat's card, and one roster change he approves | P10-10 (live check only) | Everything, proven on stand-in sites |
+| A flight search filled with no card | P10-11 (live check only) | Everything, proven on stand-in pages |
 | Answers A3 to A5 on admin and views (`docs/briefs/admin-and-views.md`); A1 and A2 were answered on November 27, 2026 | P14-05 (screen), P15-04 | Everything, on the recommended answers, provisional |
 
 44 of the 98 items have an owner gate. All but two have something to build before the gate clears. Two items sit behind work that Jonathan alone can close: the final rebuild drill (P13-05) and the router's live check (P14-08), which is nothing but the live run.
