@@ -1,4 +1,5 @@
-// The small actions beside Copy on a message (P5-04): Pin on every message,
+// The small actions beside Copy on a message (P5-04): Keep in context (the
+// message's pin, P5-02; P10-15 renamed it) on every message,
 // and Inspect on a reply, which opens the turn inspector for the turn that
 // wrote it. Built from the tokens; there is no mockup for them yet.
 
@@ -28,7 +29,9 @@ export function PinButton({ chatId, messageId }: { chatId: string; messageId: nu
     }
   }
 
-  const label = failed ? "Could not pin" : pinned ? "Pinned" : "Pin";
+  // "Keep in context", not "Pin", so Pin means the chat's pin (P10-15); the
+  // record still calls it a pin (P5-02).
+  const label = failed ? "Could not keep it" : pinned ? "Kept in context" : "Keep in context";
   return (
     <button
       type="button"
@@ -36,10 +39,10 @@ export function PinButton({ chatId, messageId }: { chatId: string; messageId: nu
       aria-pressed={pinned}
       aria-label={label}
       disabled={busy}
-      title={pinned ? "Pinned: sent with every reply in this chat. Click to take the pin off." : "Pin: send this message with every reply in this chat, even when the turns around it are left out."}
+      title={pinned ? "Kept in context: sent with every reply in this chat. Click to stop keeping it." : "Keep in context: send this message with every reply in this chat, even when the turns around it are left out."}
       onClick={() => void toggle()}
     >
-      <Icon name="pin" size={14} />
+      <Icon name="keep" size={14} />
       <span className="action-label">{label}</span>
     </button>
   );

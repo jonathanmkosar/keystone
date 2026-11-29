@@ -48,10 +48,11 @@ export type Item =
   // id is the message's, for its Pin action (P5-04). blocks are its content,
   // for its images and files (P9-02). located says it went with the person's
   // location, and place is the line the model was given (P10-06).
-  | { kind: "user"; key: string; text: string; files: string[]; id?: number; blocks?: Block[]; located?: boolean; place?: string }
+  // at is when it was written, for the outline (P10-15); absent until kept.
+  | { kind: "user"; key: string; text: string; files: string[]; id?: number; blocks?: Block[]; located?: boolean; place?: string; at?: string }
   // turnId is the turn that wrote the reply, for Inspect, and pinId the
   // message of it a pin goes on: its last with text (P5-04).
-  | { kind: "reply"; key: string; parts: Part[]; streaming: boolean; turnId?: string; pinId?: number; route?: TurnRoute };
+  | { kind: "reply"; key: string; parts: Part[]; streaming: boolean; turnId?: string; pinId?: number; route?: TurnRoute; at?: string };
 
 function seconds(n: number): string {
   const whole = Math.max(1, Math.round(n));
@@ -250,14 +251,14 @@ function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
   const parts = proposed ? withoutCardMessage(item.parts) : item.parts;
   if (inPlace && offer && !item.streaming && !proposed) {
     return (
-      <div className="reply">
+      <div className="reply" data-item={item.key}>
         <ResearchOfferReply chatId={chatId} offer={offer} />
         <RouteFootnote route={item.route} />
       </div>
     );
   }
   return (
-    <div className="reply" aria-busy={item.streaming}>
+    <div className="reply" aria-busy={item.streaming} data-item={item.key}>
       {parts.map((p, i) => {
         if (p.kind === "steps") return <Steps key={i} steps={p.steps} spinLast={inline && i === item.parts.length - 1} live={item.streaming && i === item.parts.length - 1} />;
         if (p.kind === "text") {
@@ -352,7 +353,7 @@ function Said({ chatId, item, known }: { chatId: string; item: Extract<Item, { k
     setTapped((t) => !t);
   }
   return (
-    <div className={["said-wrap", narrow ? "is-phone" : "", tapped ? "is-shown" : ""].filter(Boolean).join(" ")}>
+    <div className={["said-wrap", narrow ? "is-phone" : "", tapped ? "is-shown" : ""].filter(Boolean).join(" ")} data-item={item.key}>
       <div className="said" role={tappable ? "button" : undefined} tabIndex={tappable ? 0 : undefined} aria-expanded={tappable ? tapped : undefined} onClick={tappable ? tap : undefined} onKeyDown={tappable ? key : undefined}>
         <SaidMedia chatId={chatId} blocks={item.blocks} files={item.files} known={known} />
         {item.text}

@@ -509,5 +509,10 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0967 | [The side menu reads kinds from the chats table, and unread from this browser](decisions/0967-the-side-menu-reads-kinds-from-the-chats-table-and-unread-from-this-browser.md) |
 | 0968 | [Recents is a list, with its views in a menu and the chips behind it on a phone](decisions/0968-recents-is-a-list-with-views-in-a-menu-and-the-chips-behind-it-on-a-phone.md) |
 | 0969 | [Star becomes Pin on screen, and the API keeps `starred`](decisions/0969-star-becomes-pin-on-screen-and-the-api-keeps-starred.md) |
+| 0970 | [One chat menu, the same rows on desktop and on a phone](decisions/0970-one-chat-menu-the-same-rows-on-desktop-and-phone.md) |
+| 0971 | [An incognito chat's menu offers nothing that keeps it, and an archived chat stays open](decisions/0971-an-incognito-chats-menu-offers-nothing-that-keeps-it.md) |
+| 0972 | [Find in chat lights its matches with the browser's highlight API, over the text as drawn](decisions/0972-find-lights-matches-with-the-browsers-highlight-api.md) |
+| 0973 | [Ctrl+F opens Find in chat while a chat is open; a second press is the browser's](decisions/0973-ctrl-f-opens-find-in-chat-and-a-second-press-is-the-browsers.md) |
+| 0974 | [Star becomes Pin on the chat's screens, and a message's Pin becomes Keep in context](decisions/0974-star-becomes-pin-and-a-messages-pin-becomes-keep-in-context.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.

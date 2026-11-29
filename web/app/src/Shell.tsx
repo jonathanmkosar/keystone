@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useMatch } from "react-router";
 import { type Person } from "./api";
-import { ChatLinks, ChatMenu } from "./ChatLinks";
+import { ChatLinks } from "./ChatLinks";
+import { ChatMoreButton } from "./ChatMenu"; // P10-15: the chat's menu
 import { useNarrow } from "./PhoneSheet";
 import { ChatTitle } from "./ChatTitle";
 import { Icon, type IconName } from "./Icon";
@@ -84,7 +85,7 @@ export function Shell({
                 <div className="float-pill float-actions">
                   {/* A turn's working mark is in its reply, not here; the ring is the month's usage (the owner, November 27, 2026). */}
                   <UsageButton chatId={openChat} />
-                  <ChatMenu key={openChat} id={openChat} />
+                  <ChatMoreButton key={openChat} id={openChat} phone />
                 </div>
               )}
               {location.pathname === "/" && <IncognitoButton />}

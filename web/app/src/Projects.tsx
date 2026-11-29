@@ -790,7 +790,7 @@ export function ChatProjectChip({ chatId }: { chatId: string }) {
     <div className={sheet ? "project-chip-wrap sheet-item" : "project-chip-wrap"} ref={wrap}>
       {sheet ? (
         // In the phone's ... sheet it is a row, and its menu opens under it (decision 0590).
-        <SheetRow icon="projects" name="Project" state={projectState(project?.name)} expanded={open} onClick={() => setOpen((o) => !o)} />
+        <SheetRow icon="projects" name={project ? "Move" : "Add to project"} state={project ? projectState(project.name) : ""} expanded={open} onClick={() => setOpen((o) => !o)} />
       ) : (
         <button
           type="button"

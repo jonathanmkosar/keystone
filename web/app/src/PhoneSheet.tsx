@@ -25,6 +25,11 @@ export function useSheet(): SheetState | null {
   return useContext(SheetContext);
 }
 
+/** Draws the controls in it as a sheet's rows outside a sheet: the chat's menu on desktop (P10-15). */
+export function SheetScope({ done, children }: { done: () => void; children: ReactNode }) {
+  return <SheetContext.Provider value={{ done }}>{children}</SheetContext.Provider>;
+}
+
 function subscribe(fn: () => void): () => void {
   const m = window.matchMedia(phoneQuery);
   m.addEventListener("change", fn);
