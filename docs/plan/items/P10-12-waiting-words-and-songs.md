@@ -56,8 +56,15 @@ Left for later, if the owner wants them: songs whose melody could not be checked
 Built, November 29, 2026, on `interface/p10-12-waiting-words-and-songs`. Journal `docs/journal/2026-11-29-interface-014.md`, spec `docs/plan/SPEC-waiting-words-and-songs.md`, decisions 0950 to 0953, the chat screen's part in `docs/architecture/web.md`.
 
 - While a reply has no words yet and the model is at most thinking, the mark at the reply's foot rotates the waiting words or sings a song: one line at a time, the sung word in copper, notes rising from the mark on the beat. The first words, a tool call or the end of the turn end it (decision 0950).
-- Three public-domain songs as data: Jingle Bells (1857), Joy to the World (1719, tune 1839), Silent Night (1818, English 1859). We Wish You a Merry Christmas, O Christmas Tree, Deck the Halls, Jolly Old Saint Nicholas and Up on the Housetop are left out for the reasons in the spec (decision 0951).
+- Three public-domain songs as data: Jingle Bells (1857), Joy to the World (1719, tune 1839), Silent Night (1818, English 1859). We Wish You a Merry Christmas, O Christmas Tree, Deck the Halls, Jolly Old Saint Nicholas and Up on the Housetop are left out for the reasons in the spec (decision 0951); the last three were added in the follow-up below.
 - The tune: Web Audio only, off by default, the speaker button beside the line (it is the person's `interface.wait_sound`), woken only by the send or the speaker, silent once the page is hidden, quiet by default (decisions 0952, 0953).
 - Ten settings in `settings/interface.json` under "While Keystone works"; `interface.wait_style` defaults to `seasonal`, November 25 to January 6.
 - Proof: `test/waiting.test.ts` and `test/waitSongs.test.ts`; `npm run build` and `npm test`; `go run ./tools/verify`; a look on a stand-in Keystone in light and dark at 1280 and 390 pixels, with the AudioContext checked to be made only on the send and to schedule nothing once hidden.
 - Provisional: the owner's look and listen. The tune was not heard by anyone while it was built.
+
+**Follow-up, November 29, 2026**, on `interface/p10-12-more-carols-b`, journal `docs/journal/2026-11-29-interface-015.md`, decision 0954. The owner said yes to the three songs left out.
+
+- Added, each checked note by note against a public-domain score named in its new `checked` field: Deck the Halls (Oliphant's words and Thomas's setting of Nos Galan, Welsh Melodies, 1862), Up on the Housetop (Hanby's words and tune, The Forest Choir, 1867) and Jolly Old Saint Nicholas (Miller's words of 1865 and Murray's tune, School Chimes, 1874, and Franklin Square Song Collection, 1881). Each is sung as that score prints it, which for the first two is a little different from today's versions (decision 0954).
+- Jingle Bells checked against Sawyer's 1911 arrangement and a public-domain engraving of the refrain: every pitch matched, and nothing was changed.
+- `interface.wait_songs` defaults to all six, in the order Jingle Bells, Deck the Halls, Up on the Housetop, Joy to the World, Jolly Old Saint Nicholas, Silent Night. `test/waitSongs.test.ts` now also requires every song to name the score its tune was checked against.
+- Still left out: We Wish You a Merry Christmas and O Christmas Tree, for the reasons in the spec.
