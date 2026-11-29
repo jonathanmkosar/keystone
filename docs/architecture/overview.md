@@ -461,5 +461,10 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0873 | [Keystone types a saved value only on the site's own page, by the browser's own address, over https](decisions/0873-keystone-types-only-on-the-sites-own-page-by-the-browsers-own-address.md) |
 | 0874 | [The cards are stream events answered at a route of the turn, and hold no value](decisions/0874-the-cards-are-stream-events-answered-at-a-route-and-hold-no-value.md) |
 | 0875 | [A check opens the sign-in view where the check is, and Keystone reads the page by the guard, page by page](decisions/0875-a-check-opens-the-sign-in-view-where-the-check-is.md) |
+| 0890 | [What of decisions 0580 to 0585 and 0850 to 0855 still holds, and why approval.Decide is unchanged](decisions/0890-what-of-0580-to-0585-and-0850-to-0855-still-holds.md) |
+| 0891 | [A browsing call is judged from the element as the browser reads it, and the card says why in plain words](decisions/0891-a-browsing-call-is-judged-from-the-element-the-browser-reads.md) |
+| 0892 | [A tool may say one call only reads, and the browser looks twice](decisions/0892-a-tool-may-say-one-call-only-reads-and-the-browser-looks-twice.md) |
+| 0893 | [Browsing sends nothing to a signed-in site](decisions/0893-browsing-sends-nothing-to-a-signed-in-site.md) |
+| 0894 | [The agent asks a plain question when a step fails twice, from a paragraph of the standing instructions](decisions/0894-the-agent-asks-a-plain-question-when-a-step-fails-twice.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.

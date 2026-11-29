@@ -1,6 +1,6 @@
 # P10-11. Ask only when it matters
 
-Status: doing (agents)
+Status: provisional (the owner's live check, a flight search filled with no card; the agent mockups, P1-05, for the card's words)
 Lane: agents
 Depends on: P10-03, P10-09, P10-10
 Owner gate: The live check: a flight search filled with no card. The agent mockups (P1-05), for the card's words only.
@@ -21,3 +21,14 @@ Branch `agents/p10-11-ask-when-it-matters`, from `reboot` at c538bed.
 - **The question**: a paragraph `agents.ask_when_unsure_text` added to the standing instructions when a call offers tools.
 - **Settings**: `agents.browser_browse_free` (person, on) and `agents.browser_ask_words` (install).
 - **Proof**: guard tests; browser tests with the fake and the real browser on stand-in pages; turn tests with the fake model; recorded turns `fixtures/test-tenant/turns/browse-freely.json` and new cases in verify's approval check, proven against a mutation.
+
+## Result
+
+Built as planned; `docs/architecture/browser-use.md` ("Browsing freely") and `approvals.md` describe it, decisions 0890 to 0894 say why, and `docs/journal/2026-11-29-agents-024.md` has what was run.
+
+- **Browses**, even after the chat read a page: a link, a tab, a menu, a filter or sort, a date in a picker, Show more, a search button, an option; typing a place, a date or a number of travellers; sending a form whose fields hold only such text. On a signed-in site only a plain link, a tab or a menu that sends no form, and typing into a search field; while any browsing call acts, nothing is sent to a signed-in site.
+- **Asks**: a click whose words are on `agents.browser_ask_words`; typing personal data or into a field that asks for it; a click that sends a form asking for personal data; on a signed-in site everything else, whatever its words, and an element Keystone cannot read. The card says why in plain words.
+- **Unchanged**: `approval.Decide`, `Check`, `CheckCall`, `CheckReach`, the fixed rules check, `guard.SideEffect`, the tools' `ReadOnly: false`, and `browser_type`'s refusals.
+- **The question**: `agents.ask_when_unsure_text`, added to the standing instructions of a call that offers tools.
+- **Proof**: every line of the spec's proof, on stand-in pages on this machine, with the fake model, the fake browser and Microsoft Edge. `verify`'s approval check fails if a buy, delete, send or personal-data call, or a POST button on a signed-in site, runs without an answer after outside content; it was seen to fail against two mutations.
+- **Provisional**: the owner's live check, and the card's words on the agent mockups (P1-05). The owner's questions, with recommended answers, are in the journal entry.
