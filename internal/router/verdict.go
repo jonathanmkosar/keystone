@@ -111,6 +111,8 @@ func rulesReason(why string, s Settings) string {
 		return "Rules only: the decision model may not read this chat"
 	case OnlyLocalUnavailable:
 		return "Rules only: local machine not answering"
+	case OnlyLocalBusy:
+		return "Rules only: research is using its share of the local machine"
 	case OnlyTimeout:
 		return "Rules only: no decision within " + s.VerdictTimeout.String()
 	}

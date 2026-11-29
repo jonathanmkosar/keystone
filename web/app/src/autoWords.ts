@@ -46,6 +46,7 @@ export function routeReason(r: RouteWords | undefined): string {
 /** The notice a reply carries when the local machine was not answering. */
 export function routeNotice(r: RouteWords | undefined): string {
   if (r?.notice === "local_unavailable") return "The local machine is not answering, so a model that is not on it wrote this reply.";
+  if (r?.notice === "local_busy") return "Research was already using its share of the local machine, so a model that is not on it wrote this reply.";
   return "";
 }
 

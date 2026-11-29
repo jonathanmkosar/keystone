@@ -456,6 +456,7 @@ func (c Config) turnOptions(log *api.Log) turn.Options {
 		// Research mode (P8-04): no memory pass reads a research task's own chat.
 		if c.research != nil {
 			o.SkipMemory = c.research.SkipMemory(o.SkipMemory)
+			o.ResearchChat = research.InResearch // P8-10: research's turns share the person's local slots
 		}
 		return o
 	}

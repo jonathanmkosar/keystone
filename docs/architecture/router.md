@@ -31,6 +31,7 @@ Every message on Auto is routed afresh, before its call, from that message and i
 | 3. Size | The call's estimated tokens are over the step's size limit. | `size` |
 | 3. Size | The estimate and the room kept for the reply do not fit the model's window: the budget's own check (`budget.Measure`), which a test holds the router to. | `window` |
 | 4. Local machine down | The step is local, and a call to a local endpoint, a decision call included, failed with `unavailable` within `router.local_down_for`. The reply carries the notice `local_unavailable`. | `local_down` |
+| 4. Research's slots taken | The step is local, the machine is not down, and the call is a research turn's whose person has every one of their `research.local_slots` taken (`Facts.LocalBusy`, P8-10). The reply carries the notice `local_busy`. | `local_busy` |
 
 A name not in the registry is skipped as `unknown`.
 
@@ -41,6 +42,7 @@ With no candidate left, `Route` refuses (`*Refusal`, whose message is safe to sh
 | Code | When |
 | --- | --- |
 | `local_unavailable` | A step was skipped because the local machine is down. A held chat whose only steps are local waits and says why: it never moves to a hosted model. |
+| `local_busy` | A step was skipped only because research's slots are taken (P8-10). The research turn ends at once and may be tried again: it never waits. |
 | `sensitive` | The chat is held and every step it could use is hosted. `errors.Is(err, routing.ErrSensitive)` is true, so the turn sorts it as it always has. |
 | `no_model` | No step can take the call. |
 | `no_ladder` | The ladder is empty. |
@@ -68,6 +70,7 @@ The rules alone decide, with the lowest candidate at `router.default_effort` (ca
 | `decision_model_unusable` | The name is not a usable decision model this build can open. |
 | `held` | The chat is held and the decision model may not read it. |
 | `local_unavailable` | The decision model is local and the local machine is down, known from the facts or found by this verdict failing with `unavailable`. Local steps are then skipped for this message, with the notice. |
+| `local_busy` | The decision model is local and research's slots are taken (`Facts.LocalBusy`), so a research turn's verdict is not asked of the local machine either. The reason is `Rules only: research is using its share of the local machine`. |
 | `timeout` | No answer within `router.verdict_timeout`. A late answer is not used. |
 | `error` | Any other failure, or an answer that does not answer both questions, or names a step that is not a candidate. |
 
@@ -113,6 +116,7 @@ When the step is not the one the previous message used, the line ends `; switche
 
 - `Load` reads every key in `router.Keys()` through the function given and refuses a value that does not parse or that `Settings.Check` refuses. The package does not import `settings`; the turn reads the values.
 - `Facts.Tokens` is the budget's estimate of the call's input and `ReplyTokens` the reply's room the call asks for (zero for the model's output limit), so the window check is the budget's.
+- `Facts.LocalBusy` is the turn's to set, for a research turn on Auto that found every one of the person's `research.local_slots` taken (P8-10, [research-mode.md](research-mode.md), "The local machine"). A down machine is said first: with both, the steps are skipped as `local_down` and the notice is `local_unavailable`. The package keeps no count.
 - `Facts.LocalFailedAt` is the turn's to keep: the last time a call to a local endpoint, chat or decision, failed with `unavailable`. `Result.Record.LocalUnavailable` says this message's decision call found the machine down. When the chosen local step fails with `unavailable` before any block of its reply was passed on, the turn may route the message again with `LocalFailedAt` set: the local steps are skipped, the notice is set, and a local decision model is not asked again.
 - The verdict is a recorded call: `decision.Run` writes its two audit entries and its usage record of the kind `decision` (fixed rule 4).
 - `Result.Record` is a `router_verdicts` row less its ids and time: the decision model, the facts shown (`Shown`, without the text), the step answered and its probability, the effort answered, the step and effort chosen, `moved_up`, `timed_out`, `rules_only` and why, and the latency in milliseconds. `stronger_asked` is set by the `stronger` route on the verdict it rewrites.
@@ -167,6 +171,7 @@ P14-05 added the last two, read by the turn and the chat routes ([router-policy.
 - [0672](decisions/0672-the-router-adds-the-settings-it-reads-and-leaves-the-rest-of-the-policy.md): the router adds the settings it reads.
 - [0673](decisions/0673-the-verdict-chooses-among-candidates-and-moving-up-is-the-next-candidate.md): the verdict chooses among the candidates, and moving up is the next candidate.
 - [0674](decisions/0674-the-routers-window-check-mirrors-the-budgets.md): the window check mirrors the budget's.
+- [0841](decisions/0841-research-past-its-slots-takes-the-down-machines-path-and-never-waits.md): research past its local slots takes the down machine's path, with a fact, a notice and a code of its own (P8-10).
 
 ## Fixed rule 3
 
@@ -186,6 +191,7 @@ The router is a guard of fixed rule 3, listed in `fixedRuleGuards` in `tools/ver
 - The local machine not answering: the decision call finding it down, a held chat moving to a trusted step, a held chat with local steps only waiting, and a known-down machine asking no local decision model.
 - What the verdict is shown, and the two questions; a stopped turn; bad settings; `Stronger`.
 - The window check agrees with `budget.Measure`.
+- Research's slots taken (`busy_test.go`, P8-10): local steps skipped as `local_busy` after a down machine's `local_down`, the notice, a local decision model not asked and a hosted one offered no local step, the refusals, and a held chat never moved to a hosted step by it, whatever the verdict says.
 
 In `verify`: the `sensitive content` check routes a held chat with a verdict naming each hosted step, a held chat with a hosted decision model, a held chat with hosted steps only, and a held chat whose local machine is down, and proves none reaches a hosted step; and a chat that is not held follows the verdict (`tools/verify/router.go`). The `fixed rules` check lists `internal/router` as a guard of rule 3.
 

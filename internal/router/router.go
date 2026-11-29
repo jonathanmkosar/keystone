@@ -207,6 +207,9 @@ func Route(ctx context.Context, in Input) (Result, error) {
 	if down && hasSkip(skipped, SkipLocalDown) {
 		res.Notice = NoticeLocalUnavailable
 	}
+	if res.Notice == "" && hasSkip(skipped, SkipLocalBusy) {
+		res.Notice = NoticeLocalBusy // P8-10: research's local slots are taken (busy.go)
+	}
 
 	// rulesOnly: the lowest candidate, at the default effort.
 	rulesOnly := func(why string) (Result, error) {
@@ -234,6 +237,11 @@ func Route(ctx context.Context, in Input) (Result, error) {
 	if down && dm.Class == models.ClassLocal {
 		res.Notice = NoticeLocalUnavailable
 		return rulesOnly(OnlyLocalUnavailable)
+	}
+	if f.LocalBusy && dm.Class == models.ClassLocal {
+		// P8-10: research's local slots are taken, so its verdict is not
+		// asked of the local machine either (busy.go).
+		return rulesOnly(OnlyLocalBusy)
 	}
 
 	req := request(s, f, cands, dm, in.Usable)
