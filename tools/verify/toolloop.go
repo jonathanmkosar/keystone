@@ -381,6 +381,13 @@ func checkApproval(string) error {
 	problems = append(problems, more...)
 	// A call that reaches other people asks under every policy (P12-02). See google.go.
 	problems = append(problems, googleRule()...)
+	// A browser call that only browses runs; buying, booking, sending,
+	// deleting and personal data still ask (P10-11, browsefree.go).
+	more, err = browseFreeProblems()
+	if err != nil {
+		return err
+	}
+	problems = append(problems, more...)
 
 	if len(problems) > 0 {
 		return fmt.Errorf("%s", strings.Join(problems, "\n"))
