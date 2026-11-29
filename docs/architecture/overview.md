@@ -423,6 +423,12 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0772 | [web.general_off is read at each search, names only general providers, and unread means none is tried](decisions/0772-general-off-is-read-at-each-search-and-unread-means-none.md) |
 | 0773 | [The admin's providers keep one state for everyone, and count each person's searches beside it](decisions/0773-the-admins-providers-share-state-and-count-each-persons-searches.md) |
 | 0774 | [A person is shown the admin's providers by name only](decisions/0774-a-person-is-shown-the-admins-providers-by-name-only.md) |
+| 0800 | [The kind question rides on the verdict, and no verdict means no suggestion](decisions/0800-the-kind-question-rides-on-the-verdict-and-no-verdict-means-no-suggestion.md) |
+| 0801 | [A card's task is an ordinary research task that waits after its plan](decisions/0801-a-cards-task-is-an-ordinary-research-task-that-waits-after-its-plan.md) |
+| 0802 | [The card stands in place of the reply, and Just answer is a branch beside it](decisions/0802-the-card-stands-in-place-of-the-reply-and-just-answer-is-a-branch-beside-it.md) |
+| 0803 | [The turn reaches research through a hook the research runner gives when it is bound](decisions/0803-the-turn-reaches-research-through-a-hook-the-research-runner-gives-when-bound.md) |
+| 0804 | [A recorded verdict answers only the questions it was asked](decisions/0804-a-recorded-verdict-answers-only-the-questions-asked.md) |
+| 0805 | ["About how long" is an estimate from a setting](decisions/0805-about-how-long-is-an-estimate-from-a-setting.md) |
 | 0820 | [get_location asks first, by one exception in the default policy](decisions/0820-get-location-asks-first-by-one-exception-in-the-default.md) |
 | 0821 | [The page is asked on the turn's stream, answers by a route, and a run nobody follows never waits](decisions/0821-the-page-is-asked-on-the-turns-stream-and-a-run-nobody-follows-never-waits.md) |
 | 0822 | [The last known position is one row, replaced by each reading; each answer is kept beside its call](decisions/0822-the-last-known-position-is-one-row-and-each-answer-is-kept-beside-its-call.md) |

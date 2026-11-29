@@ -6,6 +6,7 @@ import (
 
 	"github.com/jonathanmkosar/keystone/internal/api"
 	"github.com/jonathanmkosar/keystone/internal/chat"
+	"github.com/jonathanmkosar/keystone/internal/turn"
 )
 
 // Routes returns the research routes, served by r. The progress view reads
@@ -40,6 +41,22 @@ func Routes(r *Runner) []api.Route {
 			Summary: "Stop a research task. The step under way and its parts are stopped, what they did is kept in their chats, and the chat it was started from is told. It takes no body. Stopping one that has ended changes nothing.",
 			Reply:   Research{},
 		},
+		// P8-07: the card's answers, and "Research this instead" (card.go).
+		{
+			Method: "POST", Path: all + "/cards", Handle: r.openCard,
+			Summary: "Research this instead: the card for a reply research was offered below. A task is made for it whose plan is made at once, and nothing more starts until the card is answered. The same card is given again for the same turn.",
+			Body:    CardsBody{}, Reply: Research{},
+		},
+		{
+			Method: "POST", Path: one + "/start", Handle: r.startCard,
+			Summary: "Start research from its card, with the plan as it was made, or with the parts given (Edit plan). Refused until the plan is made, and once the card has its answer.",
+			Body:    CardStartBody{}, Reply: Research{},
+		},
+		{
+			Method: "POST", Path: one + "/answer", Handle: r.answerCard,
+			Summary: "Just answer: the card's task ends unstarted, with no note. When the card stood in place of the reply, the message is answered as an ordinary turn, a branch beside the card, which the reply names so a screen can follow it.",
+			Reply:   AnswerReply{},
+		},
 	}
 }
 
@@ -52,6 +69,12 @@ func (r *Runner) answer(w http.ResponseWriter, req *http.Request, c api.Call, er
 		api.Error(w, req, http.StatusBadRequest, "bad_request", err.Error())
 	case errors.Is(err, errTooMany):
 		api.Error(w, req, http.StatusTooManyRequests, "too_many_research", err.Error())
+	case errors.Is(err, errAnswered): // P8-07 (card.go)
+		api.Error(w, req, http.StatusConflict, "answered", err.Error())
+	case errors.Is(err, errNotReady):
+		api.Error(w, req, http.StatusConflict, "plan_not_ready", err.Error())
+	case errors.Is(err, turn.ErrNoTurn):
+		api.Error(w, req, http.StatusNotFound, "not_found", "there is no such turn in this chat")
 	default:
 		r.logf("%s %s %s: %v", c.RequestID, req.Method, req.URL.Path, err)
 		api.Error(w, req, http.StatusInternalServerError, "failed", "the call failed")
@@ -81,6 +104,10 @@ func (r *Runner) list(w http.ResponseWriter, req *http.Request, c api.Call) {
 	reply := ListReply{Research: []Research{}}
 	for _, j := range got {
 		reply.Research = append(reply.Research, r.show(req.Context(), c.Store, j))
+	}
+	if reply.Offers, err = turn.ResearchOffersOf(req.Context(), c.Store, id); err != nil { // P8-07 (card.go)
+		r.answer(w, req, c, err)
+		return
 	}
 	api.WriteJSON(w, http.StatusOK, reply)
 }

@@ -9281,6 +9281,46 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "offers": {
+                      "items": {
+                        "properties": {
+                          "answer": {
+                            "type": "string"
+                          },
+                          "offer": {
+                            "type": "string"
+                          },
+                          "probability": {
+                            "type": "number"
+                          },
+                          "reply_message_id": {
+                            "type": "integer"
+                          },
+                          "research_id": {
+                            "type": "string"
+                          },
+                          "turn_id": {
+                            "type": "string"
+                          },
+                          "user_message_id": {
+                            "type": "integer"
+                          },
+                          "verdict_id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "turn_id",
+                          "verdict_id",
+                          "offer",
+                          "probability",
+                          "user_message_id",
+                          "reply_message_id"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "research": {
                       "items": {
                         "properties": {
@@ -9295,6 +9335,43 @@
                           },
                           "budget_micros": {
                             "type": "integer"
+                          },
+                          "card": {
+                            "properties": {
+                              "minutes": {
+                                "type": "integer"
+                              },
+                              "offer": {
+                                "type": "string"
+                              },
+                              "probability": {
+                                "type": "number"
+                              },
+                              "ready": {
+                                "type": "boolean"
+                              },
+                              "state": {
+                                "type": "string"
+                              },
+                              "turn_id": {
+                                "type": "string"
+                              },
+                              "verdict_id": {
+                                "type": "string"
+                              },
+                              "why": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "state",
+                              "offer",
+                              "turn_id",
+                              "ready",
+                              "why",
+                              "minutes"
+                            ],
+                            "type": "object"
                           },
                           "chat_id": {
                             "type": "string"
@@ -9564,7 +9641,8 @@
                     }
                   },
                   "required": [
-                    "research"
+                    "research",
+                    "offers"
                   ],
                   "type": "object"
                 }
@@ -9637,6 +9715,43 @@
                     },
                     "budget_micros": {
                       "type": "integer"
+                    },
+                    "card": {
+                      "properties": {
+                        "minutes": {
+                          "type": "integer"
+                        },
+                        "offer": {
+                          "type": "string"
+                        },
+                        "probability": {
+                          "type": "number"
+                        },
+                        "ready": {
+                          "type": "boolean"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        },
+                        "verdict_id": {
+                          "type": "string"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "offer",
+                        "turn_id",
+                        "ready",
+                        "why",
+                        "minutes"
+                      ],
+                      "type": "object"
                     },
                     "chat_id": {
                       "type": "string"
@@ -9920,6 +10035,373 @@
         "summary": "Start a research task from this chat. It plans the question as parts, sends a sub-agent to search and read for each, and writes one report with numbered citations to the sources they read, saved as a Markdown artifact in this chat with a note that summarises it. It goes on without a client, within its own budget."
       }
     },
+    "/api/v1/chats/{id}/research/cards": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "turn_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "turn_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "artifact_chat_id": {
+                      "type": "string"
+                    },
+                    "artifact_id": {
+                      "type": "string"
+                    },
+                    "at_budget": {
+                      "type": "boolean"
+                    },
+                    "budget_micros": {
+                      "type": "integer"
+                    },
+                    "card": {
+                      "properties": {
+                        "minutes": {
+                          "type": "integer"
+                        },
+                        "offer": {
+                          "type": "string"
+                        },
+                        "probability": {
+                          "type": "number"
+                        },
+                        "ready": {
+                          "type": "boolean"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        },
+                        "verdict_id": {
+                          "type": "string"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "offer",
+                        "turn_id",
+                        "ready",
+                        "why",
+                        "minutes"
+                      ],
+                      "type": "object"
+                    },
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "dropped_citations": {
+                      "type": "integer"
+                    },
+                    "ended": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "note_message_id": {
+                      "type": "integer"
+                    },
+                    "notice": {
+                      "type": "string"
+                    },
+                    "parts": {
+                      "items": {
+                        "properties": {
+                          "budget_micros": {
+                            "type": "integer"
+                          },
+                          "call_id": {
+                            "type": "string"
+                          },
+                          "chat_id": {
+                            "type": "string"
+                          },
+                          "created": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "ended": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "error": {
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "code",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "max_steps": {
+                            "type": "integer"
+                          },
+                          "model": {
+                            "type": "string"
+                          },
+                          "notice": {
+                            "type": "string"
+                          },
+                          "outside": {
+                            "type": "boolean"
+                          },
+                          "passed": {
+                            "type": "boolean"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "progress": {
+                            "type": "string"
+                          },
+                          "result": {
+                            "type": "string"
+                          },
+                          "sensitive": {
+                            "type": "boolean"
+                          },
+                          "spent_micros": {
+                            "type": "integer"
+                          },
+                          "started": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "steps": {
+                            "type": "integer"
+                          },
+                          "task": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "turn_id": {
+                            "type": "string"
+                          },
+                          "waiting": {
+                            "type": "boolean"
+                          },
+                          "work_chat_id": {
+                            "type": "string"
+                          },
+                          "work_turn_id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "chat_id",
+                          "turn_id",
+                          "call_id",
+                          "position",
+                          "work_chat_id",
+                          "title",
+                          "task",
+                          "status",
+                          "progress",
+                          "waiting",
+                          "steps",
+                          "max_steps",
+                          "budget_micros",
+                          "spent_micros",
+                          "outside",
+                          "sensitive",
+                          "passed",
+                          "created"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "plan": {
+                      "items": {
+                        "properties": {
+                          "task": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "task"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "progress": {
+                      "type": "string"
+                    },
+                    "question": {
+                      "type": "string"
+                    },
+                    "sources": {
+                      "items": {
+                        "properties": {
+                          "fetched": {
+                            "type": "boolean"
+                          },
+                          "n": {
+                            "type": "integer"
+                          },
+                          "part": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "n",
+                          "title",
+                          "url",
+                          "part",
+                          "fetched"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "sources_read": {
+                      "type": "integer"
+                    },
+                    "spent_micros": {
+                      "type": "integer"
+                    },
+                    "stage": {
+                      "type": "string"
+                    },
+                    "started": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "waiting": {
+                      "type": "boolean"
+                    },
+                    "work_chat_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "chat_id",
+                    "work_chat_id",
+                    "title",
+                    "question",
+                    "status",
+                    "progress",
+                    "waiting",
+                    "budget_micros",
+                    "spent_micros",
+                    "at_budget",
+                    "plan",
+                    "parts",
+                    "sources",
+                    "sources_read",
+                    "dropped_citations",
+                    "created"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Research this instead: the card for a reply research was offered below. A task is made for it whose plan is made at once, and nothing more starts until the card is answered. The same card is given again for the same turn."
+      }
+    },
     "/api/v1/chats/{id}/research/{research}": {
       "get": {
         "parameters": [
@@ -9957,6 +10439,43 @@
                     },
                     "budget_micros": {
                       "type": "integer"
+                    },
+                    "card": {
+                      "properties": {
+                        "minutes": {
+                          "type": "integer"
+                        },
+                        "offer": {
+                          "type": "string"
+                        },
+                        "probability": {
+                          "type": "number"
+                        },
+                        "ready": {
+                          "type": "boolean"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        },
+                        "verdict_id": {
+                          "type": "string"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "offer",
+                        "turn_id",
+                        "ready",
+                        "why",
+                        "minutes"
+                      ],
+                      "type": "object"
                     },
                     "chat_id": {
                       "type": "string"
@@ -10240,6 +10759,899 @@
         "summary": "One research task: where it is, its plan, its parts, the sources read, what it has spent, and its report's artifact once it is written."
       }
     },
+    "/api/v1/chats/{id}/research/{research}/answer": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "research",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "research": {
+                      "properties": {
+                        "artifact_chat_id": {
+                          "type": "string"
+                        },
+                        "artifact_id": {
+                          "type": "string"
+                        },
+                        "at_budget": {
+                          "type": "boolean"
+                        },
+                        "budget_micros": {
+                          "type": "integer"
+                        },
+                        "card": {
+                          "properties": {
+                            "minutes": {
+                              "type": "integer"
+                            },
+                            "offer": {
+                              "type": "string"
+                            },
+                            "probability": {
+                              "type": "number"
+                            },
+                            "ready": {
+                              "type": "boolean"
+                            },
+                            "state": {
+                              "type": "string"
+                            },
+                            "turn_id": {
+                              "type": "string"
+                            },
+                            "verdict_id": {
+                              "type": "string"
+                            },
+                            "why": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "offer",
+                            "turn_id",
+                            "ready",
+                            "why",
+                            "minutes"
+                          ],
+                          "type": "object"
+                        },
+                        "chat_id": {
+                          "type": "string"
+                        },
+                        "created": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "dropped_citations": {
+                          "type": "integer"
+                        },
+                        "ended": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "error": {
+                          "properties": {
+                            "code": {
+                              "type": "string"
+                            },
+                            "message": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "message"
+                          ],
+                          "type": "object"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "note_message_id": {
+                          "type": "integer"
+                        },
+                        "notice": {
+                          "type": "string"
+                        },
+                        "parts": {
+                          "items": {
+                            "properties": {
+                              "budget_micros": {
+                                "type": "integer"
+                              },
+                              "call_id": {
+                                "type": "string"
+                              },
+                              "chat_id": {
+                                "type": "string"
+                              },
+                              "created": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "ended": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "error": {
+                                "properties": {
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "message": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "code",
+                                  "message"
+                                ],
+                                "type": "object"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "max_steps": {
+                                "type": "integer"
+                              },
+                              "model": {
+                                "type": "string"
+                              },
+                              "notice": {
+                                "type": "string"
+                              },
+                              "outside": {
+                                "type": "boolean"
+                              },
+                              "passed": {
+                                "type": "boolean"
+                              },
+                              "position": {
+                                "type": "integer"
+                              },
+                              "progress": {
+                                "type": "string"
+                              },
+                              "result": {
+                                "type": "string"
+                              },
+                              "sensitive": {
+                                "type": "boolean"
+                              },
+                              "spent_micros": {
+                                "type": "integer"
+                              },
+                              "started": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "steps": {
+                                "type": "integer"
+                              },
+                              "task": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "turn_id": {
+                                "type": "string"
+                              },
+                              "waiting": {
+                                "type": "boolean"
+                              },
+                              "work_chat_id": {
+                                "type": "string"
+                              },
+                              "work_turn_id": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "chat_id",
+                              "turn_id",
+                              "call_id",
+                              "position",
+                              "work_chat_id",
+                              "title",
+                              "task",
+                              "status",
+                              "progress",
+                              "waiting",
+                              "steps",
+                              "max_steps",
+                              "budget_micros",
+                              "spent_micros",
+                              "outside",
+                              "sensitive",
+                              "passed",
+                              "created"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "plan": {
+                          "items": {
+                            "properties": {
+                              "task": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "task"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "progress": {
+                          "type": "string"
+                        },
+                        "question": {
+                          "type": "string"
+                        },
+                        "sources": {
+                          "items": {
+                            "properties": {
+                              "fetched": {
+                                "type": "boolean"
+                              },
+                              "n": {
+                                "type": "integer"
+                              },
+                              "part": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "n",
+                              "title",
+                              "url",
+                              "part",
+                              "fetched"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "sources_read": {
+                          "type": "integer"
+                        },
+                        "spent_micros": {
+                          "type": "integer"
+                        },
+                        "stage": {
+                          "type": "string"
+                        },
+                        "started": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "waiting": {
+                          "type": "boolean"
+                        },
+                        "work_chat_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "chat_id",
+                        "work_chat_id",
+                        "title",
+                        "question",
+                        "status",
+                        "progress",
+                        "waiting",
+                        "budget_micros",
+                        "spent_micros",
+                        "at_budget",
+                        "plan",
+                        "parts",
+                        "sources",
+                        "sources_read",
+                        "dropped_citations",
+                        "created"
+                      ],
+                      "type": "object"
+                    },
+                    "turn": {
+                      "properties": {
+                        "chat_id": {
+                          "type": "string"
+                        },
+                        "cost_micros": {
+                          "type": "integer"
+                        },
+                        "created": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "ended": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "error": {
+                          "properties": {
+                            "code": {
+                              "type": "string"
+                            },
+                            "message": {
+                              "type": "string"
+                            },
+                            "retryable": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "message",
+                            "retryable"
+                          ],
+                          "type": "object"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "last_event_id": {
+                          "type": "integer"
+                        },
+                        "model": {
+                          "type": "string"
+                        },
+                        "reply_message_id": {
+                          "type": "integer"
+                        },
+                        "route": {
+                          "properties": {
+                            "auto": {
+                              "type": "boolean"
+                            },
+                            "effort": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": "string"
+                            },
+                            "notice": {
+                              "type": "string"
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "step": {
+                              "type": "integer"
+                            },
+                            "steps": {
+                              "type": "integer"
+                            },
+                            "stronger_of": {
+                              "type": "string"
+                            },
+                            "switched": {
+                              "type": "boolean"
+                            },
+                            "verdict_id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "auto",
+                            "model"
+                          ],
+                          "type": "object"
+                        },
+                        "started": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "stop_reason": {
+                          "type": "string"
+                        },
+                        "usage": {
+                          "properties": {
+                            "cache_read_tokens": {
+                              "type": "integer"
+                            },
+                            "cache_write_tokens": {
+                              "type": "integer"
+                            },
+                            "estimated": {
+                              "type": "boolean"
+                            },
+                            "input_tokens": {
+                              "type": "integer"
+                            },
+                            "output_tokens": {
+                              "type": "integer"
+                            },
+                            "thinking_tokens": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "input_tokens",
+                            "output_tokens"
+                          ],
+                          "type": "object"
+                        },
+                        "user_message_id": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "chat_id",
+                        "status",
+                        "usage",
+                        "cost_micros",
+                        "created",
+                        "last_event_id"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "research"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Just answer: the card's task ends unstarted, with no note. When the card stood in place of the reply, the message is answered as an ordinary turn, a branch beside the card, which the reply names so a screen can follow it."
+      }
+    },
+    "/api/v1/chats/{id}/research/{research}/start": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "research",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "plan": {
+                    "items": {
+                      "properties": {
+                        "task": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "task"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "artifact_chat_id": {
+                      "type": "string"
+                    },
+                    "artifact_id": {
+                      "type": "string"
+                    },
+                    "at_budget": {
+                      "type": "boolean"
+                    },
+                    "budget_micros": {
+                      "type": "integer"
+                    },
+                    "card": {
+                      "properties": {
+                        "minutes": {
+                          "type": "integer"
+                        },
+                        "offer": {
+                          "type": "string"
+                        },
+                        "probability": {
+                          "type": "number"
+                        },
+                        "ready": {
+                          "type": "boolean"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        },
+                        "verdict_id": {
+                          "type": "string"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "offer",
+                        "turn_id",
+                        "ready",
+                        "why",
+                        "minutes"
+                      ],
+                      "type": "object"
+                    },
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "dropped_citations": {
+                      "type": "integer"
+                    },
+                    "ended": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "note_message_id": {
+                      "type": "integer"
+                    },
+                    "notice": {
+                      "type": "string"
+                    },
+                    "parts": {
+                      "items": {
+                        "properties": {
+                          "budget_micros": {
+                            "type": "integer"
+                          },
+                          "call_id": {
+                            "type": "string"
+                          },
+                          "chat_id": {
+                            "type": "string"
+                          },
+                          "created": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "ended": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "error": {
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "code",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "max_steps": {
+                            "type": "integer"
+                          },
+                          "model": {
+                            "type": "string"
+                          },
+                          "notice": {
+                            "type": "string"
+                          },
+                          "outside": {
+                            "type": "boolean"
+                          },
+                          "passed": {
+                            "type": "boolean"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "progress": {
+                            "type": "string"
+                          },
+                          "result": {
+                            "type": "string"
+                          },
+                          "sensitive": {
+                            "type": "boolean"
+                          },
+                          "spent_micros": {
+                            "type": "integer"
+                          },
+                          "started": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "steps": {
+                            "type": "integer"
+                          },
+                          "task": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "turn_id": {
+                            "type": "string"
+                          },
+                          "waiting": {
+                            "type": "boolean"
+                          },
+                          "work_chat_id": {
+                            "type": "string"
+                          },
+                          "work_turn_id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "chat_id",
+                          "turn_id",
+                          "call_id",
+                          "position",
+                          "work_chat_id",
+                          "title",
+                          "task",
+                          "status",
+                          "progress",
+                          "waiting",
+                          "steps",
+                          "max_steps",
+                          "budget_micros",
+                          "spent_micros",
+                          "outside",
+                          "sensitive",
+                          "passed",
+                          "created"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "plan": {
+                      "items": {
+                        "properties": {
+                          "task": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "task"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "progress": {
+                      "type": "string"
+                    },
+                    "question": {
+                      "type": "string"
+                    },
+                    "sources": {
+                      "items": {
+                        "properties": {
+                          "fetched": {
+                            "type": "boolean"
+                          },
+                          "n": {
+                            "type": "integer"
+                          },
+                          "part": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "n",
+                          "title",
+                          "url",
+                          "part",
+                          "fetched"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "sources_read": {
+                      "type": "integer"
+                    },
+                    "spent_micros": {
+                      "type": "integer"
+                    },
+                    "stage": {
+                      "type": "string"
+                    },
+                    "started": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "waiting": {
+                      "type": "boolean"
+                    },
+                    "work_chat_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "chat_id",
+                    "work_chat_id",
+                    "title",
+                    "question",
+                    "status",
+                    "progress",
+                    "waiting",
+                    "budget_micros",
+                    "spent_micros",
+                    "at_budget",
+                    "plan",
+                    "parts",
+                    "sources",
+                    "sources_read",
+                    "dropped_citations",
+                    "created"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Start research from its card, with the plan as it was made, or with the parts given (Edit plan). Refused until the plan is made, and once the card has its answer."
+      }
+    },
     "/api/v1/chats/{id}/research/{research}/stop": {
       "post": {
         "parameters": [
@@ -10277,6 +11689,43 @@
                     },
                     "budget_micros": {
                       "type": "integer"
+                    },
+                    "card": {
+                      "properties": {
+                        "minutes": {
+                          "type": "integer"
+                        },
+                        "offer": {
+                          "type": "string"
+                        },
+                        "probability": {
+                          "type": "number"
+                        },
+                        "ready": {
+                          "type": "boolean"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        },
+                        "verdict_id": {
+                          "type": "string"
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "offer",
+                        "turn_id",
+                        "ready",
+                        "why",
+                        "minutes"
+                      ],
+                      "type": "object"
                     },
                     "chat_id": {
                       "type": "string"
@@ -17110,6 +18559,12 @@
                         "id": {
                           "type": "string"
                         },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "kind_probability": {
+                          "type": "number"
+                        },
                         "latency_ms": {
                           "type": "integer"
                         },
@@ -17129,6 +18584,15 @@
                           "type": "string"
                         },
                         "request_id": {
+                          "type": "string"
+                        },
+                        "research_answer": {
+                          "type": "string"
+                        },
+                        "research_id": {
+                          "type": "string"
+                        },
+                        "research_offer": {
                           "type": "string"
                         },
                         "rules_only": {

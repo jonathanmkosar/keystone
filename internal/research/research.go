@@ -37,6 +37,7 @@ import (
 
 	"github.com/jonathanmkosar/keystone/internal/research/cite"
 	"github.com/jonathanmkosar/keystone/internal/subagents"
+	"github.com/jonathanmkosar/keystone/internal/turn"
 	"github.com/jonathanmkosar/keystone/settings"
 )
 
@@ -153,6 +154,9 @@ type Research struct {
 	Created       time.Time  `json:"created"`
 	Started       *time.Time `json:"started,omitempty"`
 	Ended         *time.Time `json:"ended,omitempty"`
+	// Card is set on a task made for the card that asks before research
+	// starts (P8-07, card.go). Absent on one the Research switch started.
+	Card *Card `json:"card,omitempty"`
 }
 
 // ListReply answers GET chats/{id}/research.
@@ -160,6 +164,10 @@ type ListReply struct {
 	// Research are the tasks started from the chat, or working in it, oldest
 	// first.
 	Research []Research `json:"research"`
+	// Offers are the turns of the chat that research was offered on, oldest
+	// first: the card in place of the reply, or "Research this instead"
+	// below it (P8-07, card.go).
+	Offers []turn.ResearchOffered `json:"offers"`
 }
 
 // StartBody is the body of POST chats/{id}/research.
@@ -172,6 +180,9 @@ type StartBody struct {
 	// BudgetUSD is this task's own budget, in US dollars. Absent means the
 	// person's agents.research_budget_usd.
 	BudgetUSD *float64 `json:"budget_usd,omitempty"`
+	// card makes the task for the card (P8-07, card.go): it waits for the
+	// person's answer once its plan is made. Never read from a request.
+	card *cardStart
 }
 
 // Terms answers GET research: what a task started now would run with, so a
