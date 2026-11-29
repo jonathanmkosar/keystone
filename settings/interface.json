@@ -62,9 +62,9 @@
       "title": "Songs to sing",
       "summary": "Which public-domain songs Keystone sings while it works.",
       "type": "string",
-      "default": "jingle_bells, joy_to_the_world, silent_night",
+      "default": "jingle_bells, deck_the_halls, up_on_the_housetop, joy_to_the_world, jolly_old_saint_nicholas, silent_night",
       "scope": "tenant",
-      "description": "The songs to sing, by id, separated by commas, in the order they are sung: jingle_bells (1857), joy_to_the_world (1719, tune 1839) and silent_night (1818, English words 1859). Every one is in the public domain, words and tune. An id Keystone does not know is left out, and a list with none it knows sings them all."
+      "description": "The songs to sing, by id, separated by commas, in the order they are sung: jingle_bells (1857), deck_the_halls (1862), up_on_the_housetop (1864), joy_to_the_world (1719, tune 1839), jolly_old_saint_nicholas (1865, tune 1874) and silent_night (1818, English words 1859). Every one is in the public domain, words and tune. An id Keystone does not know is left out, and a list with none it knows sings them all."
     },
     {
       "key": "interface.wait_sound",

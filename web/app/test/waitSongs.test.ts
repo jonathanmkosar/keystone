@@ -1,6 +1,7 @@
 // The songs Keystone sings while it works (P10-12) are public-domain songs
-// only, each with its year and why it is free to use, and each is data that
-// reads: every syllable has a note and every line ends.
+// only, each with its year, why it is free to use and the public-domain score
+// its tune was checked against, and each is data that reads: every syllable
+// has a note and every line ends.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -52,6 +53,14 @@ test("every song names its year, who wrote its words and its tune and when, and 
     }
     assert.ok(s.words.by.trim() !== "" && s.tune.by.trim() !== "", `${s.id} names who wrote it`);
     assert.ok(s.why.trim().length > 20 && s.why.trim().endsWith("."), `${s.id} says why it is public domain, in a sentence`);
+  }
+});
+
+test("every song names the public-domain score its tune was checked against, with a year before 1931", () => {
+  for (const s of waitSongs) {
+    assert.ok(s.checked.trim().length > 20 && s.checked.trim().endsWith("."), `${s.id} names the score its tune was checked against, in a sentence`);
+    const years = (s.checked.match(/\b1[5-9]\d\d\b/g) ?? []).map(Number);
+    assert.ok(years.some((y) => y <= lastFreeYear), `${s.id}: the score it was checked against gives a year before 1931`);
   }
 });
 
