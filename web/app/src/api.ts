@@ -10,6 +10,7 @@
 import { readEvents } from "./sse";
 import { autoPick } from "./autoWords";
 import { tellLocationRequest } from "./locationAsk";
+import { tellSignInRequest } from "./signInCardWords";
 
 const paths = {
   people: "/api/v1/signin/people",
@@ -419,6 +420,7 @@ async function readTurn(method: "GET" | "POST", path: string, body: unknown, las
     await readEvents(res.body, (e) => {
       if (e.name === "approval") return tellApproval(e.data); // P7-02: for the approval card, Approval.tsx
       if (e.name === "location_request") return tellLocationRequest(e.data); // P10-08: get_location asks the page, LocationRequests.ts
+      if (e.name === "signin_request") return tellSignInRequest(e.data); // P10-10: browser_sign_in's cards, SignInCards.tsx
       if (!turnEventNames.has(e.name)) return true; // an event a later server adds
       let data: unknown;
       try {
