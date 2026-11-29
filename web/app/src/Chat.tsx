@@ -27,6 +27,7 @@ import { applyNewChatStyle, StylePicker } from "./StylePicker";
 import { isActive, join, send, settle, stop, useLive } from "./turns";
 import { messageWith } from "./uploads";
 import type { SentPosition } from "./location";
+import "./LocationRequests"; // P10-08: answers get_location's requests on the streams this page reads
 
 function partOfDay(): "morning" | "afternoon" | "evening" {
   const hour = new Date().getHours();

@@ -398,6 +398,7 @@ func (r *Runner) stream(w http.ResponseWriter, req *http.Request, c api.Call, tu
 	defer s.Close()
 	ctx := req.Context()
 	key := c.Store.TenantID() + "/" + turnID
+	defer r.reading(key)() // P10-08: a page reads this turn, so get_location may ask it (getlocation.go)
 	for {
 		events, err := eventsAfter(ctx, c.Store, turnID, after, r.o.Config.StreamBatch)
 		if err != nil {

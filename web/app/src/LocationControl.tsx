@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { listSettings } from "./api";
 import { Icon } from "./Icon";
 import { askPosition, availability, chipText, distanceWords, hint, sentOf, words, readLocationSettings, type GeoLike, type LocationSettings, type Rounded, type SentPosition } from "./location";
+import { composerControlOn } from "./locationAsk";
 import { SheetRow, useSheet } from "./PhoneSheet";
 import "./location.css";
 
@@ -50,6 +51,7 @@ export function useLocation(): LocationControl {
   const [place, setPlace] = useState<Rounded>();
   const [asking, setAsking] = useState(false);
   const [problem, setProblem] = useState("");
+  const [composer, setComposer] = useState(false); // P10-08: location.composer_control, off as shipped
   const asked = useRef(0); // the tap whose answer is awaited; a later tap or a removal makes it stale
 
   // The settings, read each time a composer opens, so a change on Settings
@@ -57,7 +59,7 @@ export function useLocation(): LocationControl {
   useEffect(() => {
     let live = true;
     listSettings().then(
-      (r) => live && setSettings(readLocationSettings(r.settings)),
+      (r) => live && (setSettings(readLocationSettings(r.settings)), setComposer(composerControlOn(r.settings))),
       () => {}, // no settings, no control
     );
     return () => {
@@ -68,7 +70,7 @@ export function useLocation(): LocationControl {
   const can = availability(typeof window !== "undefined" && window.isSecureContext, browserGeo());
 
   return {
-    shown: !!settings?.on,
+    shown: !!settings?.on && composer, // P10-08: hidden unless location.composer_control is on (locationAsk.ts)
     settings,
     place,
     asking,
