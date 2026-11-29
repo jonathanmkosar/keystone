@@ -112,7 +112,9 @@ func Append(s *tenant.Store, chatID string, m NewMessage) (Message, error) {
 	var out Message
 	err = inTx(s, func(tx *sql.Tx) error {
 		at := stamp()
-		if res, err := tx.Exec("UPDATE chats SET active_at = ? WHERE id = ?", at, chatID); err != nil {
+		// A new message moves the chat to the top and brings it back from
+		// the archive (P10-13).
+		if res, err := tx.Exec("UPDATE chats SET active_at = ?, archived = 0 WHERE id = ?", at, chatID); err != nil {
 			return err
 		} else if n, err := res.RowsAffected(); err != nil {
 			return err

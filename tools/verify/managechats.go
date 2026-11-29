@@ -39,6 +39,7 @@ func init() {
 	componentDocs["internal/turn/manage.go"] = "docs/architecture/manage-chats.md"
 	componentDocs["internal/chat/bychat.go"] = "docs/architecture/manage-chats.md"
 	componentDocs["web/app/src/ManageChats.tsx"] = "docs/architecture/manage-chats.md"
+	componentDocs["web/app/src/archiveCalls.ts"] = "docs/architecture/chat.md"
 }
 
 // The "manage chats" check (P4-06), the item's proof as a standing check.
@@ -63,6 +64,9 @@ func init() {
 //  7. The screen keeps its promises to a phone and to the person: no box
 //     takes the focus by itself, its text boxes are 16px, and the
 //     confirmation says there is no undo.
+//  8. An archived chat (P10-13) stays out of the default list of chats and
+//     the default table, and a search there does not find it; it is listed
+//     under archived=only and the table's archived filter.
 
 // Invented, for a throwaway folder only.
 const (
@@ -549,6 +553,42 @@ func manageProblems() ([]string, error) {
 	})
 	if err != nil {
 		return nil, err
+	}
+
+	// 8. An archived chat (P10-13) stays out of the default list and the
+	// default table, a search does not find it there, and it is listed
+	// under archived=only and the table's archived filter, with its mark.
+	var archivedChat turn.Chat
+	if err := route("PATCH", token, "chats/"+kayak, `{"archived":true}`, http.StatusOK, &archivedChat); err != nil {
+		say("archiving a chat failed: %v", err)
+	} else if !archivedChat.Archived {
+		say("the archived chat reads back as %+v, not archived", archivedChat)
+	}
+	chatIDsOf := func(chats []turn.Chat) []string {
+		out := []string{}
+		for _, c := range chats {
+			out = append(out, c.ID)
+		}
+		return out
+	}
+	var listed turn.ListReply
+	if err := route("GET", token, "chats", "", http.StatusOK, &listed); err != nil || slices.Contains(chatIDsOf(listed.Chats), kayak) || !slices.Contains(chatIDsOf(listed.Chats), kiln) {
+		say("the default list of chats holds %v after one was archived (%v): the archived chat must be left out, the others kept", chatIDsOf(listed.Chats), err)
+	}
+	if got, err := table(token, ""); err != nil || slices.Contains(idsOf(got.Rows), kayak) || got.Total != 2 {
+		say("the default table holds %v (total %d) after one chat was archived (%v): the archived chat must be left out", idsOf(got.Rows), got.Total, err)
+	}
+	if got, err := table(token, "?q=kayak"); err != nil || got.Total != 0 {
+		say("a search of the default table found the archived chat (%d rows, %v)", got.Total, err)
+	}
+	if err := route("GET", token, "chats?archived=only", "", http.StatusOK, &listed); err != nil || !slices.Equal(chatIDsOf(listed.Chats), []string{kayak}) || !listed.Chats[0].Archived {
+		say("archived=only lists %v (%v), want the archived chat alone, marked archived", chatIDsOf(listed.Chats), err)
+	}
+	if got, err := table(token, "?filter=archived&q=kayak"); err != nil || !slices.Equal(idsOf(got.Rows), []string{kayak}) || !got.Rows[0].Archived {
+		say("the table's archived filter with a search found %v (%v), want the archived chat alone", idsOf(got.Rows), err)
+	}
+	if err := route("GET", otherToken, "chats?archived=only", "", http.StatusOK, &listed); err != nil || len(listed.Chats) != 0 {
+		say("the other person's archived chats are %v (%v), want none", chatIDsOf(listed.Chats), err)
 	}
 
 	// The running turn is stopped, so the server closes with nothing at work.

@@ -64,13 +64,13 @@ func cleanInstructions(text string, max int) (string, error) {
 	return text, nil
 }
 
-const projectColumns = "id, name, instructions, memory_space, archived_at, created_at, updated_at"
+const projectColumns = "id, name, instructions, memory_space, archived_at, pinned, created_at, updated_at"
 
 func scanProject(row interface{ Scan(...any) error }) (Project, error) {
 	var p Project
 	var archived sql.NullString
 	var created, changed string
-	if err := row.Scan(&p.ID, &p.Name, &p.Instructions, &p.MemorySpace, &archived, &created, &changed); err != nil {
+	if err := row.Scan(&p.ID, &p.Name, &p.Instructions, &p.MemorySpace, &archived, &p.Pinned, &created, &changed); err != nil {
 		return Project{}, err
 	}
 	p.Archived = archived.Valid
@@ -153,7 +153,14 @@ func List(ctx context.Context, s *tenant.Store) ([]Project, error) {
 type Change struct {
 	Name         *string
 	Instructions *string
-	Archived     *bool
+	// Archived sets the project aside, or brings it back. Archiving takes
+	// its pin off (P10-13).
+	Archived *bool
+	// Pinned pins the project to the side menu, or takes it off (P10-13).
+	// An archived project cannot be pinned, unless the same change brings
+	// it back. A pin alone does not change when the project was changed,
+	// so pinning does not reorder the list.
+	Pinned *bool
 	// MemorySpace names the space the project's facts go to from now on.
 	// Empty keeps them with the person's other facts. Facts kept before
 	// stay where they are.
@@ -181,9 +188,14 @@ func Update(ctx context.Context, s *tenant.Store, o Options, id string, c Change
 		}
 		sets, args = append(sets, "instructions = ?"), append(args, text)
 	}
+	archiving := c.Archived != nil && *c.Archived
+	pinning := c.Pinned != nil && *c.Pinned
+	if archiving && pinning {
+		return Project{}, invalid(notPinnable)
+	}
 	if c.Archived != nil {
 		if *c.Archived {
-			sets = append(sets, "archived_at = coalesce(archived_at, ?)")
+			sets = append(sets, "archived_at = coalesce(archived_at, ?)", "pinned = 0")
 			args = append(args, stamp())
 		} else {
 			sets = append(sets, "archived_at = NULL")
@@ -196,14 +208,35 @@ func Update(ctx context.Context, s *tenant.Store, o Options, id string, c Change
 		}
 		sets, args = append(sets, "memory_space = ?"), append(args, space)
 	}
+	if len(sets) > 0 {
+		sets, args = append(sets, "updated_at = ?"), append(args, stamp())
+	}
+	if c.Pinned != nil {
+		// After updated_at: a pin is not a change to the project itself.
+		sets, args = append(sets, "pinned = ?"), append(args, *c.Pinned)
+	}
 	if len(sets) == 0 {
 		return Get(ctx, s, id)
 	}
-	sets, args = append(sets, "updated_at = ?"), append(args, stamp(), id)
+	where := "id = ?"
+	if pinning && c.Archived == nil {
+		// The project must not be archived when it is pinned. Asked in the
+		// UPDATE itself, so an archive in between cannot slip through.
+		where += " AND archived_at IS NULL"
+	}
+	args = append(args, id)
 	p, err := scanProject(s.DB().QueryRowContext(ctx,
-		"UPDATE projects SET "+strings.Join(sets, ", ")+" WHERE id = ? RETURNING "+projectColumns, args...))
+		"UPDATE projects SET "+strings.Join(sets, ", ")+" WHERE "+where+" RETURNING "+projectColumns, args...))
+	if errors.Is(err, sql.ErrNoRows) && pinning {
+		if _, gerr := Get(ctx, s, id); gerr == nil {
+			return Project{}, invalid(notPinnable)
+		}
+	}
 	return p, noProject(id, err)
 }
+
+// notPinnable is the sentence a pin of an archived project is refused with.
+const notPinnable = "an archived project cannot be pinned; bring it back from the archive first"
 
 // Delete removes a project: its rows, its files' rows, and each of its
 // files that nothing else holds. Its chats are kept, as ordinary chats

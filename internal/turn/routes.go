@@ -84,9 +84,13 @@ const (
 type Chat struct {
 	ID string `json:"id"`
 	// Title is empty until the chat has one. The first reply gives it one.
-	Title   string    `json:"title"`
-	Starred bool      `json:"starred"`
-	Created time.Time `json:"created"`
+	Title   string `json:"title"`
+	Starred bool   `json:"starred"`
+	// Archived says the chat is set aside (P10-13): it is out of the list
+	// of chats and the table of every chat, and keeps its star. A new
+	// message in it brings it back.
+	Archived bool      `json:"archived"`
+	Created  time.Time `json:"created"`
 	// Active is when the last message was written.
 	Active time.Time `json:"active"`
 	// Busy says a turn is queued or running in the chat.
@@ -266,6 +270,9 @@ type ChatReply struct {
 type PatchBody struct {
 	Title   *string `json:"title,omitempty"`
 	Starred *bool   `json:"starred,omitempty"`
+	// Archived sets the chat aside, or brings it back (P10-13). The star is
+	// kept either way.
+	Archived *bool `json:"archived,omitempty"`
 }
 
 // DeletedReply answers DELETE chats/{id}.
@@ -390,9 +397,10 @@ func Routes(r *Runner) []api.Route {
 	return []api.Route{
 		{
 			Method: "GET", Path: chats, Handle: r.list,
-			Summary: "The person's chats, the one with the newest message first.",
+			Summary: "The person's chats, the one with the newest message first. Archived chats are left out unless archived=only asks for them alone.",
 			Query: []api.Param{
 				{Name: "starred", Description: "true keeps starred chats only."},
+				{Name: "archived", Description: "only lists archived chats alone, the one with the newest message first. Absent leaves them out. No other value is taken."},
 				{Name: "limit", Description: "The most chats to return. The server.page_limit setting is the most and the default."},
 				{Name: "offset", Description: "How many chats to skip from the top of the list."},
 			},
@@ -416,7 +424,7 @@ func Routes(r *Runner) []api.Route {
 		},
 		{
 			Method: "PATCH", Path: one, Handle: r.patch,
-			Summary: "Rename a chat, star it or clear its star.",
+			Summary: "Rename a chat, star it or clear its star, or archive it and bring it back. An archived chat keeps its star and everything it holds; it leaves the list of chats and the table of every chat until it is brought back or a new message is written in it.",
 			Body:    PatchBody{}, Reply: Chat{},
 		},
 		{
