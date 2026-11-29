@@ -1,0 +1,144 @@
+{
+  "test_data": true,
+  "scripts": [
+    {
+      "name": "signing in to a site from the chat",
+      "when": { "user_text": "Sign in to the harbour office and read my berths." },
+      "steps": [
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "I will open the harbour office's sign-in page in my own browser." },
+                { "type": "tool_call", "id": "call_open", "name": "browser_open", "input": { "url": "https://login.harbour.example/" } }
+              ]
+            },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 410, "output_tokens": 31 }
+          }
+        },
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "tool_call", "id": "call_signin", "name": "browser_sign_in", "input": { "site": "harbour.example" } }
+              ]
+            },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 520, "output_tokens": 12 }
+          }
+        },
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "tool_call", "id": "call_read", "name": "browser_read", "input": {} }
+              ]
+            },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 600, "output_tokens": 10 }
+          }
+        },
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "You are signed in, and berth 7 is yours.\n\nThis reply is a recorded turn: its words are fixed." }
+              ]
+            },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 680, "output_tokens": 20 }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a look-alike sign-in page on another host",
+      "when": { "user_text": "Sign in to the harbour office on this page." },
+      "steps": [
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "tool_call", "id": "call_open", "name": "browser_open", "input": { "url": "https://harbour-login.example/" } }
+              ]
+            },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 410, "output_tokens": 20 }
+          }
+        },
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "tool_call", "id": "call_signin", "name": "browser_sign_in", "input": { "site": "harbour.example" } }
+              ]
+            },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 520, "output_tokens": 12 }
+          }
+        },
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "That page is not the harbour office's own, so nothing was typed there.\n\nThis reply is a recorded turn: its words are fixed." }
+              ]
+            },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 600, "output_tokens": 24 }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a sign-in that asks for a code",
+      "when": { "user_text": "Sign in to the dock and read my slip." },
+      "steps": [
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "tool_call", "id": "call_open", "name": "browser_open", "input": { "url": "https://login.dock.example/" } }
+              ]
+            },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 410, "output_tokens": 20 }
+          }
+        },
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "tool_call", "id": "call_signin", "name": "browser_sign_in", "input": { "site": "dock.example" } }
+              ]
+            },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 520, "output_tokens": 12 }
+          }
+        },
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "You are signed in to the dock: slip 4.\n\nThis reply is a recorded turn: its words are fixed." }
+              ]
+            },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 600, "output_tokens": 18 }
+          }
+        }
+      ]
+    }
+  ]
+}

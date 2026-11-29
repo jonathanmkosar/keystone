@@ -1,0 +1,98 @@
+/* Signing in from the chat (P10-10): browser_sign_in's cards, in the
+   approval card's look (approval.css), from the tokens. No mockup:
+   provisional on the agent mockups (P1-05). */
+
+.sic-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sic-label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sic-input {
+  width: 100%;
+  min-width: 0;
+  background: var(--sunk);
+  font-size: 16px; /* 16px or more, so a phone does not zoom in on it */
+}
+
+.sic-code {
+  max-width: 14em;
+  letter-spacing: 0.08em;
+}
+
+.sic-pass {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.sic-pass .sic-input {
+  flex: 1 1 auto;
+}
+
+.sic-show {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sic-show:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sic-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.sic-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sic-refused {
+  margin: 0;
+  color: var(--err);
+  font-size: 14px;
+}
+
+.sic .approval-actions {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+/* Signed-in sites: a site's saved password, under its row. */
+.sis-password {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.sis-password-form {
+  flex-basis: 100%;
+  margin-top: 0;
+}

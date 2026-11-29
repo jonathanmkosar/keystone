@@ -102,6 +102,12 @@ func checkBrowserUse(root string) error {
 		return err
 	}
 	problems = append(problems, p...)
+	// Signing in from the chat (P10-10, browsersigninchat.go).
+	p, err = browserSignInChatProblems()
+	if err != nil {
+		return err
+	}
+	problems = append(problems, p...)
 	p, err = browserRealProblems()
 	if err != nil {
 		return err

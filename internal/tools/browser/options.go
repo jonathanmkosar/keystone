@@ -30,6 +30,8 @@ type Options struct {
 	Width        int           // agents.browser_width
 	Height       int           // agents.browser_height
 	SignInIdle   time.Duration // agents.browser_signin_idle (P10-09); zero is its shipped value
+	SignInSteps  int           // agents.browser_signin_steps (P10-10); zero is its shipped value
+	SignInWait   time.Duration // agents.browser_signin_wait (P10-10); zero is its shipped value
 
 	// The rest are not settings: a test or a check passes its own.
 
@@ -65,6 +67,8 @@ var Keys = []string{
 	"agents.browser_max_steps", "agents.browser_text_max_chars", "agents.browser_max_elements", "agents.browser_blocked_hosts",
 	"agents.browser_width", "agents.browser_height",
 	"agents.browser_signin_idle", // P10-09
+
+	KeySignInSteps, KeySignInWait, // P10-10
 }
 
 // ReadOptions reads the browser's settings. get returns a setting's value
@@ -97,6 +101,8 @@ func ReadOptions(get func(key string) (string, bool)) (Options, error) {
 	dur("agents.browser_idle_timeout", &o.IdleTimeout)
 	dur("agents.browser_page_timeout", &o.PageTimeout)
 	dur("agents.browser_signin_idle", &o.SignInIdle) // P10-09
+	dur(KeySignInWait, &o.SignInWait)                // P10-10
+	num(KeySignInSteps, &o.SignInSteps)
 	num("agents.browser_max_pages", &o.MaxPages)
 	num("agents.browser_max_steps", &o.MaxSteps)
 	num("agents.browser_text_max_chars", &o.TextMaxChars)
@@ -117,6 +123,10 @@ func (o Options) check() error {
 		return errors.New("agents.browser_page_timeout must be longer than nothing")
 	case o.SignInIdle < 0:
 		return errors.New("agents.browser_signin_idle must be longer than nothing")
+	case o.SignInWait < 0:
+		return errors.New("agents.browser_signin_wait must be longer than nothing")
+	case o.SignInSteps < 0 || o.SignInSteps > 20:
+		return errors.New("agents.browser_signin_steps must be from 1 to 20")
 	case o.MaxPages < 1:
 		return errors.New("agents.browser_max_pages must be 1 or more")
 	case o.MaxSteps < 1:

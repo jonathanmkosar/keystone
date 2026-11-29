@@ -54,7 +54,7 @@ func IsTool(name string) bool {
 			return true
 		}
 	}
-	return false
+	return name == SignInName // P10-10
 }
 
 // What the tools say when they do not run.
@@ -158,6 +158,7 @@ func (p *Pool) Tools() []tools.Tool {
 			ReadOnly:    true,
 			Run:         p.run(guard.Back, p.back),
 		},
+		p.signInTool(), // P10-10: signing in from the chat (signinchat.go)
 	}
 }
 
