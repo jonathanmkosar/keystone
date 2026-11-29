@@ -183,6 +183,9 @@ const shapes = {
       <circle cx="12" cy="10" r="2.2" />
     </>
   ),
+  // The tune while Keystone works (P10-12): a speaker sounding, and one muted.
+  speaker: <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" />,
+  speakerOff: <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM16 10l4 4M20 10l-4 4" />,
 } as const;
 
 export type IconName = keyof typeof shapes;

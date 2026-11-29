@@ -1,8 +1,8 @@
 # P10-12. Waiting, with words and songs
 
-Status: doing (interface)
+Status: provisional: waits on the owner's look and listen
 Lane: interface
-Depends on: P4-03 (the chat screen), the turning mark in `web/app/src/Spinner.tsx`
+Depends on: P4-03
 Owner gate: None. The owner's live look and listen is the check (November 29, 2026: "make the waiting text rotate... graphics where text make seem like it singing a song... Jingle Bells... highlight as you go over and sing... music too. Gimmicky but fun").
 Built without the gate: Everything.
 Scope: While a reply has no words yet, the line beside the turning mark stops always saying "Thinking". Either it rotates through short waiting words, or Keystone sings: the lyrics of a public-domain song appear a line at a time, each word lit as it is sung, small notes rise from the mark, and, only if the person turns sound on, the browser plays the tune. Settings for all of it. No server change beyond the settings registry.
@@ -50,3 +50,14 @@ Branch `interface/p10-12-waiting-words-and-songs`, cut from `reboot` at d4fc321.
 6. **Proof**: `web/app/test/waiting.test.ts` and `waitSongs.test.ts`; `npm run build`, `npm test`, `web/dist` rebuilt; `go run ./tools/verify`; a look on a stand-in Keystone in light and dark, desktop and phone.
 
 Left for later, if the owner wants them: songs whose melody could not be checked against a public-domain score while this was built.
+
+## Result
+
+Built, November 29, 2026, on `interface/p10-12-waiting-words-and-songs`. Journal `docs/journal/2026-11-29-interface-014.md`, spec `docs/plan/SPEC-waiting-words-and-songs.md`, decisions 0950 to 0953, the chat screen's part in `docs/architecture/web.md`.
+
+- While a reply has no words yet and the model is at most thinking, the mark at the reply's foot rotates the waiting words or sings a song: one line at a time, the sung word in copper, notes rising from the mark on the beat. The first words, a tool call or the end of the turn end it (decision 0950).
+- Three public-domain songs as data: Jingle Bells (1857), Joy to the World (1719, tune 1839), Silent Night (1818, English 1859). We Wish You a Merry Christmas, O Christmas Tree, Deck the Halls, Jolly Old Saint Nicholas and Up on the Housetop are left out for the reasons in the spec (decision 0951).
+- The tune: Web Audio only, off by default, the speaker button beside the line (it is the person's `interface.wait_sound`), woken only by the send or the speaker, silent once the page is hidden, quiet by default (decisions 0952, 0953).
+- Ten settings in `settings/interface.json` under "While Keystone works"; `interface.wait_style` defaults to `seasonal`, November 25 to January 6.
+- Proof: `test/waiting.test.ts` and `test/waitSongs.test.ts`; `npm run build` and `npm test`; `go run ./tools/verify`; a look on a stand-in Keystone in light and dark at 1280 and 390 pixels, with the AudioContext checked to be made only on the send and to schedule nothing once hidden.
+- Provisional: the owner's look and listen. The tune was not heard by anyone while it was built.

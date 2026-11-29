@@ -10,6 +10,97 @@
       "options": ["dark", "light", "system"],
       "scope": "tenant",
       "description": "The colour theme. Dark is copper and ivory on basalt, light is copper on limestone, and system follows the device."
+    },
+    {
+      "key": "interface.wait_style",
+      "title": "While a reply has no words yet",
+      "summary": "Rotating words, a song, or songs only in the holiday season.",
+      "type": "string",
+      "default": "seasonal",
+      "options": ["words", "songs", "seasonal"],
+      "scope": "tenant",
+      "description": "What the line beside the turning mark shows while a reply has no words yet. Words rotates through the waiting words. Songs sings a public-domain song a line at a time, each word lit as it is sung. Seasonal sings between the season's first and last day and shows the words the rest of the year. It is all drawn in your browser; nothing about it is sent to the server."
+    },
+    {
+      "key": "interface.wait_season_start",
+      "title": "Song season starts",
+      "summary": "The first day of the song season each year, as month and day.",
+      "type": "string",
+      "default": "11-25",
+      "scope": "tenant",
+      "description": "The first day of the song season, as the month and the day with a dash between them, such as 11-25 for November 25. Used when the waiting style is seasonal. A season may run across New Year. A value that does not read as a month and a day turns the season off, so the words are shown."
+    },
+    {
+      "key": "interface.wait_season_end",
+      "title": "Song season ends",
+      "summary": "The last day of the song season each year, as month and day.",
+      "type": "string",
+      "default": "01-06",
+      "scope": "tenant",
+      "description": "The last day of the song season, as the month and the day with a dash between them, such as 01-06 for January 6. The season includes this day."
+    },
+    {
+      "key": "interface.wait_words",
+      "title": "Waiting words",
+      "summary": "The words shown in turn while a reply has none yet.",
+      "type": "string",
+      "default": "Thinking, Pondering, Working it out, Looking into it, Mulling it over, Gathering thoughts, Putting it together, Weighing it up",
+      "scope": "tenant",
+      "description": "The waiting words, separated by commas, shown one after another beside the turning mark while a reply has no words yet. Empty shows Thinking alone."
+    },
+    {
+      "key": "interface.wait_words_seconds",
+      "title": "Seconds for each waiting word",
+      "summary": "How long each waiting word stays before the next.",
+      "type": "float",
+      "default": "2.5",
+      "scope": "tenant",
+      "description": "How many seconds each waiting word stays before the next one fades in. Half a second is the least."
+    },
+    {
+      "key": "interface.wait_songs",
+      "title": "Songs to sing",
+      "summary": "Which public-domain songs Keystone sings while it works.",
+      "type": "string",
+      "default": "jingle_bells, joy_to_the_world, silent_night",
+      "scope": "tenant",
+      "description": "The songs to sing, by id, separated by commas, in the order they are sung: jingle_bells (1857), joy_to_the_world (1719, tune 1839) and silent_night (1818, English words 1859). Every one is in the public domain, words and tune. An id Keystone does not know is left out, and a list with none it knows sings them all."
+    },
+    {
+      "key": "interface.wait_sound",
+      "title": "Play the tune",
+      "summary": "Plays the song's tune softly while Keystone works.",
+      "type": "bool",
+      "default": "false",
+      "scope": "tenant",
+      "description": "Whether the browser plays the song's tune while it is sung. The speaker button beside the singing line changes it too. The tune starts only from something you did, such as sending a message, stops when the page is hidden, and stops when the reply's first words arrive or the turn ends. The notes are made in your browser; nothing is fetched."
+    },
+    {
+      "key": "interface.wait_volume",
+      "title": "Tune volume",
+      "summary": "How loud the tune plays, from 0 for silent to 1.",
+      "type": "float",
+      "default": "0.25",
+      "scope": "tenant",
+      "description": "How loud the tune plays, from 0, silent, to 1, the loudest. Quiet by default."
+    },
+    {
+      "key": "interface.wait_tempo",
+      "title": "Song tempo",
+      "summary": "Speeds the songs up or slows them down; 1 is as written.",
+      "type": "float",
+      "default": "1",
+      "scope": "tenant",
+      "description": "A multiplier on each song's own tempo: 1 sings it as written, 1.5 half as fast again, 0.75 slower. Read between 0.5 and 2."
+    },
+    {
+      "key": "interface.wait_songs_allowed",
+      "title": "Songs while Keystone works",
+      "summary": "Lets people choose songs while they wait; off, words only.",
+      "type": "bool",
+      "default": "true",
+      "scope": "install",
+      "description": "Whether anyone on this install may have songs while a reply has no words yet. Off, everyone sees the waiting words, whatever their own waiting style says, and no tune plays."
     }
   ]
 }
