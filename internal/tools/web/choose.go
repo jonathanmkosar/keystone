@@ -17,6 +17,9 @@ type candidate struct {
 	// trial says this search is the provider's soft test: it is out or
 	// failing, its test is due, and it has no free check.
 	trial bool
+	// person is the id of the person searching, so a search of one of the
+	// admin's providers is counted for them (P7-09).
+	person string
 }
 
 // order puts one group's candidates in the order web.strategy says. pick

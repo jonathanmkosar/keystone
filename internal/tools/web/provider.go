@@ -75,6 +75,10 @@ type Provider struct {
 	// though it is not on this machine or the home network (P7-07). Only an
 	// install entry, which only the admin sets, may have it.
 	Trusted bool `json:"trusted,omitempty"`
+	// For says who one of the admin's providers is for: "everyone" (a
+	// general provider), or one person's id (P7-09). A person's own
+	// provider has none: it is theirs alone.
+	For string `json:"for,omitempty"`
 }
 
 // Kind is what an adapter registers for its kind of provider.
