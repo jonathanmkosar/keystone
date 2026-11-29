@@ -504,5 +504,10 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0977 | [The Operations row opens its own page](decisions/0977-the-operations-row-opens-its-own-page.md) |
 | 0978 | [The theme is chosen on the home's tiles, drawn from each theme's own tokens, and General no longer lists it](decisions/0978-the-theme-is-the-homes-tiles-drawn-from-each-themes-tokens.md) |
 | 0979 | [Sign out is the home's last row and calls App's own sign-out](decisions/0979-sign-out-is-the-homes-last-row-and-calls-apps-own-sign-out.md) |
+| 0965 | [The side menu's foot floats over the list, with the initial and New chat](decisions/0965-the-side-menus-foot-floats-over-the-list-with-the-initial-and-new-chat.md) |
+| 0966 | [One row menu, with a card of the last reply, for the side menu and Recents](decisions/0966-one-row-menu-with-a-card-of-the-last-reply.md) |
+| 0967 | [The side menu reads kinds from the chats table, and unread from this browser](decisions/0967-the-side-menu-reads-kinds-from-the-chats-table-and-unread-from-this-browser.md) |
+| 0968 | [Recents is a list, with its views in a menu and the chips behind it on a phone](decisions/0968-recents-is-a-list-with-views-in-a-menu-and-the-chips-behind-it-on-a-phone.md) |
+| 0969 | [Star becomes Pin on screen, and the API keeps `starred`](decisions/0969-star-becomes-pin-on-screen-and-the-api-keeps-starred.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.

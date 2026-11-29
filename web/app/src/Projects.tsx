@@ -23,6 +23,7 @@ import {
   type ProjectFile,
   type ProjectView,
 } from "./api";
+import { isPinnedProject } from "./archiveCalls";
 import { titleOf, useChats } from "./chats";
 import { Composer } from "./Composer";
 import { projectState } from "./composerSheet";
@@ -46,7 +47,7 @@ const sidebarShown = 8;
 export function SidebarProjects() {
   const { lost } = useChats();
   const { projects } = useProjects(lost);
-  const open = projects.filter((p) => !p.archived);
+  const open = projects.filter((p) => !p.archived && !isPinnedProject(p)); // a pinned one is in Pinned (P10-14)
   if (open.length === 0) return null;
   return (
     <div className="nav-group">
