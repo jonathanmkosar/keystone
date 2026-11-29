@@ -30,6 +30,8 @@ export type SongSource = {
   tune: Credit;
   /** Why it is in the public domain, in a sentence or two. */
   why: string;
+  /** The public-domain score the tune here was checked against, note by note, with its year. */
+  checked: string;
   /** Beats, which are quarter notes, a minute, at a tempo of 1. */
   bpm: number;
   /** A light sleigh-bell tick on each beat while the tune plays. */
@@ -45,6 +47,7 @@ export const waitSongs: SongSource[] = [
     words: { by: "James Lord Pierpont, the 1859 text", year: 1859 },
     tune: { by: "James Lord Pierpont", year: 1857 },
     why: "Published in Boston in 1857 as \"One Horse Open Sleigh\" and in 1859 under its present name; Pierpont died in 1893. The words are the 1859 text.",
+    checked: "The verse and refrain in Henry S. Sawyer's arrangement for The Cable Co. (1911), as printed in Songs of Service (1918), and the refrain in the public-domain engraving on Wikimedia Commons (\"Jingle Bells refrain vector.svg\"). The tune is the form sung since the late nineteenth century; Pierpont's 1857 refrain was a different one.",
     bpm: 150,
     bells: true,
     lines: [
@@ -67,12 +70,60 @@ export const waitSongs: SongSource[] = [
     ],
   },
   {
+    // The 1862 setting as printed, which differs a little from the tune
+    // most sing now: "boughs of" on one note, the third "Fa la" line that
+    // later printings dropped, the last "Fa la" rising before it falls.
+    id: "deck_the_halls",
+    title: "Deck the Halls",
+    year: 1862,
+    words: { by: "Thomas Oliphant", year: 1862 },
+    tune: { by: "the Welsh air Nos Galan, as John Thomas set it in Welsh Melodies; the air was first printed by Edward Jones in 1794", year: 1862 },
+    why: "Oliphant's English words were published with Thomas's setting of the eighteenth-century Welsh air Nos Galan in London in 1862, in volume 2 of Welsh Melodies; Oliphant died in 1873 and Thomas in 1913.",
+    checked: "John Thomas, Welsh Melodies, with Welsh and English Poetry, volume 2 (London: Addison, Hollier and Lucas, 1862), Nos Galan, pages 139 and 140, the voice part with Oliphant's words under it.",
+    bpm: 132,
+    bells: false,
+    lines: [
+      { words: "Deck the hall with boughs of hol/ly,", notes: "C5*1.5 Bb4*.5 A4 G4 F4 F4 A4 F4" },
+      { words: "Fa, la, la, la, la, la, la, la, la!", notes: "G4*.5 A4*.5 Bb4*.5 G4*.5 A4*1.5 G4*.5 F4 E4 F4*2" },
+      { words: "'Tis the sea/son to be jol/ly:", notes: "C5*1.5 Bb4*.5 A4 G4 F4 F4 A4 F4" },
+      { words: "Fa, la, la, la, la, la, la, la, la!", notes: "G4*.5 A4*.5 Bb4*.5 G4*.5 A4*1.5 G4*.5 F4 E4 F4*2" },
+      { words: "Fill the mead/cup, drain the bar/rel,", notes: "G4*1.5 A4*.5 Bb4 G4 A4*1.5 Bb4*.5 C5 G4" },
+      { words: "Fa, la, la, la, la, la, la, la!", notes: "A4 A4*.5 Bb4*.5 C5 F5 E5 D5 C5*2" },
+      { words: "Troll the an/cient Christ/mas car/ol.", notes: "C5*1.5 Bb4*.5 A4*1.5 G4*.5 F4*1.5 G4*.5 A4 F4" },
+      { words: "Fa, la, la, la, la, la, la, la, la!", notes: "G4*.5 D5*.5 Bb4*.5 G4*.5 C5*1.5 Bb4*.5 A4 G4 F4*2", rest: 2 },
+    ],
+  },
+  {
+    // Hanby's own words and tune, which he called "Santa Claus"; the words
+    // most sing now ("reindeer pause", "ho, ho, ho") came later.
+    id: "up_on_the_housetop",
+    title: "Up on the Housetop",
+    year: 1864,
+    words: { by: "Benjamin Russell Hanby", year: 1864 },
+    tune: { by: "Benjamin Russell Hanby", year: 1864 },
+    why: "Hanby wrote words and tune in 1864; Root & Cady of Chicago published them, first in Our Song Birds and again in The Forest Choir in 1867. Hanby died in 1867.",
+    checked: "George F. Root and B. R. Hanby, The Forest Choir (Chicago: Root & Cady, 1867), pages 184 and 185, as \"Santa Claus\", the first verse and the chorus.",
+    bpm: 96,
+    bells: false,
+    lines: [
+      { words: "Up/on the house, no de/lay no pause,", notes: "C5*.5 C5*.25 C5*.25 C5*.5 A4*.25 A4*.25 F4*.5 A4*.5 C5" },
+      { words: "Clat/ter the steeds of San/ta Claus;", notes: "D5*.5 D5*.25 D5*.25 C5*.5 A4*.5 G4*.5 C5*.5 C5" },
+      { words: "Down thro' the chim/ney with loads of toys,", notes: "C5*.5 C5*.25 C5*.25 C5*.5 A4*.25 A4*.25 F4*.5 A4*.5 C5" },
+      { words: "Ho for the lit/tle ones, Christ/mas joys.", notes: "D5*.5 D5*.25 D5*.25 C5*.25 A4*.25 A4*.5 G4*.5 C5*.5 F4" },
+      { words: "O! O! O! Who would/n't go,", notes: "C5*.5 C5*.5 C5 Bb4*.5 Bb4*.25 D5*.25 G4" },
+      { words: "O! O! O! Who would/n't go.", notes: "Bb4*.5 Bb4*.5 Bb4 A4*.5 A4*.25 C5*.25 F4" },
+      { words: "Up/on the house/top, click! click! click!", notes: "C5*.5 C5*.25 C5*.25 C5*.5 A4*.5 Bb4*.5 D5*.5 C5" },
+      { words: "Down thro' the chim/ney with good St. Nick.", notes: "D5*.5 D5*.25 D5*.25 C5*.5 A4*.25 A4*.25 G4*.5 C5*.5 F4", rest: 2 },
+    ],
+  },
+  {
     id: "joy_to_the_world",
     title: "Joy to the World",
     year: 1839,
     words: { by: "Isaac Watts", year: 1719 },
     tune: { by: "Lowell Mason, as Antioch", year: 1839 },
     why: "The words are from Watts's The Psalms of David Imitated (1719), and the tune from Mason's The Modern Psalmist (1839); Watts died in 1748 and Mason in 1872.",
+    checked: "The public-domain LilyPond score of Mason's Antioch (1839) on the encyclopaedia's Joy to the World page.",
     bpm: 100,
     bells: false,
     lines: [
@@ -86,12 +137,31 @@ export const waitSongs: SongSource[] = [
     ],
   },
   {
+    // "going" is one note in both printings, so it is one syllable here.
+    id: "jolly_old_saint_nicholas",
+    title: "Jolly Old Saint Nicholas",
+    year: 1874,
+    words: { by: "Emily Huntington Miller, from her poem \"Lilly's Secret\", as printed with the tune in 1874", year: 1865 },
+    tune: { by: "James Ramsey Murray", year: 1874 },
+    why: "Miller's poem appeared in The Little Corporal in December 1865, and the song with Murray's tune in School Chimes (Cleveland: S. Brainard's Sons, 1874); Miller died in 1913 and Murray in 1905.",
+    checked: "School Chimes (Cleveland: S. Brainard's Sons, 1874), number 86, page 43, and the same setting in J. P. McCaskey's Franklin Square Song Collection, number 1 (New York: Harper & Brothers, 1881), page 80.",
+    bpm: 108,
+    bells: false,
+    lines: [
+      { words: "Jol/ly old Saint Nich/o/las, Lean your ear this way!", notes: "C#5*.5 C#5*.5 C#5*.5 C#5*.5 B4*.5 B4*.5 B4 A4*.5 A4*.5 A4*.5 A4*.5 C#5*2" },
+      { words: "Don't you tell a sin/gle soul What I'm going to say;", notes: "F#4*.5 F#4*.5 F#4*.5 F#4*.5 E4*.5 E4*.5 A4 G#4*.5 A4*.5 B4*.5 C#5*.5 B4*2" },
+      { words: "Christ/mas Eve is com/ing soon; Now, you dear old man,", notes: "C#5*.5 C#5*.5 C#5*.5 C#5*.5 B4*.5 B4*.5 B4 A4*.5 A4*.5 A4*.5 A4*.5 C#5*2" },
+      { words: "Whis/per what you'll bring to me; Tell me if you can.", notes: "F#4*.5 F#4*.5 F#4*.5 F#4*.5 E4*.5 E4*.5 A4 B4*.5 A4*.5 B4*.5 C#5*.5 A4*2", rest: 2 },
+    ],
+  },
+  {
     id: "silent_night",
     title: "Silent Night",
     year: 1818,
     words: { by: "Joseph Mohr, in English by John Freeman Young", year: 1859 },
     tune: { by: "Franz Xaver Gruber", year: 1818 },
     why: "Mohr wrote the words and Gruber the tune in 1818, and Young published this English translation in 1859; they died in 1848, 1863 and 1885. The tune is the form sung since the nineteenth century.",
+    checked: "The public-domain LilyPond score of Gruber's tune (1818), in its common form, on the encyclopaedia's Silent Night page.",
     bpm: 72,
     bells: false,
     lines: [

@@ -494,5 +494,6 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0951 | [Songs are data, one note per syllable, only from the item's list, and a test holds them to it](decisions/0951-songs-are-data-from-the-items-list-checked-by-a-test.md) |
 | 0952 | [The tune is made in the browser, woken only by the send or the speaker, and a hidden page silences it for the rest of the wait](decisions/0952-the-tune-is-made-in-the-browser-and-woken-only-by-a-gesture.md) |
 | 0953 | [The speaker button is the person's setting, and the song's place is kept in the browser](decisions/0953-the-speaker-is-the-setting-and-the-songs-place-is-kept-in-the-browser.md) |
+| 0954 | [A carol is sung as its checked public-domain score prints it, even where that differs from how it is sung now](decisions/0954-a-carol-is-sung-as-its-checked-public-domain-score-prints-it.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.
