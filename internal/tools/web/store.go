@@ -124,7 +124,13 @@ func (p place) list(ctx context.Context) ([]Provider, error) {
 			pr.CostPerSearch = float64(cost) / 1e6
 			out = append(out, pr)
 		}
-		return rows.Err()
+		if err := rows.Err(); err != nil {
+			return err
+		}
+		if p.group == GroupInstall {
+			return readFor(ctx, db, out)
+		}
+		return nil
 	})
 	return out, err
 }
@@ -280,6 +286,9 @@ type Providers struct {
 	// may be nil.
 	ready func() error
 	now   func() time.Time
+	// persons lists the ids of the install's people, one of whom an
+	// install provider may be for (P7-09). Nil for a person's own.
+	persons func() []string
 }
 
 // Own is a person's own search providers. install, which may be nil, is
@@ -347,6 +356,10 @@ func (ps *Providers) Add(ctx context.Context, pr Provider, key string) error {
 	if err := ps.checkTrusted(pr); err != nil {
 		return err
 	}
+	pr, err := ps.checkFor(pr)
+	if err != nil {
+		return err
+	}
 	if ps.others != nil {
 		taken, err := ps.others(ctx)
 		if err != nil {
@@ -376,6 +389,9 @@ func (ps *Providers) Add(ctx context.Context, pr Provider, key string) error {
 		_, err := db.ExecContext(ctx, `INSERT INTO search_providers(name, position, kind, endpoint, key_name, monthly_quota, free_quota, resets, cost_micros, enabled, added_at, trusted)
 			VALUES(?, (SELECT coalesce(max(position), -1) + 1 FROM search_providers), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			pr.Name, pr.Kind, pr.Endpoint, pr.Key, pr.MonthlyQuota, pr.FreeQuota, pr.Resets, costMicros(pr.CostPerSearch), pr.Enabled, ps.now().UTC().Format(timeLayout), pr.Trusted)
+		if err == nil && ps.place.group == GroupInstall {
+			err = writeFor(ctx, db, pr)
+		}
 		return err
 	})
 }
@@ -400,8 +416,17 @@ func (ps *Providers) Update(ctx context.Context, pr Provider) error {
 		if err := ps.checkTrusted(pr); err != nil {
 			return err
 		}
+		if pr, err = ps.keepFor(ctx, db, pr); err != nil {
+			return err
+		}
+		if pr, err = ps.checkFor(pr); err != nil {
+			return err
+		}
 		_, err = db.ExecContext(ctx, `UPDATE search_providers SET endpoint = ?, monthly_quota = ?, free_quota = ?, resets = ?, cost_micros = ?, enabled = ?, trusted = ? WHERE name = ?`,
 			pr.Endpoint, pr.MonthlyQuota, pr.FreeQuota, pr.Resets, costMicros(pr.CostPerSearch), pr.Enabled, pr.Trusted, pr.Name)
+		if err == nil && ps.place.group == GroupInstall {
+			err = writeFor(ctx, db, pr)
+		}
 		return err
 	})
 }
@@ -552,6 +577,14 @@ func OpenInstall(in *tenant.Install) (*Install, error) {
 		}
 		return all, nil
 	}
+	// An install provider may be for one person of the install (P7-09).
+	inst.persons = func() []string {
+		var ids []string
+		for _, t := range in.Tenants() {
+			ids = append(ids, t.ID)
+		}
+		return ids
+	}
 	v, _ := installs.LoadOrStore(folder, inst)
 	return v.(*Install), nil
 }
@@ -571,6 +604,10 @@ func openInstallDB(path string) (*sql.DB, error) {
 		return nil, fmt.Errorf("data/admin/%s: %w", installFile, err)
 	}
 	if err := installTrusted(db); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("data/admin/%s: %w", installFile, err)
+	}
+	if err := installFor(db); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("data/admin/%s: %w", installFile, err)
 	}

@@ -490,6 +490,15 @@
       "description": "The full search address of Serper's Google search API, used by every Serper search provider that gives no endpoint of its own. One that gives an endpoint searches at it with /search."
     },
     {
+      "key": "web.general_off",
+      "title": "General search providers switched off",
+      "summary": "The admin's general search providers this person does not get.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant-admin",
+      "description": "The names, separated by commas, of the general web search providers, the ones the admin set for everyone, that this person's searches never use. Their own providers and the admin's providers for them alone are not affected. A name that is not a general provider is ignored. Read at each search."
+    },
+    {
       "key": "agents.browser_use",
       "title": "Browser use",
       "summary": "Let the agent use a browser of its own, with none of your sign-ins.",
