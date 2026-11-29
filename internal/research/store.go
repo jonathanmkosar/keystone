@@ -51,6 +51,9 @@ type row struct {
 	cardTurnID      string
 	verdictID       string
 	cardProbability float64
+	// ext is set on a task that extends a report, read by its own query
+	// (P8-09, followups.go).
+	ext *extension
 }
 
 const columns = `id, chat_id, work_chat_id, title, question, status, stage, paused, stop_requested, request_id,

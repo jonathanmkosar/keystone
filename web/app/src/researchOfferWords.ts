@@ -12,6 +12,8 @@ export type CardWords = {
   offer: "card" | "action";
   ready: boolean;
   minutes: number;
+  /** The report a follow-up's card extends (P8-09). */
+  extends?: { title: string; parts: number };
 };
 
 /** The task's own facts the card's words need. */
@@ -38,6 +40,7 @@ export function budgetWords(micros: number): string {
 
 /** The card's head: what it asks, or where it stands once answered. */
 export function cardHead(card: CardWords, task: TaskWords): string {
+  if (card.extends) return extendHead(card, task); // P8-09
   switch (card.state) {
     case "started":
       return "Research started";
@@ -48,6 +51,34 @@ export function cardHead(card: CardWords, task: TaskWords): string {
   }
   if (task.status === "failed") return "Research could not plan";
   return card.ready ? "Research this?" : "Making a plan first";
+}
+
+/** The head of a card that extends a report (P8-09). */
+export function extendHead(card: CardWords, task: TaskWords): string {
+  switch (card.state) {
+    case "started":
+      return "Extending the report";
+    case "edited":
+      return "Extending the report with your parts";
+    case "answered":
+      return "Answered instead";
+  }
+  if (task.status === "failed") return "Research could not plan";
+  return card.ready ? "Extend the report?" : "Making a plan first";
+}
+
+/** What a card that extends a report adds: the report, and that its findings are a new version of it. */
+export function extendsWords(card: CardWords): string {
+  if (!card.extends) return "";
+  return `What it finds goes into the report “${card.extends.title}”, as a new version. The report's sources keep their numbers.`;
+}
+
+/** The action below a reply research was offered on: to research it, or to extend the chat's report (P8-09). */
+export function insteadWords(kind: string | undefined): { label: string; title: string } {
+  if (kind === "extend") {
+    return { label: "Extend the report instead", title: "Make a plan for a small research pass whose findings go into this chat's report, and see it before anything starts" };
+  }
+  return { label: "Research this instead", title: "Make a plan for research on this question, and see it before anything starts" };
 }
 
 /** The line under an answered or failed card, or nothing while it asks. */

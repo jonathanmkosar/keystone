@@ -61,3 +61,20 @@ test("why an answer was refused", () => {
   assert.equal(cardProblem("bad_request", "the plan has no parts", false), "It was refused: the plan has no parts.");
   assert.match(cardProblem(undefined, undefined, false), /did not reach Keystone/);
 });
+
+// P8-09: a card that extends the chat's report, and the action below a reply.
+test("a card that extends a report says so", async () => {
+  const { extendsWords, insteadWords } = await import("../src/researchOfferWords.ts");
+  const extending = { ...waiting, extends: { title: "Harbour museum", parts: 2 } };
+  const task = { status: "running", plan };
+  assert.equal(cardHead(extending, task), "Making a plan first");
+  assert.equal(cardHead({ ...extending, ready: true }, task), "Extend the report?");
+  assert.equal(cardHead({ ...extending, state: "started" as const }, task), "Extending the report");
+  assert.equal(cardHead({ ...extending, state: "edited" as const }, task), "Extending the report with your parts");
+  assert.equal(cardHead({ ...extending, state: "answered" as const }, task), "Answered instead");
+  assert.match(extendsWords(extending), /“Harbour museum”, as a new version/);
+  assert.equal(extendsWords(waiting), "");
+  assert.equal(insteadWords("extend").label, "Extend the report instead");
+  assert.equal(insteadWords("research").label, "Research this instead");
+  assert.equal(insteadWords(undefined).label, "Research this instead");
+});

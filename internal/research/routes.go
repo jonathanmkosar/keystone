@@ -109,6 +109,9 @@ func (r *Runner) list(w http.ResponseWriter, req *http.Request, c api.Call) {
 		r.answer(w, req, c, err)
 		return
 	}
+	for i := range reply.Offers { // P8-09: research, or extend for a follow-up on the chat's report (followups.go)
+		reply.Offers[i].Kind, _ = turn.VerdictKind(req.Context(), c.Store, reply.Offers[i].VerdictID)
+	}
 	api.WriteJSON(w, http.StatusOK, reply)
 }
 

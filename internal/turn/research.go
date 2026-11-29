@@ -117,6 +117,9 @@ func (r *Runner) researchKinds(ctx context.Context, s *tenant.Store, t row) []st
 	if r.setting(ctx, s, KeyResearchSuggest) != "true" || !offers.MayOffer(ctx, s, t.ChatID, t.requestID) {
 		return nil
 	}
+	if r.hasReport(ctx, s, t.ChatID) { // P8-09: a follow-up on the chat's report may extend it (followups.go)
+		return router.KindsAfterReport
+	}
 	return router.Kinds
 }
 
@@ -126,6 +129,9 @@ func (r *Runner) researchKinds(ctx context.Context, s *tenant.Store, t row) []st
 // verdict is marked to carry "Research this instead" and the turn answers.
 func (r *Runner) offerResearch(ctx context.Context, s *tenant.Store, t *row, tail int64, say func(string, any)) (bool, *TurnError) {
 	tr := t.route
+	if tr != nil && tr.rec.Kind == router.KindExtend { // P8-09: the card that extends the chat's report (followups.go)
+		return r.offerExtend(ctx, s, t, tail, say)
+	}
 	if tr == nil || !tr.routed || tr.VerdictID == "" || tr.rec.Kind != router.KindResearch {
 		return false, nil
 	}
@@ -188,6 +194,10 @@ type ResearchOffered struct {
 	// reply: the card's message, or the reply that carries the action.
 	UserMessageID  int64 `json:"user_message_id"`
 	ReplyMessageID int64 `json:"reply_message_id"`
+	// Kind is what the verdict sorted the message as: research, or extend
+	// for a follow-up whose card extends the chat's report (P8-09). Filled by
+	// the research routes.
+	Kind string `json:"kind,omitempty"`
 }
 
 const offeredColumns = `v.turn_id, v.id, v.research_offer, v.kind_probability, v.research_id, v.research_answer, t.user_message_id, t.reply_message_id`
