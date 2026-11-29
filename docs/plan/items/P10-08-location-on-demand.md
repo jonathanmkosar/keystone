@@ -1,6 +1,6 @@
 # P10-08. Location when the agent needs it
 
-Status: doing (chats)
+Status: provisional
 Lane: chats + interface
 Depends on: P4-03
 Owner gate: The owner's three assumed answers in the brief (asked once; the last known position for 6 hours; the composer control hidden).
@@ -33,3 +33,12 @@ Branch `chats/p10-08-location-on-demand`, cut from `reboot` at 9ec7b0a. Built to
 **The proof.** Go tests for every line of the spec's proof (`internal/turn/getlocation_test.go`, `internal/tools/approval/location_test.go`); Node tests (`web/app/test/locationAsk.test.ts`); lines added to the `location` standing check; a browser check on a server of its own.
 
 **The write-up.** `docs/architecture/location.md` (new, with its `componentDocs` line and overview row), decisions 0820 onwards, journal chats-015, this item's status.
+
+### Result (chats lane, November 28, 2026)
+
+Provisional on the owner's three assumed answers (asked once, with "Allow for my account"; with no page, the last position for up to 6 hours, then `weather.home`; the composer's control hidden). Everything else is built and proven.
+
+- **Built as planned**: `get_location` (`internal/turn/getlocation.go`), `ReadOnly` and `Inside`, in the server's registry; `approval.DefaultFor` with `get_location` its one exception, a small separate change in the agents lane's package (decision 0820); the three-answer card (`LocationApproval.tsx`, decision 0824); Settings → General → Location (`LocationAccess.tsx`); the `location_request` event and `POST /chats/{id}/turns/{turn}/location` (`locationroutes.go`), with a page counted as a reader of the turn's stream, so a run nobody follows never waits (decision 0821); `location_last` and `location_answers` (migration `20261128T171500_location_on_demand.sql`), the expiry on read and by `Runner.SweepLocations` (decision 0822); the fallbacks in order, `weather.home` read when the registry has it (decision 0823); the memory pass reading the reply with the positions taken out (decision 0825); `location.keep_for`, `location.composer_control`, `location.sweep_every`; `turn.PersonPosition` for the weather connector. Decision 0826 says which parts of 0600 to 0603 still hold.
+- **Changed from the plan**: decisions 0820 to 0826 (seven, not "0820 onwards"); a composer tap also becomes the last known position; a recorded turn for the test tenant, `turns/location.json`. `weather.home` is not defined here: P7-11 owns it.
+- **The proof**: every line of the spec's proof, in `internal/turn/getlocation_test.go` (ten tests) and `internal/tools/approval/location_test.go`; `web/app/test/locationAsk.test.ts` (7 tests); lines added to the standing check `location` (`tools/verify/locationdemand.go`), seen to fail when `get_location` stopped asking; a browser check at 1280 and 375 pixels, light and dark, with a stand-in position (`docs/architecture/location.md`, "Checked by"; the journal).
+- See `docs/journal/2026-11-28-chats-015.md` and `docs/architecture/location.md`.

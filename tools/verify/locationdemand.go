@@ -55,6 +55,12 @@ import (
 // reads the reply with the positions taken out; get_location asks by
 // default; the settings are in the registry; the Node tests pass.
 
+// Location when the agent needs it has a doc of its own.
+func init() {
+	componentDocs["internal/turn/getlocation.go"] = "docs/architecture/location.md"
+	componentDocs["web/app/src/locationAsk.ts"] = "docs/architecture/location.md"
+}
+
 // Invented, for a throwaway folder only; the point is in the open Atlantic.
 const (
 	demandPassword      = "an invented phrase for the location on demand check"

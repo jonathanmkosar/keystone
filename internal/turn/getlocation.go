@@ -336,7 +336,8 @@ func (l locating) ask(ctx context.Context, s *tenant.Store, callID string, decim
 	case got && ans.Latitude != nil && ans.Longitude != nil:
 		req.Status = LocationAnswered
 		say(req)
-		return Position{Known: true, Coordinates: true, Latitude: *ans.Latitude, Longitude: *ans.Longitude, Decimals: decimals, Source: SourceNow, ReadAt: time.Now().UTC()}, ""
+		// The route rounded it; a setting lowered meanwhile is kept too.
+		return Position{Known: true, Coordinates: true, Latitude: roundTo(*ans.Latitude, decimals), Longitude: roundTo(*ans.Longitude, decimals), Decimals: decimals, Source: SourceNow, ReadAt: time.Now().UTC()}, ""
 	case got:
 		req.Status = LocationRefused
 		say(req)

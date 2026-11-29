@@ -1,0 +1,36 @@
+{
+  "test_data": true,
+  "scripts": [
+    {
+      "name": "where the person is",
+      "when": { "user_text": "Is it windy where I am today?" },
+      "steps": [
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "I will check where you are first." },
+                { "type": "tool_call", "id": "call_where", "name": "get_location", "input": {} }
+              ]
+            },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 320, "output_tokens": 18 }
+          }
+        },
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "I have your approximate position now. A recorded turn cannot read the wind, but a weather tool could use that position to answer." }
+              ]
+            },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 380, "output_tokens": 34 }
+          }
+        }
+      ]
+    }
+  ]
+}
