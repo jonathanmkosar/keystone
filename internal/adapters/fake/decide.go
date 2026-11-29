@@ -41,7 +41,7 @@ func (p *Provider) Decide(ctx context.Context, req seam.DecisionRequest) (seam.D
 		return seam.DecisionResult{}, &failure
 	}
 	res := *step.Decision
-	res.Answers = append([]seam.DecisionAnswer(nil), res.Answers...)
+	res.Answers = onlyAsked(req, res.Answers) // P8-07 (asked.go)
 	if res.Model == "" {
 		res.Model = req.Model
 	}

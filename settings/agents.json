@@ -1191,6 +1191,33 @@
       "description": "The instructions of a research task's report step, sent before the question, the parts' findings and the numbered sources. {words} becomes agents.research_report_words. The note in the chat is the text under the report's Summary heading, or its first paragraph."
     },
     {
+      "key": "research.suggest",
+      "title": "Suggest research",
+      "summary": "Asks before answering when a message looks like one for research.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "description": "On Auto, the router's decision model also says whether your message is one for research. When it is sure enough, Keystone makes a plan and shows it on a card before any reply: Start research, Just answer, or Edit plan. When it is less sure, the reply carries Research this instead. Nothing of the research beyond its plan starts without your answer. Off, no card is shown and the question is not asked. The Research switch works either way."
+    },
+    {
+      "key": "research.suggest_confidence",
+      "title": "Confidence for suggesting research",
+      "summary": "How sure Auto must be before research is suggested ahead of a reply.",
+      "type": "float",
+      "default": "0.7",
+      "scope": "install",
+      "description": "The probability, from 0 to 1, at or over which a message the decision model sorts as research shows the research card instead of a reply. Under it, the reply is written and carries Research this instead."
+    },
+    {
+      "key": "research.minutes_per_part",
+      "title": "Minutes for each round of research",
+      "summary": "About how long one round of research parts takes, for the card.",
+      "type": "int",
+      "default": "3",
+      "scope": "install",
+      "description": "The research card says about how long the research will take: the parts in rounds of as many as work at once, and one round more for the report, each this many minutes. It is an estimate shown to the person, and limits nothing."
+    },
+    {
       "key": "agents.schedule_runs_listed",
       "title": "Runs listed",
       "summary": "How many recent runs a scheduled task's page lists.",

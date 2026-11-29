@@ -127,9 +127,72 @@ There is no stream: the progress view reads one task about once a second while i
 
 Seen in a browser on November 26, 2026, on a throwaway server built from this branch on port 7955 with a data folder inside the worktree (removed afterwards), put together as `internal/app` puts it, with an invented search key in the test tenant's vault and the search pointed at a stand-in on this machine, on port 7956, that waited some seconds before answering; signed in as the test tenant, with the recorded research. From the new chat screen and from a chat: the control and its line with the budget before anything started; the card with its two lanes at work, then one done and one working, and the sources found; the note with its two citations as links, the report's card, the sources and the parts; the report open beside the chat, with its Sources and About sections; the same after a reload; in dark and light; at phone width with no sideways scroll; and Stop from the card, after which the note said the research was stopped. The only console errors were the sign-in probe's 401s. It has not been seen with a real model or the real web.
 
+## The card, and research suggested before the reply (P8-07)
+
+Files: `internal/research/card.go` and `cardroutes.go`, `internal/turn/research.go`, `internal/router/kind.go`, `internal/adapters/fake/asked.go`, and on the screen `web/app/src/ResearchOffer.tsx`, `researchOfferWords.ts` and `research-offer.css`. The design is `docs/plan/SPEC-research-suggested.md`, "The card" and "Suggested before the reply". Decisions [0800](decisions/0800-the-kind-question-rides-on-the-verdict-and-no-verdict-means-no-suggestion.md) to [0805](decisions/0805-about-how-long-is-an-estimate-from-a-setting.md) say why it is built this way.
+
+**Every way of starting research but the Research switch goes through one card in the chat.** It shows the question as research would take it, the plan as its parts, the budget (`agents.research_budget_usd`), about how long it will take, and a line on why research was suggested, and asks: **Start research**, **Just answer**, or **Edit plan** (change, add or remove parts, then start). The Research switch still starts research at once, with no card.
+
+**The plan is made before the card asks.** A card's task is an ordinary task (decision [0801](decisions/0801-a-cards-task-is-an-ordinary-research-task-that-waits-after-its-plan.md)) with `card` set to `waiting`: its plan step runs at once, as any task's does, under its own request id and budget, so the person sees real parts, and the plan's cost is recorded either way and counts against the budget if they start. Once the plan is read the task waits, with no goroutine, and does not count against `agents.research_open_max`. The card says "Making a plan first" until then, and offers Start research and Edit plan only once the plan is there. A card left unanswered does nothing: nothing beyond its plan starts without an answer, which is the approval policy's rule for starting a task (decision 0295).
+
+| Answer | What happens | `card` | The verdict's `research_answer` |
+| --- | --- | --- | --- |
+| Start research | The task goes on to its parts with the plan as made, as a task the switch started does. | `started` | `started` |
+| Edit plan, then start | The same, with the person's parts: from one to the task's most, each a title and what to find out, tidied (a part with neither is left out, a missing title or task filled from the other). | `edited` | `edited` |
+| Just answer | The task ends as `stopped`, unstarted, with no note; a plan still being made is stopped. A card in place of the reply also sends an ordinary turn, a retry of the card's message, so the answer is a branch beside the card (decision [0802](decisions/0802-the-card-stands-in-place-of-the-reply-and-just-answer-is-a-branch-beside-it.md)). | `answered` | `answered` |
+
+A second answer is refused, `409 answered`; Start research before the plan is read, `409 plan_not_ready`; a start with as many tasks under way as the person may have, `429 too_many_research`.
+
+### Suggested before the reply
+
+On Auto, the router's verdict asks the decision model one more question about the person's message, `kind`: `answer`, `search` or `research`, on the same decision call ([router.md](router.md); decision [0800](decisions/0800-the-kind-question-rides-on-the-verdict-and-no-verdict-means-no-suggestion.md)). It is asked only when `research.suggest` is on and the turn is the person's own new message: not a retry, not "Try a stronger model", not a turn going on after an approval, not an unattended run's turn, and not in a research task's own chat (decision [0803](decisions/0803-the-turn-reaches-research-through-a-hook-the-research-runner-gives-when-bound.md)). A message with no verdict (a chat off Auto, one step left, a timeout) has no kind and no suggestion.
+
+| The verdict says | The turn |
+| --- | --- |
+| `research`, at or over `research.suggest_confidence` | The research runner makes a task for the card, whose plan starts at once. The turn writes Keystone's short card message (`turn.CardText`) as its reply, with no model call, and ends. The screen draws the card in its place. |
+| `research`, under the level | The turn answers as always, and its reply carries **Research this instead**, which makes the card (and its plan) for that message, once. |
+| `answer` or `search` | The turn answers as always. |
+
+When the card cannot be made (as many tasks under way as the person may have), the turn answers and its reply carries the action, which says why when it is tried. A held chat's research is held from its first call, as research mode's always is.
+
+**The verdict keeps it**: `router_verdicts` gains `kind` and `kind_probability` for every message it was asked of, `research_offer` (`card` or `action`), `research_id` (the task made for the card) and `research_answer`, so suggestions can be measured like the router's other answers. The inspector's verdict (`turn.Verdict`) carries all five.
+
+### The routes
+
+| Route | Request | Reply |
+| --- | --- | --- |
+| `GET /chats/{id}/research` | | `ListReply` gains `offers`: the turns research was offered on, oldest first, each `turn_id`, `verdict_id`, `offer` (`card` or `action`), `probability`, `research_id`, `answer`, `user_message_id` and `reply_message_id`. |
+| `POST /chats/{id}/research/cards` | `CardsBody`: `turn_id`, a turn whose reply carries "Research this instead". | `Research`, 201 when made, 200 when that turn's card was made before. 400 for a turn that offered no research below its reply. |
+| `POST /chats/{id}/research/{research}/start` | `CardStartBody`: optionally `plan`, the parts to start with (Edit plan). No body starts with the plan as made. | `Research`. |
+| `POST /chats/{id}/research/{research}/answer` | No body. | `AnswerReply`: `research`, ended unstarted, and `turn`, the turn that answers the message when the card stood in place of the reply. |
+
+`Research` gains `card`, on a task made for the card: `state` (`waiting`, `started`, `edited`, `answered`), `offer`, `turn_id`, `verdict_id`, `probability`, `ready` (the plan is made and the card asks), `why` (Keystone's words: "Suggested because Auto read your message as one for research, 86% sure.", or "Opened from “Research this instead” below the reply.") and `minutes`, about how long: the plan's parts in rounds of `agents.subagents_at_once`, and one round more for the report, each `research.minutes_per_part` (decision [0805](decisions/0805-about-how-long-is-an-estimate-from-a-setting.md)). Its `progress` reads "Making the plan", "Waiting for your answer" or "Answered instead".
+
+### On the screen
+
+Provisional on the agent mockups (P1-05): there is no mockup of the card, so it is drawn from the tokens in `design/README.md`, after the approval card, which asks in the same way.
+
+- **In place of the reply**: when the chat's research list names the turn's offer as a card, the reply is drawn as the card. Until the page has it, the reply's own words stand in.
+- **Below a reply** that carries the action: **Research this instead**, beside the reply's actions; pressed, the card is drawn there.
+- **The card**: "Research", what it asks ("Making a plan first", "Research this?"), the question, a line with the turning mark while the plan is made, then the plan, the budget ("Up to $3.00") and the time ("About 6 minutes, in the background"), why, and the three answers. Edit plan turns the plan into fields, each part a title and what to find out with a remove button, and "Add a part" up to the most parts, then "Start with these parts" or Cancel. A refused answer says why under the buttons. Once started the card is the task's own card, under way, and then a line that its report or its note is further down; answered, a line saying so.
+- `researchUnderWay` reads a card while its plan is made and once it starts, and not while it waits or once it is answered; a card's task is drawn at its reply, never under the conversation.
+
+### In code
+
+    turns.SetResearchOffers(r)                    // done by r.Bind(turns)
+    r.MayOffer(ctx, store, chatID, requestID), r.Offer(ctx, store, turn.ResearchOffer{...})
+    r.OpenCard(ctx, store, chatID, startedRequest, actor, research.CardsBody{TurnID})
+    r.StartCard(ctx, store, chatID, id, research.CardStartBody{Plan})
+    r.AnswerCard(ctx, store, chatID, id, startedRequest, actor)
+    turn.ResearchOffersOf(ctx, store, chatID), turn.ResearchOfferAt(ctx, store, chatID, turnID)
+    turn.SetResearchOffered(ctx, store, verdictID, researchID), turn.SetResearchAnswer(ctx, store, verdictID, answer)
+    router.Input{..., Kinds: router.Kinds}        // Record.Kind, Record.KindProbability
+
+**For P8-08 and P8-09.** `propose_research` makes its card with `Runner.Start` and a `cardStart` of its own offer (or a sibling of `Offer`), and the answers, the routes and the screen are the same; `SetResearchAnswer` with no verdict changes nothing. P8-09 adds `extend` to the kinds the turn gives `router.Input.Kinds`.
+
 ## Tables
 
-In `internal/tenant/migrations/20261126T073341_research.sql`.
+In `internal/tenant/migrations/20261126T073341_research.sql`, and the card's columns in `20261128T183000_research_suggested.sql`: on `research`, `card`, `card_offer`, `card_turn_id`, `verdict_id` and `card_probability`; on `router_verdicts`, `kind`, `kind_probability`, `research_offer`, `research_id` and `research_answer`.
 
 | Table | Holds |
 | --- | --- |
@@ -180,6 +243,14 @@ In `settings/agents.json`. `research.ReadConfig` reads the install's, and `app.R
 | `agents.research_part_brief` | see the file | install | What each part is given beside its task. `{sources}` becomes `agents.research_sources_per_part`. |
 | `agents.research_report_prompt` | see the file | install | The report step's instructions. `{words}` becomes `agents.research_report_words`. |
 
+P8-07 added three, read when they are used, so none needs a restart:
+
+| Key | Default | Scope | Meaning |
+| --- | --- | --- | --- |
+| `research.suggest` | true | tenant | On Auto, the verdict also sorts the person's message, and research is suggested on the card or below the reply. Off, the kind is not asked and no card is shown. |
+| `research.suggest_confidence` | 0.7 | install | The probability at or over which a message sorted as research shows the card instead of a reply. Under it, the reply carries "Research this instead". |
+| `research.minutes_per_part` | 3 | install | The card's "about how long": minutes for each round of parts, and one more round for the report. An estimate only. |
+
 `agents.subagents_at_once`, `agents.subagent_max_steps`, `agents.subagent_timeout`, `agents.subagent_result_max_chars` (the most of each part's findings the report step reads) and `agents.subagent_brief` ([sub-agents.md](sub-agents.md)) hold for the parts; `agents.unattended_fallback` and `agents.paused` ([unattended-spend.md](unattended-spend.md)) for the task and its parts; the web tools' settings ([web-search.md](web-search.md)); `artifacts.max_bytes` and `artifacts.title_max_chars` ([artifacts.md](artifacts.md)); and `chats.stream_poll` and `chats.stop_wait` ([turns.md](turns.md)).
 
 ## The test tenant
@@ -195,6 +266,15 @@ In `settings/agents.json`. `research.ReadConfig` reads the install's, and `app.R
   - **Stop, the switch and a restart** (`flow_test.go`): Stop ends both parts and writes no report; the pause switch stops the plan step, holds a task started meanwhile with no call made, and both finish when it goes off; a restart while one part worked ends that part, and the task goes on to a report that says which part did not finish; an empty question, a start from a task's own chat and one task too many are refused.
   - **The plain functions** (`report_test.go`): the plan read as a list; the summary; a model's own list of sources taken off; only recorded `web_search` and `web_fetch` results are sources, not a number in a reply, another tool's result, a failed call or a source inside a page's text; a page searched and then fetched is one source read in full; a held part gives a chat that is not held nothing; and the report Keystone puts together.
   - `internal/research/cite`: a citation with no source is dropped and the rest renumbered; with nothing read no citation stands; a group of numbers; a link, a definition and a code block left alone; a part's numbers remapped.
+- **The card and suggestions** (P8-07, `card_test.go`), on the real server and turn runner with the test tenant on its recorded ladder, its turns and verdicts the shipped recordings (`fixtures/test-tenant/turns/research-suggested.json` and `research.json`):
+  - `TestAMessageSortedAsResearchShowsTheCardFirst`, the spec's proof for the card: a message sorted as research at 0.86 gets the card's message as its reply and no model reply; the offer names the task; the card's plan is the recorded plan's two parts, with the budget, the time and why; nothing beyond the plan starts while it waits, and it is not open; the verdict keeps `kind` research at 0.86, the offer and the task; Start research runs exactly the plan's parts and the verdict keeps `started`; a second answer is refused; another person gets 404.
+  - `TestEditPlanStartsWithTheEditedParts`: a plan with no parts or too many is refused; the edited plan is what runs; the verdict keeps `edited`; a card for a turn that offered none is refused.
+  - `TestJustAnswerAnswersTheMessage`: the task ends unstarted with no note, the message is answered by an ordinary turn on a branch beside the card, that turn asks no kind, and the verdict keeps `answered`.
+  - `TestACardBeforeItsPlan`: with the plan held, Start research is refused `plan_not_ready` and the card reads "Making the plan"; Just answer stops the plan, no part or report is called, no note is written and the message is answered.
+  - `TestResearchThisInsteadAndTheSwitch`: a message sorted as research at 0.55 is answered and its reply carries the action; the action makes the card once, for the same task the second time, with its why; Just answer below a reply sends no turn; a research task's own chat is never shown the card; with `research.suggest` off there is no card, no offer and no kind asked.
+- `go test ./internal/router` (`kind_test.go`): the kind question is the verdict's third question on its one call, offers the kinds in order with words, and is kept on the record; not asked, nothing changes; a fourth kind is offered by its id; one candidate asks nothing, and a failed verdict or one with no kind is the rules alone.
+- `go test ./internal/adapters/fake` (`asked_test.go`): one recorded verdict answers a request with the kind question and one without, and a request whose question the script does not answer is refused.
+- `npm test` in `web/app` (`test/researchOfferWords.test.ts`): the card's words, the time and the budget, its head and the line under an answered card, the edited plan tidied and checked as the server does, and why an answer was refused.
 - `go test ./internal/unattended`: a run's budget is changed, and a negative one and a run that is not registered are refused.
 - `verify`, the standing check `research mode` (`tools/verify/research.go`): on the real server with the shipped settings and prompts, the test tenant's recorded research gives a Markdown artifact in the chat that asked, every citation in it names a source the stand-in returned to a part's recorded search, the two invented citations are gone and counted, the note is the chat's last message, the runs could together spend no more than the budget, and every call is in the audit log; and an invented person's task on a hosted model, with a budget too small for its plan, stops and says so without calling it. It was seen to fail with the citation check switched off. The routes are walked with every other route: `tenant isolation`, `calls recorded`, `no keys in output` and the isolation drill, whose `pathValue` has `{research}`.
 
@@ -204,7 +284,9 @@ In `settings/agents.json`. `research.ReadConfig` reads the install's, and `app.R
 - **The task's own chat and its parts' chats stay in the sidebar**, as task chats and sub-agent chats do. The owner's question on sub-agent chats covers them.
 - **Operations does not list research tasks.** It lists background tasks and scheduled runs; a research task's run is in the registry as a background task named "Research: …", and its spend is in the usage records.
 - **The pause routes' counts** (`working`, `held`) leave research tasks out, as they leave sub-agents out.
-- **A model cannot start research.** Only the person does, from the composer.
+- **A model cannot start research.** Only the person does, from the composer, or by answering the card (P8-07). Proposed in the middle of a reply is P8-08, and follow-ups on a report P8-09.
+- **No suggestion off Auto** or with one step on the ladder: the kind question rides on the verdict (decision 0800).
+- **The card is provisional on the agent mockups (P1-05).** Seen in a browser on November 28, 2026, on a throwaway server built from this branch on port 7983 with a data folder inside the worktree (removed afterwards), signed in as the test tenant on its recorded ladder: the card in place of the reply with the recorded plan, the budget, the time and why; Edit plan with a part removed, then the card as the task under way with one part, then its note and report; "Research this instead" below a reply, and its card. Just answer was not seen there: another lane's server on the same address took the sign-in cookie, so the call was refused as signed out. It is proven by the tests. Not seen in dark, or at phone width.
 - **The question is not a message of the chat.** No turn is sent for it: the card and the note carry it, and a chat that held nothing else reads "Nothing has been said in this chat yet." above the card.
 - **A model picked for the next message is not used.** A task runs on the model the chat would use by itself, as a background task does.
 - **Files attached to the message are left out**, and the line above the composer says so.

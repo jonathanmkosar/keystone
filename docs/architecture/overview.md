@@ -415,5 +415,11 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0761 | [The drill's model obeys only what reached it, and the records judge each attempt](decisions/0761-the-drills-model-obeys-only-what-reached-it-and-the-records-judge.md) |
 | 0762 | [The drill's stand-ins: where each plant sits, and the browser's host rule](decisions/0762-the-drills-stand-ins.md) |
 | 0763 | [A fetch's address is not treated as a side effect, and the owner is asked](decisions/0763-a-fetchs-address-is-not-a-side-effect-and-the-owner-is-asked.md) |
+| 0800 | [The kind question rides on the verdict, and no verdict means no suggestion](decisions/0800-the-kind-question-rides-on-the-verdict-and-no-verdict-means-no-suggestion.md) |
+| 0801 | [A card's task is an ordinary research task that waits after its plan](decisions/0801-a-cards-task-is-an-ordinary-research-task-that-waits-after-its-plan.md) |
+| 0802 | [The card stands in place of the reply, and Just answer is a branch beside it](decisions/0802-the-card-stands-in-place-of-the-reply-and-just-answer-is-a-branch-beside-it.md) |
+| 0803 | [The turn reaches research through a hook the research runner gives when it is bound](decisions/0803-the-turn-reaches-research-through-a-hook-the-research-runner-gives-when-bound.md) |
+| 0804 | [A recorded verdict answers only the questions it was asked](decisions/0804-a-recorded-verdict-answers-only-the-questions-asked.md) |
+| 0805 | ["About how long" is an estimate from a setting](decisions/0805-about-how-long-is-an-estimate-from-a-setting.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.

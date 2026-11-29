@@ -55,6 +55,34 @@ export type Research = {
   created: string;
   started?: string;
   ended?: string;
+  /** Set on a task made for the card that asks before research starts (P8-07). */
+  card?: ResearchCardState;
+};
+
+/** A task made for the card (P8-07), as the server sends it. */
+export type ResearchCardState = {
+  state: "waiting" | "started" | "edited" | "answered";
+  /** card: in place of the reply; action: opened from "Research this instead". */
+  offer: "card" | "action";
+  turn_id: string;
+  verdict_id?: string;
+  probability?: number;
+  /** The plan is made and the card waits for an answer. */
+  ready: boolean;
+  why: string;
+  minutes: number;
+};
+
+/** Research offered on one turn of a chat (P8-07). */
+export type ResearchOffered = {
+  turn_id: string;
+  verdict_id: string;
+  offer: "card" | "action";
+  probability: number;
+  research_id?: string;
+  answer?: string;
+  user_message_id: number;
+  reply_message_id: number;
 };
 
 /** What a task started now would run with, as GET research gives it. */
@@ -89,9 +117,10 @@ export async function researchTerms(): Promise<ResearchTerms> {
 
 /** The research tasks started from the chat, or working in it, oldest first. */
 export async function listResearch(chatId: string): Promise<Research[]> {
-  const data = (await call("GET", `${chatPath(chatId)}/research`)) as { research?: unknown } | undefined;
+  const data = (await call("GET", `${chatPath(chatId)}/research`)) as { research?: unknown; offers?: unknown } | undefined;
   const list = data?.research;
   if (!Array.isArray(list) || !list.every(isResearch)) throw new ApiError("not-ready", 200);
+  if (Array.isArray(data?.offers)) keepOffers(chatId, data.offers as ResearchOffered[]); // P8-07
   return list;
 }
 
@@ -109,6 +138,10 @@ export async function stopResearch(chatId: string, id: string): Promise<Research
 
 /** A task has not ended, or has and its note or its report is not yet written. */
 export function researchUnderWay(r: Research): boolean {
+  // P8-07: a card is read while its plan is made, and once started as any
+  // task is; a card waiting with its plan, or answered, changes no more.
+  if (r.card && r.card.state === "answered") return false;
+  if (r.card && r.card.state === "waiting") return !r.card.ready && r.status !== "failed";
   if (r.status === "queued" || r.status === "running" || r.status === "paused") return true;
   if (!r.note_message_id) return true;
   // The report is saved just after the note. One that is still not saved two
@@ -217,6 +250,48 @@ export function sendAsResearch(key: string, chatId: string, question: string): b
     (e) => sayProblem(chatId, whyNot(e)),
   );
   return true;
+}
+
+// The card (P8-07): research offered on a chat's turns, kept by chat as the
+// list gives it, and the card's answers. docs/architecture/research-mode.md,
+// "The card", has the routes.
+
+const offersByChat = new Map<string, ResearchOffered[]>();
+const noOffers: ResearchOffered[] = [];
+
+export function keepOffers(chatId: string, offers: ResearchOffered[]) {
+  offersByChat.set(chatId, offers);
+  tell();
+}
+
+/** Research offered on one turn of the chat, if the page has seen it. */
+export function useResearchOffer(chatId: string, turnId: string | undefined): ResearchOffered | undefined {
+  const all = useSyncExternalStore(subscribe, () => offersByChat.get(chatId) ?? noOffers);
+  return turnId ? all.find((o) => o.turn_id === turnId) : undefined;
+}
+
+/** Research this instead: the card for a reply research was offered below. */
+export async function openCard(chatId: string, turnId: string): Promise<Research> {
+  const task = researchFrom(await call("POST", `${chatPath(chatId)}/research/cards`, { turn_id: turnId }));
+  keepOneResearch(chatId, task);
+  const have = offersByChat.get(chatId) ?? [];
+  keepOffers(chatId, have.map((o) => (o.turn_id === turnId ? { ...o, research_id: task.id } : o)));
+  return task;
+}
+
+/** Start research from its card, with the plan as made, or with the parts given (Edit plan). */
+export async function startCard(chatId: string, id: string, plan?: { title: string; task: string }[]): Promise<Research> {
+  const task = researchFrom(await call("POST", `${chatPath(chatId)}/research/${encodeURIComponent(id)}/start`, plan ? { plan } : undefined));
+  keepOneResearch(chatId, task);
+  return task;
+}
+
+/** Just answer: the card's task ends unstarted; the turn that answers the message, when one was sent. */
+export async function answerCard(chatId: string, id: string): Promise<{ research: Research; turnId?: string }> {
+  const data = (await call("POST", `${chatPath(chatId)}/research/${encodeURIComponent(id)}/answer`)) as { research?: unknown; turn?: { id?: unknown } } | undefined;
+  const task = researchFrom(data?.research);
+  keepOneResearch(chatId, task);
+  return { research: task, turnId: typeof data?.turn?.id === "string" ? data.turn.id : undefined };
 }
 
 /** An amount in millionths of a US dollar, as the usage screens write it. */

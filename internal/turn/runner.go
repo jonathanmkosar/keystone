@@ -49,6 +49,8 @@ type Runner struct {
 
 	downs localDowns // when each tenant's local endpoint last did not answer (P14-04, auto.go)
 
+	offers ResearchOffers // the research runner, which makes the card (P8-07, research.go)
+
 	once     sync.Once
 	setupErr error
 	reg      []settings.Setting
@@ -411,6 +413,9 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 	}
 	if written != nil {
 		say(EventMessage, *written)
+	}
+	if offered, failure := r.offerResearch(ctx, s, &t, tail, say); offered { // P8-07: the card in place of the reply (research.go)
+		return failure, false
 	}
 
 	maxOutput, thinking := r.number(ctx, s, KeyMaxOutputTokens), r.number(ctx, s, KeyThinkingTokens)
