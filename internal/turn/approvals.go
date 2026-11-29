@@ -243,7 +243,8 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		if !polsOK {
 			pol = "unread" // not a policy, so the call asks
 		}
-		d := approval.Decide(approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: tool.ReadOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input)})
+		site := browser.SiteForCall(ctx, r.o.Tools, s, t.ChatID, c.ID, c.Name) // P10-09: a click or typing on a signed-in site asks (browser.go)
+		d := approval.Decide(approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: tool.ReadOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), SignedIn: site != ""})
 		got, kept := have[c.ID]
 		switch {
 		case kept && got.used:
@@ -260,6 +261,9 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 				r.logf("turns: %s turn %s: asking about the call to %s: %v", t.requestID, t.ID, c.Name, err)
 				plans[i] = planned{verdict: approval.VerdictRefuse, refusal: textUnasked}
 				break
+			}
+			if d.Reason == approval.ReasonSignedIn {
+				a = r.signedInCard(s, t, a, c, site) // P10-09: the card names the site (browser.go)
 			}
 			say(EventApproval, a.Approval)
 			plans[i] = planned{verdict: approval.VerdictAsk, row: a.ID}

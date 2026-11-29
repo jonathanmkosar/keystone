@@ -53,6 +53,7 @@ func Tools(c Config) (*tools.Registry, error) {
 	// a person who switches it on. Clicking and typing change something, so
 	// they ask. Each person's browser closes after its idle time, and with
 	// Keystone.
+	c.Browser.Install = c.Install // P10-09: a sign-in view the idle time closes writes its audit entry at once
 	if _, err := browser.Add(r, c.Browser); err != nil {
 		return nil, err
 	}

@@ -108,6 +108,8 @@ func (g *rig) pathValue(path, name string) string {
 		return f.research
 	case "shot": // P10-03
 		return f.browserShot
+	case "site": // P10-09
+		return f.browserSite
 	}
 	return ""
 }

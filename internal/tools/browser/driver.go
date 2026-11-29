@@ -60,6 +60,15 @@ type Browser interface {
 	// Notes takes what the browser refused or dismissed since the last
 	// call, in sentences the model reads.
 	Notes() []string
+	// AllCookies are every cookie the profile holds, with their values
+	// (P10-09): what a signed-in site keeps.
+	AllCookies(ctx context.Context) ([]Cookie, error)
+	// SetCookies sets cookies in the profile: a signed-in site's kept ones,
+	// before the first page is opened.
+	SetCookies(ctx context.Context, cookies []Cookie) error
+	// Input sends one of the person's own clicks, scrolls or keys to the
+	// tab: the sign-in view's, never the model's.
+	Input(ctx context.Context, ev InputEvent) error
 	// Done is closed when the browser has stopped.
 	Done() <-chan struct{}
 	// Close stops the browser and waits for it.

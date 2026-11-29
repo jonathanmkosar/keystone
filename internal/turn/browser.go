@@ -22,6 +22,20 @@ func (r *Runner) browserOn(ctx context.Context, s *tenant.Store) bool {
 	return err == nil && on
 }
 
+// signedInCard puts the site on the card of a click or a typing on a
+// signed-in site (P10-09): what the call does there, signed in as the
+// person, and why it asks whatever the policy. A card that cannot be
+// changed keeps the words it was asked with.
+func (r *Runner) signedInCard(s *tenant.Store, t row, a approvalRow, c seam.Block, site string) approvalRow {
+	summary, why := browser.SignedInSummary(c.Name, inputOf(c.Input), site), browser.SignedInWhy(site)
+	if _, err := s.DB().Exec("UPDATE tool_approvals SET summary = ?, why = ? WHERE id = ?", summary, why, a.ID); err != nil {
+		r.logf("turns: %s turn %s: naming the signed-in site on the card of %s: %v", t.requestID, t.ID, c.Name, err)
+		return a
+	}
+	a.Summary, a.Why = summary, why
+	return a
+}
+
 // withoutBrowser leaves the browser's tools out of a call's tools unless the
 // person has switched browser use on. With it off a call offers what it
 // offered before browser use was built.

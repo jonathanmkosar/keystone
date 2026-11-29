@@ -5315,6 +5315,595 @@
         "summary": "One screenshot the agent's browser took (P10-03), as a JPEG. Only the person whose chat it is in can read it."
       }
     },
+    "/api/v1/browser/signin": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "site": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "site"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "added": {
+                      "type": "string"
+                    },
+                    "domain": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "signed_in": {
+                      "type": "string"
+                    },
+                    "used": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "domain",
+                    "sensitive",
+                    "added",
+                    "signed_in",
+                    "used"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Opens the sign-in view for one of the person's sites (P10-09): the agent's browser, started for them alone with their kept sign-ins, at the site's front page. A person's page, never a tool."
+      }
+    },
+    "/api/v1/browser/signin/cancel": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "how": {
+                      "type": "string"
+                    },
+                    "kept": {
+                      "additionalProperties": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "type": "object"
+                    },
+                    "site": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "site",
+                    "how",
+                    "kept"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Cancel in the sign-in view (P10-09): the browser is closed and nothing of the session is kept."
+      }
+    },
+    "/api/v1/browser/signin/done": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "how": {
+                      "type": "string"
+                    },
+                    "kept": {
+                      "additionalProperties": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "type": "object"
+                    },
+                    "site": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "site",
+                    "how",
+                    "kept"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Done in the sign-in view (P10-09): the listed sites' cookies are kept, sealed in the person's folder, and the browser is closed."
+      }
+    },
+    "/api/v1/browser/signin/frame": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "events": {
+                    "items": {
+                      "properties": {
+                        "alt": {
+                          "type": "boolean"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "ctrl": {
+                          "type": "boolean"
+                        },
+                        "dx": {
+                          "type": "number"
+                        },
+                        "dy": {
+                          "type": "number"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "meta": {
+                          "type": "boolean"
+                        },
+                        "shift": {
+                          "type": "boolean"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "x",
+                        "y",
+                        "dx",
+                        "dy",
+                        "key",
+                        "code",
+                        "shift",
+                        "ctrl",
+                        "alt",
+                        "meta"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "events"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "closed": {
+                      "type": "string"
+                    },
+                    "height": {
+                      "type": "integer"
+                    },
+                    "idle_ms": {
+                      "type": "integer"
+                    },
+                    "image": {
+                      "type": "string"
+                    },
+                    "open": {
+                      "type": "boolean"
+                    },
+                    "site": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "width": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "open"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "One poll of the sign-in view (P10-09): the person's clicks, scrolls and keys since the last go to the page, and a screenshot comes back. What they type is written nowhere."
+      }
+    },
+    "/api/v1/browser/sites": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "browser_use": {
+                      "type": "boolean"
+                    },
+                    "signing": {
+                      "type": "string"
+                    },
+                    "sites": {
+                      "items": {
+                        "properties": {
+                          "added": {
+                            "type": "string"
+                          },
+                          "domain": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "sensitive": {
+                            "type": "boolean"
+                          },
+                          "signed_in": {
+                            "type": "string"
+                          },
+                          "used": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "domain",
+                          "sensitive",
+                          "added",
+                          "signed_in",
+                          "used"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "sites",
+                    "browser_use"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The person's signed-in sites (P10-09): each with when it was added, last signed in and last used, and whether it is sensitive."
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "domain": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "domain"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "added": {
+                      "type": "string"
+                    },
+                    "domain": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "signed_in": {
+                      "type": "string"
+                    },
+                    "used": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "domain",
+                    "sensitive",
+                    "added",
+                    "signed_in",
+                    "used"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Lists a site, by its main domain, for the agent's browser to keep a sign-in for (P10-09). Refused while browser use is off."
+      }
+    },
+    "/api/v1/browser/sites/{site}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "added": {
+                      "type": "string"
+                    },
+                    "domain": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "signed_in": {
+                      "type": "string"
+                    },
+                    "used": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "domain",
+                    "sensitive",
+                    "added",
+                    "signed_in",
+                    "used"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Forgets a signed-in site (P10-09): its kept sign-in and its row go, and the person's browser is closed. The site's own sign-out is the person's to do."
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "sensitive": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "sensitive"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "added": {
+                      "type": "string"
+                    },
+                    "domain": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "signed_in": {
+                      "type": "string"
+                    },
+                    "used": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "domain",
+                    "sensitive",
+                    "added",
+                    "signed_in",
+                    "used"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Marks a signed-in site sensitive, or not (P10-09): a chat that reads a sensitive site goes only to local or trusted models."
+      }
+    },
     "/api/v1/chats": {
       "get": {
         "parameters": [

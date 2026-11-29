@@ -1,0 +1,48 @@
+{
+  "test_data": true,
+  "scripts": [
+    {
+      "name": "browser use on a site the person signed in to",
+      "when": { "user_text": "Add a berth at the harbour office, where I am signed in." },
+      "steps": [
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "I will open your berths in my own browser." },
+                { "type": "tool_call", "id": "call_open", "name": "browser_open", "input": { "url": "https://harbour.example/berths" } }
+              ]
+            },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 410, "output_tokens": 31 }
+          }
+        },
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "tool_call", "id": "call_add", "name": "browser_click", "input": { "element": 1, "label": "Add" } }
+              ]
+            },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 520, "output_tokens": 12 }
+          }
+        },
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "Adding a berth is a click on a site where my browser is signed in as you, so it waited for your answer. The step above says what happened.\n\nThis reply is a recorded turn: its words are fixed." }
+              ]
+            },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 600, "output_tokens": 40 }
+          }
+        }
+      ]
+    }
+  ]
+}
