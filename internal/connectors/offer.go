@@ -175,7 +175,7 @@ func (p *Pool) line(c Connector, t Tool) string {
 	// only through load_tools, whose result marks the chat (P13-01, decision
 	// 0760). Gmail's and Calendar's tools are Keystone's own words, and a
 	// connector the person marked as not outside keeps its line.
-	if c.Outside && c.Transport != TransportGoogle {
+	if c.Outside && c.Transport != TransportGoogle && c.Transport != TransportBuiltin { // the weather tools' words are Keystone's own too (P7-11)
 		return "A tool of the " + c.DisplayName() + " connector: load_tools gives what it does. [" + c.DisplayName() + "; load_tools first]"
 	}
 	text := t.Description

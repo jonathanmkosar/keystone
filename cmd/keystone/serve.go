@@ -257,6 +257,7 @@ func openAPIWith(dataDir string, k secrets.Keeper, keeper string, log io.Writer)
 		return nil, err
 	}
 	c.Install, c.Log, c.Adapters = in, log, set
+	app.SeedBuiltins(c) // P7-11: weather for everyone, when the install has none
 	return app.Handler(c)
 }
 
