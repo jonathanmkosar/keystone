@@ -50,6 +50,8 @@ An `out` service with no known return, or a `failing` one, lets one call through
 
 Weather counts Open-Meteo for the whole install with `Admit` on the service `weather.openmeteo`, its limits from `weather.openmeteo_per_minute`, `_per_hour` and `_per_day` and the reserve from `weather.reserve_percent`; a source that is out answers `*Closed`, and the tool passes over it to the next, or says when weather is back from `Closed.Back`. A cache in front of `Admit` makes two people asking about one place one call.
 
+Built so in P7-11 ([weather.md](weather.md)): each source a weather call reaches is admitted with its own service, limits and reserve (`weather.openmeteo`; `weather.nws` with no limit), on the `connectors.*` rules, and `Done` is told how it went; the connector's own call is counted on `connector:weather` as well.
+
 ## Checked by
 
 - `go test ./internal/sharedservice`: the reserve holding a day at eight calls of ten for two people, the ninth refused until midnight and not a second before, with each person's use; each window counted, and back at the next minute; a cap never below one; a rate limit cooling for the wait given, for `CoolingFor` with none, and a wait past `CoolingMax` out; two failures and a success start the count again, three make it failing; the test at the cooldown let through alone and a second refused; the waits 30m, 1h, 2h, 2h (the cap); an answered test back; a stopped test letting the next call through; a refused token refused a month later, never probed, and back with a new one; a probe only when due, counting no call, and forced; nothing written until a call is counted, one ledger for a folder, and forgetting; the rules and limits checked.
