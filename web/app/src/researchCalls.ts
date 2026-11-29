@@ -71,6 +71,8 @@ export type ResearchCardState = {
   ready: boolean;
   why: string;
   minutes: number;
+  /** The report a follow-up's card extends, as a new version (P8-09). */
+  extends?: { research_id: string; artifact_id: string; version: number; title: string; parts: number };
 };
 
 /** Research offered on one turn of a chat (P8-07). */
@@ -83,6 +85,8 @@ export type ResearchOffered = {
   answer?: string;
   user_message_id: number;
   reply_message_id: number;
+  /** research, or extend for a follow-up whose card extends the chat's report (P8-09). */
+  kind?: string;
 };
 
 /** What a task started now would run with, as GET research gives it. */

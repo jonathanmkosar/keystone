@@ -84,6 +84,8 @@ A held chat's result is checked a last time before it is returned: a model that 
 
 When the caller gives `Input.Kinds`, the verdict asks a third question on the same decision call, `kind`: a choice among those kinds, each described in `kind.go` (`answer`, `search`, `research`; P8-09 adds `extend`). Its answer is read after the whole verdict was checked, into `Record.Kind` and `Record.KindProbability`. With no `Kinds` the request is the two questions it always was. No verdict means no kind; a verdict that leaves the question out is the rules alone, as any incomplete answer is. The turn gives the kinds only for the person's own message with `research.suggest` on, and decides what to do with the answer ([research-mode.md](research-mode.md), "Suggested before the reply"; decision [0800](decisions/0800-the-kind-question-rides-on-the-verdict-and-no-verdict-means-no-suggestion.md)). The change here is `kind.go` and four lines of `router.go`.
 
+Since P8-09, `kind.go` also has `KindExtend` and `KindsAfterReport` (the three and `extend`), which the turn gives in a chat with a finished research report: a follow-up on the report that needs new sources ([research-mode.md](research-mode.md), "Follow-ups on a report"; decision [0930](decisions/0930-a-follow-up-on-a-report-is-a-fourth-kind-asked-only-in-a-chat-with-one.md)). Nothing else in the router changed.
+
 ## The reason line
 
 One line, written by Keystone and never by a model:

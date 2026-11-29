@@ -296,6 +296,9 @@ func (r *Runner) Start(ctx context.Context, s *tenant.Store, chatID, startedRequ
 		return drop(err)
 	}
 	c := r.o.Config
+	if body.extend != nil { // P8-09: a task that extends a report has its own most parts (followups.go)
+		c.Parts = body.extend.parts
+	}
 	err = inTx(ctx, s, func(tx *sql.Tx) error {
 		if err := tooMany(tx); err != nil {
 			return err
@@ -308,6 +311,9 @@ func (r *Runner) Start(ctx context.Context, s *tenant.Store, chatID, startedRequ
 			VALUES(?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			append([]any{id, chatID, work.ID, title, question, requestID, startedRequest, actor, model, budget,
 				c.Parts, c.SourcesPerPart, c.ReportWords, "research-" + id, "Waiting to start", stamp()}, card...)...); err != nil {
+			return err
+		}
+		if err := body.extend.write(ctx, tx, id); err != nil { // P8-09: nothing for any other task (followups.go)
 			return err
 		}
 		// The task is an unattended run, with its whole budget, before any of
@@ -427,6 +433,15 @@ func (r *Runner) work(ctx context.Context, tenantID, id string) {
 			return
 		}
 		last = j
+		if j, err = r.extended(ctx, s, j); err != nil { // P8-09: a task that extends a report (followups.go)
+			if errors.Is(err, errNoResearch) {
+				continue // gone a moment ago: the next look says so
+			}
+			if ctx.Err() == nil {
+				r.logf("research: reading what task %s of tenant %s extends: %v", id, tenantID, err)
+			}
+			return
+		}
 		if cardHolds(j) { // P8-07: a card's task waits for the person's answer, or was answered (card.go)
 			r.wake(key + "/ended")
 			return

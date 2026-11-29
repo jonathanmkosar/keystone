@@ -194,6 +194,8 @@ Provisional on the agent mockups (P1-05): there is no mockup of the card, so it 
 
 In `internal/tenant/migrations/20261126T073341_research.sql`, and the card's columns in `20261128T183000_research_suggested.sql`: on `research`, `card`, `card_offer`, `card_turn_id`, `verdict_id` and `card_probability`; on `router_verdicts`, `kind`, `kind_probability`, `research_offer`, `research_id` and `research_answer`.
 
+P8-09's in `20261129T120000_research_follow_ups.sql`: on `research`, `extends`, `extend_artifact_id`, `extend_version`, `extend_title` and `extend_base`, the report a task that extends one builds on.
+
 | Table | Holds |
 | --- | --- |
 | `research` | One row for each task: its two chats, title and question; its status, stage, and whether the switch holds it or a stop was asked; its own request id, the call that started it, its actor and model; its budget and spend, and the settings as it started (parts, sources for each, the report's length); its plan, the turns of its plan and its report, and the name of its batch of sub-agents; the sources and how many were read and taken out; the report as saved, its summary, whether it reached its budget and what else the person is told; the artifact and the chat it is in; its error; and the turn and message of its note. It goes with the chat it was started from; its own chat and its parts' stay. |
@@ -256,6 +258,46 @@ In code:
     r.keepResearchSlot(s, *t, res, err)                  // kept only on a local step
     defer r.giveResearchSlot(s, t.ID)                    // in work: when the turn ends
 
+## Follow-ups on a report (P8-09)
+
+Files: `internal/research/followups.go`, `internal/turn/followups.go`, `internal/router/kindextend_test.go` beside `kind.go`, the migration `20261129T120000_research_follow_ups.sql`, the recordings `fixtures/test-tenant/turns/research-follow-up.json`, with added lines in `internal/research/{card,report,research,routes,runner,stages,store}.go`, `internal/turn/{context,research}.go`, `internal/router/kind.go` and on the screen in `ResearchOffer.tsx`, `researchOfferWords.ts` and `researchCalls.ts`. The design is `docs/plan/SPEC-research-suggested.md`, "Follow-ups on a report". Built to the owner's assumed answer in `docs/briefs/research-suggested.md` and **provisional** on it. Decisions [0930](decisions/0930-a-follow-up-on-a-report-is-a-fourth-kind-asked-only-in-a-chat-with-one.md) to [0934](decisions/0934-an-extension-writes-one-version-once-and-its-own-note.md) say why it is built this way.
+
+**A chat's finished report** is the newest research task of the chat that is done and whose report is an artifact of that chat, read at its newest version (`Runner.ReportOf`). A held task's report kept in its own chat is not one, and neither is a report whose artifact was deleted. After an extension, the chat's report is the extension's: the same artifact, its newest version.
+
+**A follow-up is one of three things** (decision [0930](decisions/0930-a-follow-up-on-a-report-is-a-fourth-kind-asked-only-in-a-chat-with-one.md)). In a chat with a finished report, the verdict's kind question offers a fourth choice, `extend` (`router.KindsAfterReport`), on the same decision call; everywhere else, P8-07's three.
+
+| The verdict says | The turn |
+| --- | --- |
+| `extend`, at or over `research.suggest_confidence` | The research runner makes a task for the card that extends the report, whose plan starts at once. The turn writes Keystone's card message (`turn.ExtendCardText`) as its reply and ends. The screen draws the card in its place. |
+| `extend`, under the level | The turn answers from the report, and its reply carries **Extend the report instead**, which makes that card once. |
+| `research` | P8-07's card, for a new task and a new report. |
+| `answer` or `search` | An ordinary turn, which carries the report. |
+
+**Answered from the report** (decision [0931](decisions/0931-every-turn-of-a-chat-with-a-report-carries-it.md)). Every turn of a chat with a finished report carries its newest version in its context, on Auto or not: an attached item in the standing part, under `research.followup_report_heading`, cut at `research.followup_report_chars`, packed like any attachment. The turn inspector names it `artifact:<id>`. A sensitive report reaches only a call whose every model may read it.
+
+**The task that extends a report** (decision [0932](decisions/0932-an-extension-is-an-ordinary-research-task-that-builds-on-the-version-it-read.md)) is an ordinary task made for the card, with at most `research.extend_parts` parts (Edit plan holds to them) and a budget of `research.extend_budget_usd`. It keeps the report it builds on: the task, the artifact, the version it read when it started, its title and its text (`extends`, `extend_artifact_id`, `extend_version`, `extend_title`, `extend_base` on `research`, read by a query of their own). Its plan step is sent `research.extend_plan_prompt`, the report and the follow-up; each part the part brief, the follow-up and the question the report answered; its report step `research.extend_report_prompt`, the follow-up, the report, the findings and the sources.
+
+**The new version** (decision [0933](decisions/0933-the-new-version-is-the-report-and-one-new-section-numbered-after-it.md)). The report step writes one new section. Keystone writes the version:
+
+1. the report's text up to `## Sources`, as the version built on had it;
+2. the new section, its citations checked: a source of the report keeps its number, a new source gets the next number after the report's highest in the order the section first cites it, and a number that names neither is taken out;
+3. `## Sources`: the report's own lines exactly as they were, then the new ones;
+4. `## About this report`: its lines as they were, then "Extended on 29 November 2026, from the follow-up “…”: research of 1 part, which read 2 sources, added the section “…” to version 1, citing 1 new source, numbered 3.", then the pass's own notes and the citations it took out.
+
+It is saved once with `artifacts.Update`, after the note, under the task's request id (decision [0934](decisions/0934-an-extension-writes-one-version-once-and-its-own-note.md)); a deleted artifact gets a new one, and a held task keeps what it found in its own chat. The note says the report was brought up to date, the new section's summary, how many sources are new to the report and the spend. The task's `sources` are every source the report now cites.
+
+**The routes** are P8-07's. `Card` gains `extends`, on a card for a follow-up: `research_id`, `artifact_id`, `version`, `title` and `parts` (its most parts). Its `why` reads "Suggested because Auto read your message as a follow-up the report “…” does not answer yet, 82% sure. What it finds goes into the same report, as a new version." or "Opened from “Extend the report instead” below the reply. …". The list's `offers` gain `kind`: `research`, or `extend`.
+
+**On the screen**, provisional on the agent mockups (P1-05) as P8-07's card is: the card reads "Extend the report?" (then "Extending the report", "Extending the report with your parts") with a line naming the report and that its findings are a new version; Edit plan holds to its own most parts; the action below a reply reads "Extend the report instead"; once done, "The report's new version is further down this chat."
+
+In code:
+
+    r.ReportOf(ctx, store, chatID)                 // turn.ChatReport, ok: the chat's finished report
+    r.Extend(ctx, store, turn.ResearchOffer{...})  // the card that extends it, in place of the reply
+    turn.ReportFollowUps                           // the two above, found on the runner SetResearchOffers holds
+    turn.VerdictKind(ctx, store, verdictID)        // "Extend the report instead" opens an extension
+    router.KindExtend, router.KindsAfterReport
+
 ## Settings
 
 In `settings/agents.json`. `research.ReadConfig` reads the install's, and `app.ReadConfig` calls it. The budget is read from the person's stored value when a task starts, and the number of parts, the sources for each and the report's length are kept on the task as it starts.
@@ -288,6 +330,17 @@ P8-07 added three, read when they are used, so none needs a restart:
 | `research.suggest_confidence` | 0.7 | install | The probability at or over which a message sorted as research shows the card instead of a reply. Under it, the reply carries "Research this instead". |
 | `research.minutes_per_part` | 3 | install | The card's "about how long": minutes for each round of parts, and one more round for the report. An estimate only. |
 
+P8-09 added six, read when they are used, so none needs a restart:
+
+| Key | Default | Scope | Meaning |
+| --- | --- | --- | --- |
+| `research.extend_parts` | 2 | install | The most parts of a task that extends a report, from 1 to 12, and the most Edit plan allows on its card. |
+| `research.extend_budget_usd` | 1 | tenant | The most a task that extends a report may spend on models that are not local. |
+| `research.extend_plan_prompt` | see the file | install | Its plan step's instructions. `{parts}` becomes `research.extend_parts`. |
+| `research.extend_report_prompt` | see the file | install | Its report step's instructions: one new section. |
+| `research.followup_report_chars` | 20000 | install | The most characters of a chat's report each of its turns carries. Zero carries none. |
+| `research.followup_report_heading` | see the file | install | The words above the report in a turn's context. |
+
 `agents.subagents_at_once`, `agents.subagent_max_steps`, `agents.subagent_timeout`, `agents.subagent_result_max_chars` (the most of each part's findings the report step reads) and `agents.subagent_brief` ([sub-agents.md](sub-agents.md)) hold for the parts; `agents.unattended_fallback` and `agents.paused` ([unattended-spend.md](unattended-spend.md)) for the task and its parts; the web tools' settings ([web-search.md](web-search.md)); `artifacts.max_bytes` and `artifacts.title_max_chars` ([artifacts.md](artifacts.md)); and `chats.stream_poll` and `chats.stop_wait` ([turns.md](turns.md)).
 
 ## The test tenant
@@ -314,6 +367,13 @@ P8-07 added three, read when they are used, so none needs a restart:
   - `TestJustAnswerAnswersTheMessage`: the task ends unstarted with no note, the message is answered by an ordinary turn on a branch beside the card, that turn asks no kind, and the verdict keeps `answered`.
   - `TestACardBeforeItsPlan`: with the plan held, Start research is refused `plan_not_ready` and the card reads "Making the plan"; Just answer stops the plan, no part or report is called, no note is written and the message is answered.
   - `TestResearchThisInsteadAndTheSwitch`: a message sorted as research at 0.55 is answered and its reply carries the action; the action makes the card once, for the same task the second time, with its why; Just answer below a reply sends no turn; a research task's own chat is never shown the card; with `research.suggest` off there is no card, no offer and no kind asked.
+- **Follow-ups on a report** (P8-09, `followups_test.go`), on the real server and turn runner with the test tenant on its recorded ladder, its turns and verdicts the shipped recordings (`research.json` for the report, `research-follow-up.json` for the follow-ups), and the stand-in search:
+  - `TestAFollowUpSortedAsExtendGivesANewVersionOfTheReport`, the spec's proof: after a report, a follow-up sorted `extend` at 0.82 gets the card's message as its reply; the offer is `extend`; the card names the report's artifact and version 1, at most two parts and a $1 budget, with the recorded one-part plan; three parts are refused; Start research runs it, and the same artifact, and only it, has version 2, written under the task's request id; version 1 is unchanged; version 2 is version 1's text, then the new section, in which the report's source keeps `[1]`, the new source is `[3]` and the invented one is gone; the Sources keep the old lines exactly, with the new one after; every citation names a listed source; "About this report" keeps its lines and adds the change, with the follow-up, the section, the version and the new source's number, and the two citations taken out; the note is the chat's last message; and the chat's report is now version 2.
+  - `TestAFollowUpSortedAsAnswerIsAnsweredFromTheReport`: a follow-up sorted `answer` gets the recorded answer, no offer and no task, and its call carried the report (`artifact:<id>`, kept); in a chat with no report the same follow-up that sorted `extend` above is an ordinary reply, with no card and no offer.
+  - `TestExtendTheReportInstead`: sorted `extend` at 0.52, the follow-up is answered and its reply carries the action; the action opens a card that extends the report, with its why; Just answer sends no turn and the report keeps one version.
+  - `TestTheNewVersionIsNumberedAfterTheReport`, the plain functions: a report read back (its text, its sources with escaped titles and addresses, its notes, its highest number, and one with its list taken out); the parts' sources numbered after it, a page it cites keeping its number, and the findings rewritten; the new version with the section's new sources numbered in the order cited, a report's source kept, an invented one taken out, the old lines kept and the change and the pass's notes added; and a section with no heading of its own, or Keystone's own, put under the task's title.
+- `go test ./internal/router` (`kindextend_test.go`): the kinds after a report offer `extend` fourth, with words of its own, on the one call, and keep its answer; P8-07's three are unchanged.
+- `npm test` in `web/app` (`test/researchOfferWords.test.ts`): the head of a card that extends a report, its line, and the action's words for `extend` and for research.
 - `go test ./internal/router` (`kind_test.go`): the kind question is the verdict's third question on its one call, offers the kinds in order with words, and is kept on the record; not asked, nothing changes; a fourth kind is offered by its id; one candidate asks nothing, and a failed verdict or one with no kind is the rules alone.
 - `go test ./internal/adapters/fake` (`asked_test.go`): one recorded verdict answers a request with the kind question and one without, and a request whose question the script does not answer is refused.
 - `npm test` in `web/app` (`test/researchOfferWords.test.ts`): the card's words, the time and the budget, its head and the line under an answered card, the edited plan tidied and checked as the server does, and why an answer was refused.
@@ -341,3 +401,9 @@ P8-07 added three, read when they are used, so none needs a restart:
   - The slots are each person's, not the machine's: two people's research can each hold their share of one machine.
   - The web's words for `local_busy` are in `web/app/src` (`autoWords.ts`, `AutoParts.tsx`); `web/dist` is rebuilt by the integrator.
   - No case in `verify`, and no run on a real local machine: that is P14-08's live check.
+- **Follow-ups on a report are provisional** on the owner's answer (P8-09). Not yet:
+  - An edit the person makes to the report while an extension works is not in the new version, which builds on the version the task read (decision 0932); the edit stays in the artifact's versions.
+  - A report only grows: a follow-up that corrects an earlier section adds one that says so.
+  - Off Auto, or with one step left, there is no verdict, so no extension is offered; the Research switch starts new research.
+  - A chat with a report carries it in every call, up to `research.followup_report_chars`, even once it has moved on.
+  - Not seen in a browser, and no case in `verify`.
