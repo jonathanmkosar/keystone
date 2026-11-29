@@ -1,6 +1,6 @@
 # P10-12. Waiting, with words and songs
 
-Status: ready
+Status: doing (interface)
 Lane: interface
 Depends on: P4-03 (the chat screen), the turning mark in `web/app/src/Spinner.tsx`
 Owner gate: None. The owner's live look and listen is the check (November 29, 2026: "make the waiting text rotate... graphics where text make seem like it singing a song... Jingle Bells... highlight as you go over and sing... music too. Gimmicky but fun").
@@ -40,4 +40,13 @@ Scope: While a reply has no words yet, the line beside the turning mark stops al
 
 ## Plan
 
-To be filled in by the agent: branch `interface/p10-12-waiting-words-and-songs`, a short spec at `docs/plan/SPEC-waiting-words-and-songs.md`, decisions numbered from 0950, journal `docs/journal/2026-11-29-interface-014.md`, the part's doc in `docs/architecture/` (extend the chat screen's doc).
+Branch `interface/p10-12-waiting-words-and-songs`, cut from `reboot` at d4fc321. Spec `docs/plan/SPEC-waiting-words-and-songs.md`, decisions from 0950, journal `docs/journal/2026-11-29-interface-014.md`, the chat screen's doc `docs/architecture/web.md` extended.
+
+1. **Settings** in `settings/interface.json`, every one under `interface.wait_`, so the General screen puts them under one heading, "While Keystone works" (one line in `settingsView.ts`'s list of headings). Person scope, and one install switch for the songs.
+2. **The songs as data**, `web/app/src/waitSongs.ts`: for each song its id, title, year, source and why it is public domain, its tempo, and its lines as words split into syllables with one note token (pitch and length) for each syllable. It imports nothing.
+3. **The logic**, `web/app/src/waiting.ts`, plain functions with no imports, so Node's test runner runs them as they are: reading the settings, the season check, the clock from time to line, word and note, where to go on from, the rotating words, whether sound may play, and what reduced motion turns off.
+4. **The sound**, `web/app/src/waitSound.ts`: one AudioContext made or resumed only in a gesture (the send, or the speaker button), a soft bell voice and a sleigh-bell tick made in code. Nothing fetched.
+5. **The line**, `web/app/src/WaitLine.tsx` and `wait.css`, drawn by `ReplySpinner` in place of "Thinking": rotating words, or the song a line at a time with the sung word in copper and notes rising from the mark, and the speaker button. Shared edits kept to a few lines in `Spinner.tsx`, `Conversation.tsx`, `Composer.tsx` (the send wakes the sound), `Icon.tsx` (two icons) and `settingsView.ts` (the heading).
+6. **Proof**: `web/app/test/waiting.test.ts` and `waitSongs.test.ts`; `npm run build`, `npm test`, `web/dist` rebuilt; `go run ./tools/verify`; a look on a stand-in Keystone in light and dark, desktop and phone.
+
+Left for later, if the owner wants them: songs whose melody could not be checked against a public-domain score while this was built.
