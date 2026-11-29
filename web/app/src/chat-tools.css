@@ -1,0 +1,498 @@
+/* The chat's menu, Find in chat and the conversation outline (P10-15).
+   No mockup draws them: they follow the owner's screenshots of another
+   app's phone screens (November 29, 2026) in Keystone's own tokens
+   (design/README.md), and are provisional. Every colour is a token; the
+   shadows are black at part strength, as the other menus' are, because the
+   tokens hold no shadow. */
+
+.chat {
+  position: relative;
+}
+
+/* The menu on desktop: the phone sheet's rows (phone-sheet.css), made
+   compact, in a panel hanging from the title or the …. */
+
+.chat-more {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.menu.chat-menu-panel {
+  width: 280px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  gap: 0;
+}
+
+.menu.chat-menu-panel.is-end {
+  right: 0;
+  left: auto;
+}
+
+.chat-menu-panel .sheet-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat-menu-panel .sheet-row {
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font: 400 14px var(--font-sans);
+}
+
+.chat-menu-panel .sheet-row > .ico {
+  width: 16px;
+  height: 16px;
+}
+
+.chat-menu-panel .sheet-row:hover:not(:disabled),
+.chat-menu-panel .sheet-row.is-open {
+  background: var(--page);
+}
+
+/* While a row's picker is open, the other rows step aside, as in the sheet. */
+.chat-menu-panel:has(.sheet-row.is-open) > .sheet-item:not(:has(.sheet-row.is-open)) {
+  display: none;
+}
+
+/* Share's and the project's own menus open in the panel, in its flow. */
+.chat-menu-panel .menu {
+  position: static;
+  width: auto;
+  max-width: none;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.chat-menu-panel .share-menu.menu {
+  gap: 10px;
+  padding: 4px 8px 8px;
+}
+
+/* Delete, in the error colour on both. */
+.sheet-item.is-danger > .sheet-row,
+.sheet-item.is-danger > .sheet-row > .ico {
+  color: var(--err);
+}
+
+.chat-menu-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px 6px;
+}
+
+.chat-menu-question {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.chat-menu-answers {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-menu-answers .button {
+  flex: 1;
+  min-height: 40px;
+}
+
+.sheet .chat-menu-answers .button {
+  min-height: 48px;
+}
+
+/* The links at the foot of the phone's menu sit under a line. */
+.sheet .chat-menu-link {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.chat-links .chat-menu-button {
+  color: var(--muted);
+}
+
+/* An archived chat's note, at the top of its screen. */
+.archived-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 720px;
+  margin: 0 auto 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.archived-note > .ico {
+  flex: none;
+  margin-top: 2px;
+}
+
+.archived-note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Find in chat: a bar under the header. */
+
+.find-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  width: min(760px, calc(100% - 40px));
+  margin: 10px auto 0;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--strong);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--muted);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+}
+
+.find-bar > .ico {
+  flex: none;
+}
+
+.find-box {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 15px var(--font-sans);
+  outline: none;
+}
+
+.find-box::-webkit-search-cancel-button {
+  display: none;
+}
+
+.find-count {
+  flex: none;
+  min-width: 56px;
+  color: var(--muted);
+  font: 400 13px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.find-count.is-none {
+  color: var(--err);
+}
+
+.find-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The matches, lit by the browser's highlight API (FindBar.tsx): the soft
+   accent for each, the full accent for the one the arrows are on. */
+::highlight(find-match) {
+  background-color: var(--soft);
+  color: var(--softink);
+}
+
+::highlight(find-current) {
+  background-color: var(--accent);
+  color: var(--on);
+}
+
+/* On a phone the bar floats under the round controls, over the
+   conversation, which scrolls beneath it; 16px text, or the browser zooms
+   the page when the box takes the focus. */
+.main.is-phone .find-bar {
+  position: absolute;
+  top: calc(62px + env(safe-area-inset-top, 0px));
+  right: 12px;
+  left: 12px;
+  z-index: 6;
+  width: auto;
+  margin: 0;
+  border-color: var(--line);
+  border-radius: 22px;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.16);
+}
+
+.main.is-phone .find-box {
+  height: 44px;
+  font-size: 16px;
+}
+
+.main.is-phone .find-step {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.main.is-phone .chat:has(> .find-bar) .chat-scroll {
+  padding-top: calc(128px + env(safe-area-inset-top, 0px));
+}
+
+/* A message the outline took the person to: lit a moment, then faded. */
+[data-item] {
+  scroll-margin-top: 16px;
+}
+
+.main.is-phone [data-item] {
+  scroll-margin-top: calc(80px + env(safe-area-inset-top, 0px));
+}
+
+[data-item].is-lit {
+  border-radius: 12px;
+  animation: item-lit 2s ease-out;
+}
+
+@keyframes item-lit {
+  0%,
+  35% {
+    background-color: var(--soft);
+    box-shadow: 0 0 0 8px var(--soft);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-item].is-lit {
+    animation: none;
+    outline: 2px solid var(--accent);
+    outline-offset: 6px;
+  }
+}
+
+/* The outline: a panel beside the conversation on desktop. */
+
+.outline-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  border-left: 1px solid var(--line);
+  background: var(--page);
+}
+
+/* The conversation and the composer make room for it where there is room. */
+@media (min-width: 1100px) {
+  .chat:has(> .outline-panel) > .chat-scroll,
+  .chat:has(> .outline-panel) > .composer-dock,
+  .chat:has(> .outline-panel) > .find-bar {
+    margin-right: 340px;
+  }
+
+  .chat:has(> .outline-panel) > .find-bar {
+    width: auto;
+    margin-left: 20px;
+    margin-right: 360px;
+  }
+}
+
+.outline-head {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 10px;
+}
+
+.outline-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.outline-title {
+  margin: 0;
+  color: var(--ink);
+  font: 600 15px var(--font-sans);
+}
+
+.outline-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--sunk);
+  color: var(--muted);
+}
+
+.outline-search:focus-within {
+  border-color: var(--strong);
+}
+
+.outline-box {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 14px var(--font-sans);
+  outline: none;
+}
+
+.outline-box::-webkit-search-cancel-button {
+  display: none;
+}
+
+.outline-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 6px 12px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.outline-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .outline-row:hover {
+    background: var(--raised);
+  }
+}
+
+.outline-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--sunk);
+}
+
+.outline-mark.is-you {
+  border-color: var(--soft);
+  background: var(--soft);
+  color: var(--softink);
+  font: 600 14px var(--font-sans);
+}
+
+.outline-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.outline-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.outline-who {
+  font: 600 14px/20px var(--font-sans);
+}
+
+.outline-time {
+  flex: none;
+  color: var(--muted);
+  font: 400 12px/20px var(--font-sans);
+  white-space: nowrap;
+}
+
+.outline-line {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outline-empty {
+  margin: 0;
+  padding: 12px 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* On a phone the outline is a sheet: its head stays at the top while the
+   rows scroll, its rows are a thumb's height, its box 16px. */
+.outline.is-sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.outline.is-sheet .outline-head {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  margin: -6px -8px 0;
+  padding: 6px 12px 10px;
+  background: var(--raised);
+}
+
+.outline.is-sheet .outline-close {
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  border-radius: 50%;
+}
+
+.outline.is-sheet .outline-search {
+  height: 44px;
+  border-radius: 22px;
+}
+
+.outline.is-sheet .outline-box {
+  font-size: 16px;
+}
+
+.outline.is-sheet .outline-list {
+  padding: 0 0 4px;
+  overflow: visible;
+}
+
+.outline.is-sheet .outline-row {
+  min-height: 56px;
+  padding: 10px 6px;
+}

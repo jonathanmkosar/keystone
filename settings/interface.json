@@ -101,6 +101,15 @@
       "default": "true",
       "scope": "install",
       "description": "Whether anyone on this install may have songs while a reply has no words yet. Off, everyone sees the waiting words, whatever their own waiting style says, and no tune plays."
+    },
+    {
+      "key": "interface.find_shortcut",
+      "title": "Ctrl+F finds in the chat",
+      "summary": "Ctrl+F or Cmd+F opens Find in chat while a chat is open.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "description": "Whether Ctrl+F, or Cmd+F on a Mac, opens Keystone's own Find in chat while a chat is open, instead of the browser's find. A second press while the find box has the focus is left to the browser, so its own find is one more press away. Off, the keys are the browser's, and Find in chat is in the chat's menu."
     }
   ]
 }

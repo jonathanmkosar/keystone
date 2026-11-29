@@ -122,7 +122,7 @@ export function App() {
           <Route path="/signin" element={<Navigate to="/" replace />} />
           <Route path="/search" element={<Navigate to="/chats" replace state={{ find: true }} />} />
           <Route path="/chats" element={<Chats />} />
-          <Route path="/chats/:id" element={<ChatPage />} />
+          <Route path="/chats/:id" element={<ChatPage person={session.person} />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/projects/:id" element={<ProjectPage />} />
           <Route path="/artifacts" element={<Artifacts />} />

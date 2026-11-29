@@ -186,6 +186,23 @@ const shapes = {
   // The tune while Keystone works (P10-12): a speaker sounding, and one muted.
   speaker: <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" />,
   speakerOff: <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM16 10l4 4M20 10l-4 4" />,
+  // The chat's menu (P10-15): a new chat, the outline, archive, and a
+  // message kept in context, which is not the chat's pin.
+  newchat: <path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6M17.5 3.5l3 3L13 14h-3v-3z" />,
+  outline: (
+    <>
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" strokeWidth="3" />
+    </>
+  ),
+  archive: (
+    <>
+      <rect x="3" y="4" width="18" height="5" rx="1.5" />
+      <path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4" />
+    </>
+  ),
+  keep: <path d="M7 4h10v16l-5-3.5L7 20z" />,
+  up: <path d="m6 15 6-6 6 6" />,
 } as const;
 
 export type IconName = keyof typeof shapes;
