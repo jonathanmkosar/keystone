@@ -135,6 +135,9 @@ type Offer struct {
 	// Until is when it comes back, when it is out of the rotation and that
 	// is known.
 	Until time.Time `json:"until,omitempty"`
+	// TestDue is when its next soft test may run, when it is out or failing
+	// (P7-08).
+	TestDue time.Time `json:"test_due,omitzero"`
 	// Left is what is left of its quota, when known. Shared by everyone who
 	// uses a general provider.
 	Left *int `json:"left,omitempty"`
@@ -191,6 +194,7 @@ func Offered(ctx context.Context, s *tenant.Store, in *Install) ([]Offer, error)
 			continue
 		}
 		o := Offer{Name: v.Name, Group: OfferPerson, State: v.State, Until: v.Until, Left: v.Left, Searches: mine[v.Name]}
+		o.TestDue = v.TestDue
 		if gi == 2 {
 			o.Group = OfferGeneral
 		}

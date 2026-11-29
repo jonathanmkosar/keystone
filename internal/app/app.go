@@ -363,6 +363,11 @@ func routes(c Config, log *api.Log) []api.Route {
 	all = append(all, adminapi.ConnectorRoutes(adminapi.ConnectorOptions{View: adminview.NewConnectors(c.Install, adminview.ConnectorOptions{
 		Hooks: c.Connectors.Hooks(), Check: c.Connectors.ListShared, Stand: c.Connectors.Standing,
 	}), Log: log})...)
+	// Web search providers (P7-08): a person's own and the admin's they get
+	// by name; and the admin's, through a view handed the web tools'
+	// functions (search.go), never the package.
+	all = append(all, web.Routes(web.RouteOptions{Install: c.Install, Log: log, Now: c.Clock})...)
+	all = append(all, adminapi.SearchRoutes(adminapi.SearchOptions{View: adminview.NewSearch(c.Install, searchOptions(c.Install)), Log: log})...)
 	// A person's own view of what admin accounts read of theirs (P15-01).
 	all = append(all, api.AdminEntriesRoute(c.PageLimit, log))
 	return all
