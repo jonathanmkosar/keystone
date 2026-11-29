@@ -466,5 +466,10 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0892 | [A tool may say one call only reads, and the browser looks twice](decisions/0892-a-tool-may-say-one-call-only-reads-and-the-browser-looks-twice.md) |
 | 0893 | [Browsing sends nothing to a signed-in site](decisions/0893-browsing-sends-nothing-to-a-signed-in-site.md) |
 | 0894 | [The agent asks a plain question when a step fails twice, from a paragraph of the standing instructions](decisions/0894-the-agent-asks-a-plain-question-when-a-step-fails-twice.md) |
+| 0930 | [A follow-up on a report is a fourth kind, asked only in a chat with one](decisions/0930-a-follow-up-on-a-report-is-a-fourth-kind-asked-only-in-a-chat-with-one.md) |
+| 0931 | [Every turn of a chat with a report carries it](decisions/0931-every-turn-of-a-chat-with-a-report-carries-it.md) |
+| 0932 | [An extension is an ordinary research task that builds on the version it read](decisions/0932-an-extension-is-an-ordinary-research-task-that-builds-on-the-version-it-read.md) |
+| 0933 | [The new version is the report and one new section, numbered after it](decisions/0933-the-new-version-is-the-report-and-one-new-section-numbered-after-it.md) |
+| 0934 | [An extension writes one version, once, and a note of its own](decisions/0934-an-extension-writes-one-version-once-and-its-own-note.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.

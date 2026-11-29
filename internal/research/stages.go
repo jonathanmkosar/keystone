@@ -343,6 +343,7 @@ func (r *Runner) write(ctx context.Context, s *tenant.Store, j row) (<-chan stru
 		}
 		return nil, true
 	}
+	sources, findings = continueNumbers(j, sources, findings) // P8-09: numbered after the report it extends (followups.go)
 	if !ok {
 		anything, atBudget, outside := false, false, false
 		var why []string
@@ -449,6 +450,9 @@ func (r *Runner) done(ctx context.Context, s *tenant.Store, j row, body, why str
 		about = append(about, notice)
 	}
 	c := compose(j, body, sources, about, earlier, r.o.Config.SummaryChars)
+	if j.ext != nil { // P8-09: the findings go into the report it extends, as its next version (followups.go)
+		c, sources = composeExtension(j, body, sources, about, earlier, r.o.Config.SummaryChars)
+	}
 	if most := r.o.Artifacts.MaxBytes; most > 0 && len(c.report) > most {
 		cut := []rune(c.report[:max(most-200, 0)])
 		c.report = strings.TrimSpace(string(cut[:max(len(cut)-1, 0)])) + "\n\n[The report was cut here: it was longer than one artifact may be.]\n"
@@ -599,6 +603,9 @@ func (r *Runner) deliver(ctx context.Context, s *tenant.Store, j row) {
 // save keeps the report as a Markdown artifact of a chat, once: an artifact
 // of that chat already written for the task's request id is the report.
 func (r *Runner) save(ctx context.Context, s *tenant.Store, j row, chatID string) (string, error) {
+	if j.ext != nil && chatID == j.ChatID { // P8-09: the next version of the report it extends (followups.go)
+		return r.saveVersion(ctx, s, j, chatID)
+	}
 	have, err := artifacts.List(ctx, s, chatID)
 	if err != nil {
 		return "", err
@@ -621,6 +628,9 @@ func (r *Runner) save(ctx context.Context, s *tenant.Store, j row, chatID string
 // noteText is what a task's note says in the chat it was started from.
 // pass says its report and summary may be written there.
 func noteText(j row, pass bool) string {
+	if j.ext != nil { // P8-09: the report it extends (followups.go)
+		return extendNoteText(j, pass)
+	}
 	switch j.stored {
 	case StatusDone:
 		if !pass {
@@ -657,6 +667,9 @@ func noteText(j row, pass bool) string {
 // show is a task as the routes give it: its parts, the sources they have
 // read so far, and where it is, read now for one that has not ended.
 func (r *Runner) show(ctx context.Context, s *tenant.Store, j row) Research {
+	if x, err := r.extended(ctx, s, j); err == nil { // P8-09: a task that extends a report (followups.go)
+		j = x
+	}
 	out := j.Research
 	r.withCard(ctx, s, j, &out) // P8-07 (card.go)
 	out.Parts = []subagents.Subagent{}

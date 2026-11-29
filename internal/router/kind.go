@@ -23,7 +23,15 @@ const (
 	KindSearch = "search"
 	// KindResearch is a long report from many sources: research mode.
 	KindResearch = "research"
+	// KindExtend is a follow-up on the research report in the chat that needs
+	// new sources: a small research pass whose findings go into the report as
+	// a new version (P8-09). It is offered only in a chat with a report.
+	KindExtend = "extend"
 )
+
+// KindsAfterReport are the kinds asked in a chat with a finished research
+// report (P8-09): P8-07's three, and extend.
+var KindsAfterReport = []string{KindAnswer, KindSearch, KindResearch, KindExtend}
 
 // Kinds are the three kinds P8-07 asks about, in the order they are offered.
 // P8-09 adds a fourth, extend, for a follow-up on a report.
@@ -35,6 +43,7 @@ var kindWords = map[string]string{
 	KindAnswer:   "an ordinary reply from what the model knows or what is in the chat: a fact, an explanation, some writing, a small task",
 	KindSearch:   "a reply that needs a few web searches or pages: news, a price, a timetable, one fact to check",
 	KindResearch: "a long report from many sources: a question that needs many searches and pages read, compared and cited",
+	KindExtend:   "a follow-up on the research report in this chat that the report does not answer and that needs new sources: findings to add to the same report",
 }
 
 // kindQuestion is the kind question offering kinds, in that order.

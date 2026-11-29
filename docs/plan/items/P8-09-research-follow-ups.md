@@ -1,6 +1,6 @@
 # P8-09. Follow-ups on a report
 
-Status: doing (agents)
+Status: provisional (the owner's assumed answer on follow-ups; the card's look waits on the agent mockups, P1-05)
 Lane: agents
 Depends on: P8-07
 Owner gate: The owner's assumed answer on follow-ups.
@@ -29,3 +29,12 @@ Branch `agents/p8-09-research-follow-ups`, cut from `reboot` at f4276f4. P8-08 b
 **The screen.** The card says it extends the report, with its title; Edit plan holds to the extension's parts; the action below a reply reads "Extend the report instead". Added lines in `ResearchOffer.tsx`, `researchOfferWords.ts`, `researchCalls.ts`.
 
 **Proof.** `go test ./internal/research` (`followups_test.go`) on the real server and turn runner, with the fake provider's recorded verdicts and the scripted researcher, and the stand-in search: a report; a follow-up sorted `extend` shows the card with a plan of at most two parts and a $1 budget; Start research runs it, and the same artifact gets version 2 with the old text, the new section, the old sources under their numbers and the new ones after, the change in "About this report", and an invented citation taken out; a follow-up sorted `answer` is an ordinary turn whose context carries the report; with less confidence the reply carries the action and its card is an extension; a chat with no report is not asked `extend`. Plain functions in `followups_test.go`. `go test ./internal/router` for the fourth kind. `npm test` for the words. `verify` green.
+
+## Result
+
+Built on `agents/p8-09-research-follow-ups`; journal `docs/journal/2026-11-29-agents-028.md`, decisions 0930 to 0934, contract in `docs/architecture/research-mode.md` ("Follow-ups on a report").
+
+- In a chat with a finished report the verdict also offers `extend`. Sorted so at or over `research.suggest_confidence`, the card stands in place of the reply for a task that extends the report (at most `research.extend_parts` parts, a budget of `research.extend_budget_usd`); under it, the reply carries "Extend the report instead". Sorted `research`, P8-07's card for new research. Every turn of the chat carries the report, so a follow-up sorted `answer` is answered from it.
+- Started, the extension's findings become the next version of the same artifact: the old text, one new section with its citations checked, the old sources under their numbers and the new ones after, and the change under "About this report". A note says the report was brought up to date.
+- The proof passes on the fake provider's recorded verdicts and turns and the stand-in search (`internal/research/followups_test.go`, `internal/router/kindextend_test.go`, `web/app/test/researchOfferWords.test.ts`). Not seen in a browser.
+- Provisional: the whole item, on the owner's answer on follow-ups; the card's look, on the agent mockups (P1-05). Assumed: every turn carries the report (0931); an extension builds on the version it read (0932); a report only grows (0933).

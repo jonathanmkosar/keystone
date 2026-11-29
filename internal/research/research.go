@@ -183,6 +183,9 @@ type StartBody struct {
 	// card makes the task for the card (P8-07, card.go): it waits for the
 	// person's answer once its plan is made. Never read from a request.
 	card *cardStart
+	// extend makes the task one that extends a report (P8-09,
+	// followups.go). Never read from a request.
+	extend *extendStart
 }
 
 // Terms answers GET research: what a task started now would run with, so a

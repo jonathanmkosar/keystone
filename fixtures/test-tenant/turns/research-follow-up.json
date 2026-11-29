@@ -1,0 +1,143 @@
+{
+  "test_data": true,
+  "scripts": [
+    {
+      "name": "research follow-up: a follow-up the report does not answer, sorted as extend, sure enough for the card",
+      "when": { "decision": true, "user_text_contains": "when does the harbour museum close in the evening" },
+      "steps": [
+        {
+          "decision": {
+            "answers": [
+              { "question": "step", "choice": "recorded-small", "probabilities": { "recorded-small": 0.84, "recorded-middle": 0.12, "recorded-large": 0.04 } },
+              { "question": "effort", "choice": "low", "probabilities": { "low": 0.7, "medium": 0.25, "high": 0.05 } },
+              { "question": "kind", "choice": "extend", "probabilities": { "answer": 0.06, "search": 0.08, "research": 0.04, "extend": 0.82 } }
+            ],
+            "usage": { "input_tokens": 1180, "output_tokens": 3 }
+          }
+        }
+      ]
+    },
+    {
+      "name": "research follow-up: a follow-up sorted as extend, not sure enough, so the reply carries the action",
+      "when": { "decision": true, "user_text_contains": "is the harbour museum ever open late" },
+      "steps": [
+        {
+          "decision": {
+            "answers": [
+              { "question": "step", "choice": "recorded-small", "probabilities": { "recorded-small": 0.86, "recorded-middle": 0.1, "recorded-large": 0.04 } },
+              { "question": "effort", "choice": "low", "probabilities": { "low": 0.75, "medium": 0.2, "high": 0.05 } },
+              { "question": "kind", "choice": "extend", "probabilities": { "answer": 0.35, "search": 0.1, "research": 0.03, "extend": 0.52 } }
+            ],
+            "usage": { "input_tokens": 1176, "output_tokens": 3 }
+          }
+        }
+      ]
+    },
+    {
+      "name": "research follow-up: a follow-up the report answers, sorted as answer",
+      "when": { "decision": true, "user_text_contains": "which day of the week is the harbour museum shut" },
+      "steps": [
+        {
+          "decision": {
+            "answers": [
+              { "question": "step", "choice": "recorded-small", "probabilities": { "recorded-small": 0.9, "recorded-middle": 0.08, "recorded-large": 0.02 } },
+              { "question": "effort", "choice": "low", "probabilities": { "low": 0.85, "medium": 0.13, "high": 0.02 } },
+              { "question": "kind", "choice": "answer", "probabilities": { "answer": 0.9, "search": 0.04, "research": 0.02, "extend": 0.04 } }
+            ],
+            "usage": { "input_tokens": 1172, "output_tokens": 3 }
+          }
+        }
+      ]
+    },
+    {
+      "name": "research follow-up: the answer from the report",
+      "when": { "user_text_contains": "which day of the week is the harbour museum shut" },
+      "steps": [
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "From the report: the harbour museum is closed on Mondays [2], and open from ten in the morning the rest of the week [1]." }
+              ]
+            },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 1320, "output_tokens": 30 }
+          }
+        }
+      ]
+    },
+    {
+      "name": "research follow-up: the plan of the pass that extends the report",
+      "when": { "user_text_contains": "a small research pass that brings a research report up to date" },
+      "steps": [
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "1. Closing time: Find when the harbour museum closes in the evening, and whether it opens late on any day." }
+              ]
+            },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 980, "output_tokens": 24 }
+          }
+        }
+      ]
+    },
+    {
+      "name": "research follow-up: the part that finds the closing time",
+      "when": { "user_text_contains": "Find when the harbour museum closes in the evening, and whether it opens late on any day." },
+      "steps": [
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "I will search for the museum's closing time." },
+                {
+                  "type": "tool_call",
+                  "id": "call_research_closing",
+                  "name": "web_search",
+                  "input": { "query": "harbour museum closing time" }
+                }
+              ]
+            },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 520, "output_tokens": 30 }
+          }
+        },
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "The harbour museum closes at five in the evening [1]. The café beside it stays open until seven on Thursdays [2]. A late opening of the museum itself is mentioned on no page that was read [4]." }
+              ]
+            },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 840, "output_tokens": 44 }
+          }
+        }
+      ]
+    },
+    {
+      "name": "research follow-up: the new section of the report",
+      "when": { "user_text_contains": "Write one new section for the research report below" },
+      "steps": [
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "## Closing time\n\nThe harbour museum closes at five in the evening [1]. The café beside it stays open until seven on Thursdays [3], but no source that was read says the museum itself opens late [9].\n\nThis section is a recorded turn: its words are fixed, and each number is checked against the report's sources and the ones this pass read." }
+              ]
+            },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 1460, "output_tokens": 70 }
+          }
+        }
+      ]
+    }
+  ]
+}
