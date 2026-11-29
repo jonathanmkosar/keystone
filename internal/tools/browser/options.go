@@ -32,8 +32,20 @@ type Options struct {
 	SignInIdle   time.Duration // agents.browser_signin_idle (P10-09); zero is its shipped value
 	SignInSteps  int           // agents.browser_signin_steps (P10-10); zero is its shipped value
 	SignInWait   time.Duration // agents.browser_signin_wait (P10-10); zero is its shipped value
+	// AskWords are the words of a button or a link that make a click ask
+	// (agents.browser_ask_words, P10-11); nil is the setting's shipped value.
+	AskWords []string
 
 	// The rest are not settings: a test or a check passes its own.
+
+	// BrowseFree says whether a person's clicks and typing that only browse
+	// run without asking (P10-11). Nil reads agents.browser_browse_free
+	// from the person's own settings.
+	BrowseFree func(ctx context.Context, s *tenant.Store) bool
+	// PersonName is the person's own name, which typing asks for (P10-11).
+	// Nil reads it from Install's list of people, and with no Install it is
+	// not known.
+	PersonName func(s *tenant.Store) string
 
 	// SitesUnattended says whether a background task's or a scheduled
 	// run's calls get the person's signed-in sites (P10-09). Nil reads
@@ -69,6 +81,8 @@ var Keys = []string{
 	"agents.browser_signin_idle", // P10-09
 
 	KeySignInSteps, KeySignInWait, // P10-10
+
+	KeyAskWords, // P10-11
 }
 
 // ReadOptions reads the browser's settings. get returns a setting's value
@@ -83,6 +97,7 @@ func ReadOptions(get func(key string) (string, bool)) (Options, error) {
 		v[key] = strings.TrimSpace(s)
 	}
 	o := Options{Program: v["agents.browser_path"], Blocked: guard.ParseList(v["agents.browser_blocked_hosts"])}
+	o.AskWords = ParseWords(v[KeyAskWords]) // P10-11
 	var err error
 	num := func(key string, into *int) {
 		if err == nil {

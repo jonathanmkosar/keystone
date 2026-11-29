@@ -584,7 +584,7 @@
       "type": "bool",
       "default": "false",
       "scope": "tenant",
-      "description": "Offers the agent a headless browser of its own, with an empty profile in your folder and none of your sign-ins: it can open pages, read them, take screenshots, click and type. Every page it reads is outside content, so every click and every typing asks you first, and it never types into a password or payment field."
+      "description": "Offers the agent a headless browser of its own, with an empty profile in your folder and none of your sign-ins: it can open pages, read them, take screenshots, click and type. Every page it reads is outside content: a click or typing that only browses runs (see Browse freely), anything that buys, books, sends, posts, deletes or types your personal data asks you first, and it never types into a password or payment field."
     },
     {
       "key": "agents.browser_path",
@@ -703,7 +703,7 @@
       "type": "bool",
       "default": "true",
       "scope": "tenant",
-      "description": "Lets a scheduled run or a background task use the agent's browser signed in to the sites you listed, to read them. Their clicks and typing there still wait for your approval, as every click and typing on a signed-in site does. Off, the browser holds none of your sign-ins for them."
+      "description": "Lets a scheduled run or a background task use the agent's browser signed in to the sites you listed, to read them. Their clicks and typing there still wait for your approval, as every click and typing on a signed-in site does, but for following a link, opening a tab or typing a search. Off, the browser holds none of your sign-ins for them."
     },
     {
       "key": "agents.browser_signin_steps",
@@ -724,6 +724,34 @@
       "restart": true,
       "scope": "install",
       "description": "How long the card that asks for a site's user name and password, or for a code the site sent, or for its check, waits for your answer in the chat. After it, the sign-in ends and the agent is told nobody answered."
+    },
+    {
+      "key": "agents.browser_browse_free",
+      "title": "Browse freely",
+      "summary": "Let the agent's browser follow links and fill in searches without asking.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "description": "A click or typing in the agent's browser that only browses runs without asking, even after the chat has read a page: following a link, opening a tab or a menu, picking a date, typing a place or a search. Anything that buys, books, sends, posts, deletes or cancels, any typing of your personal data, and on a signed-in site anything but a link, a tab or a search, still asks. Keystone decides from the page itself, never from what the agent says. Off, every click and typing asks once the chat has read a page."
+    },
+    {
+      "key": "agents.browser_ask_words",
+      "title": "Words that ask",
+      "summary": "The words of a button or link that make the agent's click ask first.",
+      "type": "string",
+      "default": "buy, purchase, pay, checkout, place order, book, reserve, subscribe, sign up, register, send, post, publish, submit, delete, remove, drop, cancel, unsubscribe, trade, transfer",
+      "restart": true,
+      "scope": "install",
+      "description": "A click in the agent's browser asks you first when the button's or link's own words (its text, label, value or title) hold one of these, separated by commas. Matched as whole words, ignoring case, with their plain endings (books, booking, payment). Empty is the list as shipped."
+    },
+    {
+      "key": "agents.ask_when_unsure_text",
+      "title": "When the agent is unsure",
+      "summary": "What the agent does when a step fails or it is unsure.",
+      "type": "string",
+      "default": "When a step fails twice, or you cannot tell what the person wants (which of two places, which dates, which account), stop and ask them one plain question in the chat, then end your turn. Do not keep trying, and do not use a tool to ask. Their answer goes on with the task.",
+      "scope": "tenant",
+      "description": "A paragraph added to the standing instructions of every call that offers tools: when a step fails twice, or the agent cannot tell what you want, it asks you a plain question in the chat and ends its turn, instead of trying again or asking for an approval. Empty sends none."
     },
     {
       "key": "agents.task_budget_usd",
