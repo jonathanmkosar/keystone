@@ -60,7 +60,7 @@ func IsTool(name string) bool {
 
 // What the tools say when they do not run.
 const (
-	Off    = "Browser use is off for this person. They can switch it on in Settings, under Agents."
+	Off    = "Browser use is off for this person. They can switch it on in Settings, General, under Tools."
 	held   = "The browser is off in this chat: it was given content from a sensitive space, and the browser sends addresses and words outside Keystone. A new chat can use the browser"
 	noPage = "No page is open for this chat in the browser. Open one with browser_open first"
 )
