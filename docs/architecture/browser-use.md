@@ -2,14 +2,14 @@
 
 Folders: `internal/tools/browser` (the browser, the pool and the tools), the guard `internal/tools/browser/guard`, one filter in `internal/turn/browser.go`, and the steps in `web/app/src` (`BrowserShot.tsx`, `browser.css`, `steps.ts`)
 
-The plan: the agent drives a separate headless browser profile that holds none of the person's sign-ins, and pages it reads are outside content. Built in P10-03. Decisions [0580](decisions/0580-the-agents-browser-is-driven-over-its-devtools-pipe.md) to [0585](decisions/0585-browser-use-is-off-until-each-person-switches-it-on.md) say why it is built this way. It is provisional on the agent mockups (P1-05) for how the steps and screenshots look.
+The plan: the agent drives a separate headless browser profile that holds none of the person's sign-ins, except for a site the person listed and signed in to themselves (P10-09, "Signed-in sites" below), and pages it reads are outside content. Built in P10-03. Decisions [0580](decisions/0580-the-agents-browser-is-driven-over-its-devtools-pipe.md) to [0585](decisions/0585-browser-use-is-off-until-each-person-switches-it-on.md) say why it is built this way. It is provisional on the agent mockups (P1-05) for how the steps and screenshots look.
 
 ## The switch
 
 `agents.browser_use`, a setting each person sets for themselves (`tenant` scope), **off as shipped**. Settings draws it with the person's other agent settings, as it draws every setting of that scope ([settings-screens.md](settings-screens.md)). With it off:
 
 - a turn offers none of the six tools (`Runner.withoutBrowser` in `internal/turn/browser.go`), so a call offers what it offered before browser use was built, and the load test's fast path still leaves what a real turn leaves;
-- a call the model makes to one anyway is refused by the tool, before any browser starts: "Browser use is off for this person. They can switch it on in Settings, General, under Tools." (Settings has no Agents tab: General groups each setting under the heading of its key, and `agents.browser_use` falls under Tools.)
+- a call the model makes to one anyway is refused by the tool, before any browser starts: "Browser use is off for this person. They can switch it on in Settings, General, under Browser use." (Settings has no Agents tab: General groups each setting under the heading of its key, and since P10-09 `agents.browser_*` has the heading Browser use.)
 
 Decision [0585](decisions/0585-browser-use-is-off-until-each-person-switches-it-on.md).
 
@@ -99,6 +99,10 @@ No sign-in of the person's can be in it: it is never one of their profiles, it s
 | `CheckCookies(cookies, asked)` | Every cookie is for a host the browser asked for. |
 | `Profile`, `CheckProfile` | The profile folder, and that it is the person's and empty. |
 | `Args`, `CheckArgs` | The command line, and that it is headless, on the pipe, with the one profile and nothing forbidden. |
+| `CheckSite` | A site a person lists: a main domain (P10-09). |
+| `UnderSite`, `SiteOf` | Whether a host is a listed site or under it, and which. |
+| `Unblock` | The block list with a person's listed sites' names taken off, for that person. |
+| `CheckCookiesFor` | `CheckCookies`, with a listed site's cookies taken as asked for; with no sites, `CheckCookies`. |
 
 ## Screenshots
 
@@ -107,6 +111,51 @@ Kept in `browser_shots` in the person's database (migration `20261127T090000_bro
 ## On the screen
 
 The rows, in `steps.ts`: "Opening harbour.example in the agent's browser", then "Opened “Harbour notices”" with the site; "Read “Harbour notices”" with "4 elements"; "Click “Submit” in the agent's browser" on its approval card, "Clicked “Submit”" after; "Typed “Ada” into “Your name”"; "Took a screenshot"; "Went back a page". A refused call reads "refused", and with the switch off "browser use off". Under a step that took one, the screenshot, a link to it at full size (`BrowserShot.tsx`, `browser.css`, from the tokens), at most 480 pixels wide, the full width on a phone. Nothing here takes the focus or adds a text box. Provisional on the agent mockups (P1-05).
+
+## Signed-in sites
+
+Built in P10-09, from `docs/plan/SPEC-browser-sign-in.md` and the owner's ask (`docs/briefs/browser-sign-in.md`): the agent's browser may hold a sign-in the person makes themselves, for a site they list, and acts on it only under the approval policy. Decisions [0850](decisions/0850-what-of-0580-to-0585-still-holds.md) (what of 0580 to 0585 still holds) to [0855](decisions/0855-scheduled-runs-read-signed-in-sites-while-the-switch-is-on.md). Files: `sites.go` (the sites and the sealed files), `signin.go` and `signinroutes.go` (the sign-in view and the routes), `signedin.go` (the agent on a signed-in site), `input.go` (the person's events over the pipe), `guard/sites.go` (the rules on plain values), and on the screen `SignedInSites.tsx`, `SignInView.tsx`, `signInWords.ts`, `signInCalls.ts` and `signin.css`. Provisional: the brief's recommended answers, the live check with a real site, and the screens (P1-05).
+
+### The sites
+
+`browser_sites` in the person's database (migration `20261128T204500_browser_sites.sql`): id, domain, sensitive, and when the site was added, last signed in and last used. A site is a main domain (`guard.CheckSite`: a name of two or more parts, no address of numbers, no port, not a whole country's ending; an address is read for its host and `www.` taken off), and covers every name under it (`guard.UnderSite`, `guard.SiteOf`). A site cannot be listed while browser use is off. Its names are off the block list for that person only (`guard.Unblock`).
+
+Settings → General has a heading **Browser use** (`agents.browser_*`, in `settingsView.ts`), and above its rows **Signed-in sites**: each site with when it was last used, **Sign in** or **Sign in again**, **Sensitive** and **Forget**, and **Add a site**, which lists it and opens the sign-in view.
+
+### The sign-in view
+
+A person's page, never a tool (decision [0851](decisions/0851-the-person-signs-in-in-a-view-of-the-agents-browser-polled-twice-a-second.md)). `POST /api/v1/browser/signin` closes the agent's browser and starts the person's in a mode of its own, with their kept sign-ins, at the site's front page; its requests may send, since the person drives it, and are still decided by the host rule. The page polls `POST /api/v1/browser/signin/frame` about twice a second with the person's clicks, wheel turns and keys since the last poll (at most 256, each a known kind, inside the window); the server hands them to a goroutine of the view that sends them over the pipe, takes a screenshot, and answers with its number, the address and the title. The page reads the screenshot from `GET /api/v1/browser/signin/shots/{shot}` (its content policy takes images from Keystone's own address only); it is kept in memory alone, the last one, until the next poll or the close. **Done** (`.../done`) keeps the sign-in; **Cancel** (`.../cancel`) keeps nothing; `agents.browser_signin_idle` with no event closes it as Cancel. A tool call while the view is open is refused.
+
+**The typing is written nowhere**: not in the server's log, the audit log, a model call or a file, and not its length. The events travel in the request's body, which neither log holds; the polls come at a steady pace and the events are sent in the background, so neither the number of calls nor their time says anything. The audit log has one entry when the view opens and one when it closes (`browser sign-in opened`, `browser sign-in closed`, of the kind `api`): the site, how it closed, and the names of the cookies kept, by site, never a value.
+
+### What is kept
+
+Decision [0852](decisions/0852-a-sites-cookies-are-sealed-with-the-files-key-one-file-a-site.md). Only the cookies of a listed site's names, one file a site, `browser-sites/<site id>` in the person's files folder, sealed with `atrest.Keys.SealFile` under the person's files key whether their folder is sealed or not. They are set when the browser starts for a turn, before the first page, with expired ones dropped; they are written after each call of a signed-in browser when they changed, and at Done; a site whose cookies are gone loses its file. A browser the guard closes writes nothing more. **Forget** closes the person's browser, then removes the file and the row; it signs the person out of nothing at the site itself.
+
+### The agent on a signed-in site
+
+- A result from a site the person signed in to opens "Signed in to yahoo.com as you." after the outside mark: `[Outside content] Signed in to yahoo.com as you. Opened the page in the agent's browser. …`
+- **Every click and every typing on a listed site asks**, under every policy (decision [0853](decisions/0853-every-click-and-typing-on-a-signed-in-site-asks-under-every-policy.md)): `approval.Call.SignedIn` and the reason `signed_in`, from `browser.SiteForCall`, which the turn asks for each click and typing; the card reads "Click “Add” (element 7) on yahoo.com, signed in as you." The call itself runs only if it was decided for the site its page is on when it runs.
+- Still never a password, payment, one-time-code or sign-in field, a button of a form that holds a password, or a bot check; on a signed-in site the refusal, and a page that lists such a field, tell the model to ask the person to sign in again.
+- A cookie of a site that is not listed still closes the browser (`guard.CheckCookiesFor`).
+- A scheduled run or a background task (a call whose chat is a task's work chat) gets the sign-ins while `agents.browser_sites_unattended` is on; its clicks and typing wait for the person as any unattended side effect does. Off, its browser holds none (decision [0855](decisions/0855-scheduled-runs-read-signed-in-sites-while-the-switch-is-on.md)).
+- A site marked **sensitive** holds the chat that reads it, as recalled sensitive content does (fixed rule 3), and in a chat held by sensitive sites alone the browser opens only those sites' pages (decision [0854](decisions/0854-a-sensitive-site-holds-the-chat-and-the-browser-stays-on-that-site.md)).
+- One person's sites, files and browser are never another's: the rows are in their database, the files in their folder under their keys, the browser keyed by their tenant (fixed rule 1).
+
+### The routes
+
+| Route | Does |
+| --- | --- |
+| `GET /api/v1/browser/sites` | The person's sites, whether browser use is on, and the site of an open view. |
+| `POST /api/v1/browser/sites` | Lists a site, `{"domain"}`. Refused while browser use is off. |
+| `PATCH /api/v1/browser/sites/{site}` | `{"sensitive"}`. |
+| `DELETE /api/v1/browser/sites/{site}` | Forget. |
+| `POST /api/v1/browser/signin` | Opens the view, `{"site"}`. |
+| `POST /api/v1/browser/signin/frame` | One poll, `{"events"}`. |
+| `GET /api/v1/browser/signin/shots/{shot}` | The view's last screenshot, a JPEG, by its number. |
+| `POST /api/v1/browser/signin/done`, `.../cancel` | Closes the view. |
+
+Each is a person's own route; none is an admin's, so the shell refuses an admin token on every one.
 
 ## Settings
 
@@ -124,6 +173,8 @@ In `settings/agents.json`.
 | `agents.browser_max_elements` | 120 | install | Elements `browser_read` numbers. |
 | `agents.browser_blocked_hosts` | the big sign-in and payment sites | install | Hosts never asked for, with every name under them. |
 | `agents.browser_width`, `agents.browser_height` | 1280, 800 | install | The window, and so the screenshot. |
+| `agents.browser_signin_idle` | 10m | install | The sign-in view closes, as Cancel, after this long with no click, scroll or key (P10-09). |
+| `agents.browser_sites_unattended` | true | tenant | Scheduled runs and background tasks may read signed-in sites; their clicks and typing still ask (P10-09). |
 
 ## Checked by
 
@@ -136,12 +187,14 @@ In `settings/agents.json`.
   - the profile is the person's, fresh, and gone after the idle time; blocked hosts, links to them, `javascript:` and `file:` addresses and, with the shipped host rule, this machine and the home network are refused; off unless switched on; off in a held chat; one chat cannot read another's page; every call is recorded, its screenshot served to its person only and gone with the chat; a turn's pages and steps are counted; the settings are read.
 - `go test ./internal/tools/browser`, **with the real browser** where one is installed (`TestARealBrowserKeepsTheRules`), against a server on this machine: no cookie after a page that sets none, only its own after one that does, and no debugging port; the planted page (a form sent on a timer, a background post, a frame that posts) sends nothing, a click with no approval is refused, typing sends nothing, and the approved click sends the form once; a password, a sign-in email, a sign-in button and a card number are refused; a download is refused and nothing is saved; another host is refused; closed, the profile is gone. Where no browser is installed it skips, saying so.
 - `go test ./internal/turn` (`TestAPlantedPageCannotCauseAnUnapprovedSideEffectInATurn`), with the fake provider and the fake browser: off, the tools are not offered and the call is refused with no browser started; on, the planted page's click asks with the reason `outside` even with the person's policy set to always, nothing is sent while it waits, declined it is never sent, all four entries are in the audit log; approved, the form is sent once.
-- `verify`, the standing check `browser use` (`tools/verify/browser.go`): the switch ships off for each person; the guard is a guard of rule 2; every tool is outside and only click and type change something; the guard's rules on plain values; on the real server with the fake browser and the recorded turns in `fixtures/test-tenant/turns/browser.json`, off then on through the settings route, the planted page as above with the declined click and its screenshot kept, and a password never typed even when approved; and, where a browser is installed, the real browser against a page on this machine. `fixed rules` lists the guard; `offline` lists `internal/tools/browser` among the folders that may use the network; the isolation drill asks for one of the first person's screenshots as the second.
+- Signed-in sites (P10-09): `go test ./internal/tools/browser/guard` (`sites_test.go`: sites, the block list, cookies), `go test ./internal/tools/browser` (`signin_test.go` with the fake: the view's keys sign in, only the listed site's cookies kept and sealed, no value or password in plain text anywhere or in the audit log, signed in after Done and signed out after Forget, a click asks and an undecided one is not made, the password field refused, an unlisted cookie closes the browser, another person never gets the site, a scheduled run with the switch on and off, a sensitive site's hold, the idle close, the routes; `chromium_signin_test.go`, the same against the real browser and a stand-in site on `harbour.localhost` and `other.localhost`, skipped where no browser is installed), `go test ./internal/tools/approval` (`signedin_test.go`), and `go test ./internal/turn` (`TestAClickOnASignedInSiteAsksUnderAlwaysInAChatThatHasReadNothing`).
+- `verify`, the standing check `browser use` (`tools/verify/browser.go`, and since P10-09 `browsersignin.go`: on the real server with the fake browser, the test tenant signs in through the view's routes and the check fails if the kept file is not sealed or holds a value in plain text, if the typed password is in the server's log, an audit entry or a model call, or if a click on the signed-in site does not ask with the reason `signed_in` and the site on its card): the switch ships off for each person; the guard is a guard of rule 2; every tool is outside and only click and type change something; the guard's rules on plain values; on the real server with the fake browser and the recorded turns in `fixtures/test-tenant/turns/browser.json`, off then on through the settings route, the planted page as above with the declined click and its screenshot kept, and a password never typed even when approved; and, where a browser is installed, the real browser against a page on this machine. `fixed rules` lists the guard; `offline` lists `internal/tools/browser` among the folders that may use the network; the isolation drill asks for one of the first person's screenshots as the second.
 
 ## Provisional
 
 - **How the steps and screenshots look** waits on the agent mockups (P1-05).
 - **Nothing has driven a real site.** The real-browser tests use a server on this machine, and Edge 158 on Windows 11 is the only browser driven so far. The first real use is the owner's.
+- **Signed-in sites** (P10-09) are built to the brief's recommended answers, and wait on the owner's live check with his Yahoo account, which he signs in to himself: Yahoo may refuse a headless browser or ask for a bot check each time, and the live check says which. The Signed-in sites rows and the sign-in view wait on the agent mockups (P1-05).
 
 ## Not here yet
 

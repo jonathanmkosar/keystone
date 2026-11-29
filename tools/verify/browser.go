@@ -96,6 +96,12 @@ func checkBrowserUse(root string) error {
 		return err
 	}
 	problems = append(problems, p...)
+	// Signed-in sites (P10-09, browsersignin.go).
+	p, err = browserSignInProblems()
+	if err != nil {
+		return err
+	}
+	problems = append(problems, p...)
 	p, err = browserRealProblems()
 	if err != nil {
 		return err
