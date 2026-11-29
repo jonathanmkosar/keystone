@@ -706,6 +706,26 @@
       "description": "Lets a scheduled run or a background task use the agent's browser signed in to the sites you listed, to read them. Their clicks and typing there still wait for your approval, as every click and typing on a signed-in site does. Off, the browser holds none of your sign-ins for them."
     },
     {
+      "key": "agents.browser_signin_steps",
+      "title": "Sign-in pages followed",
+      "summary": "The most pages Keystone follows to sign in to a site from the chat.",
+      "type": "int",
+      "default": "4",
+      "restart": true,
+      "scope": "install",
+      "description": "When the agent signs in to a site from the chat, Keystone types the saved user name and password itself and follows the site's sign-in page by page: a user name page, a password page, a code page. It stops after this many pages, from 1 to 20, and says the browser is not signed in."
+    },
+    {
+      "key": "agents.browser_signin_wait",
+      "title": "Sign-in card wait",
+      "summary": "How long a sign-in or code card in the chat waits for you.",
+      "type": "duration",
+      "default": "10m",
+      "restart": true,
+      "scope": "install",
+      "description": "How long the card that asks for a site's user name and password, or for a code the site sent, or for its check, waits for your answer in the chat. After it, the sign-in ends and the agent is told nobody answered."
+    },
+    {
       "key": "agents.task_budget_usd",
       "title": "Budget for each background task",
       "summary": "The most one background task may spend on paid models.",

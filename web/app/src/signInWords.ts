@@ -19,6 +19,9 @@ export type Site = {
   signed_in: string;
   /** When the agent last used it; empty is never. */
   used: string;
+  /** P10-10: a password is saved for it (never the value), and whether the agent signs in by itself (self) or asks first (ask). */
+  password?: boolean;
+  signin?: string;
 };
 
 export type SitesReply = { sites: Site[]; browser_use: boolean; signing?: string };
@@ -160,6 +163,7 @@ export function agoWords(iso: string, now: Date): string {
 
 /** The short line under a site's name. */
 export function siteLine(site: Site, now: Date): string {
+  if (!site.signed_in && site.password) return "Not signed in yet. The agent signs in from the chat with your saved password."; // P10-10
   if (!site.signed_in) return "Not signed in yet. Sign in to let the agent use it as you.";
   const used = site.used ? `Last used ${agoWords(site.used, now)}` : "Not used by the agent yet";
   return `${used}. Signed in ${agoWords(site.signed_in, now)}.`;
@@ -169,7 +173,7 @@ export function siteLine(site: Site, now: Date): string {
 export const words = {
   title: "Signed-in sites",
   about:
-    "Sites the agent's browser keeps your sign-in for. You sign in yourself, in a view of the agent's browser; Keystone never sees or keeps your password. Every click and every typing on these sites asks you first.",
+    "Sites the agent's browser keeps your sign-in for. The agent asks for a site's password with a card in the chat; with Remember on, Keystone keeps it sealed in your vault and types it only on that site, never showing it to the agent. Every click and every typing on these sites asks you first.",
   off: "Switch browser use on to list a site.",
   none: "No site yet.",
   add: "Add a site",
@@ -179,7 +183,7 @@ export const words = {
   sensitive: "Sensitive",
   sensitiveLine: "A chat that reads it goes only to local or trusted models.",
   forget: "Forget",
-  forgetAsk: (domain: string) => `Forget ${domain}? Its kept sign-in is removed. To sign out at the site itself, sign out there.`,
+  forgetAsk: (domain: string) => `Forget ${domain}? Its kept sign-in and any saved password are removed. To sign out at the site itself, sign out there.`,
   viewTitle: (domain: string) => `Sign in to ${domain}`,
   viewNote: "This is the agent's browser. Tap or click a field on the page, then type in the box below it. The agent is not watching, and nothing you type is kept.",
   typeLabel: "Type here",

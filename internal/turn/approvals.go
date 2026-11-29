@@ -243,6 +243,9 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		if !polsOK {
 			pol = "unread" // not a policy, so the call asks
 		}
+		if _, asks := browser.SignInAsks(ctx, s, c.Name, inputOf(c.Input)); asks && pol != approval.Never {
+			pol, set = approval.Ask, true // P10-10: a site set to Ask first asks, as any tool under ask (signincards.go)
+		}
 		site := browser.SiteForCall(ctx, r.o.Tools, s, t.ChatID, c.ID, c.Name) // P10-09: a click or typing on a signed-in site asks (browser.go)
 		d := approval.Decide(approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: tool.ReadOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), SignedIn: site != ""})
 		got, kept := have[c.ID]
@@ -264,6 +267,9 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			}
 			if d.Reason == approval.ReasonSignedIn {
 				a = r.signedInCard(s, t, a, c, site) // P10-09: the card names the site (browser.go)
+			}
+			if c.Name == browser.SignInName && d.Reason == approval.ReasonPolicy {
+				a = r.signInAskCard(ctx, s, t, a, c) // P10-10: the card says the site is set to ask first (signincards.go)
 			}
 			say(EventApproval, a.Approval)
 			plans[i] = planned{verdict: approval.VerdictAsk, row: a.ID}
@@ -341,6 +347,8 @@ func (r *Runner) runPlanned(ctx context.Context, s *tenant.Store, t row, c tools
 	}
 	c.Approval = p.grant
 	ctx = r.withLocating(ctx, t) // P10-08: get_location, and a tool that uses PersonPosition, may ask the page that follows this turn (getlocation.go)
+	// P10-10: browser_sign_in may ask the page with a card (signincards.go).
+	ctx = r.withSignInCards(ctx, s, t, c.ID)
 	var res tools.Result
 	if l, ok := t.lookup(c.Name); ok {
 		res = runLookup(ctx, c, l) // a knowledge lookup (lookups.go)

@@ -11,6 +11,7 @@ import { ApiError } from "./api";
 import { addSite, forgetSite, listSites, openSignIn, setSensitive } from "./signInCalls";
 import { siteLine, words, type Site, type SitesReply } from "./signInWords";
 import { SignInView } from "./SignInView";
+import { SitePassword } from "./SitePassword"; // P10-10
 import { said } from "./SettingsParts";
 
 // browserUse is agents.browser_use's value as the row below shows it, so
@@ -128,6 +129,16 @@ export function SignedInSites({ browserUse, onSignedOut }: { browserUse: string;
                   {words.forget}
                 </button>
               </span>
+              {/* P10-10: the site's saved password (SitePassword.tsx). */}
+              <SitePassword
+                site={s}
+                busy={busy}
+                onSignedOut={onSignedOut}
+                onChanged={(next, said) => {
+                  setData({ ...data, sites: data.sites.map((x) => (x.id === next.id ? next : x)) });
+                  if (said) setNote(said);
+                }}
+              />
             </li>
           ))}
         </ul>

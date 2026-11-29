@@ -151,7 +151,7 @@ func resultText(r tools.Result) string { return seam.Text(seam.Message{Blocks: r
 func TestEveryToolIsOutsideContentAndOnlyClickAndTypeChangeSomething(t *testing.T) {
 	g := newRig(t, nil)
 	list := g.reg.List()
-	if len(list) != len(guard.Actions) {
+	if len(list) != len(guard.Actions)+1 { // and browser_sign_in (P10-10, signinchat_test.go)
 		t.Fatalf("the registry holds %d tools", len(list))
 	}
 	for _, a := range guard.Actions {

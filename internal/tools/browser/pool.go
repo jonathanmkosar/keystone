@@ -38,6 +38,9 @@ type Pool struct {
 	pending map[string][]audit.Entry
 	// closedHow is how each person's last sign-in view closed.
 	closedHow map[string]string
+	// viewAt is the page the next sign-in view of a site opens at, by
+	// tenant and site: where a sign-in from the chat met a check (P10-10).
+	viewAt map[string]string
 }
 
 // mode is how a person's browser was started (P10-09).
@@ -83,6 +86,12 @@ const hostCache = time.Minute
 func NewPool(o Options) *Pool {
 	if o.SignInIdle <= 0 {
 		o.SignInIdle = defaultSignInIdle
+	}
+	if o.SignInSteps <= 0 {
+		o.SignInSteps = defaultSignInSteps // P10-10
+	}
+	if o.SignInWait <= 0 {
+		o.SignInWait = defaultSignInWait
 	}
 	return &Pool{o: o, people: map[string]*person{}, hosts: map[string]hostVerdict{}, decided: map[string]string{}, pending: map[string][]audit.Entry{}}
 }

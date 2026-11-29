@@ -39,6 +39,12 @@ type Site struct {
 	Added    string `json:"added"`
 	SignedIn string `json:"signed_in"`
 	Used     string `json:"used"`
+	// P10-10: Password says the person saved a password for the site (its
+	// value is in their vault, and no route gives it back), and SignIn
+	// whether the agent's browser signs in with it by itself (self) or asks
+	// first (ask).
+	Password bool   `json:"password"`
+	SignIn   string `json:"signin"`
 }
 
 // Cookie is one cookie as the browser holds it, with its value: what a
@@ -74,7 +80,7 @@ func newSiteID() (string, error) {
 
 // Sites returns the person's signed-in sites, by domain.
 func Sites(ctx context.Context, s *tenant.Store) ([]Site, error) {
-	rows, err := s.DB().QueryContext(ctx, "SELECT id, domain, sensitive, added_at, signed_in_at, used_at FROM browser_sites ORDER BY domain")
+	rows, err := s.DB().QueryContext(ctx, "SELECT id, domain, sensitive, added_at, signed_in_at, used_at, signin FROM browser_sites ORDER BY domain")
 	if err != nil {
 		return nil, err
 	}
@@ -82,12 +88,12 @@ func Sites(ctx context.Context, s *tenant.Store) ([]Site, error) {
 	var out []Site
 	for rows.Next() {
 		var x Site
-		if err := rows.Scan(&x.ID, &x.Domain, &x.Sensitive, &x.Added, &x.SignedIn, &x.Used); err != nil {
+		if err := rows.Scan(&x.ID, &x.Domain, &x.Sensitive, &x.Added, &x.SignedIn, &x.Used, &x.SignIn); err != nil {
 			return nil, err
 		}
 		out = append(out, x)
 	}
-	return out, rows.Err()
+	return withPasswords(s, out), rows.Err()
 }
 
 func domainsOf(sites []Site) []string {
@@ -100,10 +106,13 @@ func domainsOf(sites []Site) []string {
 
 func siteByID(ctx context.Context, s *tenant.Store, id string) (Site, error) {
 	var x Site
-	err := s.DB().QueryRowContext(ctx, "SELECT id, domain, sensitive, added_at, signed_in_at, used_at FROM browser_sites WHERE id = ?", id).
-		Scan(&x.ID, &x.Domain, &x.Sensitive, &x.Added, &x.SignedIn, &x.Used)
+	err := s.DB().QueryRowContext(ctx, "SELECT id, domain, sensitive, added_at, signed_in_at, used_at, signin FROM browser_sites WHERE id = ?", id).
+		Scan(&x.ID, &x.Domain, &x.Sensitive, &x.Added, &x.SignedIn, &x.Used, &x.SignIn)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Site{}, ErrNoSite
+	}
+	if err == nil {
+		x.Password = hasPasswords(s)[passwordName(x.Domain)] // P10-10
 	}
 	return x, err
 }
@@ -150,6 +159,9 @@ func ForgetSite(ctx context.Context, s *tenant.Store, id string) (Site, error) {
 	}
 	if err := dropKept(s, x.ID); err != nil {
 		return Site{}, fmt.Errorf("the site's kept sign-in could not be removed: %w", err)
+	}
+	if err := removePasswordOf(ctx, s, x.Domain); err != nil { // P10-10: the saved password goes with it
+		return Site{}, err
 	}
 	if _, err := s.DB().ExecContext(ctx, "DELETE FROM browser_sites WHERE id = ?", x.ID); err != nil {
 		return Site{}, err

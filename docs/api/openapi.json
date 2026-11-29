@@ -5350,10 +5350,16 @@
                     "id": {
                       "type": "string"
                     },
+                    "password": {
+                      "type": "boolean"
+                    },
                     "sensitive": {
                       "type": "boolean"
                     },
                     "signed_in": {
+                      "type": "string"
+                    },
+                    "signin": {
                       "type": "string"
                     },
                     "used": {
@@ -5366,7 +5372,9 @@
                     "sensitive",
                     "added",
                     "signed_in",
-                    "used"
+                    "used",
+                    "password",
+                    "signin"
                   ],
                   "type": "object"
                 }
@@ -5670,10 +5678,16 @@
                           "id": {
                             "type": "string"
                           },
+                          "password": {
+                            "type": "boolean"
+                          },
                           "sensitive": {
                             "type": "boolean"
                           },
                           "signed_in": {
+                            "type": "string"
+                          },
+                          "signin": {
                             "type": "string"
                           },
                           "used": {
@@ -5686,7 +5700,9 @@
                           "sensitive",
                           "added",
                           "signed_in",
-                          "used"
+                          "used",
+                          "password",
+                          "signin"
                         ],
                         "type": "object"
                       },
@@ -5750,10 +5766,16 @@
                     "id": {
                       "type": "string"
                     },
+                    "password": {
+                      "type": "boolean"
+                    },
                     "sensitive": {
                       "type": "boolean"
                     },
                     "signed_in": {
+                      "type": "string"
+                    },
+                    "signin": {
                       "type": "string"
                     },
                     "used": {
@@ -5766,7 +5788,9 @@
                     "sensitive",
                     "added",
                     "signed_in",
-                    "used"
+                    "used",
+                    "password",
+                    "signin"
                   ],
                   "type": "object"
                 }
@@ -5815,10 +5839,16 @@
                     "id": {
                       "type": "string"
                     },
+                    "password": {
+                      "type": "boolean"
+                    },
                     "sensitive": {
                       "type": "boolean"
                     },
                     "signed_in": {
+                      "type": "string"
+                    },
+                    "signin": {
                       "type": "string"
                     },
                     "used": {
@@ -5831,7 +5861,9 @@
                     "sensitive",
                     "added",
                     "signed_in",
-                    "used"
+                    "used",
+                    "password",
+                    "signin"
                   ],
                   "type": "object"
                 }
@@ -5896,10 +5928,16 @@
                     "id": {
                       "type": "string"
                     },
+                    "password": {
+                      "type": "boolean"
+                    },
                     "sensitive": {
                       "type": "boolean"
                     },
                     "signed_in": {
+                      "type": "string"
+                    },
+                    "signin": {
                       "type": "string"
                     },
                     "used": {
@@ -5912,7 +5950,9 @@
                     "sensitive",
                     "added",
                     "signed_in",
-                    "used"
+                    "used",
+                    "password",
+                    "signin"
                   ],
                   "type": "object"
                 }
@@ -5932,6 +5972,263 @@
           }
         },
         "summary": "Marks a signed-in site sensitive, or not (P10-09): a chat that reads a sensitive site goes only to local or trusted models."
+      }
+    },
+    "/api/v1/browser/sites/{site}/password": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "added": {
+                      "type": "string"
+                    },
+                    "domain": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "password": {
+                      "type": "boolean"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "signed_in": {
+                      "type": "string"
+                    },
+                    "signin": {
+                      "type": "string"
+                    },
+                    "used": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "domain",
+                    "sensitive",
+                    "added",
+                    "signed_in",
+                    "used",
+                    "password",
+                    "signin"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Remove password (P10-10): deletes the saved user name and password of one of the person's sites from their vault. The site's kept sign-in stays until the site ends it, or Forget."
+      },
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "password": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "added": {
+                      "type": "string"
+                    },
+                    "domain": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "password": {
+                      "type": "boolean"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "signed_in": {
+                      "type": "string"
+                    },
+                    "signin": {
+                      "type": "string"
+                    },
+                    "used": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "domain",
+                    "sensitive",
+                    "added",
+                    "signed_in",
+                    "used",
+                    "password",
+                    "signin"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Change password (P10-10): saves the person's user name and password for one of their sites in their vault, sealed, replacing any saved before. Keystone types them only on that site's own pages, over https; no route gives them back."
+      }
+    },
+    "/api/v1/browser/sites/{site}/signin": {
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "signin": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "signin"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "added": {
+                      "type": "string"
+                    },
+                    "domain": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "password": {
+                      "type": "boolean"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "signed_in": {
+                      "type": "string"
+                    },
+                    "signin": {
+                      "type": "string"
+                    },
+                    "used": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "domain",
+                    "sensitive",
+                    "added",
+                    "signed_in",
+                    "used",
+                    "password",
+                    "signin"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Sign in by itself (self) or Ask first (ask), for one of the person's sites (P10-10): whether the agent's browser signs in with the saved password without asking, or asks the person first each time."
       }
     },
     "/api/v1/chats": {
@@ -17912,6 +18209,60 @@
                     },
                     "description": "get_location asks the page for the person's position (status pending), or is done asking (answered, refused, timed_out or stopped). It replaces an earlier location_request event with the same id. The page asks the browser once, rounds the position to decimals, and answers with POST .../location. It never holds a position (P10-08).",
                     "event": "location_request"
+                  },
+                  {
+                    "data": {
+                      "properties": {
+                        "asked": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "call_id": {
+                          "type": "string"
+                        },
+                        "card": {
+                          "type": "string"
+                        },
+                        "chat_id": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "refused": {
+                          "type": "boolean"
+                        },
+                        "site": {
+                          "type": "string"
+                        },
+                        "site_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "timeout_ms": {
+                          "type": "integer"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "turn_id",
+                        "chat_id",
+                        "call_id",
+                        "card",
+                        "site",
+                        "timeout_ms",
+                        "status",
+                        "asked"
+                      ],
+                      "type": "object"
+                    },
+                    "description": "browser_sign_in asks the person with a card in the chat (status pending), or is done asking (answered, not_now, timed_out or stopped): sign_in for the user name and the password, code for a one-time code, check for the sign-in view. It replaces an earlier signin_request event with the same id. The page answers with POST .../signin. It never holds a user name, a password or a code (P10-10).",
+                    "event": "signin_request"
                   }
                 ]
               }
@@ -19541,6 +19892,60 @@
                     },
                     "description": "get_location asks the page for the person's position (status pending), or is done asking (answered, refused, timed_out or stopped). It replaces an earlier location_request event with the same id. The page asks the browser once, rounds the position to decimals, and answers with POST .../location. It never holds a position (P10-08).",
                     "event": "location_request"
+                  },
+                  {
+                    "data": {
+                      "properties": {
+                        "asked": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "call_id": {
+                          "type": "string"
+                        },
+                        "card": {
+                          "type": "string"
+                        },
+                        "chat_id": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "refused": {
+                          "type": "boolean"
+                        },
+                        "site": {
+                          "type": "string"
+                        },
+                        "site_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "timeout_ms": {
+                          "type": "integer"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "turn_id",
+                        "chat_id",
+                        "call_id",
+                        "card",
+                        "site",
+                        "timeout_ms",
+                        "status",
+                        "asked"
+                      ],
+                      "type": "object"
+                    },
+                    "description": "browser_sign_in asks the person with a card in the chat (status pending), or is done asking (answered, not_now, timed_out or stopped): sign_in for the user name and the password, code for a one-time code, check for the sign-in view. It replaces an earlier signin_request event with the same id. The page answers with POST .../signin. It never holds a user name, a password or a code (P10-10).",
+                    "event": "signin_request"
                   }
                 ]
               }
@@ -20646,6 +21051,195 @@
           }
         },
         "summary": "The page's answer to a location_request event of the turn: the position, already rounded by the page, or the problem the browser gave instead. The server rounds the position again to the person's location.decimals before anything holds it. A position out of range is refused with 400; a request that no longer waits (answered, or its wait ended) with 409 not_waiting (P10-08)."
+      }
+    },
+    "/api/v1/chats/{id}/turns/{turn}/signin": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "done": {
+                    "type": "boolean"
+                  },
+                  "not_now": {
+                    "type": "boolean"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "remember": {
+                    "type": "boolean"
+                  },
+                  "request": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "request"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "asked": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "call_id": {
+                      "type": "string"
+                    },
+                    "card": {
+                      "type": "string"
+                    },
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "refused": {
+                      "type": "boolean"
+                    },
+                    "site": {
+                      "type": "string"
+                    },
+                    "site_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "timeout_ms": {
+                      "type": "integer"
+                    },
+                    "turn_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "turn_id",
+                    "chat_id",
+                    "call_id",
+                    "card",
+                    "site",
+                    "timeout_ms",
+                    "status",
+                    "asked"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The page's answer to a signin_request card of the turn (P10-10): the user name and the password (sign_in), saved in the person's vault for the site with Remember on; a one-time code (code), kept nowhere; Done (check); or Not now. Nothing of it is written to a log, an audit entry or an event. A card that no longer waits is refused with 409 not_waiting."
+      }
+    },
+    "/api/v1/chats/{id}/turns/{turn}/signin/{request}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "request",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "username": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "username"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The user name a refused sign-in card is filled with, to the person's own page, while the card waits (P10-10). Never a password. A card that does not wait answers 404."
       }
     },
     "/api/v1/chats/{id}/turns/{turn}/stop": {
@@ -21934,6 +22528,60 @@
                     },
                     "description": "get_location asks the page for the person's position (status pending), or is done asking (answered, refused, timed_out or stopped). It replaces an earlier location_request event with the same id. The page asks the browser once, rounds the position to decimals, and answers with POST .../location. It never holds a position (P10-08).",
                     "event": "location_request"
+                  },
+                  {
+                    "data": {
+                      "properties": {
+                        "asked": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "call_id": {
+                          "type": "string"
+                        },
+                        "card": {
+                          "type": "string"
+                        },
+                        "chat_id": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "refused": {
+                          "type": "boolean"
+                        },
+                        "site": {
+                          "type": "string"
+                        },
+                        "site_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "timeout_ms": {
+                          "type": "integer"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "turn_id",
+                        "chat_id",
+                        "call_id",
+                        "card",
+                        "site",
+                        "timeout_ms",
+                        "status",
+                        "asked"
+                      ],
+                      "type": "object"
+                    },
+                    "description": "browser_sign_in asks the person with a card in the chat (status pending), or is done asking (answered, not_now, timed_out or stopped): sign_in for the user name and the password, code for a one-time code, check for the sign-in view. It replaces an earlier signin_request event with the same id. The page answers with POST .../signin. It never holds a user name, a password or a code (P10-10).",
+                    "event": "signin_request"
                   }
                 ]
               }
