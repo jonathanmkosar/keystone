@@ -185,7 +185,7 @@ func (p *Pool) OpenSignIn(ctx context.Context, s *tenant.Store, siteID string) (
 		return Site{}, err
 	}
 	nctx, cancel := context.WithTimeout(ctx, p.o.PageTimeout)
-	err = sess.b.Navigate(nctx, p.siteAddress(x.Domain))
+	err = sess.b.Navigate(nctx, p.viewAddress(s.TenantID(), x)) // P10-10: where a check from the chat waits, or the front page
 	cancel()
 	if err != nil {
 		p.end(sess)
