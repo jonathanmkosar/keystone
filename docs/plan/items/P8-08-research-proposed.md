@@ -1,6 +1,6 @@
 # P8-08. Research proposed in the middle of a reply
 
-Status: doing (agents)
+Status: done
 Lane: agents
 Depends on: P8-07
 Owner gate: None.
@@ -27,3 +27,13 @@ Branch `agents/p8-08-research-proposed`, cut from `reboot` at f4276f4.
 **The screen.** A reply with a proposal is drawn as it is (its steps and words), with the card in place of the card's message.
 
 **Proof.** `go test ./internal/research` on the real server, the turn runner and a scripted fake model: a call of `propose_research` shows the card with a real plan and ends the step (no further model call); with the policy set to always it still only shows the card; nothing beyond the plan starts before an answer; Start research starts it; Just answer answers as a branch and does not propose again; never: not offered and refused; a task's own chat is not offered it; `tools.Run` refuses it with no approval. `go test ./internal/turn` for the instruction. `verify` green.
+
+## Result
+
+Built on `agents/p8-08-research-proposed`; journal `docs/journal/2026-11-29-agents-027.md`, decisions 0920 to 0923, contract in `docs/architecture/research-mode.md` ("Proposed in the middle of a reply").
+
+- `propose_research` (input `question`, `reason`) always asks, whatever the policy, and its asking is P8-07's research card: no approval card, the card's plan made first, the step ending with the card's message and no further model call, and nothing more of research starting without the person's answer. The policy route refuses `always`; `never` leaves it out. The registry never runs it. `approval.Decide`, `Check`, `CheckCall` and the fixed rules check are unchanged.
+- Offered only where someone can answer the card: not in a research task's own chat, not in an unattended run. Just answer goes on from the tool's answer as a branch, and that turn proposes no more research.
+- The standing instruction is `agents.propose_research_text`, a paragraph right after `agents.ask_when_unsure_text` in a call that offers the tool, and in the load test's fast path the same way.
+- `research_proposals` keeps the agent's reason, shown as the card's why; `GET chats/{id}/research` lists proposals first among `offers`, `proposed: true`. On the screen the reply keeps its steps and words, with the card in place of the card's message.
+- The proof passes on the fake provider (`internal/research/propose_test.go`, scripted and recorded, `fixtures/test-tenant/turns/research-proposed.json`) and was seen in a browser on the recorded turns, Just answer included. The item has no owner gate, so it is done; the card's own look stays provisional under P8-07 (P1-05).
