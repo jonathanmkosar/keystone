@@ -29,6 +29,9 @@ import { messageWith } from "./uploads";
 import type { SentPosition } from "./location";
 import "./LocationRequests"; // P10-08: answers get_location's requests on the streams this page reads
 import { SignInCards } from "./SignInCards"; // P10-10: browser_sign_in's cards
+import { ArchivedNote } from "./ChatMenu"; // P10-15: the chat's menu, find and outline
+import { FindBar } from "./FindBar";
+import { Outline } from "./Outline";
 
 function partOfDay(): "morning" | "afternoon" | "evening" {
   const hour = new Date().getHours();
@@ -117,13 +120,13 @@ function modelLine(model: ModelChoice): string {
 }
 
 /** The chat at this address. Each chat gets a screen of its own, so nothing of the last one shows. */
-export function ChatPage() {
+export function ChatPage({ person }: { person: Person }) {
   const { id = "" } = useParams();
-  return <OneChat key={id} id={id} />;
+  return <OneChat key={id} id={id} name={person.name} />;
 }
 
 /** One chat: the conversation on its current branch, and the composer under it. */
-function OneChat({ id }: { id: string }) {
+function OneChat({ id, name }: { id: string; name: string }) {
   const { put, lost } = useChats();
   const live = useLive(id);
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
@@ -233,8 +236,10 @@ function OneChat({ id }: { id: string }) {
 
   return (
     <div className="chat">
+      <FindBar chatId={id} scroller={scroller} items={items} />
       <div className="chat-scroll" ref={scroller} onScroll={scrolled}>
         <IncognitoMark chatId={id} />
+        <ArchivedNote chatId={id} />
         <ImportedNote chatId={id} />
         {loaded.state === "loading" ? (
           <div className="chat-state" aria-busy="true">
@@ -279,6 +284,7 @@ function OneChat({ id }: { id: string }) {
       </div>
       <Inspector chatId={id} />
       <ArtifactPanel chatId={id} />
+      <Outline chatId={id} items={items} name={name} />
     </div>
   );
 }

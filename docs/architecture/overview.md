@@ -494,5 +494,10 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0951 | [Songs are data, one note per syllable, only from the item's list, and a test holds them to it](decisions/0951-songs-are-data-from-the-items-list-checked-by-a-test.md) |
 | 0952 | [The tune is made in the browser, woken only by the send or the speaker, and a hidden page silences it for the rest of the wait](decisions/0952-the-tune-is-made-in-the-browser-and-woken-only-by-a-gesture.md) |
 | 0953 | [The speaker button is the person's setting, and the song's place is kept in the browser](decisions/0953-the-speaker-is-the-setting-and-the-songs-place-is-kept-in-the-browser.md) |
+| 0970 | [One chat menu, the same rows on desktop and on a phone](decisions/0970-one-chat-menu-the-same-rows-on-desktop-and-phone.md) |
+| 0971 | [An incognito chat's menu offers nothing that keeps it, and an archived chat stays open](decisions/0971-an-incognito-chats-menu-offers-nothing-that-keeps-it.md) |
+| 0972 | [Find in chat lights its matches with the browser's highlight API, over the text as drawn](decisions/0972-find-lights-matches-with-the-browsers-highlight-api.md) |
+| 0973 | [Ctrl+F opens Find in chat while a chat is open; a second press is the browser's](decisions/0973-ctrl-f-opens-find-in-chat-and-a-second-press-is-the-browsers.md) |
+| 0974 | [Star becomes Pin on the chat's screens, and a message's Pin becomes Keep in context](decisions/0974-star-becomes-pin-and-a-messages-pin-becomes-keep-in-context.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.
