@@ -2,7 +2,7 @@
 
 Folder: `internal/tools/web`, with the outside-content mark in `internal/tools/outside.go`
 
-Two tools a turn may use. `web_search` asks the person's own search providers, then the install's, until one answers, and returns numbered results the model cites as [1], [2]. `web_fetch` reads one public page and returns its text. Both only read, so both run without asking. Both bring outside content into the turn, and every result they give says so.
+Two tools a turn may use. `web_search` asks the person's own search providers, then the admin's for them, then the admin's general ones, until one answers, and returns numbered results the model cites as [1], [2]. `web_fetch` reads one public page and returns its text. Both only read, so both run without asking. Both bring outside content into the turn, and every result they give says so.
 
 ## The tools
 
@@ -72,7 +72,7 @@ What is left is what the provider last reported less the searches since, else th
 
 ### One search
 
-The candidates are the person's own ready providers in their order, then the install's in the admin's order, and `web.strategy` orders each group: a person's own always come first (decision [0682](decisions/0682-own-providers-always-come-first-and-the-strategy-orders-each-group.md)).
+The candidates are the person's own ready providers in their order, then the install's in the admin's order, and `web.strategy` orders each group: a person's own always come first (decision [0682](decisions/0682-own-providers-always-come-first-and-the-strategy-orders-each-group.md)). Since P7-09 the install's are two groups, the admin's for this person and then the general ones not switched off for them, and the admin's providers for others are no candidates ("The admin's providers for one person", below).
 
 - `free_first`, the default: those with free quota left this period first, keeping their order, then the rest.
 - `order`: as set.
@@ -135,6 +135,35 @@ A timeout, a failure to connect, a redirect, an answer larger than `agents.web_s
 **SearXNG's address.** A SearXNG entry needs an endpoint on this machine or the home network, by decision 0051's address rule (`models.OnHomeNetwork`, `internal/models/home.go`): `localhost`, a name with no dot, `.local`, `.lan`, `.home.arpa`, `.internal`, `.localhost`, or a loopback, private, link-local or `100.64.0.0/10` address. Or the entry is marked `trusted`, which only an install entry may be, so only the admin trusts an address; a person's own SearXNG marked trusted is refused at Add and Update, and only a SearXNG may be marked. The mark is a column (the tenant migration `20261128T160000_search_provider_trusted.sql`, and the same column added to `data/admin/search.db` when it is opened, `store_trusted.go`). A SearXNG on this machine or the home network is called without the environment's proxy, as a local model is. It is unmetered, so `weighted` uses it after the others; its searches still leave the house, so web tools stay off in a held chat ([0753](decisions/0753-searxng-is-local-or-trusted-by-the-admin.md)).
 
 **The key** goes only in its provider's header: never in the address, an error, a log line or a view. No redirect is followed, since Go carries a header such as `X-API-KEY` to the host a redirect names. An error answer's body is read, at most 16 KiB, only to compare the provider's own code with known words; no failure's text holds anything from it ([0754](decisions/0754-a-search-key-travels-only-in-its-providers-header.md)).
+
+### The admin's providers for one person (P7-09)
+
+The admin's providers are of two sorts: **general**, for everyone, and **for one person**. A search tries three groups, each in the order `web.strategy` gives within it: the person's own ready providers; then the admin's ready providers for that person; then the admin's ready general providers not switched off for them. The code is in new files of this package, `store_for.go` and `forperson.go`, with a few lines added to `store.go` and `fallback.go`.
+
+- **`for`.** Each of the admin's providers has `for` (`Provider.For`): `everyone`, or one person's id. It is the column `for_whom` of `data/admin/search.db`, added when the file is opened, so an install made before reads every provider as for everyone. Only the admin's carry it; a person's own entry with one is refused. At Add, empty is `everyone`, and anything else must be the id of a person of this install; an Update with no `for` keeps the one stored, so only naming `everyone` makes a provider for one person general (decision [0770](decisions/0770-an-admins-provider-is-for-everyone-or-one-person-by-a-column.md)).
+- **`web.general_off`**, a `tenant-admin` setting: the names, separated by commas, of the general providers this person does not get. Only the admin sets it; it is read at each search from the person's settings; a name that is not a general provider changes nothing. If it cannot be read, no general provider is tried, and the result says so in one line (decision [0772](decisions/0772-general-off-is-read-at-each-search-and-unread-means-none.md)).
+- **Not theirs is no candidate.** A provider for another person, and a general provider switched off for this one, are left out before anything is read: never searched, never a soft test from this person's search, never named in their result, and not counted as set up. `groupFor` decides it, for the search and for what the person is shown alike (decision [0771](decisions/0771-three-groups-and-a-provider-not-theirs-is-not-a-candidate.md)).
+- **State, shared.** Each of the admin's providers keeps one state, what is left and its monthly total in `data/admin/search.db`, whoever searched: a general provider spent at one person's search is passed over at the next person's. Each person's searches of the admin's providers are also counted by provider, person and month, with their cost (`search_person_counts`) (decision [0773](decisions/0773-the-admins-providers-share-state-and-count-each-persons-searches.md)).
+
+A search of person one, with every provider in the rotation:
+
+| Tried | Provider | Why there |
+| --- | --- | --- |
+| 1 | `own-tavily` | Person one's own. |
+| 2 | `house-brave` | The admin's, `for` person one. |
+| 3 | `house-exa` | The admin's, general, not in person one's `web.general_off`. |
+| never | `house-serper` | The admin's, general, in person one's `web.general_off`. |
+| never | `guest-tavily` | The admin's, `for` person two. |
+
+**For the screens (P7-08)**, none returning a key:
+
+| Call | Gives |
+| --- | --- |
+| `web.Offered(ctx, store, install)` | The admin's enabled providers this person gets, theirs first and then the general ones, each a `web.Offer`: `name`, `group` (`person` or `general`), `state`, `until`, `left`, and their own `searches` this month. No kind, endpoint, key name, whether a key is set, cost or total (decision [0774](decisions/0774-a-person-is-shown-the-admins-providers-by-name-only.md)). |
+| `Install.For(ctx, personID)` | The admin's providers for one person, as the admin's `View`s. |
+| `web.GeneralOff(ctx, store)` | The general providers switched off for a person. |
+| `Install.SetGeneralOff(ctx, store, names)` | Switches off the general providers named for a person, and the others back on; refuses a name that is not a general provider. |
+| `Install.PersonCounts(ctx, month)` | Each of the admin's providers' searches and cost that month, by person. |
 
 ## The key
 
@@ -252,6 +281,12 @@ The default search addresses (P7-07), install scope too; an entry with an endpoi
 | `web.exa_endpoint` | `https://api.exa.ai/search` | Where an Exa provider with no endpoint searches. |
 | `web.serper_endpoint` | `https://google.serper.dev/search` | Where a Serper provider with no endpoint searches. |
 
+For each person, `tenant-admin` scope (P7-09):
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `web.general_off` | empty | The admin's general search providers this person does not get, by name, separated by commas. |
+
 `agents.tool_result_max_chars` (20000) still cuts any result, and `agents.tool_timeout` (60s) still bounds any tool ([tool-loop.md](tool-loop.md)).
 
 ## Checked by
@@ -266,6 +301,7 @@ The default search addresses (P7-07), install scope too; an entry with an endpoi
   - Both tools only read, and are off in a chat held for sensitive content.
   - Search providers and the fallback (`providers_test.go`, P7-06), each provider a stand-in shaped as Tavily on `httptest`, with a clock of the test's own: a provider out of quota is passed over and the next answers, and the next search goes straight there; the order of `order`, `free_first` (free quota first, then the paid one, with the cost counted) and `weighted` (by the share of quota left, unknown as half, no quota last), and the weighted draw's shares over a thousand draws; a rate limit cools a provider for the wait it gave, for `web.cooling_for` with none, and a wait past `web.cooling_max` is out; three failures make a provider failing and a success starts the count again; a refused key is never searched or checked again, through five sweeps two days apart, until it is changed; back at a known reset (December 1) and not a second before; back after a free check with quota left, with none left the wait doubling, and what is left read from the check; one real search let through first, alone, the waits 30m, 1h, 2h, 2h (the cap), and back when it answers; never two tests at once, by search or by sweep; Tavily's usage check and Brave's headers read into what is left, less the searches since, and Keystone's own count against the monthly quota and the reserve; a person's own provider before the install's free one, and the install's when the person's is out, with the install's key; names one space across both; no key in a result, a view, the audit log, the person's folder or `data/admin/`; every search's providers in its audit entry, and every provider's line when none answered; a malformed request does not move on; at most `web.max_attempts` tried; off in a held chat whichever provider; `provider.tavily` moved to the first own provider at a search and by the sweep, a search still answered through Tavily with the person's key after the move, and the move made once; an entry's checks; the state rules (doubling to the cap, failing's first test, a rolling quota, a 31st in February).
   - Brave, Exa, Serper and SearXNG (`kinds_test.go`, P7-07), each a stand-in on `httptest` answering in the shape its documentation gives: each one's request (method, path, key header and nowhere else, body or query, Brave's count capped at 20, Serper's `num` 10 or 20, SearXNG below an endpoint with a path); two results kept and three dropped, Brave's markup and entities taken out, results cut at the count; an answer too large or not JSON, a timeout and a closed port unavailable with the service's name; 29 refusals and limits through a real search, each leaving the provider refused, out (until Brave's reset), cooling (for the wait given, or `web.cooling_for`), failing after three, or stopping the search as malformed, with the next provider answering and the record naming why; Brave's headers with the policy in either order, without one, and with only a second's window; a fallback from a spent Exa to Brave to a SearXNG on this machine; no key in a result, a view or the audit log when a stand-in repeats it; no redirect followed by any of the four; SearXNG's local, public and trusted addresses, the mark refused on a person's own and on a Brave, kept on the install's; a P7-06 `search.db` gaining the column; the default endpoints from the settings, and none set.
+  - The admin's providers for one person (`forperson_test.go`, P7-09), each a stand-in on `httptest` with a clock of the test's own: with every provider failing, the stand-ins are reached own, then the admin's for the person, then the general one, under each of the three strategies, though the admin placed the general one first; as each group is spent the next answers; a provider for person one is not set up for person two (nothing sent, not named), is never named in person two's failed search, is not person two's soft test when its test is due, and is let through first for person one; person two is offered only the general provider and person one theirs then the general; person two cannot take its name; a general provider switched off for person one is never sent their search in four, is not named, still answers person two, and is back when switched on; a name in `web.general_off` that is a provider for the person changes nothing; a person cannot set `web.general_off`; `SetGeneralOff` refuses a name that is no general provider or is for one person; a general provider spent at person one's search is passed over at person two's; the counts by person and month, with their cost, and the provider's total; `for` refused on a person's own and for a person not there, empty at Add as everyone, kept by an update that does not name it, moved to person two by one that does; a `search.db` from P7-07 reads its provider as for everyone; no key, key name, endpoint, kind or cost in what a person is shown, and a refused key of the admin's said to be the admin's.
   - `go test ./internal/tenant`: the install vault is bound to the install, so a person's `secrets.bin` in `data/admin/` is refused, and the install's in a person's folder.
 - `go test ./internal/tools`: the mark, `IsOutside` and `ReadOutside`.
 - `verify`:
@@ -273,13 +309,14 @@ The default search addresses (P7-07), install scope too; an entry with an endpoi
   - `no keys in output` has a web search surface: the stored value is the person's search key, and a stand-in repeats it in a 401, a 429, a 502 and in every field of a result. It must appear in no result, in the audit log or in the data folder.
   - `no keys in output` has a search providers surface (P7-06): the stored value is the key of a person's own provider and of an install provider, in the install vault, and the stand-in's five answers are each asked of a fresh provider of each, so a refused or cooling one never hides the next. It must appear in no result, view, error, audit entry or file, `data/admin/` included.
   - `no keys in output` has a Brave, Exa and Serper surface (P7-07, `tools/verify/searchkinds.go`): the stored value is the key of a person's own and an install provider of each kind, and a stand-in answers in each kind's shape with a result, a refusal, a limit, a failure and a result that repeats the key in every field, each asked of a fresh provider, and must have been sent the key in that kind's header each time.
+  - `no keys in output` has a search for one person surface (P7-09, `tools/verify/searchperson.go`): the stored value is the key of the admin's providers, in the install vault, and for each of the stand-in's five answers a fresh provider for person one is searched by person one and by person two, and a fresh general provider switched off for person one is searched by both. It must appear in no result, in what either person is shown (`web.Offered`), in what the admin is shown for each person, in the counts by person, in either audit log or in any file; and the surface fails if a provider for person one is sent person two's search, or a provider switched off for person one is sent theirs.
   - `offline`: `internal/tools/web` is on the list of folders that may use the network.
 - In a browser, on November 25, 2026, against a server built from this branch on port 7951 with a data folder inside the worktree and web search pointed at a stand-in on this machine, signed in as the test tenant: the recorded web search drew "Searched the web for “harbour museum opening hours”" with "2 results", and the two citations as chips linking to the stand-in's two addresses, with their titles; the row opened to show the marked result; the same after a reload; in dark and light and at phone width. With the key removed, the same question drew the row with "not set up", the sentence in its open body, and the reply's [1] and [2] as plain text.
 
 ## Provisional
 
 - Nothing has called the real Tavily. The request is New Keystone's, which did; the first real search is the owner's. Nor has anything called Tavily's real usage check or seen its real 432 and 433: they follow its documentation (decision 0685).
-- The install's providers can be set from code only until P7-08 brings their routes and screens (after P15-02); a refused install key is told to the admin in the server's log, and on the admin's screen with P7-08.
+- The install's providers can be set from code only until P7-08 brings their routes and screens (after P15-02); a refused install key is told to the admin in the server's log, and on the admin's screen with P7-08. So can `for` and `web.general_off`, though the latter is also on the admin's existing settings screen for each person, as text.
 - **Brave, Exa, Serper and SearXNG (P7-07)**: nothing has called the real services. Each follows its documentation as read on November 28, 2026; Serper's least, since its reference is behind a sign-in (decision 0752), and Brave's codes for a spent quota and a rate limit are not documented, so its headers decide (decision 0750). The live check with the owner's keys and his SearXNG's address is P7-07's owner gate.
 - The citation chip and the rows have no mockup: provisional with the agent mockups (P1-05).
 - Whether each web search should ask before it is sent, as New Keystone could, is the owner's question. The tools are read-only and run without asking; once the approval policy (P7-02) lands, a person can set `web_search` to ask.
