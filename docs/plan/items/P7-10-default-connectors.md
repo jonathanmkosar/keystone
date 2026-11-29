@@ -1,6 +1,6 @@
 # P7-10. Default connectors for everyone or one person
 
-Status: doing (agents)
+Status: provisional
 Lane: agents + interface
 Depends on: P7-06
 Owner gate: Approval of the settings mockups (P1-07), for the screens only.
@@ -30,3 +30,12 @@ Branch `agents/p7-10-default-connectors`, cut from `reboot`.
 **Screens** (provisional on P1-07): Settings → Connectors lists the admin's connectors below the person's own, by name and state; Operations gains a Connectors section; the admin's Connectors screen (general, and for one person with the general ones switched off for them) and an Operations part with each admin connector's state, calls today and this month against its limits, and use for each person.
 
 **Proof**, as tests on this machine: the three groups in order, a connector for one person never offered to another, a general one switched off never offered; no token in any reply, view, audit entry or file; a person cannot change or remove an admin connector, nor take its name; each call in the caller's audit log and the admin's counts with use per person; limits moving a connector through the states, soft tests one at a time with the wait doubling, the reserve holding; sessions per person; the routes and the command. Weather is P7-11's: it adds a `builtin` transport in `sharedconnectors` and counts Open-Meteo in the ledger.
+
+## Result
+
+Built on `agents/p7-10-default-connectors`; journal agents 020, decisions 0780 to 0786, [connectors.md](../../architecture/connectors.md) "The admin's connectors" and [shared-services.md](../../architecture/shared-services.md).
+
+- The server side in full: `internal/sharedservice` (P7-06's states and soft tests generalized, limits a minute to a month for the whole install, a reserve, the ledger in `data/admin/services.db`), `internal/sharedconnectors` (the admin's connectors in `data/admin/connectors.db`, tokens in the install vault), the three groups in a chat, reserved names, a session per person and connector, `/api/v1/admin/default-connectors`, `tools/admin connector`, `connectors.general_off` and seven `connectors.*` install settings.
+- Every Part 1 line of the spec's proof passes, on servers on this machine (`internal/sharedservice`, `internal/connectors`, `internal/turn`, `internal/app`, `tools/admin`, and a `no keys in output` surface).
+- The screens (a person's Connectors and Operations rows; the admin's Connectors, general and for a person, and Install rows) are drawn from the drafts and tokens, seen in a browser against a server from this branch, and are provisional on the settings mockups (P1-07).
+- Weather (P7-11) builds on it: a `builtin` transport in `sharedconnectors`, and Open-Meteo counted with `sharedservice`.
