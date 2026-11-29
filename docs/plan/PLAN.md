@@ -118,7 +118,7 @@ The knowledge store is an interface: read the catalog, search, read a page or so
 ### Agents and tools
 
 - **Tool loop.** Multi-step, with each step visible in the chat and a step limit from settings.
-- **Approval policy.** Per tool: always, never, or ask. Side effects ask by default. Once a turn has read outside content (web pages, fetched files, email, connector results), every side-effect tool in that turn asks.
+- **Approval policy.** Per tool: always, never, or ask. Side effects ask by default. Once a turn has read outside content (web pages, fetched files, email, connector results), every side-effect tool in that turn asks. A browser call that only browses (follows a link, uses a search, a filter or a date picker, or types text that is not personal data, and on a signed-in site only links and search fields) is reading, not a side effect; buying, booking, sending, posting, deleting, typing personal data and changing a signed-in account still ask (`docs/plan/SPEC-ask-when-it-matters.md`, the owner's ask of November 29, 2026).
 - **Built-in tools.** Web search and fetch with citations, knowledge lookups, past-chat search, artifacts.
 - **Connectors.** MCP servers, local and remote, with a tools menu to switch them per chat.
 - **Skills.** Folders of instructions loaded when needed.
