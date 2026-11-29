@@ -155,7 +155,8 @@ func TestAPlantedPageCannotCauseAnUnapprovedSideEffectInATurn(t *testing.T) {
 	if open.IsError || !strings.HasPrefix(said(open), tools.OutsideMark) || !strings.Contains(said(open), "Keystone stopped it") {
 		t.Errorf("the open gave %q", said(open))
 	}
-	if len(asked) != 1 || asked[0].Tool != browser.ClickName || asked[0].Reason != "outside" || !strings.Contains(asked[0].Why, browser.OpenName) {
+	// P10-11: the card says in plain words why a browser call asks.
+	if len(asked) != 1 || asked[0].Tool != browser.ClickName || asked[0].Reason != "outside" || asked[0].Why != "This sends something." {
 		t.Errorf("the click asked %+v", asked)
 	}
 	if len(asked) == 1 && asked[0].Summary != "Click “Submit” (element 2) on the page open in the agent's browser." {

@@ -75,6 +75,13 @@ type Tool struct {
 	// approves it themselves. Nil means no call of the tool does. It must
 	// answer true for input it cannot read.
 	ReachesOthers func(input json.RawMessage) bool
+	// ReadsOnly says one call of a tool that is not read-only only reads,
+	// as the tool's own code decided it for this call (P10-11: a click in
+	// the agent's browser that only follows a link). Run then lets the call
+	// go as one of a tool that reads. Nil means no call does. It must answer
+	// false for a call it cannot tell, and a call that reaches other people
+	// never runs as one that reads, whatever it answers.
+	ReadsOnly func(in Input) bool
 	// Describe says what one call will do, in a sentence a person reads on
 	// the approval card, from the call's input. Nil means a sentence made
 	// from the tool's name and the input's plain values.
@@ -106,6 +113,12 @@ type Info struct {
 // Reaches reports whether one call of t reaches other people (P12-02).
 func (t Tool) Reaches(input json.RawMessage) bool {
 	return t.ReachesOthers != nil && t.ReachesOthers(input)
+}
+
+// readsOnly reports whether the tool says one call of it only reads
+// (P10-11).
+func (t Tool) readsOnly(in Input) bool {
+	return t.ReadsOnly != nil && t.ReadsOnly(in)
 }
 
 var nameShape = regexp.MustCompile(`^[a-z][a-z0-9_]{0,63}$`)
@@ -401,7 +414,10 @@ func (r *Registry) run(ctx context.Context, c Call, input json.RawMessage) Resul
 	// to it, never under a standing policy, and never as a tool that only
 	// reads (P12-02).
 	others := t.Reaches(input)
-	if err := approval.CheckCall(t.ReadOnly && !others, c.Approval, c.Name, input); err != nil {
+	// A tool that changes something may say that this one call only reads
+	// (P10-11); the call then runs as a tool that reads would.
+	readOnly := t.ReadOnly || t.readsOnly(Input{Store: c.Store, Args: input, ChatID: c.ChatID, CallID: c.ID})
+	if err := approval.CheckCall(readOnly && !others, c.Approval, c.Name, input); err != nil {
 		return Result{Block: failed(c.ID, upper(err.Error())), Status: StatusRefused}
 	}
 	if err := approval.CheckReach(others, c.Approval); err != nil {

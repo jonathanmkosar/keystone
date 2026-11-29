@@ -343,10 +343,30 @@ function ksDescribe(el, n) {
   const editable = (tag === 'textarea' || (tag === 'input' && !noText.includes(type)) || el.isContentEditable || role === 'textbox') && !el.disabled && !el.readOnly;
   let action = '';
   if (form) { try { action = el.formAction || form.action || ''; } catch (e) { action = form.action || ''; } }
+  const clip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const buttonLike = tag === 'input' && ['submit','button','reset','image'].includes(type);
+  const method = form ? String(el.getAttribute('formmethod') || form.getAttribute('method') || 'get').toLowerCase() : '';
+  const fields = [];
+  if (form && form.elements) {
+    for (const f of Array.from(form.elements)) {
+      if (fields.length >= 40) break;
+      const ft = f.tagName.toLowerCase();
+      const fy = (f.getAttribute('type') || '').toLowerCase();
+      if (f === el || !['input','textarea','select'].includes(ft) || ['hidden','submit','button','reset','image'].includes(fy)) continue;
+      let fl = f.getAttribute('aria-label') || '';
+      if (!fl && f.labels && f.labels.length) fl = f.labels[0].innerText;
+      fields.push({tag: ft, type: fy, name: f.getAttribute('name') || '', id: f.id || '', autocomplete: f.getAttribute('autocomplete') || '',
+        label: clip(fl, 120), placeholder: f.getAttribute('placeholder') || '', editable: ft !== 'select' && !['checkbox','radio','file','range','color'].includes(fy)});
+    }
+  }
   return {ref: n, tag: tag, type: type, role: role, name: el.getAttribute('name') || '', id: el.id || '',
     autocomplete: el.getAttribute('autocomplete') || '', inputmode: el.getAttribute('inputmode') || '',
-    label: String(label || '').replace(/\s+/g, ' ').trim().slice(0, 120), placeholder: el.getAttribute('placeholder') || '',
-    editable: !!editable, inPasswordForm: inPw, href: tag === 'a' ? (el.href || '') : '', formAction: String(action)};
+    label: clip(label, 120), placeholder: el.getAttribute('placeholder') || '',
+    editable: !!editable, inPasswordForm: inPw, href: tag === 'a' ? (el.href || '') : '', formAction: String(action),
+    text: (tag === 'a' || tag === 'button' || tag === 'summary' || role) ? clip(el.innerText, 200) : '',
+    value: buttonLike ? clip(el.value, 120) : '', title: clip(el.getAttribute('title'), 120),
+    hrefAttr: tag === 'a' ? (el.getAttribute('href') || '') : '', hasPopup: el.getAttribute('aria-haspopup') || '',
+    inForm: !!form, formMethod: method, formFields: fields};
 }
 `
 
@@ -365,11 +385,27 @@ type described struct {
 	InPasswordForm bool   `json:"inPasswordForm"`
 	Href           string `json:"href"`
 	FormAction     string `json:"formAction"`
+
+	// P10-11: what guard.Judge reads.
+	Text       string      `json:"text"`
+	Value      string      `json:"value"`
+	Title      string      `json:"title"`
+	HrefAttr   string      `json:"hrefAttr"`
+	HasPopup   string      `json:"hasPopup"`
+	InForm     bool        `json:"inForm"`
+	FormMethod string      `json:"formMethod"`
+	FormFields []described `json:"formFields"`
 }
 
 func (d described) element() guard.Element {
-	return guard.Element{Tag: d.Tag, Type: d.Type, Role: d.Role, Name: d.Name, ID: d.ID, Autocomplete: d.Autocomplete, InputMode: d.InputMode,
+	e := guard.Element{Tag: d.Tag, Type: d.Type, Role: d.Role, Name: d.Name, ID: d.ID, Autocomplete: d.Autocomplete, InputMode: d.InputMode,
 		Label: d.Label, Placeholder: d.Placeholder, Editable: d.Editable, InPasswordForm: d.InPasswordForm, Href: d.Href, FormAction: d.FormAction}
+	e.Text, e.Value, e.Title, e.HrefAttr, e.HasPopup = d.Text, d.Value, d.Title, d.HrefAttr, d.HasPopup // P10-11
+	e.InForm, e.FormMethod = d.InForm, d.FormMethod
+	for _, f := range d.FormFields {
+		e.FormFields = append(e.FormFields, f.element())
+	}
+	return e
 }
 
 func (b *chromium) Page(ctx context.Context, maxElements int) (Page, error) {

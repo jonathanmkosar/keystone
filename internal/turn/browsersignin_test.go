@@ -108,7 +108,8 @@ func TestAClickOnASignedInSiteAsksUnderAlwaysInAChatThatHasReadNothing(t *testin
 	if len(asked) != 1 || asked[0].Tool != browser.ClickName || asked[0].Reason != "signed_in" {
 		t.Fatalf("the click asked %+v", asked)
 	}
-	if asked[0].Summary != "Click “Add” (element 1) on harbour.example, signed in as you." || !strings.Contains(asked[0].Why, "signed in to harbour.example as you") {
+	// P10-11: the card says in plain words why a browser call asks.
+	if asked[0].Summary != "Click “Add” (element 1) on harbour.example, signed in as you." || asked[0].Why != "This changes your account on harbour.example, where the agent is signed in as you." {
 		t.Errorf("the card says %q, %q", asked[0].Summary, asked[0].Why)
 	}
 	if r := results(t, events)["call_add"]; !r.IsError || said(r) != textDeclined {
