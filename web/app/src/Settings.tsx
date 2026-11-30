@@ -30,6 +30,7 @@ import { UsageSettings } from "./UsageSettings";
 import { ShareSettings } from "./ShareSettings";
 import { AdminAccessSettings } from "./AdminAccessSettings";
 import { WebSearchSettings } from "./WebSearchSettings"; // your search providers and the admin's you get (P7-08)
+import { PhotoSettings } from "./PhotoSettings"; // how large a photo goes to a model (P9-06)
 import { appearanceNote, homeGroups, hrefOf, screenOf, signOutLabel, tilesFor, type HomeGroup, type Theme } from "./settingsHome";
 import "./settings-home.css";
 
@@ -80,6 +81,7 @@ export function Settings(props: Props) {
             <Route path="connectors" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
             <Route path="connectors/google" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
             <Route path="web-search" element={<WebSearchSettings onSignedOut={props.onSignedOut} />} />
+            <Route path="photos" element={<PhotoSettings onSignedOut={props.onSignedOut} />} />
             <Route path="styles" element={<StyleSettings onSignedOut={props.onSignedOut} />} />
             <Route path="approvals" element={<ApprovalSettings onSignedOut={props.onSignedOut} />} />
             <Route path="usage" element={<UsageSettings onSignedOut={props.onSignedOut} />} />

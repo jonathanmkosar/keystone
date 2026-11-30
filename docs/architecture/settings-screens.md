@@ -117,6 +117,7 @@ The profile is one text ([knowledge-profile-and-map.md](knowledge-profile-and-ma
 | `/settings/spend` | Goes to `/settings/usage`. |
 | `/settings/operations` | Since P11-03, goes to the Operations page, `/operations`, which is wider than the settings column. See [operations.md](operations.md). Its twelve settings for a person (watch levels, windows and how much is listed) are drawn on General from the registry. |
 | `/settings/web-search`, `/settings/styles`, `/settings/sharing`, `/settings/admin-access` | Web search (P7-08), Styles, Shared links and Admin access (P15-01), each described in its own part's doc. |
+| `/settings/photos` | Since P9-06, Photo size: how large a photo goes to a local model and to a cloud model, five choices each. See [uploads.md](uploads.md). |
 | any other `/settings/...` | Since P10-16, goes to `/settings`. Until then it went to `/settings/profile`. |
 
 Until P10-16 the screens were tabs in a row under the title. Since then they are reached from the home.
@@ -131,7 +132,7 @@ Since P10-16, after the owner's screenshot of a reference phone app's Settings (
 | --- | --- |
 | Account | Profile (with the person's name as its value), Admin access |
 | Appearance | Three tiles: Light, Dark, System |
-| Chats | Models and keys, Styles, Approvals, Web search |
+| Chats | Models and keys, Styles, Approvals, Web search, Photo size (P9-06) |
 | App | General, Connectors, Shared links (and Voice and dictation, between Connectors and Shared links, once a screen of that path is built: decision [0976](decisions/0976-the-homes-rows-are-data-held-to-the-routes-by-a-test.md)) |
 | Activity | Usage, Operations |
 | (none) | Sign out, in red |

@@ -15,6 +15,7 @@ import type { Block } from "./api";
 import { filesState } from "./composerSheet";
 import { Icon } from "./Icon";
 import { SheetRow, useSheet } from "./PhoneSheet";
+import { sentImageWords, type SentImage } from "./photoSize"; // P9-06: the size an image went at
 import { acceptOf, contentURL, refusal, size, uploadLimits, type ChatUploads, type Limits, type Notice } from "./uploads";
 import "./uploads.css";
 
@@ -278,7 +279,7 @@ export type UploadCall = {
     sees: boolean;
     files: boolean;
     moved?: string;
-    items: { id?: string; name: string; kind: string; current?: boolean; sent: string; why?: string; chars?: number; cut?: boolean }[];
+    items: ({ id?: string; name: string; kind: string; current?: boolean; sent: string; why?: string; chars?: number; cut?: boolean } & SentImage)[];
   };
 };
 
@@ -291,7 +292,7 @@ const whyWords: Record<string, string> = {
 function sentWords(it: UploadCall["call"]["items"][number]): string {
   switch (it.sent) {
     case "image":
-      return "sent as an image";
+      return sentImageWords(it); // the size it went at (P9-06)
     case "file":
       return "sent whole, as a file";
     case "text":
