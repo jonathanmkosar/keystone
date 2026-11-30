@@ -133,7 +133,7 @@ The owner's ask of November 29, 2026: the waiting text rotates, or Keystone sing
 - **Never from nothing** (decision [0956](decisions/0956-a-new-word-or-line-never-fades-in-from-nothing.md)): a new word or line fades in from opacity 0.4, so a fade the browser does not advance still leaves the words readable. The reply is drawn again as a new element about 30 milliseconds after the send, when the person's message reaches the record (its key goes from `rsaid` to the message's id), so the first line starts twice; that was left alone.
 - **Going on.** When a wait ends the line after the one showing is kept in `localStorage` (`keystone.wait.song`), so the next wait goes on from it; after a song's last line comes the next song. Nothing about a wait goes to the server.
 - **Accessibility.** One `role="status"` named "Keystone is working"; the words and lyrics are `aria-hidden` and nothing announces them. The speaker is a toggle button, 44 pixels on a phone. With reduced motion no note rises and nothing fades (`effectsFor`, and `src/wait.css`); the line still changes.
-- **Settings** in `settings/interface.json`, under "While Keystone works" on the General screen (`settingsView.ts` maps the `interface.wait_` prefix to that heading).
+- **Settings** in `settings/interface.json`, under "While Keystone works" on the General screen (`settingsView.ts` maps the `interface.wait_` prefix to that heading); since P10-18 in Chats and styles, with `interface.wait_style` among its everyday rows.
 - **Tested** in `test/waiting.test.ts` (the clock, the season, resuming, the settings, the words, when sound may play, reduced motion, when the foot waits, a thinking model's shapes, the tune's gain and the silent switch, and a fade that never starts from nothing) and `test/waitSongs.test.ts` (only the item's public-domain songs, each with its years, its reason and the score its tune was checked against; every syllable has a note; every line ends).
 - Shared lines: `Conversation.tsx` (imports, `waits`, `inline`, the foot's spinner), `Composer.tsx` (import, the settings read on open, `wakeWaitSound()` in `send`), `Icon.tsx` (`speaker`, `speakerOff`), `settingsView.ts` (the heading).
 
@@ -247,7 +247,7 @@ Its calls, all in `src/api.ts`:
 
 | Call | Function | Used for |
 | --- | --- | --- |
-| `GET /api/v1/settings` | `listSettings` | General, and the stored theme at sign-in. |
+| `GET /api/v1/settings` | `listSettings` | General (since P10-18 the settings sections, the search and What you changed), and the stored theme at sign-in. |
 | `PUT /api/v1/settings/{key}` | `setSetting` | A control on General, and the theme switch. |
 | `DELETE /api/v1/settings/{key}` | `resetSetting` | "Reset to default" on General. |
 | `GET /api/v1/secrets` | `listSecrets` | The stored key names. |
@@ -597,7 +597,13 @@ A part's lane makes the sub-agents' own calls, with the task's own chat as the c
 
 ## Settings at a glance (P11-04)
 
-The General settings screen: each setting of the registry as a name, one short line and its value, opening in place for the long explanation, the box to change it in, its default and its key. [settings-screens.md](settings-screens.md) describes it under "How General is drawn". `src/GeneralSettings.tsx` draws it, `src/settingsView.ts` works out what a row shows and has the tests (`test/settingsView.test.ts`, run by `npm test` and by `verify`), `src/settings-general.css` has the rows, and `src/SettingsParts.tsx` holds what every settings screen shares. At phone width every box under `.settings` is 16px, so a phone's browser does not zoom the page when one takes the focus, and the screen has no overlay and takes no focus by itself.
+The General settings screen: each setting of the registry as a name, one short line and its value, opening in place for the long explanation, the box to change it in, its default and its key. [settings-screens.md](settings-screens.md) describes it under "How General was drawn". Since P10-18 the row is `src/SettingRow.tsx` (it was `GeneralSettings.tsx`) and its stylesheet `src/settings-sections.css` (it was `settings-general.css`); `src/settingsView.ts` works out what a row shows and has the tests (`test/settingsView.test.ts`, run by `npm test` and by `verify`), and `src/SettingsParts.tsx` holds what every settings screen shares. At phone width every box under `.settings` is 16px, so a phone's browser does not zoom the page when one takes the focus, and the screens have no overlay and take no focus by themselves.
+
+## Settings in sections (P10-18)
+
+General, one page of about 15,000 pixels, is gone. Settings is a sidebar of eleven sections in four groups (You; Chats; Agents; Activity) beside the open section, or on a phone (and in any column under 700 pixels) the list of sections, then one section with "‹ Settings". A section shows its everyday settings first and folds the rest behind "Advanced · N settings" with a line on what is inside; System and limits ends with what is set for the whole install and the fixed rules. The search at the top of the sidebar finds any setting by its name, description, key, heading or section, Advanced and the install's included, lights the words, counts each section's results in the sidebar and fades the rest, and lets a result be changed where it is; `/` reaches it on a computer. What you changed (`/settings/changed`) lists the person's own settings that differ from their defaults, with Reset each and Reset all after one question; each section has an All / Changed switch. A setting's section follows its heading; its tier is the registry's `tier` field ([settings.md](settings.md)), given by the route. `/settings/general` goes to the section its anchor names.
+
+Files: `src/Settings.tsx` (the sidebar, the routes, the search box and `/`), `src/SettingsSections.tsx` (a section, the results, What you changed), `src/SettingRow.tsx`, `src/settingsView.ts` (the sections and every reckoning, import-free), `src/settingsHome.ts` (the routes and the tiles), `src/settings-home.css`, `src/settings-sections.css`. Tests: `test/settingsSections.test.ts`, `test/settingsHome.test.ts`, `test/settingsView.test.ts`, all three run by `verify`'s `settings at a glance` check. [settings-screens.md](settings-screens.md) has the section map and the everyday settings; decision [0995](decisions/0995-settings-is-short-sections-with-everyday-rows-first-and-one-search.md) says why.
 
 ## The Chats screen (P4-06)
 

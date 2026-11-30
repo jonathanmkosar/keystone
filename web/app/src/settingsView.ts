@@ -20,6 +20,8 @@ export type Entry = {
   value: string;
   overridden: boolean;
   changeable: boolean;
+  /** "everyday" or "advanced" (P10-18); absent reads as advanced. */
+  tier?: string;
 };
 
 /**
@@ -95,6 +97,18 @@ const headings: [prefix: string, heading: string][] = [
   ["agents.time_zone", "Scheduled tasks"],
   ["agents.wiki_", "Wiki jobs"],
   ["agents.browser_", "Browser use"], // P10-09: with Signed-in sites above its rows
+  ["agents.approval", "Approvals"], // P10-18: the Approvals section's own rows
+  ["uploads.image_max_edge", "Photo size"], // P10-18: Models and thinking, when the photo-size lane lands
+  ["uploads.image_quality", "Photo size"],
+  ["weather.", "Weather"],
+  ["web.", "Web search and pages"],
+  ["connectors.", "Connectors"],
+  ["research.", "Research"],
+  ["location.", "Location"],
+  ["router.", "Auto"],
+  ["chats.default_model", "Models"], // P10-18: which model answers, and how long and hard it may think
+  ["chats.turn_", "Models"],
+  ["interface.", "Appearance"], // P10-18: how the interface behaves, such as Ctrl+F in a chat
 
   ["usage.", "Usage and spending"],
   ["operations.", "Operations"],
@@ -293,4 +307,442 @@ export function keeps(s: Entry, f: Filter): boolean {
   if (f.onlyChanged && !isChanged(s)) return false;
   if (f.section !== "" && headingOf(s.key) !== f.section) return false;
   return found(s, f.query);
+}
+
+// Sections (P10-18). Settings is about ten short sections in four groups,
+// each showing its everyday settings first and folding the rest behind
+// Advanced, with one search across every setting and one list of what the
+// person changed. A setting's section follows from its heading above, so a
+// lane that adds a key under a known prefix lands in the right section with
+// no change here; a heading no section names lands in System and limits.
+// Its tier is the registry's own (settings/*.json, "tier"). Decision 0995
+// says why; docs/architecture/settings-screens.md describes the screens.
+
+export type SectionId =
+  | "profile"
+  | "appearance"
+  | "chats"
+  | "approvals"
+  | "thinking"
+  | "memory"
+  | "tools"
+  | "schedules"
+  | "connections"
+  | "activity"
+  | "system";
+
+/** The icons a section may wear. Each is a name in Icon.tsx. */
+export type SectionIcon = "person" | "sun" | "chats" | "approve" | "thinking" | "memory" | "tool" | "scheduled" | "plug" | "usage" | "settings";
+
+/**
+ * A screen of its own that a section opens: Models and keys, Styles,
+ * Connectors and the like. `to` is its path under /settings, or the app's
+ * own path for a page outside Settings (`leaves`).
+ */
+export type SectionPage = { to: string; label: string; line: string; leaves?: boolean };
+
+export type SettingsSection = {
+  id: SectionId;
+  name: string;
+  group: string;
+  icon: SectionIcon;
+  /** The one line under the section's name. */
+  note: string;
+  pages: SectionPage[];
+};
+
+/** The four groups of the sidebar, in order. */
+export const sectionGroups: readonly string[] = ["You", "Chats", "Agents", "Activity"];
+
+/** Every section, in the order of the sidebar. */
+export const sections: readonly SettingsSection[] = [
+  {
+    id: "profile",
+    name: "Profile",
+    group: "You",
+    icon: "person",
+    note: "What every model is told about you, where you are, and what an admin account may read of yours.",
+    pages: [{ to: "admin-access", label: "Admin access", line: "What an admin account may read of yours." }],
+  },
+  {
+    id: "appearance",
+    name: "Appearance",
+    group: "You",
+    icon: "sun",
+    note: "How Keystone looks: the theme, and how much the side menu lists.",
+    pages: [],
+  },
+  {
+    id: "chats",
+    name: "Chats and styles",
+    group: "Chats",
+    icon: "chats",
+    note: "How chats are named, written, drawn, dictated, found again and shared.",
+    pages: [
+      { to: "styles", label: "Styles", line: "The styles a chat can be written in, and your own." },
+      { to: "sharing", label: "Shared links", line: "The chats you have shared, and their links." },
+    ],
+  },
+  {
+    id: "approvals",
+    name: "Approvals",
+    group: "Chats",
+    icon: "approve",
+    note: "What a tool may do without asking you first.",
+    pages: [],
+  },
+  {
+    id: "thinking",
+    name: "Models and thinking",
+    group: "Chats",
+    icon: "thinking",
+    note: "Which model answers, how much it may write and think, and how big a photo it is sent.",
+    pages: [{ to: "models", label: "Models and keys", line: "The models you can pick, and the keys they use." }],
+  },
+  {
+    id: "memory",
+    name: "Memory and knowledge",
+    group: "Chats",
+    icon: "memory",
+    note: "What Keystone remembers from chats, what it recalls, and the knowledge store and projects it reads.",
+    pages: [{ to: "/memory", label: "Memory", line: "What Keystone remembers, page by page.", leaves: true }],
+  },
+  {
+    id: "tools",
+    name: "Tools, browser and research",
+    group: "Agents",
+    icon: "tool",
+    note: "Tools in chats, browser use, background tasks, sub-agents and research.",
+    pages: [],
+  },
+  {
+    id: "schedules",
+    name: "Scheduled tasks",
+    group: "Agents",
+    icon: "scheduled",
+    note: "When scheduled tasks run, in which time zone, and what each run may spend.",
+    pages: [{ to: "/scheduled", label: "Your scheduled tasks", line: "Make, change and pause them.", leaves: true }],
+  },
+  {
+    id: "connections",
+    name: "Connectors and web search",
+    group: "Agents",
+    icon: "plug",
+    note: "The services Keystone reaches for you, the weather, and where it searches the web.",
+    pages: [
+      { to: "connectors", label: "Connectors", line: "Google and the other services Keystone reaches for you." },
+      { to: "web-search", label: "Web search", line: "Your search providers, and the admin's you get." },
+    ],
+  },
+  {
+    id: "activity",
+    name: "Usage and operations",
+    group: "Activity",
+    icon: "usage",
+    note: "What your model calls cost, and what Keystone has been doing.",
+    pages: [
+      { to: "usage", label: "Usage", line: "What your model calls cost this month." },
+      { to: "/operations", label: "Operations", line: "Health, tasks and traces.", leaves: true },
+    ],
+  },
+  {
+    id: "system",
+    name: "System and limits",
+    group: "Activity",
+    icon: "settings",
+    note: "Any setting of yours no other section holds, what is set for the whole install, and the fixed rules no setting turns off.",
+    pages: [],
+  },
+];
+
+/** The section of each heading. A heading not named here is System and limits'. */
+const headingSections: Record<string, SectionId> = {
+  Appearance: "appearance",
+  "Side menu": "appearance",
+  Location: "profile",
+  Chats: "chats",
+  "Finding past chats": "chats",
+  "What a model is sent": "chats",
+  "Long chats": "chats",
+  "Charts and diagrams": "chats",
+  Dictation: "chats",
+  Styles: "chats",
+  "Attached files": "chats",
+  Artifacts: "chats",
+  "Shared links": "chats",
+  "While Keystone works": "chats",
+  Approvals: "approvals",
+  Models: "thinking",
+  Auto: "thinking",
+  "Photo size": "thinking",
+  "Knowledge store": "memory",
+  Recall: "memory",
+  Memory: "memory",
+  "Search by meaning": "memory",
+  Projects: "memory",
+  "Wiki jobs": "memory",
+  Tools: "tools",
+  "Browser use": "tools",
+  "Background tasks and sub-agents": "tools",
+  Research: "tools",
+  "Scheduled tasks": "schedules",
+  Connectors: "connections",
+  "Web search and pages": "connections",
+  Google: "connections",
+  Weather: "connections",
+  "Usage and spending": "activity",
+  Operations: "activity",
+};
+
+/** The section a heading belongs to. */
+export function sectionOfHeading(heading: string): SectionId {
+  return headingSections[heading] ?? "system";
+}
+
+/** The section a setting belongs to, by its key. */
+export function sectionOf(key: string): SectionId {
+  return sectionOfHeading(headingOf(key));
+}
+
+export function sectionById(id: string): SettingsSection | undefined {
+  return sections.find((s) => s.id === id);
+}
+
+export function sectionName(id: string): string {
+  return sectionById(id)?.name ?? "";
+}
+
+/** The sections of one group of the sidebar. */
+export function sectionsIn(group: string): SettingsSection[] {
+  return sections.filter((s) => s.group === group);
+}
+
+/** Settings no section lists as a row, because a section draws them its own way: the theme is the Appearance tiles (decision 0978). */
+export const drawnApart: readonly string[] = ["appearance.theme"];
+
+export function inSections(key: string): boolean {
+  return !drawnApart.includes(key);
+}
+
+/**
+ * Where a setting is shown: one of the person's own in its section, and one
+ * they cannot change in System and limits, under Set for the whole install.
+ */
+export function placeOf(s: Pick<Entry, "key" | "changeable">): SectionId {
+  return s.changeable ? sectionOf(s.key) : "system";
+}
+
+export type Tier = "everyday" | "advanced";
+
+/** A setting's tier: everyday when the registry says so and it is the person's to change; advanced otherwise. */
+export function tierOf(s: Pick<Entry, "tier" | "changeable">): Tier {
+  return s.changeable && s.tier === "everyday" ? "everyday" : "advanced";
+}
+
+/** Where a setting lives, in words: "Chats and styles › Attached files". */
+export function crumbOf(s: Pick<Entry, "key" | "changeable">): string {
+  const section = sectionName(placeOf(s));
+  const heading = headingOf(s.key);
+  return heading === section ? section : `${section} › ${heading}`;
+}
+
+function byKey<T extends Pick<Entry, "key">>(a: T, b: T): number {
+  return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
+}
+
+/** What one section shows. */
+export type SectionView<T> = {
+  /** The everyday rows, shown first. */
+  everyday: T[];
+  /** The rest, under their headings, behind Advanced. */
+  advanced: Group<T>[];
+  advancedCount: number;
+  /** The one line on the folded Advanced part: what is inside. */
+  preview: string;
+  /** How many of the section's settings the person changed. */
+  changed: number;
+  /** System and limits only: what is set for the whole install, under its headings. */
+  install: Group<T>[];
+  installCount: number;
+};
+
+/** The settings one section shows, all of them or only the changed ones. */
+export function sectionView<T extends Entry>(all: T[], id: SectionId, onlyChanged = false): SectionView<T> {
+  const listed = all.filter((s) => inSections(s.key));
+  const mine = listed.filter((s) => s.changeable && sectionOf(s.key) === id);
+  const keep = (s: T) => !onlyChanged || isChanged(s);
+  const everyday = groupsOf(mine.filter((s) => tierOf(s) === "everyday" && keep(s))).flatMap((g) => g.settings);
+  const advanced = mine.filter((s) => tierOf(s) === "advanced");
+  const kept = advanced.filter(keep);
+  const install = id === "system" && !onlyChanged ? listed.filter((s) => !s.changeable) : [];
+  return {
+    everyday,
+    advanced: groupsOf(kept),
+    advancedCount: kept.length,
+    preview: previewOf(advanced),
+    changed: mine.filter(isChanged).length,
+    install: groupsOf(install),
+    installCount: install.length,
+  };
+}
+
+/**
+ * The line on a folded Advanced part: the headings inside it, or, when they
+ * are all under one heading, the first few settings' names.
+ */
+export function previewOf(list: Pick<Entry, "key" | "title">[], most = 6): string {
+  if (list.length === 0) return "";
+  const groups = groupsOf(list);
+  const names = groups.length >= 2 ? groups.map((g) => g.heading) : groups[0]!.settings.map((s) => titleOf(s));
+  const shown = names.slice(0, most).join(", ");
+  return names.length > most ? `${shown}, and ${names.length - most} more` : shown;
+}
+
+/** The words of a search, in lower case. */
+export function wordsOf(query: string): string[] {
+  return query.toLowerCase().split(/\s+/).filter(Boolean);
+}
+
+/**
+ * Whether a search finds a setting: every word typed is in its name, its
+ * short line, its description, its key, its heading or its section's name.
+ * Advanced settings and those set for the whole install are searched too.
+ */
+export function matchesAll(s: Entry, words: string[]): boolean {
+  if (words.length === 0) return false;
+  const hay = [titleOf(s), shortLineOf(s), s.description, s.key, s.key.replace(/[._]/g, " "), headingOf(s.key), sectionName(placeOf(s))].join("\n").toLowerCase();
+  return words.every((w) => hay.includes(w));
+}
+
+/**
+ * The line a search result shows: the short line, unless a word was found
+ * only in the description; then the part of the description around it.
+ */
+export function hitLine(s: Pick<Entry, "key" | "title" | "summary" | "description">, words: string[], around = 60): string {
+  const line = shortLineOf(s);
+  const shown = (titleOf(s) + "\n" + line).toLowerCase();
+  const missing = words.filter((w) => !shown.includes(w));
+  const d = s.description.replace(/\s+/g, " ").trim();
+  const low = d.toLowerCase();
+  const found = missing.map((w) => low.indexOf(w)).filter((i) => i >= 0);
+  if (found.length === 0) return line;
+  const at = Math.min(...found);
+  let start = Math.max(0, at - around);
+  if (start > 0) start = d.lastIndexOf(" ", start) + 1;
+  let end = Math.min(d.length, at + around);
+  if (end < d.length) {
+    const space = d.indexOf(" ", end);
+    end = space < 0 ? d.length : space;
+  }
+  return (start > 0 ? "…" : "") + d.slice(start, end) + (end < d.length ? "…" : "");
+}
+
+/** One search result. */
+export type Hit<T> = { setting: T; section: SectionId; crumb: string; tier: Tier; line: string };
+
+/** Every setting a search finds, in the order of the sections, the person's own first, everyday before advanced. */
+export function searchSettings<T extends Entry>(all: T[], query: string): Hit<T>[] {
+  const words = wordsOf(query);
+  if (words.length === 0) return [];
+  const order = sections.map((s) => s.id as string);
+  const rank = (h: Hit<T>) => (h.setting.changeable ? 0 : 2) + (h.tier === "everyday" ? 0 : 1);
+  return all
+    .filter((s) => inSections(s.key) && matchesAll(s, words))
+    .map((s) => ({ setting: s, section: placeOf(s), crumb: crumbOf(s), tier: tierOf(s), line: hitLine(s, words) }))
+    .sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section) || rank(a) - rank(b) || byKey(a.setting, b.setting));
+}
+
+/** How many results each section has, for the numbers in the sidebar. */
+export function hitCounts<T>(hits: Hit<T>[]): Partial<Record<SectionId, number>> {
+  const out: Partial<Record<SectionId, number>> = {};
+  for (const h of hits) out[h.section] = (out[h.section] ?? 0) + 1;
+  return out;
+}
+
+/** A piece of text, lit or not: what a search found is lit. */
+export type Piece = { text: string; mark: boolean };
+
+/** Text cut into pieces, each word of the search lit wherever it is, in any case. */
+export function marked(text: string, words: string[]): Piece[] {
+  const low = text.toLowerCase();
+  if (low.length !== text.length || words.length === 0) return text === "" ? [] : [{ text, mark: false }];
+  const lit = new Array<boolean>(text.length).fill(false);
+  for (const w of words) {
+    if (w === "") continue;
+    for (let i = low.indexOf(w); i >= 0; i = low.indexOf(w, i + w.length)) lit.fill(true, i, i + w.length);
+  }
+  const out: Piece[] = [];
+  for (let i = 0; i < text.length; i++) {
+    const last = out[out.length - 1];
+    if (last && last.mark === lit[i]) last.text += text[i];
+    else out.push({ text: text[i]!, mark: lit[i]! });
+  }
+  return out;
+}
+
+/**
+ * What the person changed: every setting of their own whose value is not
+ * the default, in the order of the sections. Settings set for the whole
+ * install are not theirs, so they are not listed.
+ */
+export function changedSettings<T extends Entry>(all: T[]): T[] {
+  const order = sections.map((s) => s.id as string);
+  return all
+    .filter((s) => inSections(s.key) && s.changeable && isChanged(s))
+    .sort((a, b) => order.indexOf(sectionOf(a.key)) - order.indexOf(sectionOf(b.key)) || byKey(a, b));
+}
+
+/** How many settings each section has changed, for the sidebar. */
+export function changedCounts<T extends Entry>(all: T[]): Partial<Record<SectionId, number>> {
+  const out: Partial<Record<SectionId, number>> = {};
+  for (const s of changedSettings(all)) out[sectionOf(s.key)] = (out[sectionOf(s.key)] ?? 0) + 1;
+  return out;
+}
+
+/** A change, in words: the default it was, and the value it is now. */
+export function changeOf(s: Pick<Entry, "type" | "options" | "default" | "value">): { was: string; now: string } {
+  return { was: valueText(s, s.default, 40), now: valueText(s, s.value, 40) };
+}
+
+/** The section a screen under /settings belongs to: itself, or the section that opens it. "" for the home and What you changed. */
+export function sectionOfScreen(screen: string): SectionId | "" {
+  if (sectionById(screen)) return screen as SectionId;
+  for (const s of sections) if (s.pages.some((p) => !p.leaves && p.to === screen)) return s.id;
+  return "";
+}
+
+/** Where a screen's back arrow goes: a page opened from a section goes back to it, everything else to the home. */
+export function backOf(screen: string): { to: string; label: string } {
+  const section = sectionOfScreen(screen);
+  if (section !== "" && section !== screen) return { to: `/settings/${section}`, label: sectionName(section) };
+  return { to: "/settings", label: "Settings" };
+}
+
+/** Words as an address's anchor has them: "Scheduled tasks" as "scheduled-tasks". */
+export function slugOf(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/**
+ * Where an old /settings/general address goes now that General is gone: its
+ * anchor may name a setting's key, an old heading or a section; a key or a
+ * heading opens the section that holds it, and anything else the home.
+ */
+export function generalTarget(hash: string): string {
+  let h = hash.replace(/^#/, "").trim();
+  try {
+    h = decodeURIComponent(h);
+  } catch {
+    return "/settings";
+  }
+  if (h === "") return "/settings";
+  if (/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(h)) return `/settings/${sectionOf(h)}`;
+  const slug = slugOf(h);
+  const section = sections.find((s) => s.id === slug || slugOf(s.name) === slug);
+  if (section) return `/settings/${section.id}`;
+  const heading = [...new Set(headings.map(([, name]) => name))].find((name) => slugOf(name) === slug);
+  return heading ? `/settings/${sectionOfHeading(heading)}` : "/settings";
 }

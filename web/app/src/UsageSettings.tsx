@@ -425,7 +425,7 @@ export function UsageSettings({ onSignedOut }: { onSignedOut: () => void }) {
         kind="model"
         rows={report.models}
         total={report.total}
-        note={`Costliest first. Each model with its class when the calls were made. A breakdown shows ${report.rows} lines and adds up the rest in one more; usage.report_rows on General changes how many.`}
+        note={`Costliest first. Each model with its class when the calls were made. A breakdown shows ${report.rows} lines and adds up the rest in one more; usage.report_rows, in Settings under Usage and operations, changes how many.`}
       />
       <Breakdown
         title="By chat"

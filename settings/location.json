@@ -8,6 +8,7 @@
       "type": "bool",
       "default": "true",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "Whether the composer has a Use my location control. A tap asks the browser for the phone's or computer's position, once, and the position, rounded, goes with that one message only, to whichever model answers it, hosted models included. Nothing is read without the tap. Off, the control is not drawn and a message that carries a location is refused."
     },
     {

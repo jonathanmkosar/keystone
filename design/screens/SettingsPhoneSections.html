@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings on a phone: sections</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#22587f}a:hover{color:#163c57}
+.gh{margin:18px 6px 6px;font:600 12px/16px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#565d58}
+.card{border:1px solid #d5d0c3;border-radius:14px;background:#fcfbf8;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-top:1px solid #e3dfd4;text-decoration:none;color:#1e2422;font:500 16px/22px Inter,sans-serif}
+.item:first-child{border-top:0}
+.item:hover{color:#1e2422;background:#f4f2ec}
+.ic{width:30px;height:30px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:#f6e3d3;color:#8a4318}
+.end{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:400 14px/20px Inter,sans-serif;color:#565d58}
+.badge{font:600 12px/18px Inter,sans-serif;color:#8a4318;background:#f6e3d3;border-radius:9px;padding:0 7px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;overflow:hidden;background:#f4f2ec;font-family:Inter,sans-serif;color:#1e2422;padding:14px 16px 24px">
+  <div style="display:flex;align-items:center;gap:8px;min-height:44px">
+    <a href="#" aria-label="Back to chats" style="width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:22px;background:#fcfbf8;border:1px solid #d5d0c3;color:#1e2422"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+  </div>
+  <h1 style="margin:10px 4px 12px;font:600 32px/40px 'Source Serif 4',serif">Settings</h1>
+  <label style="display:flex;align-items:center;gap:10px;padding:0 14px;min-height:46px;border:1px solid #d5d0c3;border-radius:14px;background:#fcfbf8">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#565d58" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    <span style="position:absolute;left:-9999px">Search settings</span>
+    <input type="search" placeholder="Search all settings" style="flex:1;min-width:0;border:0;background:none;font:400 16px/22px Inter,sans-serif;color:#1e2422;outline:none">
+  </label>
+
+  <a href="#" style="display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:14px;background:#f6e3d3;color:#8a4318;text-decoration:none">
+    <span style="display:flex;flex-direction:column;gap:2px;flex:1">
+      <span style="font:600 15px/21px Inter,sans-serif">3 settings changed from the defaults</span>
+      <span style="font:400 13px/19px Inter,sans-serif">See them all in one place, and reset any</span>
+    </span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+  </a>
+
+  <div class="gh">You</div>
+  <div class="card">
+    <a href="#" class="item"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span>Profile and appearance<span class="end">Light<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></a>
+  </div>
+  <div class="gh">Chats</div>
+  <div class="card">
+    <a href="#" class="item"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"></path></svg></span>Chats and styles<span class="end"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></a>
+    <a href="#" class="item"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"></rect><path d="M9 12h6M12 9v6"></path></svg></span>Models and thinking<span class="end"><span class="badge">2</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></a>
+    <a href="#" class="item"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"></path><path d="M9 10h6M9 14h6"></path></svg></span>Memory and knowledge<span class="end"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></a>
+  </div>
+  <div class="gh">Agents</div>
+  <div class="card">
+    <a href="#" class="item"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 6l4 4-8 8H6v-4z"></path></svg></span>Tools, browser and research<span class="end"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></a>
+    <a href="#" class="item"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg></span>Scheduled tasks<span class="end"><span class="badge">1</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></a>
+    <a href="#" class="item"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 7V4M15 7V4M7 7h10v4a5 5 0 0 1-10 0z"></path><path d="M12 16v4"></path></svg></span>Connectors and web search<span class="end"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></a>
+  </div>
+  <div class="gh">Activity</div>
+  <div class="card">
+    <a href="#" class="item"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19V9M12 19V5M19 19v-7"></path></svg></span>Usage and operations<span class="end">$0.84<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

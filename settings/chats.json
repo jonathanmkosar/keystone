@@ -181,6 +181,7 @@
       "type": "string",
       "default": "",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "The registry name of the model a new chat uses. Empty means the first usable model in the person's registry."
     },
     {
@@ -258,6 +259,7 @@
       "type": "bool",
       "default": "true",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "Whether a chat is given a title after its first reply."
     },
     {

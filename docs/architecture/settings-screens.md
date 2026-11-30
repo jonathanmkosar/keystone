@@ -105,11 +105,13 @@ The profile is one text ([knowledge-profile-and-map.md](knowledge-profile-and-ma
 
 | Path | Screen |
 | --- | --- |
-| `/settings` | Since P10-16, the Settings home: grouped rows, the Appearance tiles and Sign out. See "The home" below. Until then it went to `/settings/profile`. |
-| `/settings/profile` | The person's name, which cannot be changed yet, and the profile's text with a count against its limit. A sentence says the profile goes to every model, hosted ones too. |
-| `/settings/appearance` | Since P10-16, goes to `/settings`, whose Appearance tiles took the place of this screen's theme switch. |
-| `/settings/models` | Keys and models. See below. |
-| `/settings/general` | Every setting of the registry as a name, one short line and its value, with a control for each that is the person's to change. See "How General is drawn". |
+| `/settings` | Since P10-18, the sidebar of sections with the search and What you changed; on a phone the list of sections. See "Sections, search and What you changed" below. From P10-16 it was the Settings home of grouped rows; until then it went to `/settings/profile`. |
+| `/settings/profile` | Since P10-18 the Profile section: the person's name, which cannot be changed yet, and the profile's text with a count against its limit ("About you"), then Location's everyday row, "Agents may use my location", Admin access and the rest of Location behind Advanced. |
+| `/settings/appearance` | Since P10-18 the Appearance section: the three theme tiles, then its rows. From P10-16 it went to `/settings`. |
+| `/settings/chats`, `/approvals`, `/thinking`, `/memory`, `/tools`, `/schedules`, `/connections`, `/activity`, `/system` | Since P10-18, the other nine sections. Approvals keeps each tool's policy at its top (P7-02). |
+| `/settings/changed` | Since P10-18, What you changed. |
+| `/settings/models` | Keys and models, opened from Models and thinking. See below. |
+| `/settings/general` | Since P10-18, goes to the section its anchor names (a key such as `#agents.time_zone`, an old heading such as `#scheduled-tasks`, or a section), and to `/settings` with none. Until then every setting of the registry on one long page: see "How General was drawn". |
 | `/settings/connectors` | Since P7-04, each connector with its switch, its token, its tools and why it could not be reached, and a form to add a remote one. See [connectors.md](connectors.md). |
 | `/settings/connectors/google` | Since P12-02, the Connectors screen with a Google section at its top: not set up and what the admin adds, Connect Google, connected as an account, Disconnect. Google sends the browser back to this address. See [google.md](google.md). |
 | `/settings/approvals` | Since P7-02, each tool with the person's policy for it: always, ask or never. See [approvals.md](approvals.md). |
@@ -119,9 +121,54 @@ The profile is one text ([knowledge-profile-and-map.md](knowledge-profile-and-ma
 | `/settings/web-search`, `/settings/styles`, `/settings/sharing`, `/settings/admin-access` | Web search (P7-08), Styles, Shared links and Admin access (P15-01), each described in its own part's doc. |
 | any other `/settings/...` | Since P10-16, goes to `/settings`. Until then it went to `/settings/profile`. |
 
-Until P10-16 the screens were tabs in a row under the title. Since then they are reached from the home.
+Until P10-16 the screens were tabs in a row under the title. From P10-16 they were reached from the home, and since P10-18 from the sidebar of sections.
 
-### The home
+### Sections, search and What you changed (P10-18)
+
+The owner's ask of November 29, 2026: General scrolled forever, one page of about 15,000 pixels with thirty groups. He approved five mockups, kept as drafts in `design/screens/` (`SettingsMain.html`, `SettingsSearch.html`, `SettingsPhoneSections.html`, `SettingsPhoneSection.html`, `SettingsPhoneChanged.html`). Decision [0995](decisions/0995-settings-is-short-sections-with-everyday-rows-first-and-one-search.md) says why it is built as it is. The files:
+
+| File | Holds |
+| --- | --- |
+| `settingsView.ts` | Since P10-18 also the sections and their groups, each setting's section (from its heading, so a new key under a known prefix lands with its neighbours, and a heading no section names lands in System and limits), its tier, what a section shows (`sectionView`), the line on a folded Advanced (`previewOf`), the search (`searchSettings`, `hitCounts`, `hitLine`, `marked`), What you changed (`changedSettings`, `changedCounts`, `changeOf`), where a screen's back arrow goes, and where an old General address goes (`generalTarget`). It still imports nothing. |
+| `settingsHome.ts` | The routes (`sectionScreens`, `pageScreens`, `builtScreens`), the old addresses, the width from which `/` searches, the theme tiles and Sign out. |
+| `Settings.tsx` | The sidebar (`Sidebar`), the routes, the search box and `/`, and the sections' own parts: the profile, the theme tiles, the tools' approvals, Location's access and Signed-in sites. It reads `GET /api/v1/settings` once and shares it with every section. |
+| `SettingsSections.tsx` | A section (`SectionScreen`), the search results and What you changed. |
+| `SettingRow.tsx` | One setting's row, as General drew it (P11-04), now with a crumb and a tag over the name, the search's words lit, and a choice of options picked in the row. |
+| `settings-home.css`, `settings-sections.css` | The sidebar and the layout; the sections and the rows. Every colour is a token of both themes. |
+
+**The sections**, in four groups:
+
+| Group | Section | Its own parts and pages | Everyday |
+| --- | --- | --- | --- |
+| You | Profile | About you; Agents may use my location; Admin access | Use my location |
+| You | Appearance | The three theme tiles | Ctrl+F finds in the chat; Recent chats in the side menu |
+| Chats | Chats and styles | Styles; Shared links | Title chats automatically; Draw charts and diagrams; Dictation; Dictation language; Default style; While a reply has no words yet |
+| Chats | Approvals | Each tool's policy | Approval wait |
+| Chats | Models and thinking | Models and keys | Default model; and, when the photo-size lane lands, the two photo sizes |
+| Chats | Memory and knowledge | Memory (its own page) | Remember from chats; Recall; Recall by meaning |
+| Agents | Tools, browser and research | Signed-in sites | Tools in chats; Pause every agent; Suggest research; Browser use |
+| Agents | Scheduled tasks | Your scheduled tasks (its own page) | Your time zone; Pause scheduled tasks; Budget for each scheduled run |
+| Agents | Connectors and web search | Connectors; Web search | Weather home place; Weather units |
+| Activity | Usage and operations | Usage; Operations (its own page) | Usage report period |
+| Activity | System and limits | Set for the whole install; Fixed rules | (none) |
+
+The old headings map to sections in `headingSections`: Location to Profile; Appearance and Side menu to Appearance; Chats, Finding past chats, What a model is sent, Long chats, Charts and diagrams, Dictation, Styles, Attached files, Artifacts, Shared links and While Keystone works to Chats and styles; Models, Auto and Photo size to Models and thinking; Knowledge store, Recall, Memory, Search by meaning, Projects and Wiki jobs to Memory and knowledge; Tools, Browser use, Background tasks and sub-agents and Research to Tools; Scheduled tasks; Connectors, Web search and pages, Google and Weather to Connectors and web search; Usage and spending and Operations to Usage and operations. Every other heading, and every setting the person cannot change, is System and limits'.
+
+**Everyday or Advanced.** A setting's tier is the registry's own: `"tier": "everyday"` in its lane file ([settings.md](settings.md)); left out it is advanced, and only a `tenant` setting may be everyday. The route gives it as `tier`. A section shows its everyday rows under "Everyday", then "Advanced · N settings" folded, with one line on what is inside: its headings, or the first settings' names when they are all under one. Opened, Advanced shows its rows under their headings and stays open until the section is left; the section is drawn afresh, folded, when it is opened again. A section with no everyday row shows its Advanced alone.
+
+**All / Changed.** Each section with settings of the person's has the switch: Changed shows only the ones that differ from their defaults, Advanced included and open.
+
+**System and limits** ends with "Set for the whole install", every setting the person cannot change as the same rows with no control, behind a button, and "Fixed rules", the four, each "Always on". Every other section ends with a line pointing there.
+
+**The search** is at the top of the sidebar ("Search all settings"; on a computer `/` reaches it unless the person is typing in a box). Every word typed must be in a setting's name, short line, description, key, heading or section's name; Advanced settings and the install's are searched too, and the theme, which is Appearance's tiles, is not a result. The results take the place of the open screen: "N settings match “…”", one card of rows in the order of the sidebar, each with "Section › Heading" over its name and a tag for Advanced or "Set by the admin", the words lit in the soft accent, a short line from the description when a word was found only there, and its control in place: a switch flipped, a choice picked, anything else opened in the row. The sidebar counts the results of each section and fades a section that has none. Opening any screen ends the search; Escape or the clear button empties it.
+
+**What you changed** (`/settings/changed`, reached from the banner under the search, "N settings changed from the defaults"): every setting of the person's own whose value differs from its default, in the order of the sections, each with where it lives, its name, the default struck through, an arrow, the value in the soft accent, and Reset. "Reset all N to the defaults" asks once, "Put all N settings back to the defaults?", then resets each with its own `DELETE`. The install's settings are not listed: only an admin changes them. The sidebar counts each section's changes.
+
+**A computer and a phone.** A container query on the settings column, at 700 pixels: with room, the sidebar is a fluid column of 220 to 260 pixels, a plain list with no icons, beside the open section; it is no taller than what it lists and scrolls with the page, never a sticky full-height column. A page of its own (Models and keys and the like) lights its section and has "‹ Models and thinking" over it. With less room, and on a phone (760 pixels and under), the list of sections is the first screen, as rounded cards with an icon in the soft accent, the person's name beside Profile and the theme beside Appearance; a section opens alone with "‹ Settings" and a round search button above it. Text is 16 pixels and every tap target at least 44, and nothing scrolls sideways. The search box on a phone stays at the top while its results replace the list.
+
+**Old addresses.** `/settings/general` goes to the section its anchor names, or to `/settings`; `/settings/appearance` is the Appearance section again; `/settings/spend` and `/settings/operations` go where they went.
+
+### The home (P10-16, replaced by the sidebar in P10-18)
 
 Since P10-16, after the owner's screenshot of a reference phone app's Settings (spec `docs/plan/SPEC-menus-and-settings.md`, section 5). The files are `Settings.tsx`, which draws it, `settingsHome.ts`, which holds its words and imports nothing, and `settings-home.css`.
 
@@ -161,9 +208,11 @@ The form does not show `ca_cert`, `cache_read` or `cache_write`. An edit keeps t
 
 Since P13-02 the routes take `ca_cert` as PEM text only: `POST /api/v1/models`, and `PUT` with a path the entry does not already hold, answer 400 `bad_model`, because the adapter reads a path with the server's own rights, so any person could have named another person's file or a share on another host. A path is set from the command line, and an edit that sends back the path an entry holds is taken (decision [0490](decisions/0490-a-ca-cert-path-is-set-from-the-command-line-only.md), `internal/settingsapi/cacert.go`).
 
-### How General is drawn
+### How General was drawn
 
-General is generated from `GET /api/v1/settings` and has no code for any one setting. Since P11-04 it is drawn for reading at a glance, on a phone first: each setting is a name, one short line and its value, and the long explanation is one tap away, in place. Decision [0560](decisions/0560-a-setting-is-a-name-a-short-line-and-a-value-and-opens-in-place.md) says why, and what the two other sketches lost on.
+Since P10-18 there is no General screen: its rows are drawn by `SettingRow.tsx` (which was `GeneralSettings.tsx`) inside the sections, with the same words, controls and opened part, and its stylesheet is `settings-sections.css` (which was `settings-general.css`). What follows describes the row as P11-04 built it; the tools above the list and the two parts under it became the search, the sections' Changed switch and System and limits.
+
+General was generated from `GET /api/v1/settings` and has no code for any one setting. Since P11-04 it is drawn for reading at a glance, on a phone first: each setting is a name, one short line and its value, and the long explanation is one tap away, in place. Decision [0560](decisions/0560-a-setting-is-a-name-a-short-line-and-a-value-and-opens-in-place.md) says why, and what the two other sketches lost on.
 
 The screen is three files in `web/app/src/`:
 
@@ -264,6 +313,7 @@ P11-04's proof is "every setting shows a short line of its own and its full expl
 - The route walks in `tenant isolation`, `calls recorded` and `no keys in output` reach these routes with every other, because they read `app.Routes` ([tools.md](tools.md)).
 - In a browser, as the test tenant, on a server started from this branch with a data folder of its own. The journal, interface 003, lists what was done there and what was not.
 - Since P10-16: `web/app/test/settingsHome.test.ts`, in `npm test`: the four groups and their rows in the spec's order; Voice and dictation only once built; every row held to a route of `Settings.tsx` and every screen route to a row; every address that worked before still routed, `/settings/appearance` to the home; Operations to `/operations`; no tab row and no Appearance screen; the back arrow, hidden with room; every row's icon in `Icon.tsx`; the three tiles in order with exactly the chosen one lit, wired to App's `chooseTheme`, drawn from tokens that exist, outlined in `--accent`, with no colour written by hand; General without the theme; and Sign out last, red, calling App's `leave`. The journal, interface 018, lists what was looked at in a browser.
+- Since P10-18: `go test ./settings` for the tier (`TestTier`: only everyday, advanced or none, everyday only for a person's own, a handful in all; `TestPhotoSizeTiers`: when the photo-size settings are in the registry and are a person's, the two edges are everyday and the quality advanced) and `go test ./internal/settingsapi` for the route's `tier`; `web/app/test/settingsSections.test.ts` against the real registry (the four groups and their sections, every page in one section, every setting in exactly one place, sections by heading, the everyday rows of each section pinned and at most eight, the photo-size settings landing in Models and thinking, the Advanced line, the search finding every setting by its name, a word of its description and its key, its order and counts, the lit words, the description's line, What you changed and a section's Changed switch, and old General addresses); `web/app/test/settingsHome.test.ts` rewritten for the routes, the sidebar, `/`, the back arrows, no sticky or full-height sidebar, the phone's sizes, the tiles and their tokens, Advanced folding afresh and Reset all asking first. The `settings at a glance` check runs all three test files and reads `SettingRow.tsx`, `SettingsSections.tsx` and `settings-sections.css`. The journal, interface 021, lists what was looked at in a browser.
 - Since P11-04: `go test ./settings` for the titles and summaries, `npm test` in `web/app` for `settingsView.ts`, and the `settings at a glance` check in `tools/verify/settingsglance.go`, which runs both and reads the screen's source ([tools.md](tools.md)). "The proof of P11-04" above says what each shows. The journal, interface 010, lists what was looked at in a browser and what was not.
 
 ## Not built yet
@@ -285,4 +335,5 @@ P11-04's proof is "every setting shows a short line of its own and its full expl
 - **The profile goes to every model.** The screen says so in a sentence, as the open question (knowledge 004) recommends.
 - **The look of General (P11-04).** The rows, the Changed mark, the tools above the list, the 34 headings and every title and summary were chosen without a mockup, and the owner has not yet seen them on his phone. Decision [0560](decisions/0560-a-setting-is-a-name-a-short-line-and-a-value-and-opens-in-place.md) records the three sketches and the choice.
 - **The Settings home (P10-16)** waits on the owner's look on his phone. The groups' grey lines, the icons, the 920-pixel line between narrow and wide, and leaving out the reference app's close and info buttons (Settings is a page here, not a sheet) were chosen without a mockup.
+- **The sections (P10-18)** were approved from the owner's mockups; what they left open is provisional: the section map and every setting's section, the twenty-four everyday settings, the 700-pixel line between the sidebar and the drill-down, the sidebar scrolling with the page, Location and Weather's places (Profile, and Connectors and web search), What you changed leaving out the theme, and `/` working only inside Settings. See the owner table in `STATE.md`.
 - **Install settings are shown to every person.** A person sees the value of every setting, the admin's too, and none of them holds a secret. See "For the owner" in the journal.
