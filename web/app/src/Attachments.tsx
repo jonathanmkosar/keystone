@@ -11,7 +11,6 @@
 // name and size, and a thumbnail once the server has it.
 
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
-import { createPortal } from "react-dom";
 import type { Block } from "./api";
 import { filesState } from "./composerSheet";
 import { Icon } from "./Icon";
@@ -125,9 +124,8 @@ export function AttachButton({ attach, disabled = false }: { attach: Attachments
       ref={picker}
       type="file"
       multiple
-      className={sheet?.opener ? "picker-anchor" : "offscreen"}
+      className="offscreen"
       tabIndex={-1}
-      aria-hidden={sheet?.opener ? true : undefined}
       accept={acceptOf(attach.limits)}
       onChange={(e) => {
         if (e.target.files) attach.add(e.target.files);
@@ -136,42 +134,43 @@ export function AttachButton({ attach, disabled = false }: { attach: Attachments
     />
   );
   // An iPhone draws the picker's menu (Photo Library, Take Photo, Choose
-  // Files) beside the file box it was opened from. In the phone's sheet that
-  // box would be hidden with the sheet the moment the row is tapped, and the
-  // menu floated in the middle of the chat (the owner, November 29, 2026).
-  // So there the box sits outside the sheet, laid over the + that opened it,
-  // and the menu hangs from the +.
+  // Files) beside the row that was tapped. When the row closed the sheet at
+  // once, the menu was left floating over the chat with nothing under it (the
+  // owner, November 29, 2026). So the sheet stays open while the picker is,
+  // the menu hanging from its row, and closes once a file is chosen or the
+  // picker is dismissed ("cancel").
   function openFromSheet() {
     const el = picker.current;
-    const at = sheet?.opener?.current?.getBoundingClientRect();
-    if (el && at) {
-      el.style.left = `${at.left}px`;
-      el.style.top = `${at.top}px`;
-      el.style.width = `${at.width}px`;
-      el.style.height = `${at.height}px`;
-    }
-    el?.click();
+    if (!el) return;
+    const close = () => {
+      el.removeEventListener("change", close);
+      el.removeEventListener("cancel", close);
+      sheet?.done();
+    };
+    el.addEventListener("change", close);
+    el.addEventListener("cancel", close);
+    el.click();
   }
   return (
     <>
-      {sheet?.opener ? createPortal(input, document.body) : input}
       {sheet ? (
         <div className="sheet-item">
+          {input}
           <SheetRow
             icon="file"
             name="Files or photos"
             state={filesState(attach.files.length)}
             disabled={disabled}
-            onClick={() => {
-              openFromSheet();
-              sheet.done();
-            }}
+            onClick={openFromSheet}
           />
         </div>
       ) : (
-        <button type="button" className="icon-button attach-button" aria-label="Attach files" title="Attach files" disabled={disabled} onClick={() => picker.current?.click()}>
-          <Icon name="plus" size={18} />
-        </button>
+        <>
+          {input}
+          <button type="button" className="icon-button attach-button" aria-label="Attach files" title="Attach files" disabled={disabled} onClick={() => picker.current?.click()}>
+            <Icon name="plus" size={18} />
+          </button>
+        </>
       )}
     </>
   );
