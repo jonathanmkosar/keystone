@@ -495,6 +495,8 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0952 | [The tune is made in the browser, woken only by the send or the speaker, and a hidden page silences it for the rest of the wait](decisions/0952-the-tune-is-made-in-the-browser-and-woken-only-by-a-gesture.md) |
 | 0953 | [The speaker button is the person's setting, and the song's place is kept in the browser](decisions/0953-the-speaker-is-the-setting-and-the-songs-place-is-kept-in-the-browser.md) |
 | 0954 | [A carol is sung as its checked public-domain score prints it, even where that differs from how it is sung now](decisions/0954-a-carol-is-sung-as-its-checked-public-domain-score-prints-it.md) |
+| 0955 | [On an iPhone the tune plays through the silent switch for someone who turned it on, starts with a silent sample in the gesture, and is half as loud by default](decisions/0955-on-an-iphone-the-tune-plays-through-the-silent-switch-and-is-half-as-loud-by-default.md) |
+| 0956 | [A new word or line of the waiting line never fades in from nothing](decisions/0956-a-new-word-or-line-never-fades-in-from-nothing.md) |
 | 0960 | [Archived is a flag of its own beside the star, and only the person's lists leave it out](decisions/0960-archived-is-a-flag-of-its-own-beside-the-star.md) |
 | 0961 | [A new message, whoever writes it, brings a chat back from the archive](decisions/0961-a-new-message-of-any-writer-brings-a-chat-back.md) |
 | 0962 | [The table's archived filter shows only archived chats, and without it they are nowhere in the table](decisions/0962-the-tables-archived-filter-shows-only-archived-chats.md) |
