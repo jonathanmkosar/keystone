@@ -22201,7 +22201,19 @@
                                     "cut": {
                                       "type": "boolean"
                                     },
+                                    "from_height": {
+                                      "type": "integer"
+                                    },
+                                    "from_width": {
+                                      "type": "integer"
+                                    },
+                                    "height": {
+                                      "type": "integer"
+                                    },
                                     "id": {
+                                      "type": "string"
+                                    },
+                                    "kept": {
                                       "type": "string"
                                     },
                                     "kind": {
@@ -22213,8 +22225,17 @@
                                     "sent": {
                                       "type": "string"
                                     },
+                                    "tokens": {
+                                      "type": "integer"
+                                    },
+                                    "unread": {
+                                      "type": "string"
+                                    },
                                     "why": {
                                       "type": "string"
+                                    },
+                                    "width": {
+                                      "type": "integer"
                                     }
                                   },
                                   "required": [
