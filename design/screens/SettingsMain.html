@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings: Models and thinking</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#22587f}a:hover{color:#163c57}
+.rail-h{margin:18px 0 6px;padding:0 12px;font:600 11px/16px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#565d58}
+.rail-a{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 12px;border-radius:10px;font:500 14px/20px Inter,sans-serif;color:#1e2422;text-decoration:none}
+.rail-a:hover{background:#e0dcd1;color:#1e2422}
+.rail-a.on{background:#f6e3d3;color:#8a4318}
+.count{margin-left:auto;font:500 12px/16px Inter,sans-serif;color:#565d58}
+.row{display:flex;align-items:center;gap:16px;padding:14px 18px;border-top:1px solid #e3dfd4}
+.row:first-child{border-top:0}
+.row-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.row-name{font:500 15px/21px Inter,sans-serif;color:#1e2422}
+.row-help{font:400 13px/19px Inter,sans-serif;color:#565d58}
+.pick{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid #d5d0c3;border-radius:10px;background:#fcfbf8;font:500 14px/20px Inter,sans-serif;color:#1e2422;cursor:pointer}
+.switch{position:relative;width:44px;height:26px;border:0;border-radius:13px;background:#a85a28;cursor:pointer;padding:0}
+.knob{position:absolute;top:3px;left:21px;width:20px;height:20px;border-radius:50%;background:#fff}
+.changed{display:inline-flex;align-items:center;gap:6px;font:500 12px/16px Inter,sans-serif;color:#8a4318}
+.dot{width:7px;height:7px;border-radius:50%;background:#a85a28}
+.reset{border:0;background:none;padding:0;font:500 12px/16px Inter,sans-serif;color:#22587f;cursor:pointer;text-decoration:underline}
+.card{border:1px solid #d5d0c3;border-radius:14px;background:#fcfbf8;overflow:hidden}
+.group-h{margin:0 0 10px;font:600 13px/18px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#565d58}
+</style>
+</helmet>
+<div style="width:1280px;height:860px;display:flex;background:#f4f2ec;font-family:Inter,sans-serif;color:#1e2422">
+  <nav aria-label="Settings sections" style="width:268px;flex:none;box-sizing:border-box;padding:22px 14px;background:#e9e6dd;border-right:1px solid #d5d0c3;display:flex;flex-direction:column">
+    <a href="#" class="rail-a" style="margin-bottom:6px;color:#565d58">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      Back to chats
+    </a>
+    <h1 style="margin:6px 12px 14px;font:600 26px/32px 'Source Serif 4',serif">Settings</h1>
+    <label style="display:flex;align-items:center;gap:8px;margin:0 4px;padding:0 12px;min-height:40px;border:1px solid #d5d0c3;border-radius:12px;background:#fcfbf8">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#565d58" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <span style="position:absolute;left:-9999px">Search settings</span>
+      <input type="search" placeholder="Search all settings" style="flex:1;min-width:0;border:0;background:none;font:400 14px/20px Inter,sans-serif;color:#1e2422;outline:none">
+      <kbd style="font:500 11px/16px Inter,sans-serif;color:#565d58;border:1px solid #d5d0c3;border-radius:6px;padding:0 5px">/</kbd>
+    </label>
+    <div class="rail-h">You</div>
+    <a href="#" class="rail-a">Profile</a>
+    <a href="#" class="rail-a">Appearance</a>
+    <div class="rail-h">Chats</div>
+    <a href="#" class="rail-a">Chats and styles</a>
+    <a href="#" class="rail-a">Approvals</a>
+    <a href="#" class="rail-a on" aria-current="page">Models and thinking <span class="count" style="color:#8a4318">2 changed</span></a>
+    <a href="#" class="rail-a">Memory and knowledge</a>
+    <div class="rail-h">Agents</div>
+    <a href="#" class="rail-a">Tools, browser and research</a>
+    <a href="#" class="rail-a">Scheduled tasks <span class="count">1 changed</span></a>
+    <a href="#" class="rail-a">Connectors and web search</a>
+    <div class="rail-h">Activity</div>
+    <a href="#" class="rail-a">Usage and operations</a>
+    <a href="#" class="rail-a">System and limits</a>
+  </nav>
+
+  <main style="flex:1;min-width:0;overflow:hidden;box-sizing:border-box;padding:30px 48px">
+    <div style="max-width:760px;display:flex;flex-direction:column;gap:22px">
+      <div style="display:flex;align-items:flex-end;gap:16px">
+        <div style="flex:1">
+          <h2 style="margin:0;font:600 30px/38px 'Source Serif 4',serif">Models and thinking</h2>
+          <p style="margin:4px 0 0;font:400 14px/21px Inter,sans-serif;color:#565d58">Which model answers, how hard it thinks, and how big a photo it is sent.</p>
+        </div>
+        <div role="group" aria-label="Show" style="display:flex;gap:4px;padding:3px;border:1px solid #d5d0c3;border-radius:12px;background:#e9e6dd">
+          <button type="button" style="min-height:32px;padding:0 12px;border:0;border-radius:9px;background:#fcfbf8;font:500 13px/18px Inter,sans-serif;color:#1e2422;box-shadow:0 1px 2px rgb(0 0 0 / .08)">All</button>
+          <button type="button" style="min-height:32px;padding:0 12px;border:0;border-radius:9px;background:none;font:500 13px/18px Inter,sans-serif;color:#565d58">Changed (2)</button>
+        </div>
+      </div>
+
+      <section>
+        <h3 class="group-h">Everyday</h3>
+        <div class="card">
+          <div class="row">
+            <div class="row-text"><span class="row-name">Model for new chats</span><span class="row-help">Auto picks Qwen on your Mac mini for simple messages and Claude when it needs more.</span></div>
+            <button type="button" class="pick">Auto <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          </div>
+          <div class="row">
+            <div class="row-text"><span class="row-name">Thinking for new chats</span><span class="row-help">Each chat can change it from the composer. Qwen offers Off, Low, Medium and Extra high.</span></div>
+            <button type="button" class="pick">Auto <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          </div>
+          <div class="row">
+            <div class="row-text"><span class="row-name">Photo size for local models</span><span class="row-help">About 1,000 tokens a photo on the Mac mini, instead of 12,000 at full size.</span><span class="changed"><span class="dot"></span>Changed from Large · <button type="button" class="reset">Reset</button></span></div>
+            <button type="button" class="pick">Medium (1,024 px) <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          </div>
+          <div class="row">
+            <div class="row-text"><span class="row-name">Photo size for cloud models</span><span class="row-help">About 1,600 tokens a photo on Claude.</span></div>
+            <button type="button" class="pick">Large (1,568 px) <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          </div>
+          <div class="row">
+            <div class="row-text"><span class="row-name">Try a stronger model when a reply falls short</span><span class="row-help">Offers to ask again with the next model up.</span><span class="changed"><span class="dot"></span>Changed from Off · <button type="button" class="reset">Reset</button></span></div>
+            <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Try a stronger model"><span class="knob"></span></button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <button type="button" aria-expanded="false" style="width:100%;display:flex;align-items:center;gap:12px;padding:14px 18px;border:1px solid #d5d0c3;border-radius:14px;background:#fcfbf8;cursor:pointer;text-align:left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#565d58" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          <span style="display:flex;flex-direction:column;gap:3px;flex:1">
+            <span style="font:600 15px/21px Inter,sans-serif;color:#1e2422">Advanced <span style="font-weight:500;color:#565d58">· 14 settings</span></span>
+            <span style="font:400 13px/19px Inter,sans-serif;color:#565d58">Reply token limit, thinking budgets, router timeouts, highest effort, decision model, embeddings</span>
+          </span>
+        </button>
+      </section>
+
+      <p style="margin:0;font:400 13px/19px Inter,sans-serif;color:#565d58">Set for the whole install, and the fixed rules no setting turns off, are under <a href="#">System and limits</a>.</p>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

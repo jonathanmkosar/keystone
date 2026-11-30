@@ -1,8 +1,10 @@
-/* The Settings home (P10-16): rounded groups of rows, the Appearance tiles
-   and Sign out. On a phone the home or one screen with a back arrow; with
-   room the home is a left column beside the screen (decision 0975). Every
-   colour is a token; a tile draws its theme from that theme's own tokens
-   (--light-page, --dark-page), which the build writes beside the page's. */
+/* Settings (P10-16, P10-18): the sidebar of sections with the search and
+   What you changed, beside the open section; on a phone the list of
+   sections or one section with a way back (decisions 0975 and 0995). The
+   sidebar is no taller than what it lists and scrolls with the page, so a
+   window of any height shows all of it. Every colour is a token; a theme
+   tile draws its theme from that theme's own tokens (--light-page,
+   --dark-page), which the build writes beside the page's. */
 
 .settings.set-wrap {
   max-width: 1180px;
@@ -27,7 +29,7 @@
 .set-screen {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
   min-width: 0;
 }
 
@@ -35,7 +37,117 @@
   margin: 0;
 }
 
-/* A group: its name, a rounded list, and a small grey line under it. */
+/* While a search is typed on a phone, the search box stays and the results
+   take the place of the list. */
+.set-split.is-searching .set-home {
+  display: flex;
+}
+
+.set-split.is-searching .set-home > .set-group,
+.set-split.is-searching .set-home > .set-changed {
+  display: none;
+}
+
+/* The search, with / to reach it on a computer. */
+
+.set-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.set-search > .ico {
+  position: absolute;
+  left: 13px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.set-search .input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding-left: 40px;
+  padding-right: 44px;
+  border-radius: 12px;
+  background: var(--raised);
+}
+
+.set-search .input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.set-kbd {
+  display: none;
+  position: absolute;
+  right: 12px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font: 500 11px/18px var(--font-sans);
+  pointer-events: none;
+}
+
+.set-search-clear {
+  position: absolute;
+  right: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.set-search-clear:hover {
+  color: var(--ink);
+}
+
+/* What you changed, as a banner under the search. */
+
+.set-changed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--softink);
+  text-decoration: none;
+}
+
+.set-changed:hover {
+  color: var(--softink);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.set-changed.is-on {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.set-changed-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.set-changed-n {
+  font: 600 14px/20px var(--font-sans);
+}
+
+.set-changed-line {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* A group of sections: its name, and a rounded list. */
 
 .set-group {
   display: flex;
@@ -77,7 +189,7 @@
   content: "";
   position: absolute;
   top: 0;
-  left: 48px;
+  left: 56px;
   right: 0;
   height: 1px;
   background: var(--line);
@@ -88,12 +200,12 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 50px;
+  min-height: 52px;
   padding: 0 14px;
   border: 0;
   background: none;
   color: var(--ink);
-  font: 400 15px/20px var(--font-sans);
+  font: 500 16px/22px var(--font-sans);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -101,6 +213,7 @@
 
 .set-list-row:hover {
   background: var(--sunk);
+  color: var(--ink);
 }
 
 .set-list-row:focus-visible {
@@ -111,7 +224,13 @@
 .set-list-icon {
   display: inline-flex;
   flex: none;
-  color: var(--muted);
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--softink);
 }
 
 .set-list-name {
@@ -124,6 +243,8 @@
   max-width: 45%;
   overflow: hidden;
   color: var(--muted);
+  font-weight: 400;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -134,22 +255,47 @@
   color: var(--strong);
 }
 
-/* The open screen's row, lit while the home stands beside it. */
+/* How many settings a section has changed, and how many a search found. */
+
+.set-badge,
+.set-hits {
+  flex: none;
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: 9px;
+  background: var(--soft);
+  color: var(--softink);
+  font: 600 12px/18px var(--font-sans);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.set-badge-word {
+  display: none;
+}
+
+.set-list-row.is-faded {
+  opacity: 0.45;
+}
+
+/* The open section's row, lit. */
 .set-list-row.active {
   background: var(--soft);
   color: var(--softink);
 }
 
-.set-list-row.active .set-list-icon,
 .set-list-row.active .set-list-end {
   color: var(--softink);
 }
 
-.set-signout,
-.set-signout .set-list-icon {
+.set-signout {
   color: var(--err);
 }
 
+.set-signout .set-list-icon {
+  background: none;
+  color: var(--err);
+}
 /* Appearance: Light, Dark and System, each a small window in that theme. */
 
 .set-tiles-card {
@@ -243,15 +389,22 @@
   fill: var(--dark-accent);
 }
 
-/* A screen's way back to the home, on a phone. */
+/* A screen's way back: to the list on a phone, and to its section from a
+   page of its own. On a phone, a way to the search beside it. */
+
+.set-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -12px 0 -8px;
+}
 
 .set-back {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
   gap: 2px;
   min-height: 44px;
-  margin: -12px 0 -12px -8px;
+  margin-left: -8px;
   padding: 0 10px 0 4px;
   border-radius: 8px;
   color: var(--accent);
@@ -264,27 +417,140 @@
   background: var(--raised);
 }
 
+.set-search-jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--raised);
+  color: var(--ink);
+}
+
 .set-pick {
   padding: 56px 0;
   text-align: center;
 }
 
-/* With room, the home is a left column and the screen sits beside it. */
-@container (min-width: 920px) {
+/* With room, the sections are a sidebar and the open one sits beside it.
+   The sidebar is a plain list, as in the mockup: no icons, no cards. */
+@container (min-width: 700px) {
   .set-split {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
     align-items: start;
-    gap: 40px;
+    gap: 44px;
     max-width: none;
   }
 
   .set-split.at-home .set-screen,
-  .set-split.has-screen .set-home {
+  .set-split.has-screen .set-home,
+  .set-split.is-searching .set-home > .set-group {
     display: flex;
   }
 
-  .set-back {
+  .set-split.is-searching .set-home > .set-changed {
+    display: none;
+  }
+
+  .set-home {
+    gap: 14px;
+  }
+
+  .set-home .page-title {
+    margin: 0 12px;
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .set-search .input {
+    min-height: 40px;
+  }
+
+  /* A computer has the / key; a phone's list has no use for the sign. */
+  .set-kbd {
+    display: inline;
+  }
+
+  .set-changed {
+    padding: 10px 12px;
+  }
+
+  .set-changed-line {
+    display: none;
+  }
+
+  .set-group {
+    gap: 2px;
+  }
+
+  .set-group-name {
+    margin: 6px 12px 4px;
+    font-size: 11px;
+  }
+
+  .set-home .set-list {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  .set-home .set-list > li + li::before {
+    display: none;
+  }
+
+  .set-home .set-list-row {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .set-home .set-list-icon,
+  .set-home .set-list-end,
+  .set-home .set-list-value {
+    display: none;
+  }
+
+  .set-home .set-signout .set-list-icon {
+    display: inline-flex;
+    width: auto;
+    height: auto;
+  }
+
+  .set-home .set-badge {
+    min-width: 0;
+    padding: 0;
+    background: none;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .set-home .set-badge-word {
+    display: inline;
+  }
+
+  .set-home .set-list-row.active .set-badge {
+    color: var(--softink);
+  }
+
+  .set-foot {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  .set-back:not(.is-up),
+  .set-search-jump {
+    display: none;
+  }
+
+  .set-bar:not(:has(.is-up)) {
     display: none;
   }
 }

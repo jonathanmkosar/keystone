@@ -135,6 +135,7 @@
       "type": "bool",
       "default": "true",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "Whether Keystone searches your knowledge store with each message you send and gives the model what it finds. With no knowledge store nothing is searched either way."
     },
     {
@@ -171,6 +172,7 @@
       "type": "bool",
       "default": "true",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "Whether recall searches your knowledge store by meaning as well as by words. It does when you have an embedding model and the store takes a vector to search with. Off, or with neither, recall searches by words alone."
     },
     {
@@ -360,6 +362,7 @@
       "type": "bool",
       "default": "true",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "The memory pass: after each reply, a model reads what you wrote and the answer, and adds the durable facts it finds to your knowledge store, as a source that points back to the chat. It runs only when your store can take new sources, never in an incognito chat, and never delays a reply."
     },
     {

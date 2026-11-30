@@ -246,6 +246,7 @@
       "default": "this_month",
       "options": ["this_month", "last_month", "last_7_days", "last_30_days"],
       "scope": "tenant",
+      "tier": "everyday",
       "description": "The period the usage report shows when none is asked for: this month, last month, or the last 7 or 30 days, in calendar days in UTC as the monthly cap counts them."
     },
     {

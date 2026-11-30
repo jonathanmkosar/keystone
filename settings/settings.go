@@ -53,6 +53,11 @@ type Setting struct {
 	// the server reads it once, at start (P15-03). Optional; false when
 	// left out.
 	Restart bool `json:"restart,omitempty"`
+	// Tier says where the settings screen shows the setting in its section
+	// (P10-18): "everyday" among the few rows shown first, or "advanced"
+	// behind the section's folded Advanced part. Optional; left out it is
+	// advanced. Only a setting the person changes may be everyday.
+	Tier string `json:"tier,omitempty"`
 
 	// shipped and installed are set by Registry when the install has a
 	// value of its own for the setting (installed.go): shipped is the
@@ -160,7 +165,28 @@ func Validate(s Setting) error {
 	if d == "" || !strings.HasSuffix(d, ".") {
 		return fmt.Errorf("%s: a description is a full sentence ending in a full stop", s.Key)
 	}
+	if s.Tier != "" && s.Tier != TierEveryday && s.Tier != TierAdvanced {
+		return fmt.Errorf("%s: tier %q is not %s or %s", s.Key, s.Tier, TierEveryday, TierAdvanced)
+	}
+	if s.Tier == TierEveryday && s.Scope != ScopeTenant {
+		return fmt.Errorf("%s: only a setting the person changes (scope tenant) is everyday; the screen shows the others as information", s.Key)
+	}
 	return nil
+}
+
+// The two tiers of the settings screen (P10-18, decision 0995).
+const (
+	TierEveryday = "everyday"
+	TierAdvanced = "advanced"
+)
+
+// TierOf is the setting's tier as the screen reads it: everyday when the
+// lane file says so, and advanced otherwise.
+func TierOf(s Setting) string {
+	if s.Tier == TierEveryday {
+		return TierEveryday
+	}
+	return TierAdvanced
 }
 
 // ParseAs reports whether value reads as the given setting type.

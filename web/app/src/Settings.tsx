@@ -1,11 +1,12 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router";
 import {
   addModel,
   ApiError,
   deleteSecret,
   listModels,
   listSecrets,
+  listSettings,
   readProfile,
   removeModel,
   replaceModel,
@@ -17,12 +18,15 @@ import {
   type Profile,
   type RegisteredModel,
   type SecretName,
+  type Setting,
 } from "./api";
 import { ApprovalSettings } from "./ApprovalSettings";
 import { ConnectorSettings } from "./ConnectorSettings";
-import { GeneralSettings } from "./GeneralSettings";
 import { Icon } from "./Icon";
-import { said, Section, sentence, useLoaded, Waiting } from "./SettingsParts";
+import { LocationAccess } from "./LocationAccess"; // P10-08: Location, the answer for get_location
+import { said, Section, sentence, useLoaded, Waiting, type Loaded } from "./SettingsParts";
+import { ChangedScreen, SearchResults, SectionScreen, type SettingsData } from "./SettingsSections";
+import { SignedInSites } from "./SignedInSites"; // P10-09: Browser use, Signed-in sites
 import { StyleSettings } from "./StyleSettings";
 import type { ThemeChoice } from "./theme";
 import { levelName, levelOrder, sortLevels } from "./thinkingWords"; // the model form's thinking levels (P10-17)
@@ -30,15 +34,32 @@ import { UsageSettings } from "./UsageSettings";
 import { ShareSettings } from "./ShareSettings";
 import { AdminAccessSettings } from "./AdminAccessSettings";
 import { WebSearchSettings } from "./WebSearchSettings"; // your search providers and the admin's you get (P7-08)
-import { appearanceNote, homeGroups, hrefOf, screenOf, signOutLabel, tilesFor, type HomeGroup, type Theme } from "./settingsHome";
+import { appearanceNote, computerWidth, screenOf, signOutLabel, themeTiles, tilesFor, type Theme } from "./settingsHome";
+import {
+  backOf,
+  changedCounts,
+  changedSettings,
+  generalTarget,
+  hitCounts,
+  searchSettings,
+  sectionById,
+  sectionGroups,
+  sectionOfScreen,
+  sectionsIn,
+  type SectionId,
+} from "./settingsView";
 import "./settings-home.css";
 
-// The settings screens (P11-01), reached since P10-16 from a home of grouped
-// rows: on a phone the home or one screen with a back arrow, and with room
-// the home as a left column beside the screen (decision 0975).
-// settingsHome.ts holds the groups and their words, and its test holds every
-// row to a route below. docs/architecture/settings-screens.md describes
-// them. Every server call they make is in api.ts.
+// Settings (P11-01, P10-16, P10-18): about ten short sections in four
+// groups, a search across every setting, and What you changed. With room the
+// sections are a sidebar beside the open one; on a phone the list of
+// sections or one section with a way back (decision 0995). A section shows
+// its everyday settings first and folds the rest behind Advanced; the pages
+// of their own (Models and keys, Styles, Connectors, Usage...) are opened
+// from their section. settingsView.ts holds the sections and works out what
+// each shows, and its tests hold it; settingsHome.ts holds the routes and
+// the theme tiles. docs/architecture/settings-screens.md describes them.
+// Every server call they make is in api.ts.
 
 type Props = {
   person: Person;
@@ -51,75 +72,219 @@ type Props = {
   onSignOut: () => void;
 };
 
-/** The settings home and screens, under /settings. */
-export function Settings(props: Props) {
-  const screen = screenOf(useLocation().pathname);
-  const top = useRef<HTMLDivElement>(null);
+/** What every section is drawn with: the settings once read, and how a change is put back. */
+type Shared = {
+  loaded: Loaded<SettingsData>;
+  reload: () => void;
+  onChanged: (s: Setting) => void;
+  onSignedOut: () => void;
+};
 
-  // A screen opened from a row starts at its top, wherever the list was scrolled to.
+/** The settings sidebar, sections and screens, under /settings. */
+export function Settings(props: Props) {
+  const { pathname, hash } = useLocation();
+  const screen = screenOf(pathname);
+  const top = useRef<HTMLDivElement>(null);
+  const searchBox = useRef<HTMLInputElement>(null);
+  const [loaded, reload, put] = useLoaded<SettingsData>(listSettings, props.onSignedOut);
+  const [query, setQuery] = useState("");
+  const searching = query.trim() !== "";
+  const data = loaded.state === "ready" ? loaded.data : null;
+
+  // A screen opened from the list starts at its top, wherever the list was
+  // scrolled to; opening one ends a search.
   useEffect(() => {
+    setQuery("");
     const scroller = top.current?.closest(".content");
     if (scroller && scroller.scrollTop > 0) scroller.scrollTo({ top: 0 });
-  }, [screen]);
+  }, [pathname]);
+
+  // On a computer, / goes to the search, unless the person is typing.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (!window.matchMedia(`(min-width: ${computerWidth}px)`).matches) return;
+      e.preventDefault();
+      searchBox.current?.focus();
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  function changed(next: Setting) {
+    if (data) put({ ...data, settings: data.settings.map((s) => (s.key === next.key ? next : s)) });
+  }
+  const shared: Shared = { loaded, reload, onChanged: changed, onSignedOut: props.onSignedOut };
+  const back = backOf(screen);
+  const where = searching ? "has-screen is-searching" : screen === "" ? "at-home" : "has-screen";
 
   return (
     <div ref={top} className="settings set-wrap">
-      <div className={screen === "" ? "set-split at-home" : "set-split has-screen"}>
-        <Home {...props} />
+      <div className={`set-split ${where}`}>
+        <Sidebar {...props} data={data} query={query} onQuery={setQuery} searchBox={searchBox} screen={screen} />
         <div className="set-screen">
-          <Link to="/settings" className="set-back">
-            <Icon name="back" size={20} />
-            Settings
-          </Link>
-          <Routes>
-            <Route index element={<Pick />} />
-            <Route path="profile" element={<ProfileScreen {...props} />} />
-            <Route path="appearance" element={<Navigate to="/settings" replace />} />
-            <Route path="models" element={<ModelsAndKeys {...props} />} />
-            <Route path="general" element={<GeneralSettings onSignedOut={props.onSignedOut} />} />
-            <Route path="connectors" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
-            <Route path="connectors/google" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
-            <Route path="web-search" element={<WebSearchSettings onSignedOut={props.onSignedOut} />} />
-            <Route path="styles" element={<StyleSettings onSignedOut={props.onSignedOut} />} />
-            <Route path="approvals" element={<ApprovalSettings onSignedOut={props.onSignedOut} />} />
-            <Route path="usage" element={<UsageSettings onSignedOut={props.onSignedOut} />} />
-            <Route path="sharing" element={<ShareSettings onSignedOut={props.onSignedOut} />} />
-            <Route path="admin-access" element={<AdminAccessSettings onSignedOut={props.onSignedOut} />} />
-            <Route path="spend" element={<Navigate to="/settings/usage" replace />} />
-            <Route path="operations" element={<Navigate to="/operations" replace />} />
-            <Route path="*" element={<Navigate to="/settings" replace />} />
-          </Routes>
+          {!searching && (
+            <div className="set-bar">
+              <Link to={back.to} className={back.to === "/settings" ? "set-back" : "set-back is-up"}>
+                <Icon name="back" size={20} />
+                {back.label}
+              </Link>
+              <Link to="/settings" className="set-search-jump" aria-label="Search settings">
+                <Icon name="search" size={18} />
+              </Link>
+            </div>
+          )}
+          {searching ? (
+            data ? (
+              <SearchResults data={data} onChanged={changed} onSignedOut={props.onSignedOut} query={query} />
+            ) : (
+              <Waiting state={loaded.state === "failed" ? "failed" : "loading"} what="The settings" onRetry={reload} />
+            )
+          ) : (
+            <Routes>
+              <Route index element={<Pick />} />
+              <Route path="profile" element={<SectionPage id="profile" shared={shared} top={<ProfileScreen {...props} />} after={<LocationAccess onSignedOut={props.onSignedOut} />} />} />
+              <Route path="appearance" element={<SectionPage id="appearance" shared={shared} top={<Appearance {...props} />} />} />
+              <Route path="chats" element={<SectionPage id="chats" shared={shared} />} />
+              <Route path="approvals" element={<SectionPage id="approvals" shared={shared} top={<ApprovalSettings onSignedOut={props.onSignedOut} />} />} />
+              <Route path="thinking" element={<SectionPage id="thinking" shared={shared} />} />
+              <Route path="memory" element={<SectionPage id="memory" shared={shared} />} />
+              <Route path="tools" element={<SectionPage id="tools" shared={shared} after={<BrowserSites data={data} onSignedOut={props.onSignedOut} />} />} />
+              <Route path="schedules" element={<SectionPage id="schedules" shared={shared} />} />
+              <Route path="connections" element={<SectionPage id="connections" shared={shared} />} />
+              <Route path="activity" element={<SectionPage id="activity" shared={shared} />} />
+              <Route path="system" element={<SectionPage id="system" shared={shared} />} />
+              <Route path="changed" element={<ChangedPage shared={shared} />} />
+              <Route path="models" element={<ModelsAndKeys {...props} />} />
+              <Route path="connectors" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
+              <Route path="connectors/google" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
+              <Route path="web-search" element={<WebSearchSettings onSignedOut={props.onSignedOut} />} />
+              <Route path="styles" element={<StyleSettings onSignedOut={props.onSignedOut} />} />
+              <Route path="usage" element={<UsageSettings onSignedOut={props.onSignedOut} />} />
+              <Route path="sharing" element={<ShareSettings onSignedOut={props.onSignedOut} />} />
+              <Route path="admin-access" element={<AdminAccessSettings onSignedOut={props.onSignedOut} />} />
+              <Route path="general" element={<Navigate to={generalTarget(hash)} replace />} />
+              <Route path="spend" element={<Navigate to="/settings/usage" replace />} />
+              <Route path="operations" element={<Navigate to="/operations" replace />} />
+              <Route path="*" element={<Navigate to="/settings" replace />} />
+            </Routes>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-// The home
+// The sidebar
+
+type SidebarProps = Props & {
+  data: SettingsData | null;
+  query: string;
+  onQuery: (q: string) => void;
+  searchBox: RefObject<HTMLInputElement | null>;
+  /** The open screen: its section is lit. */
+  screen: string;
+};
 
 /**
- * The groups of rows, the Appearance tiles and Sign out. With room it stays
- * beside the open screen, and the row of that screen is lit.
+ * The search, What you changed, the sections in their four groups, and Sign
+ * out. With room it stays beside the open section; on a phone it is the
+ * first screen. While a search is typed each section says how many settings
+ * it found, and a section that found none fades.
  */
-function Home({ person, theme, onTheme, onSignOut }: Props) {
-  const [first, ...rest] = homeGroups();
+function Sidebar({ person, theme, onSignOut, data, query, onQuery, searchBox, screen }: SidebarProps) {
+  const searching = query.trim() !== "";
+  const lit = sectionOfScreen(screen);
+  const hits = data && searching ? hitCounts(searchSettings(data.settings, query)) : {};
+  const changedBy = data ? changedCounts(data.settings) : {};
+  const nChanged = data ? changedSettings(data.settings).length : 0;
+  const values: Partial<Record<SectionId, string>> = {
+    profile: person.name,
+    appearance: themeTiles.find((t) => t.value === theme)?.label ?? "",
+  };
   return (
-    <div className="set-home">
+    <nav className="set-home" aria-label="Settings sections">
       <h1 className="page-title">Settings</h1>
-      {first && <Group group={first} values={{ profile: person.name }} />}
-      <section className="set-group" aria-labelledby="set-group-appearance">
-        <h2 className="set-group-name" id="set-group-appearance">
-          Appearance
-        </h2>
-        <div className="set-list set-tiles-card">
-          <ThemeTiles choice={theme} onChoose={onTheme} />
-        </div>
-        <p className="set-group-note">{appearanceNote}</p>
-      </section>
-      {rest.map((g) => (
-        <Group key={g.name} group={g} />
+      <div className="set-search" role="search">
+        <Icon name="search" size={18} />
+        <input
+          ref={searchBox}
+          type="search"
+          className="input"
+          placeholder="Search all settings"
+          aria-label="Search all settings"
+          value={query}
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          onChange={(e) => onQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") onQuery("");
+          }}
+        />
+        {query !== "" ? (
+          <button type="button" className="set-search-clear" aria-label="Clear the search" onClick={() => onQuery("")}>
+            <Icon name="close" size={16} />
+          </button>
+        ) : (
+          <kbd className="set-kbd" title="Press / to search">
+            /
+          </kbd>
+        )}
+      </div>
+      {nChanged > 0 && (
+        <Link to="/settings/changed" className={screen === "changed" && !searching ? "set-changed is-on" : "set-changed"} aria-current={screen === "changed" && !searching ? "page" : undefined}>
+          <span className="set-changed-text">
+            <span className="set-changed-n">{nChanged === 1 ? "1 setting changed from the defaults" : `${nChanged} settings changed from the defaults`}</span>
+            <span className="set-changed-line">See them all in one place, and reset any</span>
+          </span>
+          <Icon name="caret" size={16} />
+        </Link>
+      )}
+      {sectionGroups.map((g) => (
+        <section key={g} className="set-group" aria-labelledby={`set-group-${g.toLowerCase()}`}>
+          <h2 className="set-group-name" id={`set-group-${g.toLowerCase()}`}>
+            {g}
+          </h2>
+          <ul className="set-list">
+            {sectionsIn(g).map((s) => {
+              const found = hits[s.id] ?? 0;
+              const changedHere = changedBy[s.id] ?? 0;
+              const cls = ["set-list-row", lit === s.id && !searching ? "active" : "", searching && found === 0 ? "is-faded" : ""].filter(Boolean).join(" ");
+              return (
+                <li key={s.id}>
+                  <Link to={`/settings/${s.id}`} className={cls} aria-current={lit === s.id && !searching ? "page" : undefined} onClick={() => onQuery("")}>
+                    <span className="set-list-icon">
+                      <Icon name={s.icon} size={18} />
+                    </span>
+                    <span className="set-list-name">{s.name}</span>
+                    {searching ? (
+                      found > 0 && (
+                        <span className="set-hits" aria-label={`${found} found`}>
+                          {found}
+                        </span>
+                      )
+                    ) : changedHere > 0 ? (
+                      <span className="set-badge" aria-label={`${changedHere} changed`}>
+                        {changedHere}
+                        <span className="set-badge-word"> changed</span>
+                      </span>
+                    ) : (
+                      values[s.id] && <span className="set-list-value">{values[s.id]}</span>
+                    )}
+                    <span className="set-list-end">
+                      <Icon name="caret" size={16} />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       ))}
-      <div className="set-group">
+      <div className="set-group set-foot">
         <ul className="set-list">
           <li>
             <button type="button" className="set-list-row set-signout" onClick={onSignOut}>
@@ -131,35 +296,64 @@ function Home({ person, theme, onTheme, onSignOut }: Props) {
           </li>
         </ul>
       </div>
-    </div>
+    </nav>
   );
 }
 
-/** One rounded group: its name, its rows, and the grey line under it. */
-function Group({ group, values = {} }: { group: HomeGroup; values?: Record<string, string> }) {
-  const id = `set-group-${group.name.toLowerCase()}`;
+// The sections
+
+/** One section, once the settings are read. It is drawn afresh for each section, so Advanced starts folded. */
+function SectionPage({ id, shared, top, after }: { id: SectionId; shared: Shared; top?: ReactNode; after?: ReactNode }) {
+  const section = sectionById(id)!;
+  const { loaded, reload, onChanged, onSignedOut } = shared;
+  if (loaded.state !== "ready") {
+    return (
+      <div className="sx-section">
+        <div className="sx-head">
+          <div className="sx-head-text">
+            <h2 className="sx-title">{section.name}</h2>
+            <p className="set-note">{section.note}</p>
+          </div>
+        </div>
+        {top}
+        <Waiting state={loaded.state} what="The settings" onRetry={reload} />
+      </div>
+    );
+  }
+  return <SectionScreen key={id} section={section} data={loaded.data} onChanged={onChanged} onSignedOut={onSignedOut} top={top} after={after} />;
+}
+
+function ChangedPage({ shared }: { shared: Shared }) {
+  const { loaded, reload, onChanged, onSignedOut } = shared;
+  if (loaded.state !== "ready") return <Waiting state={loaded.state} what="The settings" onRetry={reload} />;
+  return <ChangedScreen data={loaded.data} onChanged={onChanged} onSignedOut={onSignedOut} />;
+}
+
+/** Signed-in sites, above Browser use's rows since P10-09, now in Tools, browser and research. */
+function BrowserSites({ data, onSignedOut }: { data: SettingsData | null; onSignedOut: () => void }) {
+  const browserUse = data?.settings.find((s) => s.key === "agents.browser_use");
+  if (!browserUse) return null;
   return (
-    <section className="set-group" aria-labelledby={id}>
-      <h2 className="set-group-name" id={id}>
-        {group.name}
-      </h2>
-      <ul className="set-list">
-        {group.rows.map((r) => (
-          <li key={r.to}>
-            <NavLink to={hrefOf(r)} className="set-list-row">
-              <span className="set-list-icon">
-                <Icon name={r.icon} size={20} />
-              </span>
-              <span className="set-list-name">{r.label}</span>
-              {values[r.to] && <span className="set-list-value">{values[r.to]}</span>}
-              <span className="set-list-end">
-                <Icon name="caret" size={16} />
-              </span>
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-      <p className="set-group-note">{group.note}</p>
+    <section className="sg-group" aria-label="Signed-in sites">
+      <h3 className="sx-group-name">Browser use</h3>
+      <div className="set-card">
+        <SignedInSites browserUse={browserUse.value} onSignedOut={onSignedOut} />
+      </div>
+    </section>
+  );
+}
+
+/** The theme, as three tiles: the Appearance section's own way of drawing appearance.theme. */
+function Appearance({ theme, onTheme }: Props) {
+  return (
+    <section className="set-group" aria-labelledby="set-group-theme">
+      <h3 className="sx-group-name" id="set-group-theme">
+        Theme
+      </h3>
+      <div className="set-list set-tiles-card">
+        <ThemeTiles choice={theme} onChoose={onTheme} />
+      </div>
+      <p className="set-group-note">{appearanceNote}</p>
     </section>
   );
 }
@@ -224,11 +418,12 @@ function TileWindow({ theme }: { theme: "light" | "dark" }) {
   );
 }
 
-/** What sits beside the home, with room, before a screen is chosen. */
+
+/** What sits beside the sidebar, with room, before a section is chosen. */
 function Pick() {
   return (
     <div className="set-pick">
-      <p className="quiet">Choose a screen from the list. A change is kept as soon as you make it.</p>
+      <p className="quiet">Choose a section, or search every setting. A change is kept as soon as you make it.</p>
     </div>
   );
 }
@@ -243,7 +438,7 @@ function ProfileScreen({ person, onSignedOut }: Props) {
 
   if (loaded.state !== "ready") {
     return (
-      <Section title="Profile">
+      <Section title="About you">
         <Waiting state={loaded.state} what="Your profile" onRetry={reload} />
       </Section>
     );
@@ -272,7 +467,7 @@ function ProfileScreen({ person, onSignedOut }: Props) {
 
   return (
     <Section
-      title="Profile"
+      title="About you"
       note="A few facts and preferences, in your own words. Keystone puts this text at the start of every message to a model, so a model knows it without being told again."
     >
       <form className="set-card set-stack" onSubmit={save}>

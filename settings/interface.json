@@ -19,6 +19,7 @@
       "default": "seasonal",
       "options": ["words", "songs", "seasonal"],
       "scope": "tenant",
+      "tier": "everyday",
       "description": "What the line beside the turning mark shows while a reply has no words yet. Words rotates through the waiting words. Songs sings a public-domain song a line at a time, each word lit as it is sung. Seasonal sings between the season's first and last day and shows the words the rest of the year. It is all drawn in your browser; nothing about it is sent to the server."
     },
     {
@@ -109,6 +110,7 @@
       "type": "int",
       "default": "10",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "How many recent chats the side menu lists under Recents, newest first, before View all, which opens the Recents screen with every chat. Pinned and archived chats are not counted. A whole number from 0 to 50; 0 lists none, and a number outside that range is read as the nearer end."
     },
     {
@@ -118,6 +120,7 @@
       "type": "bool",
       "default": "true",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "Whether Ctrl+F, or Cmd+F on a Mac, opens Keystone's own Find in chat while a chat is open, instead of the browser's find. A second press while the find box has the focus is left to the browser, so its own find is one more press away. Off, the keys are the browser's, and Find in chat is in the chat's menu."
     }
   ]

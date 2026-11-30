@@ -203,7 +203,7 @@ export function ScheduleForm({
           aria-describedby="sched-budget-hint"
         />
         <span id="sched-budget-hint" className="quiet sched-small">
-          Empty uses your budget for scheduled runs, on General. A call that could pass it is not sent: the run goes on with a local model in your chain, or stops and says so.
+          Empty uses your budget for scheduled runs, in Settings under Scheduled tasks. A call that could pass it is not sent: the run goes on with a local model in your chain, or stops and says so.
         </span>
       </label>
       <label className="sched-check">

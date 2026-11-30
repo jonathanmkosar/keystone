@@ -85,7 +85,7 @@ export function ShareSettings({ onSignedOut }: { onSignedOut: () => void }) {
         <p className="set-note">
           A shared link lets anyone who has it read one chat without signing in, and nothing else of yours. Make one with Share at the top of a chat. A link is shown once, when it is made; turn off one you no
           longer want, and anyone who opens it is told it was turned off. A chat that holds content from a sensitive space, and an incognito chat, are never shared. How long a new link opens, and whether images
-          and artifacts show, are on <Link to="/settings/general">General</Link>.
+          and artifacts show, are in <Link to="/settings/chats">Chats and styles</Link>, under Advanced.
         </p>
       </div>
       {listed.kind === "loading" && (

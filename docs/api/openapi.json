@@ -32967,6 +32967,9 @@
                           "summary": {
                             "type": "string"
                           },
+                          "tier": {
+                            "type": "string"
+                          },
                           "title": {
                             "type": "string"
                           },
@@ -32993,7 +32996,8 @@
                           "description",
                           "value",
                           "overridden",
-                          "changeable"
+                          "changeable",
+                          "tier"
                         ],
                         "type": "object"
                       },
@@ -33021,7 +33025,7 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Every setting as it stands for the person: its title, its short summary, its value, default, type, options, scope and description, and whether the person may change it. The fixed rules are listed apart."
+        "summary": "Every setting as it stands for the person: its title, its short summary, its value, default, type, options, scope and description, whether the person may change it, and its tier on the settings screen (everyday or advanced). The fixed rules are listed apart."
       }
     },
     "/api/v1/settings/{key}": {
@@ -33072,6 +33076,9 @@
                     "summary": {
                       "type": "string"
                     },
+                    "tier": {
+                      "type": "string"
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -33098,7 +33105,8 @@
                     "description",
                     "value",
                     "overridden",
-                    "changeable"
+                    "changeable",
+                    "tier"
                   ],
                   "type": "object"
                 }
@@ -33184,6 +33192,9 @@
                     "summary": {
                       "type": "string"
                     },
+                    "tier": {
+                      "type": "string"
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -33210,7 +33221,8 @@
                     "description",
                     "value",
                     "overridden",
-                    "changeable"
+                    "changeable",
+                    "tier"
                   ],
                   "type": "object"
                 }

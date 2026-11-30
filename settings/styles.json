@@ -17,6 +17,7 @@
       "type": "string",
       "default": "normal",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "The id of the style a new chat uses until the person chooses another: a built-in style's id or one of their own. A chat's first turn keeps it as the chat's own, so a later change reaches new chats only. An id that names no style sends none."
     },
     {

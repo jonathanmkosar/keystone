@@ -29,7 +29,7 @@ import { Icon } from "./Icon";
 import { Mark } from "./Mark";
 import { said, Section, useLoaded, Waiting } from "./SettingsParts";
 import { groupsOf, isChanged, keeps, moreOf, optionText, rowOf, type Entry, type Filter } from "./settingsView";
-import "./settings-general.css";
+import "./settings-sections.css";
 import "./admin-settings.css";
 
 const personPath = /^\/admin\/people\/([a-f0-9]{16})\/settings\/?$/;
