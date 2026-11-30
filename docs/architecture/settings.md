@@ -37,6 +37,7 @@ Each lane keeps its settings in its own JSON file: `settings/core.json`, `settin
 | `options` | For a string with a fixed set of values. The default must be one of them. |
 | `scope` | Who may change it. See below. |
 | `description` | One or more full sentences: the whole explanation. The settings screen shows it once a setting's row is opened. |
+| `tier` | Optional, `"everyday"`, `"advanced"` or left out, which is advanced. Where the settings screen shows the setting in its section: among the few everyday rows shown first, or behind the folded Advanced part. Only a `tenant` setting may be everyday; the registry refuses any other. It goes on its own line after `scope`. Since P10-18 (decision [0995](decisions/0995-settings-is-short-sections-with-everyday-rows-first-and-one-search.md), [settings-screens.md](settings-screens.md)). |
 | `restart` | Optional, `true` or left out. On an install setting only: the server reads it once, at start, so a change takes effect when Keystone next starts. Since P15-03 (decision [0713](decisions/0713-restart-marks-install-settings-read-once-at-start.md)). |
 
 ## Who may change a setting

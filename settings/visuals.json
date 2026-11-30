@@ -8,6 +8,7 @@
       "type": "bool",
       "default": "true",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "Whether charts and diagrams in a reply are drawn. On, a fenced chart block is drawn as a chart and a fenced mermaid block as a diagram, and the model is told how to write them (visuals.instructions). Off, both are shown as code blocks and the model is told nothing."
     },
     {

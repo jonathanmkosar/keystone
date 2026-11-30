@@ -102,6 +102,77 @@ func TestValidate(t *testing.T) {
 	}
 }
 
+// P10-18: a setting is everyday or advanced on the settings screen; left
+// out it is advanced, and only a person's own setting may be everyday.
+func TestTier(t *testing.T) {
+	mine := Setting{Key: "a.on", Type: "bool", Default: "true", Scope: ScopeTenant, Description: "On or off."}
+	for _, tier := range []string{"", TierEveryday, TierAdvanced} {
+		s := mine
+		s.Tier = tier
+		if err := Validate(s); err != nil {
+			t.Errorf("tier %q was refused: %v", tier, err)
+		}
+	}
+	if TierOf(mine) != TierAdvanced {
+		t.Errorf("a setting with no tier is %q, want advanced", TierOf(mine))
+	}
+	mine.Tier = TierEveryday
+	if TierOf(mine) != TierEveryday {
+		t.Errorf("an everyday setting reads as %q", TierOf(mine))
+	}
+	bad := mine
+	bad.Tier = "often"
+	if err := Validate(bad); err == nil {
+		t.Error("an unknown tier was accepted")
+	}
+	for _, scope := range []Scope{ScopeInstall, ScopeTenantAdmin} {
+		s := mine
+		s.Scope = scope
+		if err := Validate(s); err == nil {
+			t.Errorf("an everyday setting of scope %s was accepted", scope)
+		}
+	}
+	reg, err := Registry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, s := range reg {
+		if TierOf(s) == TierEveryday {
+			n++
+		}
+	}
+	// A handful in each of about ten sections: the rest wait behind Advanced.
+	if n == 0 || n > 60 {
+		t.Errorf("%d settings are everyday; want a handful for each section, not none and not most", n)
+	}
+}
+
+// P10-18: the photo-size settings another lane adds show in Models and
+// thinking, the two longest edges among the everyday rows and the quality
+// behind Advanced. When they are in the registry and are the person's to
+// change, their lane file must say so.
+func TestPhotoSizeTiers(t *testing.T) {
+	reg, err := Registry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		"uploads.image_max_edge_local":  TierEveryday,
+		"uploads.image_max_edge_hosted": TierEveryday,
+		"uploads.image_quality":         TierAdvanced,
+	}
+	for key, tier := range want {
+		s, ok := Lookup(reg, key)
+		if !ok || s.Scope != ScopeTenant {
+			continue
+		}
+		if TierOf(s) != tier {
+			t.Errorf(`%s is %s; give it "tier": %q in settings/%s.json, so Models and thinking shows it as the owner chose`, key, TierOf(s), tier, s.Lane)
+		}
+	}
+}
+
 func TestScopeDecidesWhoMayChange(t *testing.T) {
 	reg, err := Registry()
 	if err != nil {

@@ -77,6 +77,9 @@ type Setting struct {
 	Overridden bool `json:"overridden"`
 	// Changeable says the signed-in person may change this setting.
 	Changeable bool `json:"changeable"`
+	// Tier is "everyday" for the few rows a settings section shows first,
+	// and "advanced" for the rest (P10-18).
+	Tier string `json:"tier"`
 	// Updated is when the person's own value was stored.
 	Updated time.Time `json:"updated,omitzero"`
 }
@@ -198,7 +201,7 @@ func Routes() []api.Route {
 	return []api.Route{
 		{
 			Method: "GET", Path: all, Handle: listSettings,
-			Summary: "Every setting as it stands for the person: its title, its short summary, its value, default, type, options, scope and description, and whether the person may change it. The fixed rules are listed apart.",
+			Summary: "Every setting as it stands for the person: its title, its short summary, its value, default, type, options, scope and description, whether the person may change it, and its tier on the settings screen (everyday or advanced). The fixed rules are listed apart.",
 			Reply:   SettingsReply{},
 		},
 		{
@@ -280,6 +283,7 @@ func view(v tenantsettings.Value) Setting {
 		Scope: string(v.Setting.Scope), Description: v.Setting.Description,
 		Value: v.Value, Overridden: v.Overridden,
 		Changeable: tenantsettings.MayChange(v.Setting, by) == nil,
+		Tier:       settings.TierOf(v.Setting),
 		Updated:    v.UpdatedAt,
 	}
 }
