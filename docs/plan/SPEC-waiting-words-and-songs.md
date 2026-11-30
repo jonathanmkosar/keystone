@@ -25,7 +25,8 @@ Off for everyone until the person turns it on, with the speaker button beside th
 - Played with the Web Audio API: for each note a triangle wave with a quieter sine an octave above, a 12-millisecond rise and a decay of up to 1.6 seconds, a soft bell. For Jingle Bells, a short tick of high-passed noise on each beat, a light sleigh bell. All of it is made in the browser; there is no audio file and nothing is fetched.
 - The AudioContext is made or resumed only in a gesture: the send (the composer's send button or Enter) or the speaker button. A page loaded in the middle of a turn stays silent until one.
 - It stops when the page is hidden, and stays silent for the rest of that wait; when the first words arrive; and when the turn ends.
-- `interface.wait_volume`, from 0 to 1, quiet by default (0.25, and a gain of a third of that).
+- `interface.wait_volume`, from 0 to 1, half by default (0.5), with a gain of eight tenths of that: heard on a phone's speaker, still gentle (decision 0955; it was 0.25 and a third of that, which a phone all but lost).
+- On an iPhone the sound plays through the ring/silent switch for someone who turned the tune on (`navigator.audioSession.type = "playback"` where the browser has it), and the wake starts one silent sample inside the gesture, which iOS needs to unlock a page's sound (decision 0955).
 
 ## Accessibility
 
@@ -44,7 +45,7 @@ All in `settings/interface.json`, shown in Settings, General, under "While Keyst
 | `interface.wait_words_seconds` | `2.5` | person | Seconds for each word, half a second at least |
 | `interface.wait_songs` | `jingle_bells, deck_the_halls, up_on_the_housetop, joy_to_the_world, jolly_old_saint_nicholas, silent_night` | person | Which songs, by id, in order; none known sings them all |
 | `interface.wait_sound` | `false` | person | Play the tune |
-| `interface.wait_volume` | `0.25` | person | The tune's volume, 0 to 1 |
+| `interface.wait_volume` | `0.5` | person | The tune's volume, 0 to 1 |
 | `interface.wait_tempo` | `1` | person | A multiplier on each song's tempo, read between 0.5 and 2 |
 | `interface.wait_songs_allowed` | `true` | install | The admin's switch: off, words for everyone and no tune |
 

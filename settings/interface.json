@@ -73,16 +73,16 @@
       "type": "bool",
       "default": "false",
       "scope": "tenant",
-      "description": "Whether the browser plays the song's tune while it is sung. The speaker button beside the singing line changes it too. The tune starts only from something you did, such as sending a message, stops when the page is hidden, and stops when the reply's first words arrive or the turn ends. The notes are made in your browser; nothing is fetched."
+      "description": "Whether the browser plays the song's tune while it is sung. The speaker button beside the singing line changes it too. The tune starts only from something you did, such as sending a message, stops when the page is hidden, and stops when the reply's first words arrive or the turn ends. On an iPhone it plays even with the ring switch on silent. The notes are made in your browser; nothing is fetched."
     },
     {
       "key": "interface.wait_volume",
       "title": "Tune volume",
       "summary": "How loud the tune plays, from 0 for silent to 1.",
       "type": "float",
-      "default": "0.25",
+      "default": "0.5",
       "scope": "tenant",
-      "description": "How loud the tune plays, from 0, silent, to 1, the loudest. Quiet by default."
+      "description": "How loud the tune plays, from 0, silent, to 1, the loudest. Half by default: clearly heard on a phone's speaker, and still gentle. On an iPhone the tune plays even with the ring switch on silent, since you turned it on yourself."
     },
     {
       "key": "interface.wait_tempo",

@@ -6,10 +6,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
+  audioSessionType,
   chosenSongs,
   effectsFor,
   frequencyOf,
   inSeason,
+  voiceGain,
   lineMs,
   midiOf,
   momentAt,
@@ -44,13 +46,14 @@ const tiny: SongData[] = [
 ];
 const songs = readSongs(tiny);
 
-test("the defaults: seasonal, November 25 to January 6, sound off and quiet, every song", () => {
+test("the defaults: seasonal, November 25 to January 6, sound off and gentle, every song", () => {
   const s = read();
   assert.equal(s.style, "seasonal");
   assert.equal(s.seasonStart, "11-25");
   assert.equal(s.seasonEnd, "01-06");
   assert.equal(s.sound, false, "the tune starts off for everyone");
-  assert.ok(s.volume > 0 && s.volume <= 0.3, "quiet by default");
+  // Half: heard on a phone's speaker, still gentle (decision 0955; it was 0.25, which a phone all but lost).
+  assert.ok(s.volume > 0 && s.volume <= 0.5, "gentle by default");
   assert.equal(s.tempo, 1);
   assert.equal(s.songsAllowed, true);
   assert.equal(s.words[0], "Thinking");
@@ -228,4 +231,43 @@ test("the foot waits while nothing is written and the model is at most thinking"
   assert.equal(waitsAtFoot([thinking(true), { kind: "text" }]), false, "the first words stop it");
   assert.equal(waitsAtFoot([{ kind: "note" }]), false);
   assert.equal(waitsAtFoot([{ kind: "error" }]), false);
+});
+
+test("a real thinking model's shapes wait at the foot: thinking that closes and opens again, and an empty one", () => {
+  const steps = (...running: boolean[]) => ({ kind: "steps", steps: running.map((r) => ({ kind: "thinking", running: r })) });
+  // A model that thinks in two stretches, the first stored or closed.
+  assert.equal(waitsAtFoot([steps(false, true)]), true);
+  // A thinking block that has opened and holds no text yet.
+  assert.equal(waitsAtFoot([steps(true)]), true);
+  // Words and then more thinking: the words are on the screen, so no song.
+  assert.equal(waitsAtFoot([steps(false), { kind: "text" }, steps(true)]), false);
+  // A note last (waiting behind another turn, or connecting again) has the mark on its own line.
+  assert.equal(waitsAtFoot([steps(true), { kind: "note" }]), false);
+});
+
+test("the tune is clearly heard at the default volume and never past full scale", () => {
+  const volume = read().volume;
+  assert.equal(volume, 0.5, "the default in settings/interface.json");
+  // A bell voice is a triangle and a sine a quarter as loud, about 1.25 at a note's top.
+  const peak = (v: number) => voiceGain(v) * 0.9 * 1.25;
+  assert.ok(peak(volume) >= 0.3, `the default's peak, ${peak(volume).toFixed(2)}, is loud enough for a phone's speaker`);
+  assert.ok(peak(1) <= 1, "the loudest note stays under full scale");
+  assert.equal(voiceGain(0), 0);
+  assert.equal(voiceGain(7), voiceGain(1), "a volume past 1 is 1");
+  assert.equal(voiceGain(-1), 0);
+  assert.equal(voiceGain(Number.NaN), 0);
+});
+
+test("the silent switch is played through only for someone with the tune on", () => {
+  assert.equal(audioSessionType(true), "playback");
+  assert.equal(audioSessionType(false), "auto");
+  assert.equal(audioSessionType(read().sound), "auto", "the default setting leaves the switch alone");
+});
+
+test("a new word or line never fades in from nothing", () => {
+  const css = readFileSync(fileURLToPath(new URL("../src/wait.css", import.meta.url)), "utf8");
+  const frames = /@keyframes\s+wait-in\s*\{\s*from\s*\{([^}]*)\}/.exec(css);
+  assert.ok(frames, "wait.css has the wait-in fade");
+  const opacity = /opacity:\s*([\d.]+)/.exec(frames[1]);
+  assert.ok(opacity && Number(opacity[1]) >= 0.3, "the fade starts from a visible line, so one the browser does not advance is still read");
 });

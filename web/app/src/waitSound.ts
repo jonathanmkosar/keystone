@@ -8,22 +8,54 @@
 // send, or the speaker button (wakeSound). A browser lets a page start
 // sound only after the person has done something on it, and Keystone holds
 // itself to the same: the tune never starts on its own when a page loads.
-// Whether it may play at all is soundMayPlay in waiting.ts.
+// Whether it may play at all is soundMayPlay in waiting.ts. On an iPhone
+// (decision 0955) the wake also starts one silent sample, which iOS needs
+// to unlock a page's sound, and for someone with the tune on asks for an
+// audio session that plays through the silent switch; a context woken that
+// way and held back by iOS is asked to resume again at each word.
+
+import { audioSessionType, voiceGain } from "./waiting";
 
 let context: AudioContext | undefined;
 let gestured = false;
 
+/** Safari's audio session (16.4 and later); absent everywhere else. */
+type WithSession = Navigator & { audioSession?: { type: string } };
+
+/**
+ * Asks for an audio session that plays through an iPhone's silent switch
+ * while the person has the tune on, and gives it back when they turn it
+ * off. Only where the browser has one; nothing happens elsewhere.
+ */
+export function setPlayback(tuneOn: boolean): void {
+  try {
+    const session = (navigator as WithSession).audioSession;
+    if (session && "type" in session) session.type = audioSessionType(tuneOn);
+  } catch {
+    // A browser that refuses the type plays as it would have.
+  }
+}
+
 /**
  * Called inside a gesture. Marks that one happened and, when make is true
  * (the person has the tune on, or the settings are not read yet), makes the
- * page's AudioContext or resumes it. Making it plays nothing.
+ * page's AudioContext or resumes it, and starts one silent sample: iOS
+ * unlocks a page's sound only for a sound started in the gesture itself.
+ * playback says the person's tune is known to be on, so the session may
+ * play through the silent switch (setPlayback). Nothing audible is played.
  */
-export function wakeSound(make: boolean): void {
+export function wakeSound(make: boolean, playback = false): void {
   gestured = true;
   if (!make && !context) return;
   try {
+    if (playback) setPlayback(true);
     context ??= new AudioContext();
-    if (context.state === "suspended") void context.resume();
+    if (context.state !== "running") void context.resume().catch(() => undefined);
+    const quiet = context.createBuffer(1, 1, context.sampleRate);
+    const src = context.createBufferSource();
+    src.buffer = quiet;
+    src.connect(context.destination);
+    src.start(0);
   } catch {
     // No Web Audio here: the song is still sung, without its tune.
   }
@@ -60,10 +92,18 @@ function noiseOf(ctx: AudioContext): AudioBuffer {
  */
 export function startVoice(volume: number): Voice | undefined {
   const ctx = context;
-  if (!ctx || ctx.state !== "running" || volume <= 0) return undefined;
+  if (!ctx || volume <= 0) return undefined;
+  if (ctx.state !== "running") {
+    // iOS may hold a woken context back ("suspended", or "interrupted" by a
+    // call or another app); asking again costs nothing, and the next word
+    // tries once more.
+    void ctx.resume().catch(() => undefined);
+    return undefined;
+  }
+  // Only someone with the tune on gets here: their sound plays through the silent switch.
+  setPlayback(true);
   const master = ctx.createGain();
-  // Quiet even at 1: a bell voice of two oscillators adds up.
-  master.gain.value = Math.min(1, volume) * 0.35;
+  master.gain.value = voiceGain(volume);
   master.connect(ctx.destination);
   const sources: AudioScheduledSourceNode[] = [];
   let stopped = false;
