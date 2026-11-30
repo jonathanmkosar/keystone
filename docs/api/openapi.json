@@ -7739,6 +7739,12 @@
                         "auto": {
                           "type": "boolean"
                         },
+                        "auto_thinking_levels": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "held": {
                           "type": "boolean"
                         },
@@ -7799,6 +7805,12 @@
                             },
                             "test": {
                               "type": "boolean"
+                            },
+                            "thinking_levels": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
                             }
                           },
                           "required": [
@@ -7838,6 +7850,12 @@
                               },
                               "test": {
                                 "type": "boolean"
+                              },
+                              "thinking_levels": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
                               }
                             },
                             "required": [
@@ -8483,6 +8501,12 @@
                         "auto": {
                           "type": "boolean"
                         },
+                        "auto_thinking_levels": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "held": {
                           "type": "boolean"
                         },
@@ -8543,6 +8567,12 @@
                             },
                             "test": {
                               "type": "boolean"
+                            },
+                            "thinking_levels": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
                             }
                           },
                           "required": [
@@ -8582,6 +8612,12 @@
                               },
                               "test": {
                                 "type": "boolean"
+                              },
+                              "thinking_levels": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
                               }
                             },
                             "required": [
@@ -9596,6 +9632,12 @@
                         "auto": {
                           "type": "boolean"
                         },
+                        "auto_thinking_levels": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "held": {
                           "type": "boolean"
                         },
@@ -9656,6 +9698,12 @@
                             },
                             "test": {
                               "type": "boolean"
+                            },
+                            "thinking_levels": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
                             }
                           },
                           "required": [
@@ -9695,6 +9743,12 @@
                               },
                               "test": {
                                 "type": "boolean"
+                              },
+                              "thinking_levels": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
                               }
                             },
                             "required": [
@@ -11153,6 +11207,12 @@
                             "auto": {
                               "type": "boolean"
                             },
+                            "auto_thinking_levels": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
                             "held": {
                               "type": "boolean"
                             },
@@ -11213,6 +11273,12 @@
                                 },
                                 "test": {
                                   "type": "boolean"
+                                },
+                                "thinking_levels": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
                                 }
                               },
                               "required": [
@@ -11252,6 +11318,12 @@
                                   },
                                   "test": {
                                     "type": "boolean"
+                                  },
+                                  "thinking_levels": {
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "type": "array"
                                   }
                                 },
                                 "required": [
@@ -11823,6 +11895,12 @@
                     "auto": {
                       "type": "boolean"
                     },
+                    "auto_thinking_levels": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
                     "held": {
                       "type": "boolean"
                     },
@@ -11883,6 +11961,12 @@
                         },
                         "test": {
                           "type": "boolean"
+                        },
+                        "thinking_levels": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
                         }
                       },
                       "required": [
@@ -11922,6 +12006,12 @@
                           },
                           "test": {
                             "type": "boolean"
+                          },
+                          "thinking_levels": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
                           }
                         },
                         "required": [
@@ -15760,6 +15850,12 @@
                         "auto": {
                           "type": "boolean"
                         },
+                        "auto_thinking_levels": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "held": {
                           "type": "boolean"
                         },
@@ -15820,6 +15916,12 @@
                             },
                             "test": {
                               "type": "boolean"
+                            },
+                            "thinking_levels": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
                             }
                           },
                           "required": [
@@ -15859,6 +15961,12 @@
                               },
                               "test": {
                                 "type": "boolean"
+                              },
+                              "thinking_levels": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
                               }
                             },
                             "required": [
@@ -18157,6 +18265,134 @@
           }
         },
         "summary": "Stop a background task. Its round is stopped, what it did is kept in its chat, and the chat it was started from is told. It takes no body. Stopping a task that has ended changes nothing."
+      }
+    },
+    "/api/v1/chats/{id}/thinking": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "choices": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "thinking": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "chat_id",
+                    "thinking",
+                    "choices"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "How hard the chat's model is asked to think: auto (the default), off, or a level. Each model in the chat's model route lists the levels it takes as thinking_levels; a level it does not take is sent as the nearest one it does."
+      },
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "thinking": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "thinking"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "choices": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "thinking": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "chat_id",
+                    "thinking",
+                    "choices"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Set how hard the chat's model is asked to think, from its next call: auto, off, low, medium, high, xhigh or max. A level wins over Auto's own effort and is not lowered by router.max_effort; off asks for no thinking. Anything else is refused (400)."
       }
     },
     "/api/v1/chats/{id}/turns": {
@@ -26429,6 +26665,12 @@
                               },
                               "provider_model": {
                                 "type": "string"
+                              },
+                              "thinking_levels": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
                               }
                             },
                             "required": [
@@ -26451,6 +26693,12 @@
                           "problem": {
                             "type": "string"
                           },
+                          "thinking_levels": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
                           "updated": {
                             "format": "date-time",
                             "type": "string"
@@ -26464,6 +26712,12 @@
                         "type": "object"
                       },
                       "type": "array"
+                    },
+                    "thinking_levels": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
                     }
                   },
                   "required": [
@@ -26471,6 +26725,7 @@
                     "adapters",
                     "classes",
                     "capabilities",
+                    "thinking_levels",
                     "max"
                   ],
                   "type": "object"
@@ -26554,6 +26809,12 @@
                   },
                   "provider_model": {
                     "type": "string"
+                  },
+                  "thinking_levels": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   }
                 },
                 "required": [
@@ -26635,6 +26896,12 @@
                         },
                         "provider_model": {
                           "type": "string"
+                        },
+                        "thinking_levels": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
                         }
                       },
                       "required": [
@@ -26656,6 +26923,12 @@
                     },
                     "problem": {
                       "type": "string"
+                    },
+                    "thinking_levels": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
                     },
                     "updated": {
                       "format": "date-time",
@@ -26803,6 +27076,12 @@
                   },
                   "provider_model": {
                     "type": "string"
+                  },
+                  "thinking_levels": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   }
                 },
                 "required": [
@@ -26884,6 +27163,12 @@
                         },
                         "provider_model": {
                           "type": "string"
+                        },
+                        "thinking_levels": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
                         }
                       },
                       "required": [
@@ -26905,6 +27190,12 @@
                     },
                     "problem": {
                       "type": "string"
+                    },
+                    "thinking_levels": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
                     },
                     "updated": {
                       "format": "date-time",
@@ -29310,6 +29601,12 @@
                         "auto": {
                           "type": "boolean"
                         },
+                        "auto_thinking_levels": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "held": {
                           "type": "boolean"
                         },
@@ -29370,6 +29667,12 @@
                             },
                             "test": {
                               "type": "boolean"
+                            },
+                            "thinking_levels": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
                             }
                           },
                           "required": [
@@ -29409,6 +29712,12 @@
                               },
                               "test": {
                                 "type": "boolean"
+                              },
+                              "thinking_levels": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
                               }
                             },
                             "required": [

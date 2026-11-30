@@ -8,6 +8,7 @@ import { Icon } from "./Icon";
 import { Sheet, useNarrow } from "./PhoneSheet";
 import { mayReadSensitive, newChatKey, pickModel, rememberChoice, shownModel, showsAuto, usePickEntry } from "./modelPicks";
 import { allowedByHand, autoRequired, autoRequiredNote, newChatPolicy, notAllowedWhy } from "./policyWords";
+import { sortLevels } from "./thinkingWords";
 import { isActive, useLive } from "./turns";
 import "./model-picker.css";
 import "./auto.css";
@@ -43,21 +44,24 @@ function newChatChoice(registry: RegisteredModel[], defaultName: string, ladderS
   const models: ModelInfo[] = registry
     // Embedding and decision models answer no chat (decision 0630).
     .filter((r) => !r.problem && !(r.entry.capabilities ?? []).some((c) => c === "embedding" || c === "decision"))
-    .map((r) => ({ name: r.entry.name, label: r.entry.label, class: r.entry.class, test: r.entry.adapter === "fake" }));
+    .map((r) => ({ name: r.entry.name, label: r.entry.label, class: r.entry.class, test: r.entry.adapter === "fake", thinking_levels: r.thinking_levels }));
   // The ladder as the server reads it: its names that are usable models, smallest first (P14-04).
   const ladder: LadderStep[] = [];
+  const stepLevels: string[] = []; // every thinking level the ladder's models take (P10-17)
   ladderNames(ladderSetting).forEach((name, i) => {
     const m = models.find((x) => x.name === name);
     if (m) ladder.push({ name, label: m.label || name, class: m.class, step: i + 1 });
+    if (m) stepLevels.push(...(m.thinking_levels ?? []));
   });
+  const auto_thinking_levels = sortLevels(stepLevels);
   // The admin's policy, as the server applies it (P14-05): the default and the first model among the allowed only.
   const policy = newChatPolicy(models.map((m) => m.name), allowedSetting, maySwitchOffSetting, ladder.length);
   const auto = (autoDefault || !policy.may_switch_off) && ladder.length > 0;
   const allowed = models.filter((m) => policy.allowed.includes(m.name));
   const byDefault = allowed.find((m) => m.name === defaultName);
-  if (byDefault) return { model: byDefault, source: "default", models, ladder, auto, ...policy };
-  if (allowed.length > 0) return { model: allowed[0], source: "first", models, ladder, auto, ...policy };
-  return { source: "none", models, ladder, auto, ...policy };
+  if (byDefault) return { model: byDefault, source: "default", models, ladder, auto, auto_thinking_levels, ...policy };
+  if (allowed.length > 0) return { model: allowed[0], source: "first", models, ladder, auto, auto_thinking_levels, ...policy };
+  return { source: "none", models, ladder, auto, auto_thinking_levels, ...policy };
 }
 
 function labelOf(m: ModelInfo): string {

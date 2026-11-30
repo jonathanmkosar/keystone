@@ -225,6 +225,7 @@ func For(m models.Model, req seam.Request, other bool) seam.Request {
 	}
 	if !m.Has(models.CapThinking) {
 		req.ThinkingTokens = 0
+		req.NoThinking = false // nothing to turn off (P10-17)
 	}
 	if !other {
 		return req

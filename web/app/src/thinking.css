@@ -1,0 +1,69 @@
+/* The Thinking control (P10-17), beside the model picker in the composer,
+   and a row of the phone's + sheet. There is no mockup: it is drawn like the
+   model and style pickers (model-picker.css, style-presets.css), whose
+   classes it shares, and is provisional. Every colour is a token. */
+
+.thinking-picker {
+  position: relative;
+  display: flex;
+  flex: none;
+  min-width: 0;
+  /* Pushes the picker, the model picker and the send button to the right. */
+  margin-left: auto;
+}
+
+/* After a control that pushes already, the picker does not; nor does the
+   model picker after it, or the row's room would be shared. */
+.tools-menu + .thinking-picker,
+.style-picker + .thinking-picker,
+.thinking-picker + .model-picker {
+  margin-left: 0;
+}
+
+.thinking-button {
+  gap: 6px;
+}
+
+.thinking-button-label {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thinking-menu {
+  width: 300px;
+}
+
+.thinking-problem {
+  color: var(--err);
+}
+
+/* In the phone's sheet the levels are read at 16px, as the rows are. */
+.sheet .thinking-menu .model-item {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.sheet .thinking-menu .model-item-why,
+.sheet .thinking-menu .model-menu-note {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (max-width: 760px) {
+  /* As the style picker's: the menu hangs from the composer. */
+  .composer:has(.thinking-picker) {
+    position: relative;
+  }
+
+  .thinking-picker {
+    position: static;
+  }
+
+  .thinking-menu {
+    left: 0;
+    width: auto;
+    max-width: none;
+  }
+}

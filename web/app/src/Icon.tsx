@@ -37,6 +37,8 @@ const shapes = {
     </>
   ),
   chevron: <path d="m6 9 6 6 6-6" />,
+  // A light bulb: how hard the model thinks (P10-17).
+  thinking: <path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z" />,
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />
