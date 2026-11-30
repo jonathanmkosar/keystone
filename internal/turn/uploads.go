@@ -168,6 +168,7 @@ func (r *Runner) withUploads(ctx context.Context, s *tenant.Store, t row, step i
 		return messages, nil
 	}
 	route := uploads.Route{Sees: everyHas(p, m, models.CapVision), Files: everyHas(p, m, models.CapFiles)}
+	route.Image = r.imageSize(ctx, s, p, m)
 	current := 0
 	if turns := contextbuild.Turns(messages); len(turns) > 0 {
 		current = turns[len(turns)-1][0]
@@ -179,6 +180,11 @@ func (r *Runner) withUploads(ctx context.Context, s *tenant.Store, t row, step i
 	}
 	if err := uploads.SaveCall(s, t.ID, t.ChatID, step, t.UserMessageID, out.Call); err != nil {
 		r.logf("turns: %s turn %s: keeping what call %d was given of the chat's uploads: %v", t.requestID, t.ID, step, err)
+	}
+	for _, g := range out.Call.Items {
+		if g.Sent == uploads.SentImage && g.Kept == uploads.KeptUnreadable {
+			r.logUnreadable(s, t, g)
+		}
 	}
 	var items []contextbuild.Item
 	for _, a := range out.Attached {

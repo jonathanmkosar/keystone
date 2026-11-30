@@ -48,7 +48,7 @@ test("the home has the four groups of the spec, in order, each row in its place"
   const shown = homeGroups().map((g) => [g.name, g.rows.map((r) => r.label)]);
   assert.deepEqual(shown, [
     ["Account", ["Profile", "Admin access"]],
-    ["Chats", ["Models and keys", "Styles", "Approvals", "Web search"]],
+    ["Chats", ["Models and keys", "Styles", "Approvals", "Web search", "Photo size"]],
     ["App", ["General", "Connectors", "Shared links"]],
     ["Activity", ["Usage", "Operations"]],
   ]);

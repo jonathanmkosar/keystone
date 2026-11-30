@@ -19,6 +19,9 @@ type Route struct {
 	Sees bool
 	// Files says every model of the route takes files.
 	Files bool
+	// Image is how large an image upload goes (P9-06): the smallest long
+	// edge of the route's models. The zero value sends it as stored.
+	Image ImageSize
 }
 
 // Words are what a call is given in place of what it is not shown, and
@@ -131,6 +134,18 @@ type Given struct {
 	// rest was left out.
 	Chars int  `json:"chars,omitempty"`
 	Cut   bool `json:"cut,omitempty"`
+	// For an image upload that was sent (P9-06): the size it went at and
+	// the size it is stored at, in pixels as it is seen, and about how many
+	// tokens it cost. Kept says why the stored bytes went as they are
+	// (original, small or unreadable), and is empty when Keystone shrank or
+	// turned it; Unread says why an unreadable one could not be read.
+	Width      int    `json:"width,omitempty"`
+	Height     int    `json:"height,omitempty"`
+	FromWidth  int    `json:"from_width,omitempty"`
+	FromHeight int    `json:"from_height,omitempty"`
+	Tokens     int    `json:"tokens,omitempty"`
+	Kept       string `json:"kept,omitempty"`
+	Unread     string `json:"unread,omitempty"`
 }
 
 // Withheld lists what the call did not send.
@@ -194,7 +209,10 @@ func RefOf(id string) string { return "upload:" + id }
 //   - An image goes as its bytes only when every model of the route can
 //     see. Otherwise words.ImageWithheld stands in its place. This is the
 //     rule that an image never reaches a model without vision; the
-//     adapters refuse one as well (decision 0383).
+//     adapters refuse one as well (decision 0383). An image upload goes at
+//     route.Image's size, shrunk and turned upright, from the variants its
+//     Source keeps (P9-06); one sent in the message with its bytes goes as
+//     it is.
 //   - A text file's block becomes words.FileMarker, and its text, cut to
 //     words.TextMaxChars, goes into Attached under words.FileHeading.
 //   - A document goes as its bytes, as a file, only when every model of
@@ -286,14 +304,19 @@ func (p *preparer) image(b seam.Block, current bool) seam.Block {
 	case !p.route.Sees:
 		g.Sent, g.Why = SentWithheld, WhyVision
 	default:
-		data, err := p.src.Bytes(b.Ref)
+		// At the route's size (P9-06): shrunk and upright, the same bytes
+		// at every call; the stored upload is not changed.
+		data, sized, err := sizedFor(p.src, b.Ref, up.MediaType, p.route.Image)
 		if err != nil {
 			g.Sent, g.Why = SentWithheld, WhyMissing
 			break
 		}
 		g.Sent = SentImage
+		g.Width, g.Height, g.FromWidth, g.FromHeight = sized.Width, sized.Height, sized.FromWidth, sized.FromHeight
+		g.Tokens = Tokens(sized.Width, sized.Height, p.route.Image.PixelsPerToken)
+		g.Kept, g.Unread = sized.Kept, sized.Unread
 		p.given = append(p.given, g)
-		return seam.Block{Type: seam.BlockImage, MediaType: up.MediaType, Data: data}
+		return seam.Block{Type: seam.BlockImage, MediaType: sized.MediaType, Data: data}
 	}
 	p.given = append(p.given, g)
 	return p.note(p.words.ImageWithheld, g.Name)
