@@ -11,6 +11,7 @@
 // name and size, and a thumbnail once the server has it.
 
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
+import { createPortal } from "react-dom";
 import type { Block } from "./api";
 import { filesState } from "./composerSheet";
 import { Icon } from "./Icon";
@@ -118,21 +119,42 @@ export function AttachButton({ attach, disabled = false }: { attach: Attachments
   const picker = useRef<HTMLInputElement>(null);
   const id = useId();
   const sheet = useSheet();
+  const input = (
+    <input
+      id={id}
+      ref={picker}
+      type="file"
+      multiple
+      className={sheet?.opener ? "picker-anchor" : "offscreen"}
+      tabIndex={-1}
+      aria-hidden={sheet?.opener ? true : undefined}
+      accept={acceptOf(attach.limits)}
+      onChange={(e) => {
+        if (e.target.files) attach.add(e.target.files);
+        e.target.value = ""; // the same file may be picked again after it is removed
+      }}
+    />
+  );
+  // An iPhone draws the picker's menu (Photo Library, Take Photo, Choose
+  // Files) beside the file box it was opened from. In the phone's sheet that
+  // box would be hidden with the sheet the moment the row is tapped, and the
+  // menu floated in the middle of the chat (the owner, November 29, 2026).
+  // So there the box sits outside the sheet, laid over the + that opened it,
+  // and the menu hangs from the +.
+  function openFromSheet() {
+    const el = picker.current;
+    const at = sheet?.opener?.current?.getBoundingClientRect();
+    if (el && at) {
+      el.style.left = `${at.left}px`;
+      el.style.top = `${at.top}px`;
+      el.style.width = `${at.width}px`;
+      el.style.height = `${at.height}px`;
+    }
+    el?.click();
+  }
   return (
     <>
-      <input
-        id={id}
-        ref={picker}
-        type="file"
-        multiple
-        className="offscreen"
-        tabIndex={-1}
-        accept={acceptOf(attach.limits)}
-        onChange={(e) => {
-          if (e.target.files) attach.add(e.target.files);
-          e.target.value = ""; // the same file may be picked again after it is removed
-        }}
-      />
+      {sheet?.opener ? createPortal(input, document.body) : input}
       {sheet ? (
         <div className="sheet-item">
           <SheetRow
@@ -141,7 +163,7 @@ export function AttachButton({ attach, disabled = false }: { attach: Attachments
             state={filesState(attach.files.length)}
             disabled={disabled}
             onClick={() => {
-              picker.current?.click();
+              openFromSheet();
               sheet.done();
             }}
           />
