@@ -161,6 +161,11 @@ type ModelInfo struct {
 	OutputLimit   int      `json:"output_limit"`
 	// Test says the model is the fake provider playing recorded turns.
 	Test bool `json:"test"`
+	// ThinkingLevels are the levels of thinking a person may choose for the
+	// model, lowest first, from off, low, medium, high, xhigh and max: its
+	// registry entry's own, or its adapter's default (P10-17, thinking.go).
+	// Absent for a model with no thinking, or whose levels are not known.
+	ThinkingLevels []string `json:"thinking_levels,omitempty"`
 }
 
 // ModelChoice says which model a chat's next turn will use, and which
@@ -186,6 +191,11 @@ type ModelChoice struct {
 	// Ladder is the person's ladder, smallest first: the steps Auto may
 	// use. Empty means Auto is not offered.
 	Ladder []LadderStep `json:"ladder"`
+	// AutoThinkingLevels are every thinking level the ladder's models take,
+	// lowest first: what a screen offers on Auto, where each message's
+	// model is asked for the nearest level it takes (P10-17). Absent when
+	// none of them has levels.
+	AutoThinkingLevels []string `json:"auto_thinking_levels,omitempty"`
 	// MaySwitchOff says the person may take the chat off Auto by picking a
 	// model: the admin's router.may_switch_off, and true while there is no
 	// ladder (P14-05). When false the chat is on Auto and a message naming a

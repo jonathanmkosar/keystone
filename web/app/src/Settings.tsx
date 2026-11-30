@@ -25,6 +25,7 @@ import { Icon } from "./Icon";
 import { said, Section, sentence, useLoaded, Waiting } from "./SettingsParts";
 import { StyleSettings } from "./StyleSettings";
 import type { ThemeChoice } from "./theme";
+import { levelName, levelOrder, sortLevels } from "./thinkingWords"; // the model form's thinking levels (P10-17)
 import { UsageSettings } from "./UsageSettings";
 import { ShareSettings } from "./ShareSettings";
 import { AdminAccessSettings } from "./AdminAccessSettings";
@@ -571,6 +572,7 @@ function ModelForm({
   const [outputLimit, setOutputLimit] = useState(from ? String(from.output_limit) : "");
   const [key, setKey] = useState(from?.key ?? "");
   const [caps, setCaps] = useState<string[]>(from?.capabilities ?? []);
+  const [levels, setLevels] = useState<string[]>(from?.thinking_levels ?? []); // the thinking levels it takes (P10-17)
   const [priceIn, setPriceIn] = useState(from ? String(from.price.input) : "0");
   const [priceOut, setPriceOut] = useState(from ? String(from.price.output) : "0");
   const [busy, setBusy] = useState(false);
@@ -594,6 +596,8 @@ function ModelForm({
       endpoint: inProcess ? undefined : endpoint.trim() || undefined,
       provider_model: inProcess ? undefined : providerModel.trim() || undefined,
       key: inProcess ? undefined : key.trim() || undefined,
+      // Only a model that thinks lists levels; none listed is its adapter's default (P10-17).
+      thinking_levels: caps.includes("thinking") && levels.length > 0 ? sortLevels(levels) : undefined,
     };
     if (inProcess) delete entry.ca_cert;
     setBusy(true);
@@ -730,6 +734,21 @@ function ModelForm({
             ))}
           </div>
         </fieldset>
+        {caps.includes("thinking") && (
+          // P10-17: the levels a person may pick for it in a chat. None ticked is its adapter's default.
+          <fieldset className="set-fieldset set-wide">
+            <legend className="field-label">Thinking levels it takes</legend>
+            <div className="set-checks">
+              {(registry.thinking_levels ?? levelOrder).map((l) => (
+                <label key={l} className="set-check">
+                  <input type="checkbox" checked={levels.includes(l)} disabled={busy} onChange={(e) => setLevels(e.target.checked ? [...levels, l] : levels.filter((x) => x !== l))} />
+                  {levelName(l)}
+                </label>
+              ))}
+            </div>
+            <span className="set-hint">The levels the chat's Thinking control offers for this model. Leave all unticked for its adapter's default; a Chat Completions model has none, so tick the levels its endpoint takes, with Off if it can stop thinking.</span>
+          </fieldset>
+        )}
       </div>
       <div className="set-row">
         <button type="submit" className="button button-primary" disabled={busy || name.trim() === "" || label.trim() === ""}>

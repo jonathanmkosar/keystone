@@ -84,7 +84,8 @@ const betweenBlocks = "\n\n"
 
 // buildBody turns a seam request into the JSON body for one entry. The
 // request has passed seam.ValidateRequest. sendEffort is the setting
-// chat_completions.send_reasoning_effort.
+// chat_completions.send_reasoning_effort, which an entry that lists its
+// thinking levels does not need (P10-17).
 func buildBody(m models.Model, req seam.Request, sendEffort bool) ([]byte, error) {
 	if n := seam.Images(req); n > 0 && !m.Has(models.CapVision) { // P9-02: never an image to a model without vision
 		return nil, fmt.Errorf("the request holds %d images, and the registry entry of %s does not say it can see: an image is never sent to a model without vision", n, m.Name)
@@ -97,7 +98,20 @@ func buildBody(m models.Model, req seam.Request, sendEffort bool) ([]byte, error
 	if n := req.MaxOutputTokens; n > 0 {
 		out.MaxTokens = min(n, m.OutputLimit)
 	}
-	if sendEffort && req.Effort != "" && m.Has(models.CapThinking) {
+	switch {
+	case !m.Has(models.CapThinking):
+	case len(m.ThinkingLevels) > 0:
+		// P10-17: an entry that lists its levels is sent them by name,
+		// whatever the setting says: the list is the owner's word that the
+		// endpoint takes the field. Off is "none", for an entry that lists
+		// off, which Ollama's thinking models take as no thinking.
+		switch {
+		case req.NoThinking && m.ListsOff():
+			out.ReasoningEffort = "none"
+		case req.Effort != "":
+			out.ReasoningEffort = m.Takes(string(req.Effort))
+		}
+	case sendEffort && req.Effort != "":
 		// Sent as asked: the endpoints of this kind differ in the levels
 		// they take, and the setting is off until the owner's are known.
 		out.ReasoningEffort = string(req.Effort)
