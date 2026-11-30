@@ -13,13 +13,15 @@ import { UsageButton } from "./UsageRing";
 
 // Search and Chats are not rows: the magnifier in the sidebar's head opens the
 // chats screen with its search box ready (the owner, November 27, 2026).
+// Operations is not a row either: it is reached from Settings, under
+// Activity (the owner, November 29, 2026: "it's in settings, we don't need
+// it"); /operations and the notice's "See Operations" link still open it.
 const places: { to: string; label: string; icon: IconName }[] = [
   { to: "/projects", label: "Projects", icon: "projects" },
   { to: "/artifacts", label: "Artifacts", icon: "artifacts" },
   { to: "/agents", label: "Agents", icon: "agents" },
   { to: "/scheduled", label: "Scheduled", icon: "scheduled" },
   { to: "/memory", label: "Memory", icon: "memory" },
-  { to: "/operations", label: "Operations", icon: "operations" }, // P11-03
 ];
 
 function titleFor(path: string): string {

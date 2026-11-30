@@ -16,8 +16,7 @@ import { rowLabel, phoneQuery } from "./composerSheet";
 import { Icon, type IconName } from "./Icon";
 import "./phone-sheet.css";
 
-/** done closes the sheet; opener is the button that opened it, where a picker the phone draws itself (the file picker's menu) hangs from. */
-type SheetState = { done: () => void; opener?: RefObject<HTMLElement | null> };
+type SheetState = { done: () => void };
 
 const SheetContext = createContext<SheetState | null>(null);
 
@@ -122,7 +121,7 @@ export function Sheet({ open, label, onClose, opener, children }: { open: boolea
       <button type="button" className="sheet-scrim" aria-label="Close" tabIndex={-1} onClick={onClose} />
       <div className="sheet" role="dialog" aria-modal="true" aria-label={label} ref={box} onKeyDown={keyDown}>
         <div className="sheet-grip" aria-hidden="true" />
-        <SheetContext.Provider value={{ done: onClose, opener }}>{children}</SheetContext.Provider>
+        <SheetContext.Provider value={{ done: onClose }}>{children}</SheetContext.Provider>
       </div>
     </div>,
     document.body,
