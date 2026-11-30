@@ -122,6 +122,33 @@
       "description": "The thinking tokens a request at high effort may use, for a model with the thinking capability. Requests at xhigh and max effort use it too. A model that takes a thinking budget is sent it, kept under the output limit."
     },
     {
+      "key": "models.thinking_levels_anthropic",
+      "title": "Thinking levels of Anthropic models",
+      "summary": "The thinking levels offered for an Anthropic model that takes a budget.",
+      "type": "string",
+      "default": "off,low,medium,high",
+      "scope": "install",
+      "description": "The thinking levels a person may pick in a chat (P10-17) for an Anthropic model with the thinking capability whose entry lists none of its own and whose provider name is not in anthropic.effort_models. Levels from off, low, medium, high, xhigh and max, separated by commas. Such a model is asked to think within the budget each level stands for (anthropic.effort_budget_low, _medium and _high), so xhigh and max add nothing over high."
+    },
+    {
+      "key": "models.thinking_levels_anthropic_effort",
+      "title": "Thinking levels of effort models",
+      "summary": "The thinking levels offered for an Anthropic model that takes an effort.",
+      "type": "string",
+      "default": "off,low,medium,high,xhigh,max",
+      "scope": "install",
+      "description": "The thinking levels a person may pick in a chat (P10-17) for an Anthropic model with the thinking capability whose entry lists none of its own and whose provider name is in anthropic.effort_models. Levels from off, low, medium, high, xhigh and max, separated by commas. A model that refuses a level here lists its own levels on its registry entry instead."
+    },
+    {
+      "key": "models.thinking_levels_responses",
+      "title": "Thinking levels of Responses models",
+      "summary": "The thinking levels offered for an OpenAI Responses model that reasons.",
+      "type": "string",
+      "default": "low,medium,high",
+      "scope": "install",
+      "description": "The thinking levels a person may pick in a chat (P10-17) for a Responses model with the thinking capability whose entry lists none of its own. Levels from low, medium, high, xhigh and max, separated by commas; xhigh and max are sent as high. Off is not offered here: such a model reasons unless it is sent the effort none, which only some models take, so an entry whose model takes it lists its own levels with off among them. A Chat Completions model has no default levels: its entry lists its own."
+    },
+    {
       "key": "fake.delta_size",
       "title": "Fake reply piece size",
       "summary": "How many characters the fake model sends at a time.",

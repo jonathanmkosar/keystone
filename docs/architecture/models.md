@@ -43,8 +43,29 @@ Two packages share the work:
 | `price` | US dollars for a million tokens: `input`, `output`, and `cache_read` and `cache_write` where the provider has them. A local model costs nothing. |
 | `class` | `local`, `hosted` or `trusted`. See below. |
 | `ca_cert` | Optional. One certificate authority to trust for this entry's `https` endpoint, as PEM text or the path of a PEM file. Added with the Chat Completions adapter, which reads it: [adapter-chat-completions.md](adapter-chat-completions.md). |
+| `thinking_levels` | Optional, since P10-17. The levels of thinking the model takes, any of `off`, `low`, `medium`, `high`, `xhigh`, `max`, kept lowest first. Only an entry with `thinking` lists any. Absent: its adapter's default. See "Thinking levels" below. |
 
 `fixtures/models/examples.json` has an entry for each adapter and each class.
+
+## Thinking levels
+
+Since P10-17 (decision [0980](decisions/0980-thinking-levels-are-the-entrys-list-and-the-chats-choice.md)), a person picks how hard a chat's model thinks, from the levels that model takes. `internal/models/thinking.go` holds the rules, and reads no setting: the defaults come in as `LevelDefaults`.
+
+- **The vocabulary** is the seam's five efforts with `off` below them (`models.ThinkingLevels()`). `off` asks for no thinking at all.
+- **An entry's own list** is any subset of it, such as `["off", "low", "medium", "xhigh"]` for a model that officially takes low, medium and xhigh and can stop thinking. `Check` refuses a level it does not know, one listed twice, `off` alone (a model that does not think lists nothing and has no `thinking`), and a list on an entry without `thinking`. `tidy` keeps it lowest first.
+- **The default by adapter** (`LevelsFor(model, defaults)`), for an entry that lists none:
+
+  | Adapter | Default | From |
+  | --- | --- | --- |
+  | `anthropic`, provider name in `anthropic.effort_models` | off, low, medium, high, xhigh, max | `models.thinking_levels_anthropic_effort` |
+  | `anthropic`, any other | off, low, medium, high | `models.thinking_levels_anthropic` |
+  | `responses` | low, medium, high; never off, which such a model takes only as the effort `none` | `models.thinking_levels_responses` |
+  | `chat_completions` | none: endpoints of this kind differ, so the entry lists its own | |
+  | `fake` | off, low, medium, high, test data so the test tenant shows the control | fixed |
+
+  A model with no `thinking`, or none known, has no levels, and no Thinking control is shown for it. `DefaultsFrom(get)` reads the three settings and `anthropic.effort_models`, and names a setting that does not read.
+- **The nearest level** (`NearestLevel(levels, want)`): want itself when the model takes it; `off` goes to `off`, or else to the lowest level; a level goes to the nearest level that thinks, the lower one on a tie, and never to `off` while the model takes a level that thinks. The web app's `thinkingWords.ts` has the same rule, and both are tested on the same cases.
+- **What an adapter sends** (`Model.Takes(effort)`, `Model.ListsOff()`): an entry that lists its levels is sent a request's effort moved to the nearest level it lists, whoever built the request. The Chat Completions adapter sends it as `reasoning_effort` by name without `chat_completions.send_reasoning_effort`, and `"none"` for thinking turned off when the entry lists `off`; the Responses adapter sends it as `reasoning.effort`, and `"none"` for off the same way. The Anthropic adapter sends no thinking for a request with no effort and no budget, which is what off is. [turns.md](turns.md), "Thinking levels", has the turn's side.
 
 ## The class, and fixed rule 3
 
@@ -88,6 +109,7 @@ A model on a machine you trust that has some other name is marked `trusted`. The
 - A price below zero.
 - Since P14-02: the capability `decision` listed with any other, and a `systemone` entry without `decision` (decision [0630](decisions/0630-a-decision-is-a-call-of-its-own-and-a-decision-model-takes-nothing-else.md)).
 - A `ca_cert` on the `fake` adapter or on an `http` endpoint, one that holds a private key, one longer than 32,000 characters, or a path that is not one line. The value is never repeated in the reason.
+- Since P10-17: `thinking_levels` on an entry without `thinking`, a level that is not one of the six, one listed twice, or `off` alone.
 
 A reason never repeats the endpoint or the `key` field, in case a key was pasted into one of them.
 
@@ -136,6 +158,9 @@ In `settings/models.json`.
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `models.max_per_tenant` | `50` | The most models one person's registry may hold. |
+| `models.thinking_levels_anthropic` | `off,low,medium,high` | The thinking levels of an Anthropic model that takes a budget and lists none (P10-17). |
+| `models.thinking_levels_anthropic_effort` | `off,low,medium,high,xhigh,max` | The same for one in `anthropic.effort_models`. |
+| `models.thinking_levels_responses` | `low,medium,high` | The same for a Responses model; `off` is never taken from it. |
 
 `adapters.Limits(registry)` reads it and returns the `models.Limits` that `Add` takes.
 

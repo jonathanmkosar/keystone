@@ -148,6 +148,12 @@ func (p *Provider) body(req seam.Request) ([]byte, error) {
 		// back here to be sent again with the next call of the turn.
 		w.Include = []string{"reasoning.encrypted_content"}
 		switch {
+		case req.NoThinking && p.model.ListsOff():
+			// P10-17: thinking turned off, for an entry that lists off.
+			w.Reasoning = &wireReasoning{Effort: "none", Summary: "auto"}
+		case req.Effort != "" && len(p.model.ThinkingLevels) > 0:
+			// P10-17: an entry that lists its levels is sent them by name.
+			w.Reasoning = &wireReasoning{Effort: p.model.Takes(string(req.Effort)), Summary: "auto"}
 		case req.Effort != "":
 			// Effort wins over a thinking budget.
 			w.Reasoning = &wireReasoning{Effort: reasoningEffort(req.Effort), Summary: "auto"}

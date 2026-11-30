@@ -188,6 +188,8 @@ func TestInvalidRequestsAreRefused(t *testing.T) {
 		"call id used twice":     func(r *Request) { r.Messages = append(r.Messages, r.Messages[1]) },
 		"unknown effort":         func(r *Request) { r.Effort = "extreme" },
 		"effort in capitals":     func(r *Request) { r.Effort = "HIGH" },
+		"off with an effort":     func(r *Request) { r.NoThinking, r.Effort = true, EffortLow },
+		"off with a budget":      func(r *Request) { r.NoThinking, r.ThinkingTokens = true, 2048 },
 	}
 	for name, breakIt := range bad {
 		r := fullRequest()

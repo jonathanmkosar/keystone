@@ -390,11 +390,14 @@ func (r *Runner) withAuto(ctx context.Context, s *tenant.Store, chatID string, o
 			byName[m.Name] = m
 		}
 	}
+	var steps []models.Model // for the thinking levels Auto offers (P10-17, thinking.go)
 	for i, rung := range st.Ladder {
 		if m, ok := byName[rung.Name]; ok {
 			out.Ladder = append(out.Ladder, LadderStep{Name: m.Name, Label: modelLabel(m), Class: string(m.Class), Step: i + 1})
+			steps = append(steps, m)
 		}
 	}
+	out.AutoThinkingLevels = autoLevels(steps, r.levelDefaults(ctx, s))
 	out.Auto = on && len(out.Ladder) > 0
 	err = s.DB().QueryRowContext(ctx, "SELECT model FROM turns WHERE chat_id = ? AND auto = 1 AND model <> '' ORDER BY seq DESC LIMIT 1", chatID).Scan(&out.LastStep)
 	if errors.Is(err, sql.ErrNoRows) {

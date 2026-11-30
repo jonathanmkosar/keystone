@@ -152,8 +152,12 @@ type Model struct {
 	OutputLimit int `json:"output_limit"`
 	// Capabilities are kept in order and without repeats.
 	Capabilities []Capability `json:"capabilities,omitempty"`
-	Price        Price        `json:"price"`
-	Class        Class        `json:"class"`
+	// ThinkingLevels are the levels of thinking the model takes, from
+	// ThinkingLevels, kept lowest first (P10-17, thinking.go). Empty means
+	// its adapter's default. Only an entry with thinking lists any.
+	ThinkingLevels []string `json:"thinking_levels,omitempty"`
+	Price          Price    `json:"price"`
+	Class          Class    `json:"class"`
 	// CACert is one certificate authority to trust for this entry's
 	// endpoint, for an endpoint that has its own certificate, such as a
 	// gateway on the home network. It is PEM text, or the path of a PEM
@@ -286,6 +290,9 @@ func Check(m Model) error {
 	}
 	if m.Adapter == AdapterSystemone && !m.Has(CapDecision) {
 		return no("the %s adapter speaks to decision models only: list the capability decision", AdapterSystemone)
+	}
+	if err := checkThinkingLevels(m); err != nil { // P10-17 (thinking.go)
+		return no("%v", err)
 	}
 
 	for _, p := range []struct {
@@ -448,7 +455,8 @@ func jsonReason(err error) string {
 }
 
 // tidy returns the entry with its capabilities in the order Capabilities
-// lists them, so the same entry is always stored the same way.
+// lists them, and its thinking levels lowest first, so the same entry is
+// always stored the same way.
 func tidy(m Model) Model {
 	var caps []Capability
 	for _, c := range Capabilities() {
@@ -457,6 +465,7 @@ func tidy(m Model) Model {
 		}
 	}
 	m.Capabilities = caps
+	m.ThinkingLevels = sortLevels(m.ThinkingLevels) // lowest first (P10-17)
 	return m
 }
 

@@ -109,6 +109,10 @@ type Request struct {
 	// leaves the call as it was before effort existed. When both are set,
 	// Effort wins over ThinkingTokens.
 	Effort Effort `json:"effort,omitempty"`
+	// NoThinking says the person turned thinking off (P10-17): an adapter
+	// whose model thinks unless told not to tells it not to. It comes with
+	// no Effort and no ThinkingTokens.
+	NoThinking bool `json:"no_thinking,omitempty"`
 	// Cache says where the parts of the request that repeat from one call
 	// of a chat to the next end (P5-03). Nil leaves it to the adapter.
 	Cache *Cache `json:"cache,omitempty"`
@@ -292,6 +296,9 @@ func ValidateRequest(r Request) error {
 	}
 	if r.Effort != "" && !r.Effort.Known() {
 		return fmt.Errorf("effort %q is not low, medium, high, xhigh or max", r.Effort)
+	}
+	if r.NoThinking && (r.Effort != "" || r.ThinkingTokens > 0) {
+		return fmt.Errorf("a request with thinking turned off asks for no effort and no thinking tokens")
 	}
 	for i, b := range r.System {
 		if b.Type != BlockText {

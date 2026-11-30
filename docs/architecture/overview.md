@@ -517,5 +517,6 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0977 | [The Operations row opens its own page](decisions/0977-the-operations-row-opens-its-own-page.md) |
 | 0978 | [The theme is chosen on the home's tiles, drawn from each theme's own tokens, and General no longer lists it](decisions/0978-the-theme-is-the-homes-tiles-drawn-from-each-themes-tokens.md) |
 | 0979 | [Sign out is the home's last row and calls App's own sign-out](decisions/0979-sign-out-is-the-homes-last-row-and-calls-apps-own-sign-out.md) |
+| 0980 | [Thinking levels are the entry's list and the chat's choice; a chosen level wins over Auto's effort and off is a request field of its own](decisions/0980-thinking-levels-are-the-entrys-list-and-the-chats-choice.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.
