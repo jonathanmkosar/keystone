@@ -24,6 +24,7 @@ import { Tasks } from "./Tasks";
 import { ModelPicker } from "./ModelPicker";
 import { adoptNewChatPick, takePick, useShownChoice } from "./modelPicks";
 import { applyNewChatStyle, StylePicker } from "./StylePicker";
+import { applyNewChatThinking, ThinkingPicker } from "./ThinkingPicker";
 import { isActive, join, send, settle, stop, useLive } from "./turns";
 import { messageWith } from "./uploads";
 import type { SentPosition } from "./location";
@@ -64,6 +65,7 @@ export function Start({ person }: { person: Person }) {
       put(made.chat, true);
       await applyNewChatConnectors(person.id, made.chat.id); // the tools menu's switches (P7-04)
       await applyNewChatStyle(person.id, made.chat.id); // the style picker's pick (P9-05)
+      await applyNewChatThinking(person.id, made.chat.id); // the Thinking control's pick (P10-17)
       // The Research control was on (P8-04): the message is a research question.
       if (sendAsResearch(researchKey(person.id), made.chat.id, text)) {
         navigate(`/chats/${made.chat.id}`);
@@ -94,7 +96,7 @@ export function Start({ person }: { person: Person }) {
       {narrow && <OperationsNotice />}
       <div className="composer-column">
         <ResearchHint newChatFor={person.id} />
-        <Composer key={unsent.tries} large placeholder={`How can I help you this ${part}?`} busy={busy} focusKey="start" initial={unsent.text} onSend={begin} beside={<><ResearchControl newChatFor={person.id} /><ConnectorMenu newChatFor={person.id} /><StylePicker newChatFor={person.id} /></>} model={<ModelPicker newChatFor={person.id} />} />
+        <Composer key={unsent.tries} large placeholder={`How can I help you this ${part}?`} busy={busy} focusKey="start" initial={unsent.text} onSend={begin} beside={<><ResearchControl newChatFor={person.id} /><ConnectorMenu newChatFor={person.id} /><StylePicker newChatFor={person.id} /><ThinkingPicker newChatFor={person.id} /></>} model={<ModelPicker newChatFor={person.id} />} />
         {!narrow && <IncognitoSwitch on={incognito} onChange={setNewChatIncognito} />}
         {problem && (
           <p className="composer-problem" role="alert">
@@ -273,7 +275,7 @@ function OneChat({ id, name }: { id: string; name: string }) {
             focusKey={id}
             onSend={sendHere}
             onStop={busy ? () => stop(id) : undefined}
-            beside={<><AttachChatRow chatId={id} /><ResearchControl chatId={id} /><ConnectorMenu chatId={id} /><StylePicker chatId={id} /></>}
+            beside={<><AttachChatRow chatId={id} /><ResearchControl chatId={id} /><ConnectorMenu chatId={id} /><StylePicker chatId={id} /><ThinkingPicker chatId={id} initial={loaded.state === "ready" ? loaded.model : undefined} /></>}
             model={<ModelPicker chatId={id} initial={loaded.state === "ready" ? loaded.model : undefined} />}
           />
           {/* A phone has no room for the note: the footnote is at the foot of

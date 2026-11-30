@@ -476,6 +476,30 @@ Since P9-01, `Runner.build` asks `projectParts` (`projects.go`) for the project 
 
 Since P9-05, `Runner.build` asks `styleFor` (`styles.go`) for the style the turn's chat uses: the chat's own, or the person's default (`styles.default`), which the chat's first turn keeps as its own. Its heading and instructions go in the context's `style` part, the standing start's last, under the first cache point; a style with no instructions, as the shipped Normal, sends nothing. The style is read after the route and changes nothing about it. Eight routes, listed in `internal/app` from `turn.StyleRoutes`: the styles under `/styles`, `PUT /styles/{id}/default`, and `GET` and `PUT /chats/{id}/style`. See [styles.md](styles.md).
 
+## Thinking levels
+
+Since P10-17 (`internal/turn/thinking.go`, decision [0980](decisions/0980-thinking-levels-are-the-entrys-list-and-the-chats-choice.md)) each chat keeps how hard its model is asked to think: `auto`, `off`, `low`, `medium`, `high`, `xhigh` or `max`. The levels a model takes are its registry entry's own or its adapter's default ([models.md](models.md), "Thinking levels").
+
+**The routes**, listed in `internal/app` from `turn.ThinkingRoutes`:
+
+- `GET /chats/{id}/thinking` answers `ChatThinkingReply`: `chat_id`, `thinking` (auto with no choice), `choices` (auto first).
+- `PUT /chats/{id}/thinking` with `{"thinking": "medium"}` sets it from the chat's next call, and answers the same. Anything else is 400; another person's chat is 404. `auto` removes the chat's row.
+- `ModelInfo` gains `thinking_levels`, the levels each model takes, lowest first, absent for a model with none; `ModelChoice` gains `auto_thinking_levels`, every level the ladder's models take, for a chat on Auto. The registry route's rows (`GET /models`) carry `thinking_levels` too, and its reply the six level names, for the new chat screen and the model form.
+
+**The turn.** `build` asks `thinkingFor(t, m)` for each call, after the context is packed:
+
+| The chat's choice | On Auto | On a picked model |
+| --- | --- | --- |
+| `auto` | the router's effort, moved to the nearest level the model takes | as before levels existed: no effort, `chats.turn_thinking_tokens` |
+| a level | the level, moved to the nearest the step's model takes; it wins over the router's effort | the level, moved to the nearest the model takes |
+| `off` | no effort, no thinking tokens, `seam.Request.NoThinking` | the same |
+
+A level the person chose is not lowered by `router.max_effort`, which is Auto's own ceiling for the efforts it picks. A model with no `thinking`, or whose levels are not known (a Chat Completions entry that lists none), is sent what it was before, the router's effort on Auto included. `routing.For` clears `NoThinking` for a fallback model without `thinking`, and each adapter moves an effort to the levels its entry lists (`Model.Takes`). The route event and the turn's row still say the router's effort.
+
+**Table.** `chat_thinking` (chat id, level, when), migration `20261129T230000_chat_thinking.sql`; the row goes with the chat.
+
+**Checked by** `thinking_test.go`: the routes, the test model's levels on the model route, the shipped defaults, and the request the audit log keeps for auto (the allowance kept), a listed level, two levels the model does not list (the nearest, the lower on a tie) and off (no effort, no tokens, `no_thinking`).
+
 ## The table of every chat, and deleting many
 
 Since P4-06, `GET /chats/table` gives every chat as a row of the Chats screen's table, with a count of its messages and its marks, searched by the words of titles and messages, narrowed, sorted and paged; and `POST /chats/delete` deletes many chats in one call, each as `DELETE /chats/{id}` does and each in the audit log, except that it stops nothing: a chat with a turn queued or running, or with a task or a sub-agent still at work in it or for it, is left and named with its reason. Both are in `internal/turn/manage.go`, listed in `internal/app` by `turn.ManageRoutes`; [manage-chats.md](manage-chats.md) is their contract. `GET /chats`, `GET /chats/search` and `DELETE /chats/{id}` are as they were.

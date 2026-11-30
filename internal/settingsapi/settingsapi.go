@@ -129,8 +129,12 @@ type Model struct {
 	KeyPresent bool `json:"key_present"`
 	// MayReadSensitive says content from a sensitive space may be sent to
 	// this model. It follows from the class alone.
-	MayReadSensitive bool      `json:"may_read_sensitive"`
-	Updated          time.Time `json:"updated,omitzero"`
+	MayReadSensitive bool `json:"may_read_sensitive"`
+	// ThinkingLevels are the levels of thinking a person may choose for the
+	// model in a chat, lowest first: the entry's own, or its adapter's
+	// default from the settings (P10-17). Absent when there are none.
+	ThinkingLevels []string  `json:"thinking_levels,omitempty"`
+	Updated        time.Time `json:"updated,omitzero"`
 	// Problem is why a stored entry is refused today. Such an entry has
 	// only its name, and can be replaced or removed.
 	Problem string `json:"problem,omitempty"`
@@ -151,6 +155,9 @@ type ModelsReply struct {
 	Adapters     []Adapter `json:"adapters"`
 	Classes      []string  `json:"classes"`
 	Capabilities []string  `json:"capabilities"`
+	// ThinkingLevels are every level an entry's thinking_levels may list,
+	// lowest first (P10-17).
+	ThinkingLevels []string `json:"thinking_levels"`
 	// Max is the most models one person may hold.
 	Max int `json:"max"`
 }
@@ -547,8 +554,20 @@ func listModels(w http.ResponseWriter, r *http.Request, c api.Call) {
 		Adapters: []Adapter{}, Classes: []string{}, Capabilities: []string{},
 		Max: lim.MaxModels,
 	}
+	// The thinking levels each model takes, its own or its adapter's
+	// default (P10-17); defaults that do not read leave only the entries' own.
+	reply.ThinkingLevels = models.ThinkingLevels()
+	reg, _ := registry()
+	defaults, _ := models.DefaultsFrom(func(key string) string {
+		v, _ := tenantsettings.Get(r.Context(), c.Store, reg, key)
+		return v
+	})
 	for _, e := range entries {
-		reply.Models = append(reply.Models, entryView(e, names))
+		view := entryView(e, names)
+		if e.Problem == "" {
+			view.ThinkingLevels = models.LevelsFor(e.Model, defaults)
+		}
+		reply.Models = append(reply.Models, view)
 	}
 	for _, a := range models.Adapters() {
 		reply.Adapters = append(reply.Adapters, Adapter{Name: a.Name, Speaks: a.Speaks, InProcess: a.InProcess})

@@ -33,7 +33,9 @@ func (r *Runner) testModel() models.Model {
 	}
 }
 
-func info(m models.Model) ModelInfo {
+// info is a model as a person sees it, with the thinking levels it takes
+// under the defaults d (P10-17, thinking.go).
+func info(m models.Model, d models.LevelDefaults) ModelInfo {
 	caps := []string{}
 	for _, c := range m.Capabilities {
 		caps = append(caps, string(c))
@@ -41,6 +43,7 @@ func info(m models.Model) ModelInfo {
 	return ModelInfo{
 		Name: m.Name, Label: m.Label, Class: string(m.Class), Capabilities: caps,
 		ContextWindow: m.ContextWindow, OutputLimit: m.OutputLimit, Test: m.Adapter == models.AdapterFake,
+		ThinkingLevels: models.LevelsFor(m, d),
 	}
 }
 
@@ -73,8 +76,9 @@ func (r *Runner) choice(ctx context.Context, s *tenant.Store, chatID string) (Mo
 	if err != nil {
 		return ModelChoice{}, err
 	}
+	levels := r.levelDefaults(ctx, s) // the thinking levels each model takes (P10-17, thinking.go)
 	if test {
-		m := info(r.testModel())
+		m := info(r.testModel(), levels)
 		return r.withPolicy(ctx, s, chatID, ModelChoice{Model: &m, Source: SourceTest, Models: []ModelInfo{m}}) // P14-04 (auto.go) and P14-05 (policy.go)
 	}
 	can, err := r.candidates(ctx, s)
@@ -84,8 +88,8 @@ func (r *Runner) choice(ctx context.Context, s *tenant.Store, chatID string) (Mo
 	out := ModelChoice{Source: SourceNone, Models: []ModelInfo{}}
 	byName := map[string]ModelInfo{}
 	for _, m := range can {
-		out.Models = append(out.Models, info(m))
-		byName[m.Name] = info(m)
+		out.Models = append(out.Models, info(m, levels))
+		byName[m.Name] = info(m, levels)
 	}
 	if len(can) == 0 {
 		out.Reason = "This person's model registry has no model that this build of Keystone can call."

@@ -267,6 +267,8 @@ export type ModelInfo = {
   class: string;
   /** True for the fake provider playing recorded turns. */
   test: boolean;
+  /** The thinking levels a person may choose for it, lowest first (P10-17). Absent: no Thinking control. */
+  thinking_levels?: string[];
 };
 
 export type ModelChoice = {
@@ -282,6 +284,8 @@ export type ModelChoice = {
   last_step?: string;
   /** The person's ladder, smallest first. Empty: Auto is not offered. */
   ladder?: LadderStep[];
+  /** Every thinking level the ladder's models take, lowest first: what the Thinking control offers on Auto (P10-17). */
+  auto_thinking_levels?: string[];
   /** The person may take the chat off Auto: the admin's router.may_switch_off, true while there is no ladder (P14-05). */
   may_switch_off?: boolean;
   /** The models the person may pick by hand, from the admin's router.allowed_models (P14-05). */
@@ -580,6 +584,8 @@ export type ModelEntry = {
   price: { input: number; output: number; cache_read?: number; cache_write?: number };
   class: string;
   ca_cert?: string;
+  /** The thinking levels the model takes, as the entry lists them (P10-17). Absent: its adapter's default. */
+  thinking_levels?: string[];
 };
 
 export type RegisteredModel = {
@@ -587,6 +593,8 @@ export type RegisteredModel = {
   /** A secret with the entry's key name is stored. */
   key_present: boolean;
   may_read_sensitive: boolean;
+  /** The thinking levels a person may choose for it: the entry's own or its adapter's default (P10-17). */
+  thinking_levels?: string[];
   /** Why a stored entry is refused today. Such a row has only its name. */
   problem?: string;
 };
@@ -596,6 +604,8 @@ export type ModelRegistry = {
   adapters: { name: string; speaks: string; in_process: boolean }[];
   classes: string[];
   capabilities: string[];
+  /** Every level an entry's thinking_levels may list, lowest first (P10-17). */
+  thinking_levels?: string[];
   max: number;
 };
 
@@ -658,6 +668,7 @@ export async function chatModel(chatId: string): Promise<ModelChoice> {
     auto: data.auto === true,
     last_step: typeof data.last_step === "string" ? data.last_step : undefined,
     ladder: Array.isArray(data.ladder) ? (data.ladder as LadderStep[]) : [],
+    auto_thinking_levels: Array.isArray(data.auto_thinking_levels) ? (data.auto_thinking_levels as string[]) : [], // P10-17
     may_switch_off: data.may_switch_off !== false,
     allowed: Array.isArray(data.allowed) ? (data.allowed as string[]) : undefined,
     held: data.held === true,
