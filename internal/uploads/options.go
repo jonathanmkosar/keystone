@@ -45,6 +45,25 @@ const (
 	SettingDocumentWithheld = "uploads.document_withheld_note"
 )
 
+// The settings for how large an image goes to a model (P9-06), which the
+// turn reads for each call and passes in as an ImageSize. The long edges
+// and the quality are a person's own; the rest are the install's.
+const (
+	// SettingImageMaxEdgeLocal is the long edge for a local model.
+	SettingImageMaxEdgeLocal = "uploads.image_max_edge_local"
+	// SettingImageMaxEdgeHosted is the long edge for a hosted or trusted
+	// model.
+	SettingImageMaxEdgeHosted = "uploads.image_max_edge_hosted"
+	// SettingImageQuality is the JPEG quality a shrunken photo is written at.
+	SettingImageQuality = "uploads.image_quality"
+	// SettingImageMaxPixels is the largest image that is decoded.
+	SettingImageMaxPixels = "uploads.image_max_pixels"
+	// SettingImagePixelsPerTokenLocal and SettingImagePixelsPerTokenHosted
+	// are for the estimate of an image's tokens the inspector shows.
+	SettingImagePixelsPerTokenLocal  = "uploads.image_pixels_per_token_local"
+	SettingImagePixelsPerTokenHosted = "uploads.image_pixels_per_token_hosted"
+)
+
 // ReadOptions reads the options from wherever setting values are kept.
 func ReadOptions(get func(key string) (string, bool)) (Options, error) {
 	v := map[string]string{}

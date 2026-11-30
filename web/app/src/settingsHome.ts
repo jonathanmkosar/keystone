@@ -19,7 +19,8 @@ export type HomeIcon =
   | "mic"
   | "link"
   | "usage"
-  | "operations";
+  | "operations"
+  | "photo";
 
 export type HomeRow = {
   /** The screen's path under /settings, as its route names it. */
@@ -53,12 +54,13 @@ const allGroups: HomeGroup[] = [
   },
   {
     name: "Chats",
-    note: "Which models answer and with whose keys, how they write, what a tool may do without asking, and where Keystone searches the web.",
+    note: "Which models answer and with whose keys, how they write, what a tool may do without asking, where Keystone searches the web, and how large a photo goes to a model.",
     rows: [
       { to: "models", label: "Models and keys", icon: "key" },
       { to: "styles", label: "Styles", icon: "styles" },
       { to: "approvals", label: "Approvals", icon: "approve" },
       { to: "web-search", label: "Web search", icon: "web" },
+      { to: "photos", label: "Photo size", icon: "photo" },
     ],
   },
   {
@@ -93,6 +95,7 @@ export const builtScreens: readonly string[] = [
   "styles",
   "approvals",
   "web-search",
+  "photos",
   "general",
   "connectors",
   "sharing",

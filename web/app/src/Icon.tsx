@@ -189,6 +189,14 @@ const shapes = {
       <path d="M14 3v4h4M9 12h6M9 16h6" />
     </>
   ),
+  // Settings, Photo size (P9-06): a picture with a hill and a sun.
+  photo: (
+    <>
+      <rect x="3.5" y="5" width="17" height="14" rx="2" />
+      <path d="m4 17 5-5 4 4 2.5-2.5L20 18" />
+      <circle cx="15.5" cy="9.5" r="1.5" />
+    </>
+  ),
   // The artifact panel's (P9-03): save a file, a link, and open on its own.
   download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
   link: <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,

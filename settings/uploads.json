@@ -94,6 +94,60 @@
       "default": "[The person attached the file {name} here. It is not shown to you: Keystone cannot read its text, and you do not take files. If they ask about it, say so.]",
       "scope": "tenant",
       "description": "What a model that takes no files is given in place of a document the person attached. {name} becomes the file's name."
+    },
+    {
+      "key": "uploads.image_max_edge_local",
+      "title": "Photo size for local models",
+      "summary": "The longest side, in pixels, of a photo sent to a local model.",
+      "type": "int",
+      "default": "1024",
+      "scope": "tenant",
+      "description": "The most pixels on the long side of an image sent to a model of class local, such as one on the home network. A larger photo is shrunk, and turned upright, before it is sent; the stored one is kept as it came. A local model counts about one token for each 32 by 32 pixels, so 1024 is about a thousand tokens and a full phone photo about twelve thousand. 0 sends images as they are stored."
+    },
+    {
+      "key": "uploads.image_max_edge_hosted",
+      "title": "Photo size for cloud models",
+      "summary": "The longest side, in pixels, of a photo sent to a cloud model.",
+      "type": "int",
+      "default": "1568",
+      "scope": "tenant",
+      "description": "The most pixels on the long side of an image sent to a model of class hosted or trusted. A larger photo is shrunk, and turned upright, before it is sent; the stored one is kept as it came. Most cloud providers shrink a larger image themselves, and the newest high-resolution models take up to 2576 pixels, at about 4,800 tokens an image. 0 sends images as they are stored."
+    },
+    {
+      "key": "uploads.image_quality",
+      "title": "Shrunken photo quality",
+      "summary": "How finely a shrunken photo is written, from 1 to 100.",
+      "type": "int",
+      "default": "85",
+      "scope": "tenant",
+      "description": "The JPEG quality a photo stored as a JPEG is written at once it is shrunk, from 1 to 100; a value outside that range is taken as 85. Higher keeps more detail in more bytes; it does not change the tokens, which follow the pixels. A PNG or GIF is written as a PNG, which has no quality to set."
+    },
+    {
+      "key": "uploads.image_max_pixels",
+      "title": "Largest image Keystone shrinks",
+      "summary": "An image with more pixels than this is sent as stored.",
+      "type": "int",
+      "default": "60000000",
+      "scope": "install",
+      "description": "The most pixels, width times height, of an image Keystone decodes to shrink it. A small file can hold a huge image that would take gigabytes of memory to decode, so a larger one is sent as it is stored, and the provider's own limits apply. 0 sets no limit."
+    },
+    {
+      "key": "uploads.image_pixels_per_token_local",
+      "title": "Image pixels per token, local",
+      "summary": "About how many pixels a local model counts as one token.",
+      "type": "int",
+      "default": "1024",
+      "scope": "install",
+      "description": "About how many pixels of an image a local model counts as one token, for the estimate the turn inspector shows beside each image sent. 1024 is one token for each 32 by 32 patch, as Qwen's vision models count. It changes no call."
+    },
+    {
+      "key": "uploads.image_pixels_per_token_hosted",
+      "title": "Image pixels per token, cloud",
+      "summary": "About how many pixels a cloud model counts as one token.",
+      "type": "int",
+      "default": "1024",
+      "scope": "install",
+      "description": "About how many pixels of an image a hosted or trusted model counts as one token, for the estimates the turn inspector and the Photo size screen show. 1024 fits the newest high-resolution Claude models, about 4,800 tokens for 2576 pixels; older ones count about one token for each 750 pixels. It changes no call."
     }
   ]
 }

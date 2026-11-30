@@ -1,6 +1,6 @@
 # Uploads
 
-Folders: `internal/uploads`, `internal/turn/uploads.go`, and on the screen `web/app/src` (`Attachments.tsx`, `uploads.ts`, `uploads.css`). Item P9-02.
+Folders: `internal/uploads`, `internal/turn/uploads.go`, and on the screen `web/app/src` (`Attachments.tsx`, `uploads.ts`, `uploads.css`). Item P9-02. Photo size (P9-06): `internal/uploads/shrink.go`, `exif.go` and `variants.go`, `internal/turn/photosize.go`, and on the screen `PhotoSettings.tsx`, `photoSize.ts` and `photo-size.css`.
 
 The files and images a person adds to a chat: kept in the tenant's `files/` folder under their SHA-256, with a row in the tenant's database and the text read from text files; readied for each model call as the models its route can reach can take them; served back to their own tenant only. The rule: **an image never reaches a model whose registry entry does not say it can see.**
 
@@ -43,6 +43,17 @@ Anything else is refused with a reason a person can act on, and so is an empty f
 Each message keeps as many blocks as before, so an index into the branch, such as a pin's, still holds. The result is the same bytes for the same branch and route, so the start of the call caches as before ([caching.md](caching.md)).
 
 **The record.** What each call was given, and what was withheld and why, is an `uploads.Call`, kept in `upload_calls` by turn and step. `GET /chats/{id}/turns/{turn}/inspect` returns it as `uploads` ([inspector.md](inspector.md)), and the chat's notices are made from it.
+
+## Photo size
+
+P9-06, asked for by the owner on November 29, 2026, after a full iPhone photo cost his local model (Qwen on a Mac mini, through Ollama) about 12,000 prompt tokens on every turn of its chat. Decisions [0985](decisions/0985-photos-are-shrunk-at-send-time-with-the-standard-library-and-kept-by-size.md) and [0986](decisions/0986-a-photos-size-follows-the-class-of-each-model-its-call-may-reach.md).
+
+- **At send time.** The stored upload is never changed: the chat shows it and it downloads whole. When `Prepare` sends an image upload, it asks for it at `Route.Image`, an `uploads.ImageSize` (`MaxEdge`, `Quality`, `MaxPixels`, `PixelsPerToken`).
+- **`Shrink`** (`shrink.go`) scales the image so its long edge, as it is seen, is at most `MaxEdge`, never larger than it is, by area averaging (each output pixel the weighted mean of the source pixels it covers); turns a JPEG upright by its EXIF orientation (`exif.go`, all eight values); and writes a JPEG back as a JPEG at `Quality`, a PNG or a GIF as a PNG, which keeps transparency and a screenshot's text. An image within the size and upright, or any at `MaxEdge` 0, goes as stored. One that cannot be read (a WebP, a broken file, or more than `MaxPixels`) goes as stored, and the turn logs why once while the server runs. The standard library only.
+- **Kept by size** (`variants.go`): `upload_variants` (migration `20261129T160000_upload_variants.sql`) holds an upload's bytes at each long edge and quality, or a row with no bytes for "send as stored", so every turn of a chat sends the same bytes and the provider's prompt cache holds. An unreadable image has no row. A trigger removes an upload's sizes with the last upload of its bytes, by `Remove` or by its chat's deletion. They are encrypted at rest with the tenant's database.
+- **Which size** (`internal/turn/photosize.go`): `imageEdge` gives a `local` model `uploads.image_max_edge_local` and a `hosted` or `trusted` one `uploads.image_max_edge_hosted`; a call takes the smallest of its route's models (`routeImageEdge`), 0 counting as no limit. `imageEdge` is where a registry entry's own `image_max_edge` will win, once `internal/models` has one.
+- **The record.** Each image a call sent says, in `uploads.Given`, the size it went at (`width`, `height`), the size stored (`from_width`, `from_height`), about how many tokens (`tokens`, from `uploads.image_pixels_per_token_local` or `_hosted` by the call's model), and why the stored bytes went (`kept`: original, small or unreadable, with `unread`). The inspector's Images and files says it: "sent at 1024 × 768, shrunk from 4032 × 3024, about 770 tokens" (`sentImageWords` in `photoSize.ts`).
+- **The screen**, Settings, Chats, Photo size (`/settings/photos`), provisional on the settings mockups (P1-07): a choice for local models and one for cloud models, each Small (768 px), Medium (1024 px), Large (1568 px), High detail (2576 px) or Original, each with about how many tokens a full phone photo costs there; a value typed on General shows as the person's own size. The quality stays on General.
 
 ## Routing by capability
 
@@ -99,11 +110,20 @@ In `settings/uploads.json`, lane `uploads`.
 | `uploads.text_cut_note` | tenant | a sentence with `{name}` and `{chars}` | After a file's text that was cut |
 | `uploads.image_withheld_note` | tenant | a sentence with `{name}` | In place of an image, for a call that cannot see |
 | `uploads.document_withheld_note` | tenant | a sentence with `{name}` | In place of a document, for a call that takes no files |
+| `uploads.image_max_edge_local` | tenant | 1024 | The long edge of a photo sent to a local model; 0 sends it as stored |
+| `uploads.image_max_edge_hosted` | tenant | 1568 | The long edge of a photo sent to a hosted or trusted model; 0 sends it as stored |
+| `uploads.image_quality` | tenant | 85 | The JPEG quality of a shrunken photo, 1 to 100 |
+| `uploads.image_max_pixels` | install | 60000000 | The largest image decoded to be shrunk; a larger one goes as stored |
+| `uploads.image_pixels_per_token_local` | install | 1024 | For the token estimate shown, a local model |
+| `uploads.image_pixels_per_token_hosted` | install | 1024 | For the token estimate shown, a hosted or trusted model |
 
 ## Checked by
 
 - `go test ./internal/uploads`: a file is kept under its hash, tied to its chat and named once; kinds are known by their bytes or ending, and anything else is refused; text is read and HTML read as its words; an upload a message holds cannot be removed, and deleting the chat removes its files; another tenant reads nothing, and a path-like name is refused; `Prepare` sends an image only to a route that sees, anywhere in the branch, puts a file's text in the attachments newest first and cut, sends a document only to a route that takes files, and withholds what is gone; the routes, through the API shell, with a body larger than the shell's own limit.
 - `go test ./internal/turn` (`uploads_test.go`): an image never reaches the model without vision, as the model picked, behind a fallback, or as an earlier turn; a turn whose model cannot see goes to the fallback that can, with the image's bytes, and the chat keeps its model; the file's text is in the call and in the inspector's attachments part; a call is readied for the least of its route; a message names only an upload of its own chat.
+- `go test ./internal/uploads` (`shrink_test.go`, P9-06): a photo shrinks to its long edge and keeps its shape; nothing is enlarged; a sideways phone photo is turned upright, in either byte order, and each of the eight orientations puts the stored corner where EXIF says; shrinking averages every pixel; a PNG stays a PNG with its transparency; a WebP, a broken file and an image past the pixel limit go as stored; each size is kept, the next call sends the kept bytes, and made again they are the same; the sizes go with the last upload of their bytes.
+- `go test ./internal/turn` (`photosize_test.go`): the edge by class and the smallest of a route; through a turn, a photo reaches a local model at 1024 and a hosted one at the person's size, as the same bytes on a later turn, as stored at 0, with the stored upload untouched and the record's sizes and tokens.
+- `npm test` in `web/app` (`photoSize.test.ts`): the five choices, the defaults among them, the lines and their estimates, a value set on General, and the inspector's words.
 - `go test ./internal/adapters/...` (`vision_test.go` in each): each real adapter refuses an image for an entry without vision before anything reaches a stand-in server, and sends one in its provider's form for an entry with it.
 - `go test ./internal/api` (`bodylimit_test.go`): a route may take a larger body; the others keep the handler's limit.
 - `verify`, `uploads` ([tools.md](tools.md)): the same proof through the running API, with the audit log searched, and the three real adapters as the server builds them.
@@ -115,3 +135,4 @@ In `settings/uploads.json`, lane `uploads`.
 - A thumbnail on a chip before sending, and an upload's progress.
 - Pasting an image into the composer.
 - Removing an upload from the screen once it is sent: the route refuses it while a message holds it, and the chat's deletion removes it.
+- Photo size: a registry entry's own `image_max_edge` (it plugs into `imageEdge`); shrinking a WebP (it needs `golang.org/x/image/webp`); shrinking an image sent in a message with its own bytes.
