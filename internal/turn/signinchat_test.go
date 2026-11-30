@@ -2,6 +2,8 @@ package turn
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -26,9 +28,16 @@ import (
 // Keystone signs in through a user name page and a password page. Every
 // name, address, password and code is invented.
 
+// cardPassword is made fresh on each run, so no password literal sits in
+// the public source for a secret scanner to flag.
+var cardPassword = func() string {
+	b := make([]byte, 8)
+	rand.Read(b)
+	return "invented-" + hex.EncodeToString(b)
+}()
+
 const (
 	cardUser     = "ada@harbour.example"
-	cardPassword = "tide-chart-test-only-4471"
 	cardCode     = "731904"
 	signInAsk    = "Sign in to the harbour office and read my berths."
 	signInDock   = "Sign in to the dock and read my slip."
