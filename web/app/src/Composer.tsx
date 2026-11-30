@@ -80,8 +80,9 @@ export function Composer({
   }
 
   // A press on the row's buttons leaves the focus in the box, so the
-  // phone's keyboard stays up for the next message. Only a press on the row
-  // itself: a sheet's boxes, drawn elsewhere in the page, take the focus.
+  // phone's keyboard stays up while the message is still being written (the
+  // send itself then puts it down). Only a press on the row itself: a
+  // sheet's boxes, drawn elsewhere in the page, take the focus.
   function keepFocus(e: MouseEvent<HTMLDivElement>) {
     if (document.activeElement === area.current && e.currentTarget.contains(e.target as Node)) e.preventDefault();
   }
@@ -116,6 +117,10 @@ export function Composer({
     onSend(text.trim(), attach.files, location.take());
     setText("");
     attach.clear();
+    // On a phone the keyboard goes down once the message is sent, so the
+    // reply has the screen (the owner, November 29, 2026). A computer keeps
+    // the focus in the box for the next message.
+    if (!mayTakeFocus()) area.current?.blur();
   }
 
   function submit(e: FormEvent) {
