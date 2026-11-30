@@ -12,18 +12,21 @@ import (
 	"github.com/jonathanmkosar/keystone/settings"
 )
 
-// Settings at a glance (P11-04): the General screen shows each setting by
-// its name and one short line, and gives the whole explanation once its
-// row is opened. docs/architecture/settings-screens.md describes it.
+// Settings at a glance (P11-04): the settings screens show each setting by
+// its name and one short line, and give the whole explanation once its row
+// is opened. Since P10-18 they are short sections, each with its everyday
+// settings first and the rest behind Advanced, a search across every
+// setting and What you changed; General, the one long page, is gone.
+// docs/architecture/settings-screens.md describes them.
 
-// checkSettingsGlance holds the screen to what the item promised: every
+// checkSettingsGlance holds the screens to what the items promised: every
 // setting of the registry has a title and a short summary; what a row and
-// its opened part show is worked out in settingsView.ts, a file with no
-// imports whose tests run against the real settings/*.json when Node is on
-// this computer (decision 0501); the screen draws the words from that file
-// alone; and on a phone no box takes the focus by itself, every box is
-// 16px, and an overlay, if one is ever added, follows the visible part of
-// the page.
+// its opened part show, the sections, the search and the changed list are
+// worked out in settingsView.ts, a file with no imports whose tests run
+// against the real settings/*.json when Node is on this computer (decision
+// 0501); the screens draw them from that file alone; and on a phone no box
+// takes the focus by itself, every box is 16px, and an overlay, if one is
+// ever added, follows the visible part of the page.
 func checkSettingsGlance(root string) error {
 	var problems []string
 	reg, err := settings.Registry()
@@ -45,13 +48,16 @@ func settingsGlanceSourceProblems(root string) []string {
 	read := func(name string) string {
 		raw, err := os.ReadFile(filepath.Join(src, name))
 		if err != nil {
-			problems = append(problems, "web/app/src/"+name+", part of the General settings screen, cannot be read: "+err.Error())
+			problems = append(problems, "web/app/src/"+name+", part of the settings screens, cannot be read: "+err.Error())
 		}
 		return string(raw)
 	}
 	view := read("settingsView.ts")
-	screen := read("GeneralSettings.tsx")
-	sheet := read("settings-general.css")
+	// A setting's row, and the sections, search results and What you
+	// changed that draw it (P10-18).
+	row := read("SettingRow.tsx")
+	screen := row + read("SettingsSections.tsx")
+	sheet := read("settings-sections.css")
 	if len(problems) > 0 {
 		return problems
 	}
@@ -60,26 +66,32 @@ func settingsGlanceSourceProblems(root string) []string {
 	if regexp.MustCompile(`(?m)^\s*import\s`).MatchString(view) {
 		problems = append(problems, "web/app/src/settingsView.ts imports something; Node's test runner runs it as it is, so it is given all it uses")
 	}
-	// The screen draws a row from rowOf and its opened part from moreOf, and
-	// takes the words from nowhere else: the short line cannot be dropped,
-	// and the long text cannot come back into the row, without the tests of
-	// settingsView.ts seeing it.
-	for _, want := range []string{"rowOf(", "moreOf(", "groupsOf(", "keeps("} {
+	// The screens draw a row from rowOf and its opened part from moreOf, a
+	// section from sectionView, the results from searchSettings and the
+	// changed list from changedSettings, and take the words from nowhere
+	// else: the short line cannot be dropped, the long text cannot come back
+	// into the row, and no setting can leave its section or its tier,
+	// without the tests of settingsView.ts seeing it.
+	for _, want := range []string{"rowOf(", "moreOf(", "sectionView(", "searchSettings(", "changedSettings("} {
 		if !strings.Contains(screen, want) {
-			problems = append(problems, "web/app/src/GeneralSettings.tsx no longer calls "+want+"...) of settingsView.ts, which is what the screen's tests prove")
+			problems = append(problems, "web/app/src/SettingRow.tsx and SettingsSections.tsx no longer call "+want+"...) of settingsView.ts, which is what the screens' tests prove")
 		}
 	}
 	if m := regexp.MustCompile(`\b(setting|s)\.(description|summary|title)\b`).FindString(screen); m != "" {
-		problems = append(problems, "web/app/src/GeneralSettings.tsx reads "+m+" itself; the words a row shows come from rowOf and moreOf in settingsView.ts")
+		problems = append(problems, "web/app/src/SettingRow.tsx or SettingsSections.tsx reads "+m+" itself; the words a row shows come from rowOf, moreOf and hitLine in settingsView.ts")
 	}
-	if !strings.Contains(screen, "aria-expanded={open}") || !strings.Contains(screen, "{open && (") {
-		problems = append(problems, "web/app/src/GeneralSettings.tsx no longer opens a row in place with a button that says whether it is open (aria-expanded)")
+	if !strings.Contains(row, "aria-expanded={open}") || !strings.Contains(row, "{open && (") {
+		problems = append(problems, "web/app/src/SettingRow.tsx no longer opens a row in place with a button that says whether it is open (aria-expanded)")
+	}
+	// Advanced is folded behind a button that says whether it is open.
+	if !strings.Contains(screen, "aria-expanded={advancedOpen}") {
+		problems = append(problems, "web/app/src/SettingsSections.tsx no longer folds Advanced behind a button that says whether it is open (aria-expanded)")
 	}
 	// On a phone: nothing takes the focus by itself, so no keyboard rises
 	// over the list.
 	for _, bad := range []string{"autoFocus", ".focus("} {
 		if strings.Contains(screen, bad) {
-			problems = append(problems, "web/app/src/GeneralSettings.tsx names "+bad+": no box of the General screen takes the focus by itself")
+			problems = append(problems, "web/app/src/SettingRow.tsx or SettingsSections.tsx names "+bad+": no box of a settings section takes the focus by itself")
 		}
 	}
 	// Every box of the settings screens is 16px at phone width, or a
@@ -91,18 +103,19 @@ func settingsGlanceSourceProblems(root string) []string {
 		phone = ""
 	}
 	if !regexp.MustCompile(`\.settings \.input\s*\{\s*font-size:\s*16px;`).MatchString(phone) {
-		problems = append(problems, "web/app/src/settings-general.css no longer sets .settings .input to 16px at phone width; a smaller box makes a phone's browser zoom the page")
+		problems = append(problems, "web/app/src/settings-sections.css no longer sets .settings .input to 16px at phone width; a smaller box makes a phone's browser zoom the page")
 	}
 	// The screen has no overlay: the long text opens in place. One added
 	// later must follow the visible part of the page, as the attach picker
 	// does, or the keyboard squashes it.
 	if strings.Contains(sheet, "position: fixed") && !strings.Contains(screen, "visualViewport") {
-		problems = append(problems, "web/app/src/settings-general.css has a fixed overlay and GeneralSettings.tsx does not follow window.visualViewport; on a phone the keyboard would cover it")
+		problems = append(problems, "web/app/src/settings-sections.css has a fixed overlay and the settings screens do not follow window.visualViewport; on a phone the keyboard would cover it")
 	}
 	return problems
 }
 
-// settingsGlanceTestProblems runs web/app/test/settingsView.test.ts with
+// settingsGlanceTestProblems runs web/app/test/settingsView.test.ts, and
+// since P10-18 settingsSections.test.ts and settingsHome.test.ts, with
 // Node's own test runner. Without Node it runs nothing, as the dictation
 // check does: Keystone builds with Go alone (decision 0005), and the
 // registry and source checks above still hold.
@@ -119,7 +132,7 @@ func settingsGlanceTestProblems(root string) []string {
 	if !nodeReadsTypeScript(ver) {
 		return []string{"node " + ver + " cannot run the settings screen's tests, which need Node 22.6 or later; update Node"}
 	}
-	out, err := project.Run(app, node, "--experimental-strip-types", "--test", filepath.Join("test", "settingsView.test.ts"))
+	out, err := project.Run(app, node, "--experimental-strip-types", "--test", filepath.Join("test", "settingsView.test.ts"), filepath.Join("test", "settingsSections.test.ts"), filepath.Join("test", "settingsHome.test.ts"))
 	if err != nil {
 		return []string{"the settings screen's tests failed (npm test in web/app):\n" + out}
 	}

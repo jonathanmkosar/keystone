@@ -167,6 +167,7 @@
       "type": "string",
       "default": "",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "Your home place, used by the weather connector and by get_location when no position of yours is known: a place's name, such as a town with its region or country, or coordinates written as latitude, longitude. A name is looked up with Open-Meteo's place search when it is used. Empty means none."
     },
     {
@@ -177,6 +178,7 @@
       "default": "metric",
       "options": ["metric", "imperial"],
       "scope": "tenant",
+      "tier": "everyday",
       "description": "The units the weather connector answers in: metric is degrees Celsius, kilometres an hour and millimetres; imperial is degrees Fahrenheit, miles an hour and inches."
     },
     {
@@ -484,6 +486,7 @@
       "type": "duration",
       "default": "24h",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "How long a tool call waits for your approval before it is answered as not run. The turn waits with it, and goes on when you answer. From 1s to 720h."
     },
     {
@@ -493,6 +496,7 @@
       "type": "bool",
       "default": "true",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "Whether a chat turn offers the model tools. When it is off no tool is offered, and a tool a model asks for anyway is answered with a refusal."
     },
     {
@@ -803,6 +807,7 @@
       "type": "bool",
       "default": "false",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "Offers the agent a headless browser of its own, with an empty profile in your folder and none of your sign-ins: it can open pages, read them, take screenshots, click and type. Every page it reads is outside content: a click or typing that only browses runs (see Browse freely), anything that buys, books, sends, posts, deletes or types your personal data asks you first, and it never types into a password or payment field."
     },
     {
@@ -1037,6 +1042,7 @@
       "type": "string",
       "default": "",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "Your time zone, as an IANA name such as Europe/Lisbon or America/Chicago. Your scheduled tasks run at their times in it. Empty means the time zone of the computer Keystone runs on."
     },
     {
@@ -1046,6 +1052,7 @@
       "type": "bool",
       "default": "false",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "Holds every one of your scheduled tasks while it is on: none starts a run, and the times that pass meanwhile are not made up afterwards. A run already under way goes on, and Run now still runs one."
     },
     {
@@ -1055,6 +1062,7 @@
       "type": "bool",
       "default": "false",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "Pauses every agent and schedule of yours at once while it is on. Each background task and scheduled run that is working is stopped within seconds, with what it did kept, and waits; one started meanwhile waits too; no schedule starts a run. When it goes off, the paused ones go on, and the times your schedules missed meanwhile are not made up. Your own chats are not paused."
     },
     {
@@ -1084,6 +1092,7 @@
       "type": "float",
       "default": "1",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "The most each run of a scheduled task may spend, in US dollars, on models that are not local, when the schedule gives no budget of its own. A call that could take the run past it is not sent: the run goes on with a local model if your fallback chain has one and agents.unattended_fallback is on, and otherwise stops and says so. The monthly cap still applies to every call."
     },
     {
@@ -1580,6 +1589,7 @@
       "type": "bool",
       "default": "true",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "On Auto, the router's decision model also says whether your message is one for research. When it is sure enough, Keystone makes a plan and shows it on a card before any reply: Start research, Just answer, or Edit plan. When it is less sure, the reply carries Research this instead. Nothing of the research beyond its plan starts without your answer. Off, no card is shown and the question is not asked. The Research switch works either way."
     },
     {

@@ -161,6 +161,11 @@ func TestEveryOverridableSettingHasAControl(t *testing.T) {
 		if got.Title == "" || got.Summary == "" || got.Title != st.Title || got.Summary != st.Summary || got.Description != st.Description {
 			t.Errorf("%s is listed with the title %q and the summary %q, and the registry says %q and %q", st.Key, got.Title, got.Summary, st.Title, st.Summary)
 		}
+		// P10-18: the screen shows a section's everyday rows first and folds
+		// the rest, so the route says which tier each is in.
+		if got.Tier != settings.TierOf(st) {
+			t.Errorf("%s is listed in the tier %q, and the registry says %q", st.Key, got.Tier, settings.TierOf(st))
+		}
 		may := tenantsettings.MayChange(st, tenantsettings.Person) == nil
 		if may != settings.TenantMayOverride(st) {
 			t.Fatalf("%s: the registry and the tenant settings disagree on whether a person may change it", st.Key)

@@ -1,126 +1,43 @@
-// The Settings home (P10-16): its groups of rows, the line under each group,
-// the three theme tiles, and which screen a path is on. Settings.tsx draws
-// it; docs/architecture/settings-screens.md describes it.
+// The frame of Settings (P10-16, P10-18): its routes, which screen a path is
+// on, the three theme tiles of Appearance, and Sign out. The sections and
+// what each shows are in settingsView.ts. Settings.tsx draws them;
+// docs/architecture/settings-screens.md describes them.
 //
 // This file imports nothing, so Node's own test runner runs it as it is
 // (decision 0501): web/app/test/settingsHome.test.ts, which also reads
-// Settings.tsx to hold every row to a route and every screen to a row.
+// Settings.tsx to hold every route to a section or a page and every section
+// to a route.
 
-/** The icons a row may wear. Each is a name in Icon.tsx. */
-export type HomeIcon =
-  | "person"
-  | "shield"
-  | "key"
-  | "styles"
-  | "approve"
-  | "web"
-  | "settings"
-  | "plug"
-  | "mic"
-  | "link"
-  | "usage"
-  | "operations"
-  | "photo";
-
-export type HomeRow = {
-  /** The screen's path under /settings, as its route names it. */
-  to: string;
-  label: string;
-  icon: HomeIcon;
-  /** The row opens a page of its own outside Settings: Operations (decision 0977). */
-  leaves?: boolean;
-};
-
-export type HomeGroup = {
-  name: string;
-  /** The small grey line under the group. */
-  note: string;
-  rows: HomeRow[];
-};
-
-/**
- * Every row the home may show. Voice and dictation is offered only once a
- * screen of that path exists (the spec: "where built"); until then its
- * settings are on General, under Dictation (decision 0976).
- */
-const allGroups: HomeGroup[] = [
-  {
-    name: "Account",
-    note: "Your profile goes to every model you use. Admin access says what an admin account may read of yours.",
-    rows: [
-      { to: "profile", label: "Profile", icon: "person" },
-      { to: "admin-access", label: "Admin access", icon: "shield" },
-    ],
-  },
-  {
-    name: "Chats",
-    note: "Which models answer and with whose keys, how they write, what a tool may do without asking, where Keystone searches the web, and how large a photo goes to a model.",
-    rows: [
-      { to: "models", label: "Models and keys", icon: "key" },
-      { to: "styles", label: "Styles", icon: "styles" },
-      { to: "approvals", label: "Approvals", icon: "approve" },
-      { to: "web-search", label: "Web search", icon: "web" },
-      { to: "photos", label: "Photo size", icon: "photo" },
-    ],
-  },
-  {
-    name: "App",
-    note: "Every setting that is yours to change, the services Keystone reaches for you, and the links you have shared.",
-    rows: [
-      { to: "general", label: "General", icon: "settings" },
-      { to: "connectors", label: "Connectors", icon: "plug" },
-      { to: "voice", label: "Voice and dictation", icon: "mic" },
-      { to: "sharing", label: "Shared links", icon: "link" },
-    ],
-  },
-  {
-    name: "Activity",
-    note: "What your model calls cost this month, and what Keystone has been doing.",
-    rows: [
-      { to: "usage", label: "Usage", icon: "usage" },
-      { to: "operations", label: "Operations", icon: "operations", leaves: true },
-    ],
-  },
-];
-
-/**
- * The screens Settings.tsx has a route for, each by its path. The test holds
- * this list and the routes to each other, so a screen added in one place
- * and not the other fails it.
- */
-export const builtScreens: readonly string[] = [
+/** The sections, each a route under /settings: the ids of settingsView.ts's sections, held to them by the test. */
+export const sectionScreens: readonly string[] = [
   "profile",
-  "admin-access",
-  "models",
-  "styles",
+  "appearance",
+  "chats",
   "approvals",
-  "web-search",
-  "photos",
-  "general",
-  "connectors",
-  "sharing",
-  "usage",
+  "thinking",
+  "memory",
+  "tools",
+  "schedules",
+  "connections",
+  "activity",
+  "system",
 ];
 
+/** The pages of their own a section opens, each a route under /settings. */
+export const pageScreens: readonly string[] = ["models", "photos", "styles", "web-search", "connectors", "usage", "sharing", "admin-access"];
+
+/** Every screen Settings.tsx has a route for: the sections, What you changed, and the pages. */
+export const builtScreens: readonly string[] = [...sectionScreens, "changed", ...pageScreens];
+
 /**
- * The groups as the home shows them: a row whose screen is not built is
- * left out. `built` holds the paths Settings has a screen for.
+ * Old addresses that send elsewhere. /settings/general, the one long page
+ * the sections replaced, goes to the section its anchor names
+ * (generalTarget in settingsView.ts).
  */
-export function homeGroups(built: readonly string[] = builtScreens): HomeGroup[] {
-  return allGroups
-    .map((g) => ({ ...g, rows: g.rows.filter((r) => r.leaves === true || built.includes(r.to)) }))
-    .filter((g) => g.rows.length > 0);
-}
-
-/** Every row the home could show, built or not. */
-export function everyRow(): HomeRow[] {
-  return allGroups.flatMap((g) => g.rows);
-}
-
-/** Where a row goes. Operations is a page of its own, wider than Settings. */
-export function hrefOf(row: HomeRow): string {
-  return row.leaves ? `/${row.to}` : `/settings/${row.to}`;
-}
+export const oldAddresses: Readonly<Record<string, string>> = {
+  spend: "/settings/usage",
+  operations: "/operations",
+};
 
 /**
  * The screen a path is on: "connectors" for /settings/connectors/google,
@@ -131,9 +48,12 @@ export function screenOf(pathname: string): string {
   return m?.[1] ?? "";
 }
 
+/** From this width a computer's / goes to the search. Narrower is a phone's, where the sections drill down. */
+export const computerWidth = 761;
+
 export type Theme = "light" | "dark" | "system";
 
-/** The Appearance group's three tiles, in the order they are shown. */
+/** The Appearance section's three tiles, in the order they are shown. */
 export const themeTiles: readonly { value: Theme; label: string }[] = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
@@ -148,16 +68,5 @@ export function tilesFor(choice: Theme): { value: Theme; label: string; chosen: 
   return themeTiles.map((t) => ({ ...t, chosen: t.value === choice }));
 }
 
-/** The words of the red row at the foot of the home. */
+/** The words of the red row at the foot of the sidebar. */
 export const signOutLabel = "Sign out";
-
-/**
- * Settings General does not list, because the home holds them: the theme is
- * the Appearance tiles (decision 0978). Every other setting stays on General.
- */
-export const notOnGeneral: readonly string[] = ["appearance.theme"];
-
-/** Whether General lists a setting. */
-export function onGeneral(key: string): boolean {
-  return !notOnGeneral.includes(key);
-}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings on a phone: Chats and styles</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#22587f}a:hover{color:#163c57}
+.gh{margin:18px 6px 6px;font:600 12px/16px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#565d58}
+.card{border:1px solid #d5d0c3;border-radius:14px;background:#fcfbf8;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;box-sizing:border-box;border-top:1px solid #e3dfd4}
+.row:first-child{border-top:0}
+.txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.name{font:500 16px/22px Inter,sans-serif;color:#1e2422}
+.help{font:400 13px/18px Inter,sans-serif;color:#565d58}
+.val{display:inline-flex;align-items:center;gap:4px;flex:none;font:400 15px/20px Inter,sans-serif;color:#565d58;border:0;background:none;padding:0;min-height:44px;cursor:pointer}
+.switch{position:relative;width:51px;height:31px;flex:none;border:0;border-radius:16px;background:#a85a28;cursor:pointer;padding:0}
+.switch.off{background:#d5d0c3}
+.knob{position:absolute;top:2px;left:22px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .2)}
+.switch.off .knob{left:2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;overflow:hidden;background:#f4f2ec;font-family:Inter,sans-serif;color:#1e2422;padding:14px 16px 24px">
+  <div style="display:flex;align-items:center;gap:10px;min-height:44px">
+    <a href="#" aria-label="Back to Settings" style="width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:22px;background:#fcfbf8;border:1px solid #d5d0c3;color:#1e2422"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    <span style="font:500 15px/20px Inter,sans-serif;color:#565d58">Settings</span>
+    <button type="button" aria-label="Search settings" style="margin-left:auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:22px;background:#fcfbf8;border:1px solid #d5d0c3;color:#1e2422;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
+  </div>
+  <h1 style="margin:10px 4px 2px;font:600 30px/38px 'Source Serif 4',serif">Chats and styles</h1>
+  <p style="margin:0 4px;font:400 14px/20px Inter,sans-serif;color:#565d58">How chats look, read and remember.</p>
+
+  <div class="gh">Everyday</div>
+  <div class="card">
+    <div class="row"><div class="txt"><span class="name">Style for new chats</span></div><button type="button" class="val">Normal<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+    <div class="row"><div class="txt"><span class="name">Name new chats</span><span class="help">A short title from the first message</span></div><button type="button" class="switch" role="switch" aria-checked="true" aria-label="Name new chats"><span class="knob"></span></button></div>
+    <div class="row"><div class="txt"><span class="name">Charts and diagrams</span><span class="help">Draw them in the reply when they help</span></div><button type="button" class="switch" role="switch" aria-checked="true" aria-label="Charts and diagrams"><span class="knob"></span></button></div>
+    <div class="row"><div class="txt"><span class="name">Dictation language</span></div><button type="button" class="val">English (US)<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+    <div class="row"><div class="txt"><span class="name">Songs while Keystone works</span><span class="help">Public-domain tunes in season</span></div><button type="button" class="switch" role="switch" aria-checked="true" aria-label="Songs while Keystone works"><span class="knob"></span></button></div>
+    <div class="row"><div class="txt"><span class="name">Find past chats by meaning</span></div><button type="button" class="switch off" role="switch" aria-checked="false" aria-label="Find past chats by meaning"><span class="knob"></span></button></div>
+  </div>
+
+  <button type="button" aria-expanded="false" style="width:100%;margin-top:14px;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;box-sizing:border-box;border:1px solid #d5d0c3;border-radius:14px;background:#fcfbf8;cursor:pointer;text-align:left">
+    <span style="display:flex;flex-direction:column;gap:2px;flex:1">
+      <span style="font:600 16px/22px Inter,sans-serif;color:#1e2422">Advanced <span style="font-weight:500;color:#565d58">· 18</span></span>
+      <span style="font:400 13px/18px Inter,sans-serif;color:#565d58">Long chats, what a model is sent, attached files, shared links</span>
+    </span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#565d58" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+  </button>
+  <p style="margin:10px 6px 0;font:400 13px/18px Inter,sans-serif;color:#565d58">Six settings to scan instead of twenty-four. Advanced opens in place and stays open until you leave.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

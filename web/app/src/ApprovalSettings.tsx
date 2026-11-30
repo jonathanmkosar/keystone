@@ -105,7 +105,7 @@ export function ApprovalSettings({ onSignedOut }: { onSignedOut: () => void }) {
   return (
     <section className="set-section">
       <div className="set-section-head">
-        <h2 className="set-heading">Approvals</h2>
+        <h2 className="set-heading">Each tool</h2>
         <p className="set-note">
           What Keystone may do without asking you. Always runs a tool without asking, Ask shows you a card first, and Never keeps the tool from the model. Whatever is set here, a tool that changes something asks
           once the chat has read outside content, such as a web page, an email or a source in your knowledge store.

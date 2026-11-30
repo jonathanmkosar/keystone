@@ -77,9 +77,9 @@ function footOf(choice: ModelChoice, pending: boolean, sent: boolean, isNew: boo
     case "chat":
       return "The model this chat last used. It stays until you pick another.";
     case "default":
-      return isNew ? "Your default model for new chats, set in General settings." : "Your default model, set in General settings.";
+      return isNew ? "Your default model for new chats, set in Settings, Models and thinking." : "Your default model, set in Settings, Models and thinking.";
     case "first":
-      return "The first model in your registry, since no default is set in General settings.";
+      return "The first model in your registry, since no default is set in Settings, Models and thinking.";
     default:
       return "";
   }

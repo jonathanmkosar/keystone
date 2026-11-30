@@ -507,6 +507,8 @@ export type Setting = {
   overridden: boolean;
   /** The signed-in person may change it. */
   changeable: boolean;
+  /** Where its section shows it (P10-18): among the everyday rows, or behind Advanced. */
+  tier?: "everyday" | "advanced";
 };
 
 /** One of the four fixed rules. It is not a setting and has no value. */

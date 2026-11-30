@@ -102,6 +102,7 @@
       "type": "int",
       "default": "1024",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "The most pixels on the long side of an image sent to a model of class local, such as one on the home network. A larger photo is shrunk, and turned upright, before it is sent; the stored one is kept as it came. A local model counts about one token for each 32 by 32 pixels, so 1024 is about a thousand tokens and a full phone photo about twelve thousand. 0 sends images as they are stored."
     },
     {
@@ -111,6 +112,7 @@
       "type": "int",
       "default": "1568",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "The most pixels on the long side of an image sent to a model of class hosted or trusted. A larger photo is shrunk, and turned upright, before it is sent; the stored one is kept as it came. Most cloud providers shrink a larger image themselves, and the newest high-resolution models take up to 2576 pixels, at about 4,800 tokens an image. 0 sends images as they are stored."
     },
     {

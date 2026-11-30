@@ -520,5 +520,6 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0980 | [Thinking levels are the entry's list and the chat's choice; a chosen level wins over Auto's effort and off is a request field of its own](decisions/0980-thinking-levels-are-the-entrys-list-and-the-chats-choice.md) |
 | 0985 | [Photos are shrunk at send time, with the standard library, and kept by size](decisions/0985-photos-are-shrunk-at-send-time-with-the-standard-library-and-kept-by-size.md) |
 | 0986 | [A photo's size follows the class of each model its call may reach](decisions/0986-a-photos-size-follows-the-class-of-each-model-its-call-may-reach.md) |
+| 0995 | [Settings is about ten short sections, each with its everyday rows first and the rest folded, with one search across every setting](decisions/0995-settings-is-short-sections-with-everyday-rows-first-and-one-search.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.

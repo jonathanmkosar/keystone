@@ -73,7 +73,7 @@ export function PhotoSettings({ onSignedOut }: Props) {
       )}
       <p className="set-hint">
         Token counts are estimates for a full phone photo, {phonePhoto.width} by {phonePhoto.height} pixels. A smaller photo is never made larger, and a
-        sideways phone photo is turned upright. How finely a shrunken photo is written is on General, under Attached files.
+        sideways phone photo is turned upright. How finely a shrunken photo is written is in Models and thinking, under Advanced.
       </p>
     </>
   );
@@ -153,7 +153,7 @@ function Choices({
           <div className="ps-choice is-on ps-custom" role="radio" aria-checked={true} aria-disabled={true}>
             <span className="ps-choice-text">
               <span className="ps-choice-name">{customLabel(setting.value)}</span>
-              <span className="set-hint">Set on General. Pick a size above to use one of these instead.</span>
+              <span className="set-hint">Typed in Models and thinking. Pick a size above to use one of these instead.</span>
             </span>
             <span className="ps-mark" aria-hidden="true">
               <Icon name="check" size={16} />
