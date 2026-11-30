@@ -8,7 +8,8 @@ import { Icon } from "./Icon";
 import { Sheet, useNarrow } from "./PhoneSheet";
 import { mayReadSensitive, newChatKey, pickModel, rememberChoice, shownModel, showsAuto, usePickEntry } from "./modelPicks";
 import { allowedByHand, autoRequired, autoRequiredNote, newChatPolicy, notAllowedWhy } from "./policyWords";
-import { sortLevels } from "./thinkingWords";
+import { sortLevels, thinkingAuto } from "./thinkingWords";
+import { ThinkingSection, useThinking, type Thinking } from "./ThinkingPicker";
 import { isActive, useLive } from "./turns";
 import "./model-picker.css";
 import "./auto.css";
@@ -101,6 +102,8 @@ export function ModelPicker(props: { chatId: string; initial?: ModelChoice } | {
   const live = useLive(isNew ? undefined : chatId);
   const active = isActive(live);
   const narrow = useNarrow(); // a phone: the chip beside the composer's + shows the model's short name (decision 0590)
+  // The chat's thinking level, whose levels are the menu's lower part (P10-19).
+  const thinking = useThinking(props);
   const [registry, setRegistry] = useState<Map<string, RegisteredModel>>();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -195,7 +198,10 @@ export function ModelPicker(props: { chatId: string; initial?: ModelChoice } | {
     footOf(choice, pending, pick?.sent === true, isNew);
 
   function toggle() {
-    if (!open) void refresh(!active);
+    if (!open) {
+      void refresh(!active);
+      void thinking.read();
+    }
     setOpen((o) => !o);
   }
 
@@ -233,7 +239,10 @@ export function ModelPicker(props: { chatId: string; initial?: ModelChoice } | {
   const autoRow = ladder.length > 0 ? { current: auto, steps: ladder.length, choose: chooseAuto } : undefined;
   // P14-05: while the admin keeps the person on Auto, the model rows, which are the switch off Auto, are hidden.
   const required = autoRequired(choice);
-  const menuBody = <MenuBody isNew={isNew} rows={required ? [] : rows} held={held && !required} foot={required ? autoRequiredNote : foot} choose={choose} close={() => setOpen(false)} phone={narrow} auto={autoRow} />;
+  const menuBody = <MenuBody isNew={isNew} rows={required ? [] : rows} held={held && !required} foot={required ? autoRequiredNote : foot} choose={choose} close={() => setOpen(false)} phone={narrow} auto={autoRow} thinking={thinking} />;
+  // The chip names the thinking level too, once one other than Auto is picked (P10-19).
+  const thinks = thinking.levels.length > 0 && thinking.applied !== thinkingAuto;
+  const menuName = isNew ? "Model and thinking for the new chat" : "Model and thinking for this chat";
 
   return (
     <div className="model-picker" ref={wrap}>
@@ -243,23 +252,30 @@ export function ModelPicker(props: { chatId: string; initial?: ModelChoice } | {
         className={warn ? "model-button is-blocked" : "model-button"}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Model: ${label}${warn ? `. ${warn}` : ""}. Pick another model`}
-        title={warn || `The model that will answer: ${label}`}
+        aria-label={`Model: ${label}${warn ? `. ${warn}` : ""}${thinking.levels.length > 0 ? `. Thinking: ${thinking.state}` : ""}. Pick another model or thinking level`}
+        title={warn || `The model that will answer: ${label}${thinking.levels.length > 0 ? `. Thinking: ${thinking.state}` : ""}`}
         onClick={toggle}
       >
         {warn && <Icon name="alert" size={16} />}
         <span className="model-button-label">{narrow ? shortModelName(label) : label}</span>
+        {thinks && (
+          <span className="model-button-thinking">
+            <Icon name="thinking" size={14} />
+            {/* On a phone the light bulb alone says a level is picked: the row has no room for its name. */}
+            {!narrow && <span>{thinking.state}</span>}
+          </span>
+        )}
         <Icon name="chevron" size={16} />
       </button>
       {narrow ? (
         // On a phone the menu rises from the foot of the screen as a sheet,
         // as the composer's + does: opening upward from the chip, it ran off
         // the top of the new chat screen (the owner's report, November 27, 2026).
-        <Sheet open={open} label={isNew ? "Model for the new chat" : "Model for this chat"} onClose={() => setOpen(false)} opener={trigger}>
-          {open && <div className="model-sheet" role="menu" aria-label={isNew ? "Model for the new chat" : "Model for this chat"} ref={menu} onKeyDown={menuKey}>{menuBody}</div>}
+        <Sheet open={open} label={menuName} onClose={() => setOpen(false)} opener={trigger}>
+          {open && <div className="model-sheet" role="menu" aria-label={menuName} ref={menu} onKeyDown={menuKey}>{menuBody}</div>}
         </Sheet>
       ) : open && (
-        <div className="model-menu" role="menu" aria-label={isNew ? "Model for the new chat" : "Model for this chat"} ref={menu} onKeyDown={menuKey}>
+        <div className="model-menu" role="menu" aria-label={menuName} ref={menu} onKeyDown={menuKey}>
           {menuBody}
         </div>
       )}
@@ -269,7 +285,7 @@ export function ModelPicker(props: { chatId: string; initial?: ModelChoice } | {
 
 type AutoRow = { current: boolean; steps: number; choose: () => void };
 
-function MenuBody({ isNew, rows, held, foot, choose, close, phone, auto }: { isNew: boolean; rows: Row[]; held: boolean; foot: string; choose: (r: Row) => void; close: () => void; phone: boolean; auto?: AutoRow }) {
+function MenuBody({ isNew, rows, held, foot, choose, close, phone, auto, thinking }: { isNew: boolean; rows: Row[]; held: boolean; foot: string; choose: (r: Row) => void; close: () => void; phone: boolean; auto?: AutoRow; thinking: Thinking }) {
   return (
     <>
           <p className="model-menu-head">{isNew ? "Model for the new chat" : "Model for this chat"}</p>
@@ -309,6 +325,8 @@ function MenuBody({ isNew, rows, held, foot, choose, close, phone, auto }: { isN
           ))}
           {held && <p className="model-menu-note">This chat holds content from a sensitive space, so only local and trusted models can answer it.</p>}
           {foot && <p className="model-menu-note">{foot}</p>}
+          {/* The thinking levels the model takes, under the models (P10-19). */}
+          <ThinkingSection thinking={thinking} />
           <Link className="model-menu-link" to="/settings/models" onClick={close}>
             Models and keys
           </Link>

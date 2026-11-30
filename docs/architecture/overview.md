@@ -521,5 +521,6 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0985 | [Photos are shrunk at send time, with the standard library, and kept by size](decisions/0985-photos-are-shrunk-at-send-time-with-the-standard-library-and-kept-by-size.md) |
 | 0986 | [A photo's size follows the class of each model its call may reach](decisions/0986-a-photos-size-follows-the-class-of-each-model-its-call-may-reach.md) |
 | 0995 | [Settings is about ten short sections, each with its everyday rows first and the rest folded, with one search across every setting](decisions/0995-settings-is-short-sections-with-everyday-rows-first-and-one-search.md) |
+| 0996 | [Thinking is the lower part of the model menu, not a chip of its own](decisions/0996-thinking-is-the-lower-part-of-the-model-menu.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.
