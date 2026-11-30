@@ -23,7 +23,7 @@ import {
   type Song,
   type WaitSettings,
 } from "./waiting";
-import { hadGesture, startVoice, wakeSound, type Voice } from "./waitSound";
+import { hadGesture, setPlayback, startVoice, wakeSound, type Voice } from "./waitSound";
 import "./wait.css";
 
 // The turning mark while a reply has no words yet (P10-12): beside it the
@@ -81,7 +81,9 @@ export function loadWaitSettings(): void {
 export function wakeWaitSound(): void {
   const s = known;
   loadWaitSettings();
-  wakeSound(s === undefined || (s.sound && s.volume > 0 && styleNow(s, new Date()) === "songs"));
+  const tuneOn = s !== undefined && s.sound && s.volume > 0 && styleNow(s, new Date()) === "songs";
+  // The silent switch is played through only for someone known to have the tune on.
+  wakeSound(s === undefined || tuneOn, tuneOn);
 }
 
 /** Every song of waitSongs.ts that reads; the tests make sure that is all of them. */
@@ -265,8 +267,11 @@ function Singing({ settings, songs, started }: { settings: WaitSettings; songs: 
 
   function toggle() {
     const on = !soundOn;
-    // The press is a gesture: the one time the sound may be woken.
-    if (on) wakeSound(true);
+    // The press is a gesture: the one time the sound may be woken, and on
+    // an iPhone the time to ask to play through the silent switch. Off
+    // gives the switch back.
+    if (on) wakeSound(true, true);
+    else setPlayback(false);
     setSoundOn(on);
     if (known) known = { ...known, sound: on };
     // The choice is the person's setting, so it holds on their next wait and in their other browsers.
@@ -294,7 +299,7 @@ function Singing({ settings, songs, started }: { settings: WaitSettings; songs: 
         </span>
       </div>
       <button type="button" className={soundOn ? "wait-sound is-on" : "wait-sound"} aria-pressed={soundOn} aria-label="Play the tune" title={soundOn ? "Mute the tune" : "Play the tune"} onClick={toggle}>
-        <Icon name={soundOn ? "speaker" : "speakerOff"} size={18} />
+        <Icon name={soundOn ? "speaker" : "speakerOff"} size={20} />
       </button>
     </>
   );

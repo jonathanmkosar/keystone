@@ -342,6 +342,29 @@ export function soundMayPlay(s: { setting: boolean; singing: boolean; gestured: 
   return s.setting && s.singing && s.gestured && !s.hidden && s.waiting;
 }
 
+/**
+ * The gain of the tune's master, for a volume from 0 to 1. A bell voice is
+ * two oscillators, which add up to about 1.25 at the top of a note, so 0.8
+ * keeps the loudest note under full scale. The old factor, 0.35, with the
+ * old default of 0.25, gave a master gain near 0.09, a note's top near
+ * 0.1, which a phone's speaker all but loses
+ * (the owner, November 29, 2026, decision 0955).
+ */
+export function voiceGain(volume: number): number {
+  return Number.isFinite(volume) ? clamp(volume, 0, 1) * 0.8 : 0;
+}
+
+/**
+ * The kind of audio session the page asks for, where the browser has one
+ * (navigator.audioSession, Safari 16.4 and later). "playback" plays through
+ * an iPhone's silent switch, which otherwise mutes Web Audio; it is asked
+ * for only for someone who turned the tune on, and given back ("auto") when
+ * they turn it off (decision 0955).
+ */
+export function audioSessionType(tuneOn: boolean): "playback" | "auto" {
+  return tuneOn ? "playback" : "auto";
+}
+
 /** What reduced motion turns off: the rising notes and the fades. The line still changes. */
 export function effectsFor(reducedMotion: boolean): { risingNotes: boolean; fades: boolean } {
   return { risingNotes: !reducedMotion, fades: !reducedMotion };

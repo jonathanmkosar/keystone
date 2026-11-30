@@ -83,9 +83,13 @@
   }
 }
 
+/* A new word or line comes up from a little below and brightens, but never
+   from nothing: a fade that begins at 0 leaves the line unseen for as long
+   as the browser does not advance it (a page in the background, a busy
+   phone, a line drawn again as a new element). */
 @keyframes wait-in {
   from {
-    opacity: 0;
+    opacity: 0.4;
     transform: translateY(3px);
   }
   to {
