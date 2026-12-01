@@ -12,7 +12,11 @@ Since P3-09 it also loads the test tenant, in the step `the test tenant` after t
 
 ## windows/start-keystone.ps1
 
-Starts Keystone in the background with no window unless its address is already in use, logging to `%LOCALAPPDATA%Keystonelogs`. A shortcut in the Startup folder runs it at sign-in: [docs/runbooks/start-at-sign-in.md](../runbooks/start-at-sign-in.md).
+Starts Keystone in the background with no window unless its address is already in use, logging to `%LOCALAPPDATA%\Keystone\logs`. With `-Watch`, as the watchdog runs it, it also starts nothing while `bin\keystone.hold` exists, builds nothing, and writes each start to `restarts.log`: [docs/runbooks/start-at-sign-in.md](../runbooks/start-at-sign-in.md).
+
+## windows/install-watchdog.ps1 and windows/release-keystone.ps1
+
+`install-watchdog.ps1` registers the "Keystone watchdog" scheduled task, which runs `start-keystone.ps1 -Watch` at sign-in and every two minutes, so a server that stops is started again; `-Remove` takes it away. `release-keystone.ps1` holds the watchdog, stops the server, builds, starts it again and lets the hold go; `-StopOnly` stops and holds, for a restore. Both in [docs/runbooks/start-at-sign-in.md](../runbooks/start-at-sign-in.md).
 
 ## tenant
 
