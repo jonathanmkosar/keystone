@@ -12,6 +12,7 @@ import (
 
 	"github.com/jonathanmkosar/keystone/internal/api"
 	"github.com/jonathanmkosar/keystone/internal/app"
+	"github.com/jonathanmkosar/keystone/internal/figures"
 	"github.com/jonathanmkosar/keystone/internal/models"
 	"github.com/jonathanmkosar/keystone/internal/operations"
 	"github.com/jonathanmkosar/keystone/internal/secrets"
@@ -186,6 +187,10 @@ func operationsProblems() (problems []string, err error) {
 	// generated counts the snapshots each limit's trend should read: the
 	// cap's and the reserve's reach back no further than the month.
 	generated := map[string]int{}
+	// first is the oldest of those snapshots: a trend is known only once they
+	// span operations.trend_min_span, which early on the 1st of a month the
+	// cap's and the reserve's do not yet (decision on the span: trend.go).
+	first := map[string]time.Time{}
 	monthStart := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
 	for _, l := range current {
 		if strings.HasPrefix(l.Key, operations.LimitRun+":") || l.Problem != "" {
@@ -197,10 +202,17 @@ func operationsProblems() (problems []string, err error) {
 			snaps = append(snaps, operations.Snapshot{At: at, Key: l.Key, Used: used, Of: l.Of})
 			if (l.Key != operations.LimitCap && l.Key != operations.LimitReserve) || !at.Before(monthStart) {
 				generated[l.Key]++
+				if _, ok := first[l.Key]; !ok {
+					first[l.Key] = at
+				}
 			}
 		}
 	}
 	if err := operations.Keep(ctx, s, snaps); err != nil {
+		return nil, err
+	}
+	figs, err := figures.ReadSettings(ctx, s, reg)
+	if err != nil {
 		return nil, err
 	}
 
@@ -239,7 +251,8 @@ func operationsProblems() (problems []string, err error) {
 			problems = append(problems, fmt.Sprintf("the limit %s has a watch level of %d", key, l.Watch))
 		}
 		n := len(l.Trend.Points)
-		if n < generated[key]+1 || (generated[key] > 0 && !l.Trend.Known) {
+		wantKnown := generated[key] > 0 && now.Sub(first[key]) >= figs.TrendMinSpan
+		if n < generated[key]+1 || (wantKnown && !l.Trend.Known) {
 			problems = append(problems, fmt.Sprintf("the limit %s has a trend of %d points, known %v, from %d snapshots and the reading now", key, n, l.Trend.Known, generated[key]))
 			continue
 		}
