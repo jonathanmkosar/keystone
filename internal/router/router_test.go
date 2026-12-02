@@ -39,17 +39,24 @@ var (
 	now    = time.Date(2026, 11, 27, 9, 0, 0, 0, time.UTC)
 )
 
-// base is the spec's defaults with the owner's example ladder.
+// base is the spec's defaults with the owner's example ladder, asking the
+// steps question (P14-03). tiersBase (tier_test.go) asks the tier question.
 func base() Settings {
 	return Settings{
-		Ladder:          []Rung{{Name: "local-chat"}, {Name: "small-hosted", Limit: 100000}, {Name: "mid-hosted"}, {Name: "large-hosted"}},
-		DecisionModel:   "house-decide",
-		MinConfidence:   0.6,
-		VerdictTimeout:  2 * time.Second,
-		VerdictMaxChars: 8000,
-		DefaultEffort:   seam.EffortMedium,
-		MaxEffort:       seam.EffortHigh,
-		LocalDownFor:    2 * time.Minute,
+		Ladder:           []Rung{{Name: "local-chat"}, {Name: "small-hosted", Limit: 100000}, {Name: "mid-hosted"}, {Name: "large-hosted"}},
+		DecisionModel:    "house-decide",
+		MinConfidence:    0.6,
+		VerdictTimeout:   2 * time.Second,
+		VerdictMaxChars:  8000,
+		DefaultEffort:    seam.EffortMedium,
+		MaxEffort:        seam.EffortHigh,
+		LocalDownFor:     2 * time.Minute,
+		VerdictQuestion:  QuestionSteps,
+		TierInstructions: "Which is the weakest tier of model that can complete this task?",
+		TierLevels:       [Tiers]string{"Tier 0, small local model.", "Tier 1, fast cloud model.", "Tier 2, strong cloud model.", "Tier 3, most capable cloud model."},
+		TierQuantile:     0.7,
+		VerdictHeadChars: 2800,
+		VerdictTailChars: 1200,
 	}
 }
 
@@ -159,6 +166,10 @@ func TestLoadAndCheck(t *testing.T) {
 		KeyLadder: "local-chat, small-hosted<=100000", KeyDecisionModel: "house-decide", KeyStepNotes: "local-chat=everyday",
 		KeyMinConfidence: "0.6", KeyVerdictTimeout: "2s", KeyVerdictMaxChars: "8000",
 		KeyDefaultEffort: "medium", KeyMaxEffort: "high", KeyLocalDownFor: "2m",
+		KeyVerdictQuestion: "tiers", KeyTierInstructions: "Which tier?",
+		KeyTierLevel0: "small", KeyTierLevel1: "fast", KeyTierLevel2: "strong", KeyTierLevel3: "most capable",
+		KeyTierQuantile: "0.7", KeyTierSteps: "0=local-chat, 1=small-hosted, 2=small-hosted, 3=small-hosted",
+		KeyVerdictHeadChars: "2800", KeyVerdictTailChars: "1200",
 	}
 	get := func(key string) (string, bool) { v, ok := values[key]; return v, ok }
 	s, err := Load(get)
@@ -170,9 +181,16 @@ func TestLoadAndCheck(t *testing.T) {
 		s.DefaultEffort != seam.EffortMedium || s.MaxEffort != seam.EffortHigh || s.LocalDownFor != 2*time.Minute {
 		t.Errorf("Load = %+v", s)
 	}
+	if s.VerdictQuestion != QuestionTiers || s.TierInstructions != "Which tier?" || s.TierLevels[3] != "most capable" || s.TierQuantile != 0.7 ||
+		!reflect.DeepEqual(s.TierSteps, []string{"local-chat", "small-hosted", "small-hosted", "small-hosted"}) ||
+		s.VerdictHeadChars != 2800 || s.VerdictTailChars != 1200 {
+		t.Errorf("Load's tier settings = %+v", s)
+	}
 	for key, bad := range map[string]string{
 		KeyLadder: "a<=x", KeyStepNotes: "nothing", KeyMinConfidence: "1.5", KeyVerdictTimeout: "0s",
 		KeyVerdictMaxChars: "0", KeyDefaultEffort: "huge", KeyMaxEffort: "", KeyLocalDownFor: "-1m",
+		KeyVerdictQuestion: "choice", KeyTierInstructions: " ", KeyTierLevel2: "", KeyTierQuantile: "0",
+		KeyVerdictHeadChars: "0", KeyVerdictTailChars: "-1",
 	} {
 		was := values[key]
 		values[key] = bad

@@ -33,6 +33,7 @@ func TestAResearchTaskAndItsPartsRunOnAuto(t *testing.T) {
 	{"name": "everything is easy", "when": {"decision": true}, "steps": [
 		{"decision": {"answers": [
 			{"question": "step", "choice": "recorded-small", "probabilities": {"recorded-small": 0.9, "recorded-middle": 0.07, "recorded-large": 0.03}},
+			{"question": "tier", "choice": "0", "score": 0.16, "probabilities": {"0": 0.9, "1": 0.07, "2": 0, "3": 0.03}},
 			{"question": "effort", "choice": "low", "probabilities": {"low": 0.85, "medium": 0.13, "high": 0.02}}],
 			"usage": {"input_tokens": 220, "output_tokens": 2}}}]}]}`))
 	if err != nil {

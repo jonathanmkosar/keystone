@@ -30,11 +30,13 @@ const verdictScripts = `
 	{"name": "the lighthouse task is hard", "when": {"decision": true, "user_text_contains": "the lighthouse walk"}, "steps": [
 		{"decision": {"answers": [
 			{"question": "step", "choice": "recorded-large", "probabilities": {"recorded-small": 0.03, "recorded-middle": 0.07, "recorded-large": 0.9}},
+			{"question": "tier", "choice": "3", "score": 2.77, "probabilities": {"0": 0.03, "1": 0.07, "2": 0, "3": 0.9}},
 			{"question": "effort", "choice": "high", "probabilities": {"low": 0.05, "medium": 0.15, "high": 0.8}}],
 			"usage": {"input_tokens": 230, "output_tokens": 2}}}]},
 	{"name": "anything else is easy", "when": {"decision": true}, "steps": [
 		{"decision": {"answers": [
 			{"question": "step", "choice": "recorded-small", "probabilities": {"recorded-small": 0.9, "recorded-middle": 0.07, "recorded-large": 0.03}},
+			{"question": "tier", "choice": "0", "score": 0.16, "probabilities": {"0": 0.9, "1": 0.07, "2": 0, "3": 0.03}},
 			{"question": "effort", "choice": "low", "probabilities": {"low": 0.85, "medium": 0.13, "high": 0.02}}],
 			"usage": {"input_tokens": 220, "output_tokens": 2}}}]},`
 

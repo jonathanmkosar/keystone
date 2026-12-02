@@ -1,6 +1,7 @@
 package router
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/jonathanmkosar/keystone/internal/budget"
@@ -28,6 +29,17 @@ func TestTheSettingsAreTheSpecs(t *testing.T) {
 		KeyDefaultEffort:   {"string", "medium", "install"},
 		KeyMaxEffort:       {"string", "high", "install"},
 		KeyLocalDownFor:    {"duration", "2m", "install"},
+		// The tier question (P14-09), with the measured wording.
+		KeyVerdictQuestion:  {"string", "tiers", "install"},
+		KeyTierInstructions: {"string", measuredInstructions, "install"},
+		KeyTierLevel0:       {"string", measuredLevels[0], "install"},
+		KeyTierLevel1:       {"string", measuredLevels[1], "install"},
+		KeyTierLevel2:       {"string", measuredLevels[2], "install"},
+		KeyTierLevel3:       {"string", measuredLevels[3], "install"},
+		KeyTierQuantile:     {"float", "0.7", "install"},
+		KeyTierSteps:        {"string", "", "tenant-admin"},
+		KeyVerdictHeadChars: {"int", "2800", "install"},
+		KeyVerdictTailChars: {"int", "1200", "install"},
 	}
 	if len(Keys()) != len(want) {
 		t.Errorf("Keys has %d keys, want %d", len(Keys()), len(want))
@@ -46,9 +58,37 @@ func TestTheSettingsAreTheSpecs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(s.Ladder) != 0 || s.DecisionModel != "" || s.DefaultEffort != seam.EffortMedium || s.MaxEffort != seam.EffortHigh {
+	if len(s.Ladder) != 0 || s.DecisionModel != "" || s.DefaultEffort != seam.EffortMedium || s.MaxEffort != seam.EffortHigh ||
+		s.VerdictQuestion != QuestionTiers || s.TierSteps != nil || s.TierQuantile != 0.7 {
 		t.Errorf("the defaults load as %+v", s)
 	}
+	// The question the defaults ask is the measured one, word for word.
+	q := tierQuestion(s)
+	if q.Instructions != measuredInstructions || len(q.Options) != Tiers {
+		t.Fatalf("the tier question is %+v", q)
+	}
+	for i, o := range q.Options {
+		if o.Description != measuredLevels[i] {
+			t.Errorf("level %d is %q, want the measured %q", i, o.Description, measuredLevels[i])
+		}
+	}
+	for _, key := range append([]string{KeyTierInstructions, KeyTierQuantile}, tierLevelKeys[:]...) {
+		st, _ := settings.Lookup(reg, key)
+		if !strings.Contains(st.Description, "measure") {
+			t.Errorf("%s's description does not say the default is the measured one: %q", key, st.Description)
+		}
+	}
+}
+
+// The wording the owner measured on his decision model (P14-09): 85% exact
+// tier on 120 tasks, no cloud task kept local.
+const measuredInstructions = "The state is a task that an agent harness wants an AI model to carry out. Which is the weakest tier of model that can complete this task correctly and reliably? Judge how hard the task is, not how long its text is."
+
+var measuredLevels = [Tiers]string{
+	"Tier 0, small local model: a simple lookup, extraction, classification, reformatting, short rewrite, basic arithmetic or a trivial code snippet. Little reasoning and low stakes, even when the input text is long.",
+	"Tier 1, fast cloud model: routine work with a few reasoning steps, such as a single-file code change or a small function with edge cases, a multi-step calculation, or a summary that needs some judgement.",
+	"Tier 2, strong cloud model: demanding work, such as designing or changing code across several files, finding a root cause from logs, a non-trivial algorithm, or analysis that has to weigh several constraints.",
+	"Tier 3, most capable cloud model: long-horizon planning, open-ended architecture or research, or high-stakes legal, medical, financial or security analysis where a subtle mistake is costly, even when the request is short.",
 }
 
 // fitsWindow is the budget's own check on the same numbers.

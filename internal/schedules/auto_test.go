@@ -24,6 +24,7 @@ func autoHarbourScripts(t *testing.T) seam.Provider {
 	{"name": "the harbour note goes to the middle step", "when": {"decision": true, "user_text_contains": "morning harbour note"}, "steps": [
 		{"decision": {"answers": [
 			{"question": "step", "choice": "recorded-middle", "probabilities": {"recorded-small": 0.1, "recorded-middle": 0.85, "recorded-large": 0.05}},
+			{"question": "tier", "choice": "1", "score": 1, "probabilities": {"0": 0.1, "1": 0.85, "2": 0, "3": 0.05}},
 			{"question": "effort", "choice": "medium", "probabilities": {"low": 0.2, "medium": 0.7, "high": 0.1}}],
 			"usage": {"input_tokens": 230, "output_tokens": 2}}}]},
 	{"name": "the harbour note", "when": {"user_text": "` + harbourPrompt + `"}, "steps": [

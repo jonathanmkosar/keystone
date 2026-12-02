@@ -27,10 +27,23 @@ import (
 // the request's order, so the model reads the options in the order the
 // caller gave them. A yes_no question is Ollama's noul, whose answer is the
 // probability of true: yes is that, and no is the rest.
+//
+// A score question (P14-09) is an ordered list of criteria, level 0 first,
+// and its answer a probability for each level keyed "0", "1" and so on, with
+// the score, a legend and a confidence:
+//
+//	"tier": {"type": "score", "instructions": "...", "criteria": ["Tier 0, ...", "Tier 1, ...", "Tier 2, ...", "Tier 3, ..."]}
+//
+//	"tier": {"type": "score", "score": 0.97, "legend": {"0": "Tier 0, ...", ...},
+//	         "probabilities": {"0": 0.41, "1": 0.31, "2": 0.16, "3": 0.12}, "confidence": 0.08}
+//
+// The probabilities and the score are kept; the legend repeats the request
+// and the confidence is not used, as a choice's is not.
 
 const (
 	wireChoice = "choice"
 	wireYesNo  = "noul"
+	wireScore  = "score"
 )
 
 // field is one key and value of a JSON object written in order.
@@ -91,6 +104,15 @@ func Body(providerModel string, req seam.DecisionRequest) ([]byte, error) {
 			if len(criteria) > 0 {
 				wire = append(wire, field{"criteria", criteria})
 			}
+		case seam.QuestionScore:
+			// The levels' descriptions as a list, level 0 first: the list's
+			// order numbers them.
+			wire = append(wire, field{"type", wireScore}, field{"instructions", q.Instructions})
+			criteria := make([]string, len(q.Options))
+			for i, o := range q.Options {
+				criteria[i] = o.Description
+			}
+			wire = append(wire, field{"criteria", criteria})
 		default:
 			wire = append(wire, field{"type", wireChoice}, field{"instructions", q.Instructions})
 			criteria := object{}
@@ -118,6 +140,7 @@ type answer struct {
 	Choice        string             `json:"choice"`
 	Probabilities map[string]float64 `json:"probabilities"`
 	Noul          *float64           `json:"noul"`
+	Score         *float64           `json:"score"`
 }
 
 // Read turns the endpoint's answer into the seam's result for one request:
@@ -153,6 +176,7 @@ func Read(req seam.DecisionRequest, raw []byte) (seam.DecisionResult, error) {
 			return seam.DecisionResult{}, fmt.Errorf("it has no answer to %s", q.ID)
 		}
 		probs := map[string]float64{}
+		score := 0.0
 		switch q.Type {
 		case seam.QuestionYesNo:
 			if a.Type != wireYesNo || a.Noul == nil {
@@ -163,6 +187,11 @@ func Read(req seam.DecisionRequest, raw []byte) (seam.DecisionResult, error) {
 				return seam.DecisionResult{}, fmt.Errorf("the answer to %s is not a probability from 0 to 1", q.ID)
 			}
 			probs[seam.OptionYes], probs[seam.OptionNo] = yes, 1-yes
+		case seam.QuestionScore:
+			if a.Type != wireScore || a.Probabilities == nil || a.Score == nil {
+				return seam.DecisionResult{}, fmt.Errorf("the answer to %s is not a score", q.ID)
+			}
+			probs, score = a.Probabilities, *a.Score
 		default:
 			if a.Type != wireChoice || a.Probabilities == nil {
 				return seam.DecisionResult{}, fmt.Errorf("the answer to %s is not a choice", q.ID)
@@ -170,7 +199,7 @@ func Read(req seam.DecisionRequest, raw []byte) (seam.DecisionResult, error) {
 			probs = a.Probabilities
 		}
 		out.Answers = append(out.Answers, seam.DecisionAnswer{
-			Question: q.ID, Choice: seam.ChoiceOf(seam.OptionIDs(q), probs), Probabilities: probs,
+			Question: q.ID, Choice: seam.ChoiceOf(seam.OptionIDs(q), probs), Probabilities: probs, Score: score,
 		})
 	}
 	if r.Usage != nil {

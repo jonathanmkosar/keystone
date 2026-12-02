@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -23,6 +24,11 @@ const (
 	// QuestionYesNo asks yes or no. Its options are always OptionYes and
 	// OptionNo; the question may list them to describe them.
 	QuestionYesNo QuestionType = "yes_no"
+	// QuestionScore asks where the state sits on an ordered scale (P14-09).
+	// Its options are the levels, smallest first, with the ids "0", "1"
+	// and so on, each described by what the level means. Its answer has a
+	// probability for each level and the endpoint's score.
+	QuestionScore QuestionType = "score"
 )
 
 // The two options of a yes_no question.
@@ -62,7 +68,8 @@ type DecisionQuestion struct {
 	Instructions string       `json:"instructions"`
 	Type         QuestionType `json:"type"`
 	// Options are a choice question's answers, 2 to 255 of them. A yes_no
-	// question lists none, or describes yes and no.
+	// question lists none, or describes yes and no. A score question's are
+	// its levels, 2 to 255 of them, "0" first, each with a description.
 	Options []DecisionOption `json:"options,omitempty"`
 }
 
@@ -85,6 +92,11 @@ type DecisionAnswer struct {
 	// Probabilities holds a probability from 0 to 1 for every option of the
 	// question, and nothing else. They sum to one.
 	Probabilities map[string]float64 `json:"probabilities"`
+	// Score is a score question's score as the endpoint gives it, from 0
+	// to the highest level: the levels weighed by their probabilities. It
+	// is zero for any other question. Keystone decides from the
+	// probabilities; the score is kept for the record.
+	Score float64 `json:"score,omitempty"`
 }
 
 // DecisionResult is what a decision call gave back: one answer for each
@@ -107,7 +119,7 @@ type Decider interface {
 }
 
 // OptionIDs returns the ids of a question's options, in order: a choice
-// question's own, or yes and no.
+// question's own, a score question's levels, or yes and no.
 func OptionIDs(q DecisionQuestion) []string {
 	if q.Type == QuestionYesNo {
 		return []string{OptionYes, OptionNo}
@@ -195,17 +207,39 @@ func checkQuestion(q DecisionQuestion) error {
 				return fmt.Errorf("a yes_no question's options are yes and no, and it lists %s", o.ID)
 			}
 		}
+	case QuestionScore:
+		if n := len(q.Options); n < DecisionMinOptions || n > DecisionMaxOptions {
+			return fmt.Errorf("a score question has %d to %d levels, and this one has %d", DecisionMinOptions, DecisionMaxOptions, n)
+		}
+		for i, o := range q.Options {
+			if o.ID != strconv.Itoa(i) {
+				return fmt.Errorf("a score question's levels are numbered from 0 in order, and level %d is %s", i, o.ID)
+			}
+			if strings.TrimSpace(o.Description) == "" {
+				return fmt.Errorf("level %d has no description of what it means", i)
+			}
+		}
 	default:
-		return fmt.Errorf("the type %q is not choice or yes_no", short(string(q.Type)))
+		return fmt.Errorf("the type %q is not choice, yes_no or score", short(string(q.Type)))
 	}
 	return nil
+}
+
+// LevelIDs are the ids of a score question's n levels: "0" to n-1.
+func LevelIDs(n int) []string {
+	ids := make([]string, n)
+	for i := range ids {
+		ids[i] = strconv.Itoa(i)
+	}
+	return ids
 }
 
 // ValidateDecisionResult refuses a result that does not answer its request:
 // a question with no answer or two, an answer to a question not asked, a
 // probability missing for an option or given for one the question does not
 // have, a probability that is not a finite number from 0 to 1, a set that
-// does not sum to one, or a choice that is not the most probable option.
+// does not sum to one, a choice that is not the most probable option, or a
+// score outside a score question's levels or given to another question.
 func ValidateDecisionResult(req DecisionRequest, res DecisionResult) error {
 	if len(res.Answers) != len(req.Questions) {
 		return fmt.Errorf("the decision answer has %d answers for %d questions", len(res.Answers), len(req.Questions))
@@ -239,6 +273,13 @@ func ValidateDecisionResult(req DecisionRequest, res DecisionResult) error {
 		}
 		if top := a.Probabilities[ChoiceOf(ids, a.Probabilities)]; best < top {
 			return fmt.Errorf("the answer to %s chose %s, which is not its most probable option", q.ID, a.Choice)
+		}
+		if q.Type == QuestionScore {
+			if math.IsNaN(a.Score) || a.Score < 0 || a.Score > float64(len(ids)-1) {
+				return fmt.Errorf("the answer to %s has a score that is not from 0 to %d", q.ID, len(ids)-1)
+			}
+		} else if a.Score != 0 {
+			return fmt.Errorf("the answer to %s has a score, and only a score question's answer has one", q.ID)
 		}
 	}
 	return ValidateUsage(res.Usage)

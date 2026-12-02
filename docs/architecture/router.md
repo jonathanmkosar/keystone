@@ -10,7 +10,7 @@ The package reads nothing itself: no store and no setting. The turn passes it th
 
 ## Every message afresh
 
-Every message on Auto is routed afresh, before its call, from that message and its call's facts. Nothing from an earlier message holds a chat on a step: a hard message followed by an easy one goes back down. The turn holds the choice for that message's whole turn, every tool step included, since a thinking block goes back only to the model that wrote it. The step the previous message used is one of the facts, shown to the verdict and used for the reason line, and it never limits the choice.
+Every message on Auto is routed afresh, before its call, from that message and its call's facts. Nothing from an earlier message holds a chat on a step: a hard message followed by an easy one goes back down. The turn holds the choice for that message's whole turn, every tool step included, since a thinking block goes back only to the model that wrote it. The step the previous message used is one of the facts, shown to the verdict in `steps` mode and used for the reason line, and it never limits the choice.
 
 ## The ladder
 
@@ -52,14 +52,29 @@ With no candidate left, `Route` refuses (`*Refusal`, whose message is safe to sh
 With one candidate there is no verdict. With two or more:
 
 1. The decision model is the registry entry `router.decision_model` names, chosen through `decision.Choose` with the held mark as sensitive, so a held chat's verdict goes only to a decision model that may read sensitive content ([decision-calls.md](decision-calls.md)).
-2. It is shown the newest message's text, cut to `router.verdict_max_chars` characters, and the call's facts: estimated tokens, whether it holds images or files, how many tools are offered, the step the previous message used, and how many turns the chat has. Never the rest of the chat.
-3. It is asked two questions. `step`: a choice among the candidates, each described by its entry in `router.step_notes`, or "<label>: step n of m, smallest first". `effort`: `low`, `medium` or `high`.
-4. The call is the turn's `Verdict` function, under a context that ends at `router.verdict_timeout`.
+2. What it is shown and asked depends on `router.verdict_question`: `tiers`, the default, asks the measured tier question (below); `steps` asks the question P14-03 built:
+   - It is shown the newest message's text, cut to `router.verdict_max_chars` characters, and the call's facts: estimated tokens, whether it holds images or files, how many tools are offered, the step the previous message used, and how many turns the chat has. Never the rest of the chat.
+   - It is asked two questions. `step`: a choice among the candidates, each described by its entry in `router.step_notes`, or "<label>: step n of m, smallest first". `effort`: `low`, `medium` or `high`.
+3. The call is the turn's `Verdict` function, under a context that ends at `router.verdict_timeout`.
 
-Then:
+Then, in `steps` mode:
 
 - The step chosen, unless its probability is under `router.min_confidence`: then the request moves one candidate up. On the top candidate it stays.
 - The effort chosen, never above `router.max_effort`.
+
+### The tier question (P14-09)
+
+The owner measured a question on his decision model (`d3:4b` on his local machine): 85% of 120 tasks got the exact tier, and no task that needed a cloud model was kept local. With `router.verdict_question` at `tiers`, the verdict asks that question, in `tier.go`:
+
+1. **The state is the newest message's text alone**, as the measurement sent it: no facts block, no "Newest message" label, never the rest of the chat. When the text is longer than `router.verdict_head_chars` (2800) and `router.verdict_tail_chars` (1200) together, counted in characters (runes), it is cut to its first and last characters joined by a marker line, `[...]`. Measured: the same accuracy as the whole text, and the slowest decision from 15 s to 1.2 s. An empty text is `(no text)`. Decision [0997](decisions/0997-auto-asks-the-measured-tier-question-on-the-text-alone.md) says why the facts are left out.
+2. **The questions.** `tier`, a `score` question ([decision-calls.md](decision-calls.md)) whose instructions are `router.tier_instructions` and whose four levels, `0` to `3`, are described by `router.tier_level_0` to `router.tier_level_3`; their defaults are the measured wording, word for word. `effort`, the same as in `steps` mode. The kind question rides along as before.
+3. **The answer becomes a tier by the measured rule** (`TierOf`): when tier 0 has the highest probability (a tie with a higher tier included), tier 0; otherwise the tiers' probabilities are added from tier 0 upward and the tier is the first whose sum reaches `router.tier_quantile` (0.7), never tier 0 from this step. A sum within a billionth under the quantile reaches it, for floating point's rounding; a total that never reaches it (an endpoint's rounding with a quantile of 1) is tier 3. This rule takes the place of `router.min_confidence`, which `tiers` mode does not read.
+4. **The tier becomes a step.** `router.tier_steps` names the ladder's step for each tier, as `0=local-chat,1=small-hosted,2=mid-hosted,3=large-hosted`; empty spreads the tiers, tier i going to step round(i×(n−1)/3) of the n steps, smallest first (with three steps: 0, 1, 1, 2 from 0; with two: 0, 0, 1, 1). A tier whose step is not a candidate for this call (an image the model cannot take, the local machine down, a held chat, a size limit) goes to the next candidate above it, as moving up already works (decision [0673](decisions/0673-the-verdict-chooses-among-candidates-and-moving-up-is-the-next-candidate.md)), or to the highest candidate when there is none above. So no answer can choose a step the rules left out.
+5. **The record.** `StepAnswered` is the candidate the most probable tier goes to and `Probability` that tier's probability; `Step` is the measured rule's. `MovedUp` is true when the rule's step is above the most probable tier's: the rule climbed past it because the answer was spread.
+
+`Settings.Check` refuses a mode that is not `tiers` or `steps`, empty wording, a quantile not above 0 and at most 1, a head under one or a negative tail, and tier steps that do not name each of the four tiers once, name a step not on the ladder, or give a higher tier a lower step than a lower tier's. It checks these in either mode, so a mistake shows before the mode is switched; with an empty ladder there is no Auto, and the tier steps are not held to it. `steps` mode is P14-03's question, unchanged, and still reads `router.verdict_max_chars`, `router.step_notes` and `router.min_confidence`.
+
+The timeout and what a late or failed verdict does are the same in both modes (decision [0671](decisions/0671-a-late-verdict-is-rules-only-and-only-unavailable-means-the-local-machine-is-down.md)). An answer that leaves out the tier, or answers it as anything but a score over the four levels, is the rules alone as `error`.
 
 The rules alone decide, with the lowest candidate at `router.default_effort` (capped the same way), when:
 
@@ -92,8 +107,10 @@ One line, written by Keystone and never by a model:
 
 | Case | Reason |
 | --- | --- |
-| A verdict | `Local model, effort low, decision 0.91` |
-| Moved up | `Moved up: decision unsure (0.48)` |
+| A verdict, `tiers` | `Local model, tier 0, effort low, decision 0.91`: the most probable tier's probability |
+| Moved up, `tiers` | `Moved up to tier 3: decision unsure (0.45)`: the measured rule climbed past the most probable tier |
+| A verdict, `steps` | `Local model, effort low, decision 0.91` |
+| Moved up, `steps` | `Moved up: decision unsure (0.48)` |
 | Rules only | `Rules only: local machine not answering`, `Rules only: no decision within 2s`, `Rules only: one step can take this message`, `Rules only: no decision model`, `Rules only: the decision model cannot be used`, `Rules only: the decision model may not read this chat`, `Rules only: the decision failed` |
 | Try a stronger model | `Stronger model asked for` |
 
@@ -157,6 +174,18 @@ In `settings/models.json`. Names, types, defaults and scopes are the spec's.
 | `router.max_effort` | string | high | install | The most effort the router asks for: low to max. |
 | `router.local_down_for` | duration | 2m | install | How long local steps are skipped after a local endpoint failed with `unavailable`. |
 
+P14-09 added the tier question's. Each wording setting's description says that changing the wording leaves the measurement behind.
+
+| Key | Type | Default | Scope | Meaning |
+| --- | --- | --- | --- | --- |
+| `router.verdict_question` | string | tiers | install | `tiers`, the measured tier question, or `steps`, P14-03's choice among the candidates. |
+| `router.tier_instructions` | string | the measured instructions | install | The tier question's instructions. |
+| `router.tier_level_0` to `router.tier_level_3` | string | the measured levels | install | What each tier means, tier 0 first. |
+| `router.tier_quantile` | float | 0.7 | install | The share of probability the measured rule adds up to. Replaces `router.min_confidence` in `tiers` mode. |
+| `router.tier_steps` | string | empty | tenant-admin | The ladder's step for each tier, `tier=name` separated by commas. Empty spreads the tiers over the ladder. |
+| `router.verdict_head_chars` | int | 2800 | install | How much of a long message's start the tier question sees. |
+| `router.verdict_tail_chars` | int | 1200 | install | How much of its end. |
+
 `router.auto_default`, `router.may_switch_off` and `router.allowed_models`, the rest of the admin's policy, are read by the turn and the chat routes, not by the router, and come with P14-04 and P14-05 (decision [0672](decisions/0672-the-router-adds-the-settings-it-reads-and-leaves-the-rest-of-the-policy.md)). P14-04 added the one it reads:
 
 | Key | Type | Default | Scope | Meaning |
@@ -178,6 +207,7 @@ P14-05 added the last two, read by the turn and the chat routes ([router-policy.
 - [0673](decisions/0673-the-verdict-chooses-among-candidates-and-moving-up-is-the-next-candidate.md): the verdict chooses among the candidates, and moving up is the next candidate.
 - [0674](decisions/0674-the-routers-window-check-mirrors-the-budgets.md): the window check mirrors the budget's.
 - [0841](decisions/0841-research-past-its-slots-takes-the-down-machines-path-and-never-waits.md): research past its local slots takes the down machine's path, with a fact, a notice and a code of its own (P8-10).
+- [0997](decisions/0997-auto-asks-the-measured-tier-question-on-the-text-alone.md): Auto asks the measured tier question, on the message's text alone, with its wording as settings, four tiers, a tier that is no candidate moving up, and `steps` kept beside it (P14-09).
 
 ## Fixed rule 3
 
@@ -197,9 +227,10 @@ The router is a guard of fixed rule 3, listed in `fixedRuleGuards` in `tools/ver
 - The local machine not answering: the decision call finding it down, a held chat moving to a trusted step, a held chat with local steps only waiting, and a known-down machine asking no local decision model.
 - What the verdict is shown, and the two questions; a stopped turn; bad settings; `Stronger`.
 - The window check agrees with `budget.Measure`.
+- The tier question (`tier_test.go`, P14-09): the measured rule's edge cases (tier 0 most probable, a tie, the sum reaching the quantile exactly and a hair under it, never tier 0 with a low quantile, a total short of a quantile of 1); the spread of the tiers over ladders of one to seven steps and named tier steps; a tier whose step is no candidate moving up, or down to the highest; the cut, in runes, with and without a tail; the tier steps parsed and held to the ladder; the request (the text alone, cut, the measured question's shape, the effort, the kind); each tier to its step with the record and the reason, a spread answer moving up, `router.min_confidence` not read, an image and a size limit moving the tier up; and a held chat never getting a hosted step whatever tier the verdict is sure of. `registry_test.go` holds the defaults to the measured wording word for word.
 - Research's slots taken (`busy_test.go`, P8-10): local steps skipped as `local_busy` after a down machine's `local_down`, the notice, a local decision model not asked and a hosted one offered no local step, the refusals, and a held chat never moved to a hosted step by it, whatever the verdict says.
 
-In `verify`: the `sensitive content` check routes a held chat with a verdict naming each hosted step, a held chat with a hosted decision model, a held chat with hosted steps only, and a held chat whose local machine is down, and proves none reaches a hosted step; and a chat that is not held follows the verdict (`tools/verify/router.go`). The `fixed rules` check lists `internal/router` as a guard of rule 3.
+In `verify`: the `sensitive content` check, once with each verdict question (since P14-09; with `tiers` also a verdict sure of each tier, and tier steps naming hosted steps), routes a held chat with a verdict naming each hosted step, a held chat with a hosted decision model, a held chat with hosted steps only, and a held chat whose local machine is down, and proves none reaches a hosted step; and a chat that is not held follows the verdict (`tools/verify/router.go`). The `fixed rules` check lists `internal/router` as a guard of rule 3.
 
 In `verify` since P14-04, the same check sends a message on Auto through the real server in a held chat of the test tenant, with a recorded verdict naming its hosted step, and proves no call of the turn went to it and the verdict was offered no hosted step; the same message in a chat that is not held reaches the hosted step (`tools/verify/autoturn.go`). `go test ./internal/turn` holds the rest of P14-04's proof (`auto_test.go`).
 
@@ -210,3 +241,4 @@ In `verify` since P14-04, the same check sends a message on Auto through the rea
   - Built in P14-06 ([unattended-auto.md](unattended-auto.md)): sub-agents, background tasks, scheduled runs and research tasks start on Auto unless the call that started them names a model, through `turn.Runner.StartOnAuto`; each of their turns is routed by the turn as above. Nothing in this package changed.
   - Auto in usage is built ([auto-in-usage.md](auto-in-usage.md)): the usage report sums the records under a request id that has a verdict, and counts turns, stronger asks and rewrites from `router_verdicts`, through a new index on its `request_id`.
 - **The live check** with the owner's decision model and chat model on his local machine, and his hosted models (P14-08).
+- **The tier question against the owner's decision model** (P14-09 is provisional on it): the score's wire is hand-written from the shape he gave. The tier is in the reason line only; `router_verdicts` has no column for it.

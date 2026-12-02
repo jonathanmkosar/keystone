@@ -1,6 +1,16 @@
 # Decision calls
 
-A decision call (P14-02) sends a state and typed questions to a decision model, which answers each question with a probability for every option. The router's verdict (P14-03) is one: which step of the ladder, and which effort. This page is the whole of it; the seam's types are in [seam.md](seam.md), the adapter in [adapter-systemone.md](adapter-systemone.md), and the design in `docs/plan/SPEC-router-and-admin.md`, Part 1, "Decision calls on the seam".
+A decision call (P14-02) sends a state and typed questions to a decision model, which answers each question with a probability for every option. The router's verdict (P14-03) is one: which tier of model, or which step of the ladder, and which effort.
+
+## The three kinds of question
+
+| Type | Options | Answer |
+| --- | --- | --- |
+| `choice` | 2 to 255, each with an id and an optional description. | A probability for each option; the choice is the most probable. |
+| `yes_no` | `yes` and `no`, listed only to describe them. | A probability for yes and for no. |
+| `score` (P14-09) | The levels, 2 to 255, with the ids `0`, `1` and so on in order, each described by what it means. | A probability for each level, and `Score`, the levels weighed by their probabilities, from 0 to the highest level. The choice is the most probable level. |
+
+`seam.ValidateDecisionRequest` refuses a score question whose levels are not numbered from 0 in order or whose level has no description; `seam.ValidateDecisionResult` refuses a score answer without a probability for each level summing to one within a hundredth, a score outside the levels, and a score on an answer to any other question. `seam.LevelIDs(n)` gives the ids of n levels. The router's tier question is a score over four tiers ([router.md](router.md), "The tier question"). This page is the whole of it; the seam's types are in [seam.md](seam.md), the adapter in [adapter-systemone.md](adapter-systemone.md), and the design in `docs/plan/SPEC-router-and-admin.md`, Part 1, "Decision calls on the seam".
 
 ## The parts
 
@@ -57,7 +67,7 @@ A local decision model costs nothing, whatever its entry's price says: its cost 
 
 ## The fake
 
-A script whose `when` has `"decision": true` answers decision calls, and only those; a script without it answers only turns. Its one step is a `decision` (a `seam.DecisionResult`) or an `error`. For a decision call the state is matched as the user text, and the questions' instructions, one to a line, as the system text. The answer is checked against the request, as a real endpoint's is. `fixtures/fake-provider/decisions.json` holds a sure and an unsure verdict, a yes or no, and a decision model that is down ([fake-provider.md](fake-provider.md)).
+A script whose `when` has `"decision": true` answers decision calls, and only those; a script without it answers only turns. Its one step is a `decision` (a `seam.DecisionResult`) or an `error`. For a decision call the state is matched as the user text, and the questions' instructions, one to a line, as the system text. The answer is checked against the request, as a real endpoint's is. `fixtures/fake-provider/decisions.json` holds a sure and an unsure verdict, a tier question answered as a score, a yes or no, and a decision model that is down ([fake-provider.md](fake-provider.md)). A script's answers to questions the request did not ask are dropped (P8-07), so the test tenant's recorded verdicts answer both the `step` and the `tier` question and serve either of the router's modes.
 
 ## Settings
 
@@ -67,7 +77,8 @@ The adapter's own: `systemone.timeout` (5s), `systemone.max_request_bytes` (6553
 
 - `go test ./internal/decision`: `Choose` keeps a sensitive call off the hosted decision model and refuses a name that is not a usable decision model; every call (answered on a local and on a trusted model, sensitive to a hosted one, stopped by the gate, over the adapter's limit, the endpoint down, an answer that does not answer) has a started entry, an end entry and one usage record of the kind `decision` with the right outcome and cost; an estimate is marked; a request that is no call is not recorded.
 - `go test ./internal/routing`: the kind `decision` routes to decision models only, a sensitive one never to a hosted model even when a rule names it, and a decision model is on no other kind's route.
-- `go test ./internal/adapters/...`: the systemone exchanges and limits, the fake's decision scripts, `OpenDecider` and `Decides`, the adapter in the real set with the spec's settings.
+- `go test ./internal/seam`: the request's and the result's checks, a score question's and answer's included (`score_test.go`).
+- `go test ./internal/adapters/...`: the systemone exchanges and limits, the score's wire, the fake's decision scripts and its score answer, `OpenDecider` and `Decides`, the adapter in the real set with the spec's settings.
 - The `sensitive content` check in `verify` (`tools/verify/decisioncalls.go`): on an invented person with a local, a hosted and a trusted decision model on the systemone adapter's name, answered by the fake's recorded decisions, a sensitive verdict named for the hosted model is refused by `Choose` and by `Run`, and the hosted model never hears it; the local and the trusted model answer it with each option's probability; a plain verdict reaches the hosted model; each call has its two audit entries and its usage record.
 - `fixed rules` in `verify`: `internal/decision` is a guard of the sensitive content rule and reads no setting.
 
