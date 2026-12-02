@@ -386,6 +386,8 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 	t.recalled = r.searchKnowledge(ctx, s, t) // before the route: what it finds decides the route (P6-05)
 	t.media = r.mediaOf(s, t)                 // P9-02: so do the turn's images (uploads.go)
 
+	t.handoff = &localHandoff{} // before the route: its chain's hook reads it (route.go)
+
 	// P14-04: on Auto the message is routed afresh; otherwise r.open (auto.go).
 	m, provider, secrets, failure := r.openTurn(ctx, s, &t, say)
 	if failure != nil {
@@ -448,13 +450,21 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 			}
 			return broke("building the context", err)
 		}
+		t.handoff.on = step == 1 && r.mayHandOff(t)
 		out := r.call(ctx, s, t, step, m, provider, secrets, req, say)
+		t.handoff.on = false
 		r.noteLocalCall(s, out) // P14-04: a local endpoint that did not answer (auto.go)
 		if step == 1 && r.mayReroute(t, out) {
 			// P14-04: the local step did not answer before any of its reply
 			// was passed on, so the message is routed again without it.
 			if m, provider, secrets, failure = r.reroute(ctx, s, &t, say); failure != nil {
 				return failure, ctx.Err() != nil
+			}
+			// The turn is now the new step's, so its end and its route name
+			// the model that answers, not the local one.
+			t.Model = t.media.chatModel(m.Name)
+			if _, err := s.DB().Exec("UPDATE turns SET model = ? WHERE id = ?", t.Model, t.ID); err != nil {
+				return broke("naming its model", err)
 			}
 			step = 0
 			continue

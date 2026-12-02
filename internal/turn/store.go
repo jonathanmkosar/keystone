@@ -46,6 +46,10 @@ type row struct {
 	// the turn it writes again one step up (P14-04, auto.go).
 	route      *turnRoute
 	strongerOf string
+	// handoff says the call being made is Auto's first, whose local step,
+	// if it does not answer, is routed again rather than passed down the
+	// fallback chain (auto.go).
+	handoff *localHandoff
 }
 
 const turnColumns = `id, chat_id, status, request_id, actor, input, model, user_message_id,
