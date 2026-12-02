@@ -55,8 +55,9 @@ func checkIsolation(string) error {
 	for _, probe := range []func(in *tenant.Install, one, two *tenant.Store) ([]string, error){
 		storeProbes,
 		sessionProbes,
-		routeProbes, // in routes.go
-		shareProbes, // in share.go: the share door finds its tenant from the link's token alone (P10-04)
+		routeProbes,  // in routes.go
+		shareProbes,  // in share.go: the share door finds its tenant from the link's token alone (P10-04)
+		accessProbes, // in access.go: the Access door finds its tenant from a token Keystone verified, by an email one person has (P2-06)
 	} {
 		got, err := probe(in, one, two)
 		if err != nil {

@@ -29,6 +29,10 @@ func (in *Install) mergeFromDisk() error {
 	if err := json.Unmarshal(raw, &disk); err != nil {
 		return fmt.Errorf("%s: %w", registryFile, err)
 	}
+	// P2-06: an email set by another program is kept by this save (email.go).
+	if err := in.emailsFromDisk(raw); err != nil {
+		return err
+	}
 	have := map[string]bool{}
 	for _, t := range in.tenants {
 		have[t.ID] = true

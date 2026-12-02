@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useMatch } from "react-router";
 import { ArtifactPage, Artifacts } from "./ArtifactPage";
-import { ApiError, listSettings, me, setSetting, signOut, type Person } from "./api";
+import { accessSignIn, ApiError, leavingTo, listSettings, me, setSetting, signOut, type Person } from "./api";
+import { AccessPage } from "./AccessPage";
+import { accessWords } from "./accessWords";
 import { Shell } from "./Shell";
 import { NotReady, SignIn } from "./SignIn";
 import { ChatPage, Start } from "./Chat";
@@ -22,7 +24,26 @@ type Session =
   | { state: "loading" }
   | { state: "signed-in"; person: Person }
   | { state: "signed-out" }
+  | { state: "no-entry"; title: string; line: string; help?: string; signOut: string } // P2-06: Cloudflare Access let them through and Keystone has nobody for them
   | { state: "not-ready"; status: number };
+
+// With no session, the page asks the Access door once before it shows the
+// sign-in card (P2-06). A person Cloudflare Access let through is signed in
+// with no card; a verified email that is nobody's, and a disabled person,
+// get the plain page; everything else is the card, as ever.
+async function throughAccess(): Promise<Session> {
+  const got = await accessSignIn();
+  switch (got.state) {
+    case "signed-in":
+      return { state: "signed-in", person: got.person };
+    case "no-account":
+      return { state: "no-entry", title: accessWords.noAccountTitle, line: accessWords.noAccount(got.email), help: accessWords.noAccountHelp, signOut: got.signOut };
+    case "disabled":
+      return { state: "no-entry", title: accessWords.disabledTitle, line: got.said, signOut: "" };
+    default:
+      return { state: "signed-out" };
+  }
+}
 
 export function App() {
   const [session, setSession] = useState<Session>({ state: "loading" });
@@ -34,7 +55,7 @@ export function App() {
     try {
       setSession({ state: "signed-in", person: await me() });
     } catch (e) {
-      if (e instanceof ApiError && e.kind === "signed-out") setSession({ state: "signed-out" });
+      if (e instanceof ApiError && e.kind === "signed-out") setSession(await throughAccess());
       else setSession({ state: "not-ready", status: e instanceof ApiError ? e.status : 0 });
     }
   }, []);
@@ -48,6 +69,13 @@ export function App() {
       await signOut();
     } catch {
       // Whatever the server said, ask it again who is signed in.
+    }
+    // A person who came through Cloudflare Access leaves that too (P2-06):
+    // otherwise the next check would sign them straight back in.
+    const next = leavingTo();
+    if (next) {
+      window.location.assign(next);
+      return;
     }
     await check();
   }, [check]);
@@ -98,6 +126,10 @@ export function App() {
 
   if (session.state === "not-ready") {
     return <NotReady status={session.status} theme={theme} onTheme={setTheme} onRetry={check} />;
+  }
+
+  if (session.state === "no-entry") {
+    return <AccessPage title={session.title} line={session.line} help={session.help} signOut={session.signOut} theme={theme} onTheme={setTheme} onRetry={check} />;
   }
 
   if (session.state === "signed-out") {

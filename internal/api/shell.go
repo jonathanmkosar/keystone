@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/jonathanmkosar/keystone/internal/access"
 	"github.com/jonathanmkosar/keystone/internal/audit"
 	"github.com/jonathanmkosar/keystone/internal/signin"
 	"github.com/jonathanmkosar/keystone/internal/tenant"
@@ -32,6 +33,10 @@ type Shell struct {
 	// Log is the server's own log. A sign-in that is refused has no session
 	// and so no tenant's audit log to go in for certain; it is noted here.
 	Log *Log
+	// Access checks Cloudflare Access tokens (P2-06, access.go). Nil means
+	// sign-in through Access is off: the door answers none, and nobody is
+	// signed in without the card.
+	Access *access.Verifier
 }
 
 // The shapes the shell's routes take and return.
@@ -74,6 +79,11 @@ type SessionReply struct {
 // SignedOutReply answers DELETE /api/v1/session.
 type SignedOutReply struct {
 	SignedOut bool `json:"signed_out"`
+	// LeaveTo is a path on this site the page goes to next, when there is
+	// one: Cloudflare Access's own sign-out, for a request that came
+	// through Access (P2-06). Without it the page would be signed straight
+	// back in.
+	LeaveTo string `json:"leave_to,omitempty"`
 }
 
 // AuditReply answers GET /api/v1/audit.
@@ -194,7 +204,7 @@ func ShellRoutes(s Shell) []Route {
 			return
 		}
 		ClearSessionCookie(w, r, s.SecureCookie)
-		WriteJSON(w, http.StatusOK, SignedOutReply{SignedOut: true})
+		WriteJSON(w, http.StatusOK, SignedOutReply{SignedOut: true, LeaveTo: leaveTo(s, r)})
 	}
 
 	auditLog := func(w http.ResponseWriter, r *http.Request, c Call) {
@@ -295,6 +305,7 @@ func ShellRoutes(s Shell) []Route {
 			Summary: "Sign in with a password. The session token comes back in a cookie the page's scripts cannot read, and never in the body.",
 			Body:    SignInBody{}, Reply: SessionReply{},
 		},
+		accessRoute(s, name, info), // P2-06: access.go
 		{
 			Method: "GET", Path: Prefix + "session", Handle: whoAmI,
 			Summary: "Who is signed in, and until when.",

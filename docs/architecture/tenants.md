@@ -19,6 +19,15 @@ The data folder is the `data.dir` setting. A relative folder is read from the re
 
 `keystone.json` also holds the install's own setting values (P15-03): `settings`, for install settings, and `person_defaults`, for the default each person's own setting starts from, each an object of key to value as text. `Install.InstallValues(field)` reads one from disk; `Install.ChangeInstallValues(field, change)` reads the file again, changes only that object, keeps every other field another program wrote, and saves. This part reads no setting: `internal/installsettings` says what the values mean ([admin-settings.md](admin-settings.md), decision [0710](decisions/0710-install-values-are-kept-in-keystone-json.md)).
 
+Since P2-06 it also holds each person's email, in `emails`: an object of tenant id to address, used to find the person a verified Cloudflare Access token names ([access.md](access.md), decision [1001](decisions/1001-a-persons-email-is-kept-in-keystone-json-one-person-to-an-address.md)). It is in `email.go`.
+
+- `CleanEmail(text)` trims an address, puts it in lower case, and refuses what is plainly not one.
+- `Install.SetEmail(id, email)` gives a person an address, or with an empty one takes it away. An address another person has is `ErrEmailTaken`.
+- `Install.ByEmail(email)` finds the one person with an address. It finds nobody when two people have it, which only editing the file by hand can cause, and nobody for an address kept under an id that is no longer a person.
+- `Install.Emails()` is the whole list, for the command.
+
+All three read the file each time, so an address set from the command line is seen by a running server at the next sign-in, and a save by the server keeps an address another program set. An email is not part of a person's entry and is not in a backup: a restore never brings an old address back.
+
 `data/admin/` is the install's own folder, beside `tenants/`, for what belongs to no one person: the install's search providers in `search.db` and the install vault `secrets.bin` (P7-06, [web-search.md](web-search.md)), and the admin accounts' `admin.db` (P15-01). `Install.AdminFolder()` gives its path and makes nothing; a part makes the folder when it first writes there. `Install.InstallVault()` gives the install vault, opened with the install's keeper.
 
 ## Tenant ids
@@ -69,4 +78,4 @@ The first pass of P15-01 kept an admin mark on each tenant in `keystone.json`. S
 
 ## The command
 
-`go run ./tools/tenant add "Name"` adds a tenant and prints its id. `go run ./tools/tenant list` lists them. Admin accounts are made with `go run ./tools/admin`. See [tools.md](tools.md).
+`go run ./tools/tenant add "Name"` adds a tenant and prints its id. `go run ./tools/tenant list` lists them. `go run ./tools/tenant email <tenant-id> [<email>]` sets or takes away a person's email. Admin accounts are made with `go run ./tools/admin`. See [tools.md](tools.md).

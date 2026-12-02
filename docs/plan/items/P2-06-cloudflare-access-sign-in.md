@@ -1,6 +1,6 @@
 # P2-06. Sign-in through Cloudflare Access
 
-Status: doing (core)
+Status: provisional
 Lane: core + interface
 Depends on: P2-02, P2-05
 Owner gate: The owner's Cloudflare Access team domain and the application's audience tag, each person's email, and his go-ahead to switch it on, since it takes the password away as a second step.
@@ -46,3 +46,18 @@ Checked first, against the four fixed rules and encryption at rest (P15-06): not
 **Proof.** Tests in `internal/access` and `internal/api` with a signing key made in the test and a keys endpoint served on this machine: a valid token signs its person in with no card; a bad signature, a wrong audience, a wrong issuer, an expired token and the plain email header alone open nothing; an unknown email gets `no_account` and no session; no token gets `none`. The tenant isolation check gains the same walk on the shipped settings, and the new door joins its list.
 
 **Left for the owner:** his team domain, the audience tag, each person's email and the switch. Until then the item is provisional.
+
+## Result
+
+Built on December 2, 2026, off as shipped; see `docs/architecture/access.md`, decisions 1000 and 1001, the runbook `docs/runbooks/cloudflare-access.md` and the journal `docs/journal/2026-12-02-core-023.md`.
+
+Provisional: proven against a stand-in team served on this machine, with an invented team domain, an invented audience tag and a signing key made in the tests. It has never met Cloudflare's own keys or a token Cloudflare signed. The gate is the owner's: his team domain and audience tag (`go run ./tools/tenant access set`), each person's email (`go run ./tools/tenant email`), the switch (`go run ./tools/tenant access on`) with a restart, and the five live checks in the runbook. Not seen in a browser either: the plain page is built and its words are tested, but nobody has looked at it.
+
+Changes from the plan:
+
+- **Emails are a field of their own in `keystone.json`, `emails`, not part of a person's entry** (decision 1001). A backup carries the person's entry, so an email inside it would come back from an old backup. They are read from disk each time, so a running server sees one set from the command line.
+- **`tenant access status | set | on | off` was added**, so the owner enters the team domain and the audience tag with one command that checks them as the server will, and does not edit `keystone.json` by hand. `access status` shows each person's email; `tenant list` is unchanged.
+- **The door answers `none` with the switch on and a value missing**, and the server's log says which, so a half-entered setting never stops the server or locks anyone out.
+- **The `tenant isolation` check walks the door** (`tools/verify/access.go`), since it is a new way to choose a tenant.
+
+Proof: `go test ./internal/access ./internal/api ./internal/signin ./internal/tenant ./tools/tenant`, the screen's `accessWords` test, and `go run ./tools/verify` green.

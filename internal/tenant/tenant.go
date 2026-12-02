@@ -63,6 +63,8 @@ type Install struct {
 	atRest AtRest
 	keyMu  sync.Mutex
 	keys   map[string]*atrest.Keys
+	// savingEmails is set while SetEmail saves (P2-06). See email.go.
+	savingEmails bool
 }
 
 // Open opens the data folder at dir, creating it and an empty registry when

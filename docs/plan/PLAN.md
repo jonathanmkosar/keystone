@@ -76,7 +76,7 @@ A backup of one tenant is one file, sealed under a passphrase the person gives, 
 
 ### Tenants, sign-in and secrets
 
-A tenant is one person. Each has a folder and one SQLite database, with numbered migrations that move forward only. People sign in with a password or a passkey. Provider keys and connector tokens are encrypted with a per-tenant data key; the browser never receives a key, and keys never appear in logs, the audit log or API responses.
+A tenant is one person. Each has a folder and one SQLite database, with numbered migrations that move forward only. People sign in with a password or a passkey. Where the install sits behind Cloudflare Access and the owner has switched it on, a person Access let through is signed in by its verified token instead, with no password (P2-06, decision 1000). Provider keys and connector tokens are encrypted with a per-tenant data key; the browser never receives a key, and keys never appear in logs, the audit log or API responses.
 
 ### The model seam
 
