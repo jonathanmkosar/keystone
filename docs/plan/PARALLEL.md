@@ -13,7 +13,7 @@ Three things make that work.
 | Lane | Owns | Items |
 | --- | --- | --- |
 | core | `cmd/`, `internal/tenant`, `internal/api`, `internal/secrets`, `settings/`, `tools/`, operations, backup | P0, P2, P3-09, P11-02 and P11-03 (server side), P13 except P13-01, P14-07 (server side), P15 (server side) |
-| models | `internal/seam`, `internal/adapters` | P3-01 to P3-08, embeddings with knowledge, P14-01 to P14-03, P14-08 |
+| models | `internal/seam`, `internal/adapters` | P3-01 to P3-08, embeddings with knowledge, P14-01 to P14-03, P14-08, P14-09 |
 | chats | `internal/chat`, `internal/context`, projects, uploads, styles, sharing, import | P4-02, P4-03, P5, P9-01, P9-02, P9-05, P10-04, P12-03, P14-04 and P14-05 (server side) |
 | knowledge | `internal/knowledge`, the store adapters, recall, the memory pass | P6, P12-01 |
 | agents | `internal/agent`, `internal/tools`, connectors, jobs, schedules, browser | P7, P8, P9-03, P10-03, P12-02, P13-01, P14-06 |

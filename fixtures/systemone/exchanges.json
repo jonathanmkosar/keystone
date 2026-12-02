@@ -79,6 +79,86 @@
       }
     },
     {
+      "name": "router-tier-verdict",
+      "about": "The router's tier question (P14-09): a score over four levels with the measured wording, and the effort, on the task text alone. Ollama answers a score with a probability for each level keyed by its number, the score, a legend and a confidence; the seam keeps the probabilities and the score.",
+      "entry": {
+        "name": "house-decide",
+        "label": "House decisions",
+        "adapter": "systemone",
+        "endpoint": "http://127.0.0.1:11434",
+        "provider_model": "example-decide:4b",
+        "context_window": 8192,
+        "output_limit": 1,
+        "capabilities": ["decision"],
+        "price": {"input": 0, "output": 0},
+        "class": "local"
+      },
+      "uses_key": false,
+      "request": {
+        "model": "house-decide",
+        "state": "Rename the column plot_no to plot_number in the allotment spreadsheet and keep the rest as it is.",
+        "questions": [
+          {
+            "id": "tier",
+            "instructions": "The state is a task that an agent harness wants an AI model to carry out. Which is the weakest tier of model that can complete this task correctly and reliably? Judge how hard the task is, not how long its text is.",
+            "type": "score",
+            "options": [
+              {"id": "0", "description": "Tier 0, small local model: a simple lookup, extraction, classification, reformatting, short rewrite, basic arithmetic or a trivial code snippet. Little reasoning and low stakes, even when the input text is long."},
+              {"id": "1", "description": "Tier 1, fast cloud model: routine work with a few reasoning steps, such as a single-file code change or a small function with edge cases, a multi-step calculation, or a summary that needs some judgement."},
+              {"id": "2", "description": "Tier 2, strong cloud model: demanding work, such as designing or changing code across several files, finding a root cause from logs, a non-trivial algorithm, or analysis that has to weigh several constraints."},
+              {"id": "3", "description": "Tier 3, most capable cloud model: long-horizon planning, open-ended architecture or research, or high-stakes legal, medical, financial or security analysis where a subtle mistake is costly, even when the request is short."}
+            ]
+          },
+          {
+            "id": "effort",
+            "instructions": "How much thinking does the newest message need?",
+            "type": "choice",
+            "options": [{"id": "low"}, {"id": "medium"}, {"id": "high"}]
+          }
+        ]
+      },
+      "sent": {
+        "model": "example-decide:4b",
+        "state": "Rename the column plot_no to plot_number in the allotment spreadsheet and keep the rest as it is.",
+        "questions": {
+          "tier": {
+            "type": "score",
+            "instructions": "The state is a task that an agent harness wants an AI model to carry out. Which is the weakest tier of model that can complete this task correctly and reliably? Judge how hard the task is, not how long its text is.",
+            "criteria": [
+              "Tier 0, small local model: a simple lookup, extraction, classification, reformatting, short rewrite, basic arithmetic or a trivial code snippet. Little reasoning and low stakes, even when the input text is long.",
+              "Tier 1, fast cloud model: routine work with a few reasoning steps, such as a single-file code change or a small function with edge cases, a multi-step calculation, or a summary that needs some judgement.",
+              "Tier 2, strong cloud model: demanding work, such as designing or changing code across several files, finding a root cause from logs, a non-trivial algorithm, or analysis that has to weigh several constraints.",
+              "Tier 3, most capable cloud model: long-horizon planning, open-ended architecture or research, or high-stakes legal, medical, financial or security analysis where a subtle mistake is costly, even when the request is short."
+            ]
+          },
+          "effort": {"type": "choice", "instructions": "How much thinking does the newest message need?", "criteria": {"low": null, "medium": null, "high": null}}
+        }
+      },
+      "sent_order": ["tier", "effort"],
+      "answer": {
+        "model": "example-decide:4b",
+        "answers": {
+          "tier": {
+            "type": "score",
+            "score": 0.97,
+            "legend": {"0": "Tier 0, small local model", "1": "Tier 1, fast cloud model", "2": "Tier 2, strong cloud model", "3": "Tier 3, most capable cloud model"},
+            "probabilities": {"0": 0.41, "1": 0.31, "2": 0.16, "3": 0.12},
+            "confidence": 0.08
+          },
+          "effort": {"type": "choice", "choice": "low", "probabilities": {"low": 0.7712, "medium": 0.2003, "high": 0.0285}, "confidence": 0.4102}
+        },
+        "usage": {"input_tokens": 431, "output_tokens": 2}
+      },
+      "response": {
+        "model": "house-decide",
+        "answers": [
+          {"question": "tier", "choice": "0", "probabilities": {"0": 0.41, "1": 0.31, "2": 0.16, "3": 0.12}, "score": 0.97},
+          {"question": "effort", "choice": "low", "probabilities": {"low": 0.7712, "medium": 0.2003, "high": 0.0285}}
+        ],
+        "usage": {"input_tokens": 431, "output_tokens": 2}
+      }
+    },
+    {
       "name": "yes-no-with-key",
       "about": "A yes or no, described, answered as Ollama's noul: the probability of true. A gateway on the home network that asks for a key. The endpoint is written with /v1 on it, which is not doubled.",
       "entry": {

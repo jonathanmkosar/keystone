@@ -522,5 +522,6 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0986 | [A photo's size follows the class of each model its call may reach](decisions/0986-a-photos-size-follows-the-class-of-each-model-its-call-may-reach.md) |
 | 0995 | [Settings is about ten short sections, each with its everyday rows first and the rest folded, with one search across every setting](decisions/0995-settings-is-short-sections-with-everyday-rows-first-and-one-search.md) |
 | 0996 | [Thinking is the lower part of the model menu, not a chip of its own](decisions/0996-thinking-is-the-lower-part-of-the-model-menu.md) |
+| 0997 | [Auto asks the measured tier question, on the message's text alone](decisions/0997-auto-asks-the-measured-tier-question-on-the-text-alone.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.

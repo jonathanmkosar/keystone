@@ -175,11 +175,13 @@ func TestAutoReachesEveryStepAndGoesBackDown(t *testing.T) {
 		reason      string
 	}
 	for i, w := range []want{
-		{autoEasy, TestSmallModel, 1, "low", "Recorded turns, small (test data), effort low, decision 0.92"},
-		{autoHard, TestLargeModel, 3, "high", "Recorded turns, large (test data), effort high, decision 0.88; switched from Recorded turns, small (test data)"},
-		{autoEasy + " Again, please.", TestSmallModel, 1, "low", "Recorded turns, small (test data), effort low, decision 0.92; switched from Recorded turns, large (test data)"},
-		{autoPlan, TestMiddleModel, 2, "medium", "Recorded turns, middle (test data), effort medium, decision 0.81; switched from Recorded turns, small (test data)"},
-		{autoUnsure, TestLargeModel, 3, "medium", "Moved up: decision unsure (0.45); switched from Recorded turns, middle (test data)"},
+		// The tier question (P14-09), the default: the recorded tiers go to
+		// the three steps as 0, 1 and 2, and 3.
+		{autoEasy, TestSmallModel, 1, "low", "Recorded turns, small (test data), tier 0, effort low, decision 0.92"},
+		{autoHard, TestLargeModel, 3, "high", "Recorded turns, large (test data), tier 3, effort high, decision 0.88; switched from Recorded turns, small (test data)"},
+		{autoEasy + " Again, please.", TestSmallModel, 1, "low", "Recorded turns, small (test data), tier 0, effort low, decision 0.92; switched from Recorded turns, large (test data)"},
+		{autoPlan, TestMiddleModel, 2, "medium", "Recorded turns, middle (test data), tier 1, effort medium, decision 0.81; switched from Recorded turns, small (test data)"},
+		{autoUnsure, TestLargeModel, 3, "medium", "Moved up to tier 3: decision unsure (0.45); switched from Recorded turns, middle (test data)"},
 	} {
 		events, route, end := sv.say(g.test.ID, id, w.text, nil)
 		if end.Status != StatusDone || end.Model != w.model {
@@ -354,7 +356,10 @@ func TestAHeldChatOnAutoReachesNoHostedModel(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(vs) != 1 || vs[0].Step == TestLargeModel || !vs[0].RulesOnly {
+		// The verdict is sure of tier 3, the hosted step's: that step is
+		// no candidate, so the tier goes to the highest candidate there is,
+		// the trusted middle step (P14-09, decision 0997).
+		if len(vs) != 1 || vs[0].Step != TestMiddleModel || vs[0].RulesOnly {
 			t.Errorf("the held chat's verdict is %+v", vs)
 		}
 	})

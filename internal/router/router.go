@@ -2,7 +2,9 @@
 // chat on Auto (P14-03). The admin's ladder lists the models a person's
 // Auto may use, smallest first. Four rules, which cost nothing, narrow the
 // ladder to the candidates for this call; with two or more, a decision
-// model's verdict picks one and an effort, with a probability. The chosen
+// model's verdict picks one and an effort, with a probability: by default
+// through the measured tier question (tier.go, P14-09), or by a choice among
+// the candidates (router.verdict_question at steps). The chosen
 // step's model and the effort are then the ask the turn gives routing.Plan,
 // where the privacy filter, the capability filter and the fallback chain
 // work as they always have.
@@ -153,8 +155,10 @@ type Record struct {
 	// Step and Effort are what was chosen.
 	Step   string      `json:"step"`
 	Effort seam.Effort `json:"effort"`
-	// MovedUp: the verdict was under router.min_confidence and the step
-	// moved one candidate up.
+	// MovedUp: in steps mode, the verdict was under router.min_confidence
+	// and the step moved one candidate up. In tiers mode, the measured rule
+	// took a tier whose step is above the most probable tier's: the step
+	// answered is that tier's, and its probability that tier's.
 	MovedUp bool `json:"moved_up,omitempty"`
 	// TimedOut: no verdict within router.verdict_timeout.
 	TimedOut bool `json:"timed_out,omitempty"`
@@ -290,6 +294,15 @@ func Route(ctx context.Context, in Input) (Result, error) {
 	step, effort, err := read(req, out)
 	if err != nil {
 		return rulesOnly(OnlyError)
+	}
+	if s.VerdictQuestion == QuestionTiers {
+		// P14-09 (tier.go): the measured rule takes the place of
+		// router.min_confidence's move up.
+		c := chooseTier(s, cands, step)
+		res.Record.StepAnswered, res.Record.Probability, res.Record.EffortAnswered = cands[c.answered].Model.Name, c.probability, effort
+		res.Record.MovedUp = c.chosen > c.answered
+		res.Record.Kind, res.Record.KindProbability = readKind(req, out) // P8-07 (kind.go)
+		return finish(in, res, cands[c.chosen], s.capped(effort), c.reason(cands, s.capped(effort)))
 	}
 	at := -1
 	for i, c := range cands {
