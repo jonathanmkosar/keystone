@@ -209,8 +209,8 @@ func TestEveryRouteButTheDoorNeedsASession(t *testing.T) {
 			t.Errorf("%s %s with no session: code %q", rt.Method, rt.Path, e.Code)
 		}
 	}
-	if doors != 2 {
-		t.Errorf("the shell has %d door routes, want the two for sign-in", doors)
+	if doors != 3 { // P2-06 added the third: sign-in through Cloudflare Access
+		t.Errorf("the shell has %d door routes, want the three for sign-in", doors)
 	}
 	// A path that is no route is behind the session too.
 	if rec := f.do("GET", "/api/v1/nothing/here", "", ""); rec.Code != http.StatusUnauthorized {

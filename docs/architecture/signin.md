@@ -58,6 +58,17 @@ A `Session` carries an id of its own, for the audit log and for a list of signed
 
 A session lasts `signin.session_lifetime` from sign-in, thirty days as shipped, and then the person signs in again. Using a session does not make it last longer. Sessions that have run out are deleted when one is presented and whenever someone signs in.
 
+## A proof checked elsewhere: Cloudflare Access
+
+Since P2-06 a session can also be opened with no password, for a person Cloudflare Access let through ([access.md](access.md), decision [1001](decisions/1001-a-person-cloudflare-access-let-through-is-signed-in-by-its-verified-token.md)). `SignInVerified(store, method, until, options)`, in `access.go`, is the one way in. The caller has already checked the proof; this part checks none, so the only method it takes is `MethodAccess`, `cloudflare-access`, and anything else is an error.
+
+- The session ends at the earlier of `signin.session_lifetime` from now and `until`, the proof's own end. A proof that has already ended is `ErrRefused`.
+- A disabled person is refused in the same statement as at every sign-in.
+- No password is looked at, and the count of wrong passwords is left as it was.
+- The method is kept on the session row. The migration `20261202T150000_access_sign_in.sql` makes `signin_sessions` again with the third method and carries every session over.
+
+After that it is a session like any other. The switch, the team's values and the check of the token are not here: `internal/access` holds them, and the door in `internal/api` is the only caller.
+
 ## Passkeys
 
 The server side of WebAuthn, with the standard library alone. Decision [0012](decisions/0012-passkeys-without-a-cbor-reader.md) says how and what it costs.
@@ -120,6 +131,8 @@ All in `settings/core.json`, all for the whole install.
 | `signin.passkey_origin` | http://localhost:7900 | The page a passkey answer must come from. |
 | `signin.passkey_challenge_lifetime` | 5m | How long a passkey prompt can be answered. |
 
+The eight `signin.access*` settings, for sign-in through Cloudflare Access, are listed in [access.md](access.md). `internal/access` reads them, not this part.
+
 `Defaults` reads these from the registry. `ReadOptions` reads them from anywhere, for when stored values exist (P2-04). The four fixed rules are not among them: no setting makes a session reach another tenant.
 
 ## For the API
@@ -128,6 +141,7 @@ What P2-05 calls:
 
 - On every route: `Resolve(install, token)`, then use only the store it returns. A server that keeps stores open uses `TenantOf(token)` to pick the store and `Check(store, token)` on it. `TenantOf` alone proves nothing.
 - To sign in: `SignIn(store, password, options)`, or `BeginPasskeySignIn` and `PasskeySignIn`. The route must already know which tenant is signing in. How the sign-in screen asks is an open question for the owner; see the journal entry for this item.
+- To sign in a person whose Cloudflare Access token the door has verified (P2-06): `SignInVerified(store, MethodAccess, until, options)`.
 - To sign out: `SignOut(store, token)`.
 - From a signed-in session: `SetPassword`, `BeginAddPasskey`, `AddPasskey`, `Passkeys`, `RemovePasskey`, `SignOutAll`.
 - `PasskeyAlgorithms()` is the list to offer a browser.

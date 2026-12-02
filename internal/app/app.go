@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/jonathanmkosar/keystone/internal/access"
 	"github.com/jonathanmkosar/keystone/internal/adapters"
 	"github.com/jonathanmkosar/keystone/internal/adminaccount"
 	"github.com/jonathanmkosar/keystone/internal/adminapi"
@@ -139,6 +140,14 @@ type Config struct {
 	// A caller may give Browser.Driver its own driver, such as the fake, and
 	// Browser.HostAllowed its own rule for the hosts it serves pages from.
 	Browser browser.Options
+	// Access is what sign-in through Cloudflare Access runs with (P2-06):
+	// the signin.access settings, in settings/core.json.
+	Access access.Options
+	// AccessVerifier checks Access tokens at the door. It is not a setting:
+	// nil means one made from Access, when that is switched on and whole
+	// (access.go). A check gives its own, whose client trusts a stand-in
+	// team served on this machine.
+	AccessVerifier *access.Verifier
 }
 
 // Defaults returns the configuration as the settings registry ships it,
@@ -213,6 +222,10 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	if c.Browser, err = browser.ReadOptions(get); err != nil {
 		return Config{}, err
 	}
+	// Sign-in through Cloudflare Access (P2-06), in settings/core.json.
+	if c.Access, err = access.ReadOptions(get); err != nil {
+		return Config{}, err
+	}
 	read := func(key string, parse func(string) error) {
 		if err != nil {
 			return
@@ -268,6 +281,7 @@ func routes(c Config, log *api.Log) []api.Route {
 		Version:      APIVersion,
 		Routes:       func() []api.Route { return all },
 		Log:          log,
+		Access:       c.accessVerifier(log), // P2-06: access.go
 	})...)
 	// The admin's connectors and the install's shared service ledger are
 	// kept in data/admin/ (P7-10).
