@@ -57,7 +57,7 @@ func TestDecisionRequestChecks(t *testing.T) {
 		{"no instructions", func(r *DecisionRequest) { r.Questions[0].Instructions = "" }, "no instructions"},
 		{"one option", func(r *DecisionRequest) { r.Questions[0].Options = r.Questions[0].Options[:1] }, "2 to 255"},
 		{"an option twice", func(r *DecisionRequest) { r.Questions[0].Options[1].ID = "house-chat" }, "listed twice"},
-		{"an odd type", func(r *DecisionRequest) { r.Questions[0].Type = "score" }, "not choice or yes_no"},
+		{"an odd type", func(r *DecisionRequest) { r.Questions[0].Type = "rank" }, "not choice, yes_no or score"},
 		{"a yes_no with another option", func(r *DecisionRequest) {
 			r.Questions[1].Options = []DecisionOption{{ID: "maybe"}}
 		}, "yes and no"},

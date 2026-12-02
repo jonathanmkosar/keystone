@@ -32,6 +32,21 @@
       ]
     },
     {
+      "name": "decision: the tier question, a score over four levels",
+      "when": {"decision": true, "user_text_contains": "sort the seed packets by month"},
+      "steps": [
+        {
+          "decision": {
+            "answers": [
+              {"question": "tier", "choice": "0", "score": 0.52, "probabilities": {"0": 0.64, "1": 0.24, "2": 0.08, "3": 0.04}},
+              {"question": "effort", "choice": "low", "probabilities": {"low": 0.81, "medium": 0.16, "high": 0.03}}
+            ],
+            "usage": {"input_tokens": 418, "output_tokens": 2}
+          }
+        }
+      ]
+    },
+    {
       "name": "decision: a yes or no",
       "when": {"decision": true, "system_contains": "does the message ask for a file"},
       "steps": [

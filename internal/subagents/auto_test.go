@@ -41,6 +41,7 @@ func hostedVerdicts(t *testing.T) *fake.Provider {
 	{"name": "every verdict names the hosted step", "when": {"decision": true}, "steps": [
 		{"decision": {"answers": [
 			{"question": "step", "choice": "recorded-large", "probabilities": {"recorded-small": 0.02, "recorded-middle": 0.03, "recorded-large": 0.95}},
+			{"question": "tier", "choice": "3", "score": 2.88, "probabilities": {"0": 0.02, "1": 0.03, "2": 0, "3": 0.95}},
 			{"question": "effort", "choice": "high", "probabilities": {"low": 0.02, "medium": 0.08, "high": 0.9}}],
 			"usage": {"input_tokens": 240, "output_tokens": 2}}}]}]}`))
 	if err != nil {

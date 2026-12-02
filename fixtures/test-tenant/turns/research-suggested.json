@@ -9,6 +9,7 @@
           "decision": {
             "answers": [
               { "question": "step", "choice": "recorded-small", "probabilities": { "recorded-small": 0.82, "recorded-middle": 0.13, "recorded-large": 0.05 } },
+              { "question": "tier", "choice": "0", "score": 0.28, "probabilities": { "0": 0.82, "1": 0.13, "2": 0, "3": 0.05 } },
               { "question": "effort", "choice": "medium", "probabilities": { "low": 0.2, "medium": 0.65, "high": 0.15 } },
               { "question": "kind", "choice": "research", "probabilities": { "answer": 0.04, "search": 0.1, "research": 0.86 } }
             ],
@@ -25,6 +26,7 @@
           "decision": {
             "answers": [
               { "question": "step", "choice": "recorded-small", "probabilities": { "recorded-small": 0.88, "recorded-middle": 0.09, "recorded-large": 0.03 } },
+              { "question": "tier", "choice": "0", "score": 0.18, "probabilities": { "0": 0.88, "1": 0.09, "2": 0, "3": 0.03 } },
               { "question": "effort", "choice": "low", "probabilities": { "low": 0.7, "medium": 0.25, "high": 0.05 } },
               { "question": "kind", "choice": "research", "probabilities": { "answer": 0.3, "search": 0.15, "research": 0.55 } }
             ],
