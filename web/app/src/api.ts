@@ -11,10 +11,12 @@ import { readEvents } from "./sse";
 import { autoPick } from "./autoWords";
 import { tellLocationRequest } from "./locationAsk";
 import { tellSignInRequest } from "./signInCardWords";
+import { leaveTo, readAccessError, readAccessReply, type AccessOutcome } from "./accessWords";
 
 const paths = {
   people: "/api/v1/signin/people",
   session: "/api/v1/session",
+  access: "/api/v1/session/access", // P2-06: sign-in through Cloudflare Access
   chats: "/api/v1/chats",
 };
 
@@ -133,9 +135,41 @@ export async function signIn(person: string, password: string): Promise<Person> 
   }
 }
 
-/** Ends the session. */
+// Where the last sign-out said the page goes next (P2-06). leavingTo takes it.
+let leaving = "";
+
+/**
+ * Ends the session. When the server names where the page goes next, it is
+ * kept for leavingTo.
+ */
 export async function signOut(): Promise<void> {
-  await call("DELETE", paths.session);
+  leaving = "";
+  leaving = leaveTo(await call("DELETE", paths.session));
+}
+
+/**
+ * The path on this site the page goes to after the sign-out just made, when
+ * the server named one: Cloudflare Access's own sign-out, for a request
+ * that came through Access (P2-06). Empty means stay. It is given once.
+ */
+export function leavingTo(): string {
+  const next = leaving;
+  leaving = "";
+  return next;
+}
+
+/**
+ * Asks the Access door to sign in the person Cloudflare Access let through
+ * (P2-06). It sends nothing: the server reads Cloudflare's own token from
+ * the request. Called once, when there is no session, before the sign-in
+ * card is shown.
+ */
+export async function accessSignIn(): Promise<AccessOutcome> {
+  try {
+    return readAccessReply(await call("POST", paths.access));
+  } catch (e) {
+    return e instanceof ApiError ? readAccessError(e.code, e.said) : { state: "card" };
+  }
 }
 
 /** The signed-in person. Throws ApiError "signed-out" when there is no session. */

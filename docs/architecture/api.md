@@ -65,6 +65,8 @@ There are two, and both are for signing in. `tools/verify/routes.go` repeats the
 
 Since P10-04 there are four: the two share doors, `GET /api/v1/shared/{token}` and `GET /api/v1/shared/{token}/images/{image}`, show one chat through a share link to someone who has not signed in. Each finds its one tenant from the link's token alone, with `share.Find`, the way `signin.Resolve` finds a session's; reads no cookie and sets none; and writes each call that finds a link in that tenant's audit log under the route's pattern, never the token. See [share.md](share.md) and decision [0470](decisions/0470-a-share-link-is-a-door-that-finds-its-tenant-from-its-token.md).
 
+Since P2-06 the shell has a third door of its own for signing in, `POST /api/v1/session/access`. It finds its one tenant from the email in a Cloudflare Access token whose signature, issuer, audience and expiry it has checked, never from anything else on the request, and writes its own audit entry under its own action, so this sign-in is told from a password's. See [access.md](access.md) and decision [1000](decisions/1000-a-person-cloudflare-access-let-through-is-signed-in-by-its-verified-token.md).
+
 ## The admin door
 
 Since P15-01 an admin is a separate account with its own database and its own session token, `ksa_` and 64 hex, carried in its own cookie, `keystone_admin`, path `/api/v1/admin/` (`api.AdminCookieName`, `api.SetAdminCookie`). A route under `/api/v1/admin/` (`api.AdminPrefix`) is marked `Admin`, and `api.Check` refuses a route whose mark and path disagree; an admin route may be a door (the admin's sign-in). After the doors, the shell tells the two kinds of token apart by their text, before anything is read, in `internal/api/admin.go`:
@@ -140,8 +142,9 @@ It is in three places, all from the same list:
 | --- | --- | --- |
 | `GET /api/v1/signin/people` | door | The people who can sign in, for the sign-in screen. Empty when `signin.list_people` is off. |
 | `POST /api/v1/session` | door | Sign in with a tenant id and a password. Sets the cookie. |
+| `POST /api/v1/session/access` | door | Sign in the person a verified Cloudflare Access token names, with no password (P2-06, [access.md](access.md)). Answers a `state`: `signed_in` with the cookie, `none` when the switch is off or no token came, `no_account` for a verified email that is nobody's. |
 | `GET /api/v1/session` | needed | Who is signed in, and until when. |
-| `DELETE /api/v1/session` | needed | Sign out. |
+| `DELETE /api/v1/session` | needed | Sign out. Since P2-06 the reply has `leave_to`, the path that ends Cloudflare's session too, when sign-in through Access is on and the request carried an Access token. |
 | `GET /api/v1/audit` | needed | The person's own audit log, a page at a time. |
 | `GET /api/v1/openapi.json` | needed | The OpenAPI document. |
 | `GET /api/v1/stream/test` | needed | A stream that counts. |

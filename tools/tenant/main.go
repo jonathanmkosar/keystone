@@ -87,6 +87,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "       "+encryptionUsage)
 		fmt.Fprintln(os.Stderr, "       "+connectorUsage)
 		fmt.Fprintln(os.Stderr, "       "+importUsage)
+		fmt.Fprintln(os.Stderr, "       "+accessUsage)
 		os.Exit(2)
 	}
 	dir, err := dataDir(*data)
@@ -154,6 +155,8 @@ func main() {
 		importMain(in, args[1:]) // P12-03: importcmd.go
 	case "import-copy":
 		importCopyMain(args[1:])
+	case "email", "access":
+		accessMain(in, args) // P2-06: access.go
 	default:
 		fmt.Fprintf(os.Stderr, "tenant: %q is not a command\n", args[0])
 		os.Exit(2)
