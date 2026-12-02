@@ -182,6 +182,86 @@
       "description": "How long a person has to answer a passkey prompt before it must be asked again."
     },
     {
+      "key": "signin.access",
+      "title": "Sign in through Cloudflare Access",
+      "summary": "Signs in a person Cloudflare Access has let through, with no password.",
+      "type": "bool",
+      "default": "false",
+      "restart": true,
+      "scope": "install",
+      "description": "Whether a person who has passed Cloudflare Access is signed in to Keystone without the sign-in card. Keystone checks Access's signed token itself and finds the person by the email it carries, so each person needs an email (tenant email). On, anyone who can pass Access as a person's email is that person here: the password is no longer a second step. It needs the team domain and the audience tag, and does nothing without them. The sign-in card stays for requests that do not come through Access (P2-06, decision 1001)."
+    },
+    {
+      "key": "signin.access_team_domain",
+      "title": "Cloudflare Access team domain",
+      "summary": "The Access team whose tokens Keystone accepts.",
+      "type": "string",
+      "default": "",
+      "restart": true,
+      "scope": "install",
+      "description": "The Cloudflare Access team's own host name, such as example-team.cloudflareaccess.com, from Zero Trust, Settings, Custom Pages. Keystone fetches the team's public keys from it and refuses a token any other team issued. Empty, sign-in through Access is off."
+    },
+    {
+      "key": "signin.access_audience",
+      "title": "Cloudflare Access audience tag",
+      "summary": "The Access application whose tokens Keystone accepts.",
+      "type": "string",
+      "default": "",
+      "restart": true,
+      "scope": "install",
+      "description": "The Application Audience (AUD) tag of the Access application that sits in front of Keystone, from the application's Overview in Zero Trust. A token for any other application of the same team is refused. It is an id, not a key. Empty, sign-in through Access is off."
+    },
+    {
+      "key": "signin.access_keys_cache",
+      "title": "Access keys kept for",
+      "summary": "How long Cloudflare's public keys are used before a new fetch.",
+      "type": "duration",
+      "default": "1h",
+      "restart": true,
+      "scope": "install",
+      "description": "How long the team's public keys are used after they were fetched. Older keys are never used: when they cannot be fetched again, nobody is signed in through Access until they can, and the sign-in card is shown. Cloudflare changes its keys about every six weeks and keeps the old one good for a week."
+    },
+    {
+      "key": "signin.access_keys_retry_after",
+      "title": "Access keys fetched at most every",
+      "summary": "The least time between two fetches of Cloudflare's public keys.",
+      "type": "duration",
+      "default": "1m",
+      "restart": true,
+      "scope": "install",
+      "description": "The least time between two fetches of the team's public keys: after a fetch that failed, and before another for a token that names a key the last fetch did not hold. It keeps forged tokens from making Keystone call Cloudflare for each one."
+    },
+    {
+      "key": "signin.access_keys_timeout",
+      "title": "Access keys fetch wait",
+      "summary": "How long one fetch of Cloudflare's public keys may take.",
+      "type": "duration",
+      "default": "5s",
+      "restart": true,
+      "scope": "install",
+      "description": "How long one fetch of the team's public keys may take before it counts as failed."
+    },
+    {
+      "key": "signin.access_clock_leeway",
+      "title": "Access token clock leeway",
+      "summary": "How far this computer's clock may differ from Cloudflare's.",
+      "type": "duration",
+      "default": "30s",
+      "restart": true,
+      "scope": "install",
+      "description": "How far this computer's clock and Cloudflare's may differ when an Access token's start and end are checked. A token is taken for this long after its end and this long before its start."
+    },
+    {
+      "key": "signin.access_sign_out_path",
+      "title": "Access sign-out path",
+      "summary": "Where the page goes after sign-out, to leave Cloudflare too.",
+      "type": "string",
+      "default": "/cdn-cgi/access/logout",
+      "restart": true,
+      "scope": "install",
+      "description": "The path on Keystone's own address that ends Cloudflare Access's session. After a person who came through Access signs out of Keystone, the page goes there, so the next person at that browser must pass Cloudflare again; Cloudflare ends that person's session for every application of the team. Empty, the page stays, and is signed straight back in while Cloudflare's session lasts (decision 1001)."
+    },
+    {
       "key": "test_tenant.load",
       "title": "Load the test person",
       "summary": "Adds the invented test person when Keystone is rebuilt.",

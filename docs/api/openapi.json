@@ -32736,6 +32736,9 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "leave_to": {
+                      "type": "string"
+                    },
                     "signed_out": {
                       "type": "boolean"
                     }
@@ -32926,6 +32929,89 @@
         },
         "security": [],
         "summary": "Sign in with a password. The session token comes back in a cookie the page's scripts cannot read, and never in the body.",
+        "x-keystone-door": true
+      }
+    },
+    "/api/v1/session/access": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "person": {
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "session": {
+                      "properties": {
+                        "created": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "expires": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "method": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "method",
+                        "created",
+                        "expires"
+                      ],
+                      "type": "object"
+                    },
+                    "sign_out": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [],
+        "summary": "Sign in with the token Cloudflare Access put on the request, once Keystone has verified it: no body, no password. Answers none when Access is off or the request carries no token, and no_account when the verified email is nobody's.",
         "x-keystone-door": true
       }
     },
