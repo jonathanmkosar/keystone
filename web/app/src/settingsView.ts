@@ -74,6 +74,7 @@ const headings: [prefix: string, heading: string][] = [
   ["share.", "Shared links"],
   ["interface.wait_", "While Keystone works"], // P10-12: waiting words and songs
   ["interface.sidebar_", "Side menu"], // P10-14: how many recents it lists
+  ["interface.suggestions", "New chat"], // P10-21: the quick buttons under the new chat's composer
 
   ["routing.", "Models"],
   ["models.", "Models"],
@@ -474,6 +475,7 @@ const headingSections: Record<string, SectionId> = {
   Artifacts: "chats",
   "Shared links": "chats",
   "While Keystone works": "chats",
+  "New chat": "chats",
   Approvals: "approvals",
   Models: "thinking",
   Auto: "thinking",

@@ -131,6 +131,8 @@ test("a setting's section follows its heading, so a new key under a known prefix
     ["voice.language", "chats"],
     ["visuals.draw", "chats"],
     ["interface.wait_style", "chats"],
+    ["interface.suggestions_show", "chats"],
+    ["interface.suggestions_max", "chats"],
     ["chats.compact", "chats"],
     ["interface.sidebar_recents", "appearance"],
     ["location.share", "profile"],
@@ -158,7 +160,7 @@ test("only a handful of each section's settings are everyday, and they are the o
   assert.deepEqual(everyday, {
     profile: ["location.share"],
     appearance: ["interface.find_shortcut", "interface.sidebar_recents"],
-    chats: ["chats.title_auto", "interface.wait_style", "styles.default", "visuals.draw", "voice.dictation", "voice.language"],
+    chats: ["chats.title_auto", "interface.suggestions_show", "interface.wait_style", "styles.default", "visuals.draw", "voice.dictation", "voice.language"],
     approvals: ["agents.approval_timeout"],
     thinking: ["chats.default_model", "uploads.image_max_edge_hosted", "uploads.image_max_edge_local"],
     memory: ["knowledge.memory", "knowledge.recall", "knowledge.recall_meaning"],
