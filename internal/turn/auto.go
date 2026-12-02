@@ -484,6 +484,27 @@ func (r *Runner) reroute(ctx context.Context, s *tenant.Store, t *row, say func(
 	return r.takeRoute(ctx, s, t, test, in, res, err, say)
 }
 
+// localHandoff is shared by a turn's copies, so the hook of a chain built
+// before the turn was routed sees the call being made.
+type localHandoff struct{ on bool }
+
+// mayHandOff says a turn's next call is Auto's first on a route the
+// router chose this run: if its local step does not answer, the message
+// is routed again (reroute), with the notice, rather than answered by
+// the fallback chain under the local step's name.
+func (r *Runner) mayHandOff(t row) bool {
+	tr := t.route
+	return tr != nil && tr.Auto && tr.routed && !tr.rerouted && tr.StrongerOf == ""
+}
+
+// handsOff says the chain should stop at this failed link and leave the
+// message to reroute: the call is Auto's first, the link is local, and
+// it did not answer.
+func handsOff(t row, kind routing.Kind, failed routing.Attempt) bool {
+	return t.handoff != nil && t.handoff.on && kind == routing.KindChat && !failed.Refused &&
+		failed.Error != nil && failed.Error.Kind == seam.ErrUnavailable && failed.Model.Class == models.ClassLocal
+}
+
 // mayReroute says a turn's first call failed because its local step did
 // not answer, before any of its reply was passed on, and the message has
 // not been routed again yet.

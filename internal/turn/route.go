@@ -179,6 +179,12 @@ func mostCost(m models.Model, req seam.Request, o budget.Options) int64 {
 // are known only once every model is opened.
 func (r *Runner) moved(s *tenant.Store, t row, kind routing.Kind, secrets *[]string) func(context.Context, routing.Attempt, models.Model, seam.Request) error {
 	return func(_ context.Context, failed routing.Attempt, next models.Model, req seam.Request) error {
+		if handsOff(t, kind, failed) {
+			// Auto's local step did not answer: the call ends on it, and the
+			// runner records it and routes the message again with the notice
+			// (reroute, auto.go). Nothing is recorded here, so not twice.
+			return failed.Error
+		}
 		bg := context.Background()
 		received, _ := json.Marshal(failed.Error)
 		end := audit.Entry{

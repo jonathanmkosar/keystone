@@ -11,7 +11,7 @@ The router's fourth rule skips local steps while the local machine is known to b
 - The runner keeps, for each tenant and in memory, the last time a call to a local model failed with `unavailable`: a chat call whose last model was local, a model a fallback chain moved past, or a decision call (`Record.LocalUnavailable`). A restart forgets it.
 - When the first call of a turn on Auto fails with `unavailable` on a local model, before any block of its reply was passed on, the turn routes the message again with `LocalFailedAt` set: local steps are skipped, the reply carries the notice `local_unavailable`, and a held chat with no other step fails with the code `local_unavailable`, which may be retried. A second route event says so, and a second verdict row is kept.
 - It is done once, and only for the first call. A tool step whose local call fails later fails the turn, as any failed call does: the choice holds for the whole turn, since a thinking block goes back only to the model that wrote it.
-- A fallback chain that answers from a later model (`routing.fallback_models`) answers as it always has; the time is still noted, so the next message skips the local steps.
+- A fallback chain that answers from a later model (`routing.fallback_models`) answers as it always has; the time is still noted, so the next message skips the local steps. Changed by decision [0998](0998-auto-routes-again-before-the-fallback-chain-answers-for-a-local-step.md): on Auto's first call the chain stops at the local link and the message is routed again.
 
 ## Why
 

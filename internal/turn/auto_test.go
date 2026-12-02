@@ -442,6 +442,47 @@ func TestAutoWithTheLocalMachineNotAnswering(t *testing.T) {
 	}
 }
 
+// With a fallback chain behind the local step, the first message after the
+// machine goes down is still routed again with the notice: the chain does
+// not answer it under the local step's name (the P14-08 live check).
+func TestAutoLeavesTheLocalStepToTheRerouteNotTheFallback(t *testing.T) {
+	g := newRig(t)
+	var localCalls, hostedCalls atomic.Int32
+	g.extra = adapters.Set{
+		models.AdapterChatCompletions: func(models.Model, string) (seam.Provider, error) { return down{&localCalls}, nil },
+		models.AdapterAnthropic: func(models.Model, string) (seam.Provider, error) {
+			return counted{answers{chat: "A reply from the hosted step."}, &hostedCalls}, nil
+		},
+	}
+	g.addModels(autoLocal, autoHosted)
+	g.set(tenantsettings.Person, KeyTitleAuto, "false")
+	g.set(tenantsettings.Person, KeyFallbackModels, autoHosted.Name)
+	g.adminSet(g.ordinary.ID, router.KeyLadder, "auto-local, auto-hosted")
+	sv := g.serveAuto()
+	id := sv.newChat(g.ordinary.ID)
+
+	events, route, end := sv.say(g.ordinary.ID, id, "Hello there.", nil)
+	rs := routesOf(t, events)
+	if end.Status != StatusDone || len(rs) != 2 || rs[0].Model != autoLocal.Name || route.Model != autoHosted.Name || route.Notice != NoticeLocalUnavailable {
+		t.Fatalf("the turn ended as %+v, routed %+v: %s", end, rs, names(events))
+	}
+	if end.Model != autoHosted.Name || end.Route == nil || end.Route.Notice != NoticeLocalUnavailable {
+		t.Errorf("the turn ended on %q with the route %+v", end.Model, end.Route)
+	}
+	if localCalls.Load() != 1 || hostedCalls.Load() != 1 {
+		t.Errorf("the local step was called %d times and the hosted %d, want once each", localCalls.Load(), hostedCalls.Load())
+	}
+	g.with(g.ordinary.ID, func(s *tenant.Store) {
+		var failed int
+		if err := s.DB().QueryRow(`SELECT COUNT(*) FROM usage_records WHERE model = ? AND outcome = 'error'`, autoLocal.Name).Scan(&failed); err != nil {
+			t.Fatal(err)
+		}
+		if failed != 1 {
+			t.Errorf("the local step's failed call has %d usage records, want 1", failed)
+		}
+	})
+}
+
 // Try a stronger model: the turn is written again on a new branch one step
 // up, the verdict is marked, and the top step and a turn not on Auto are
 // refused.
