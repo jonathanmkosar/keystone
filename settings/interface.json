@@ -122,6 +122,61 @@
       "scope": "tenant",
       "tier": "everyday",
       "description": "Whether Ctrl+F, or Cmd+F on a Mac, opens Keystone's own Find in chat while a chat is open, instead of the browser's find. A second press while the find box has the focus is left to the browser, so its own find is one more press away. Off, the keys are the browser's, and Find in chat is in the chat's menu."
+    },
+    {
+      "key": "interface.suggestions",
+      "title": "Suggestions on the new chat screen",
+      "summary": "Lets Keystone offer quick buttons under the new chat's composer.",
+      "type": "bool",
+      "default": "true",
+      "scope": "install",
+      "description": "Whether the new chat screen offers quick buttons under the composer for anyone on this install: something that needs the person, a scheduled task to run now, the chat to carry on, and what is set up, such as the wiki and research. They are picked by rules over what Keystone already keeps, with no model call. Off, nobody is shown any, whatever their own switch says."
+    },
+    {
+      "key": "interface.suggestions_max",
+      "title": "Most suggestions",
+      "summary": "The most quick buttons the new chat screen shows at once.",
+      "type": "int",
+      "default": "4",
+      "scope": "install",
+      "description": "The most quick buttons the new chat screen shows at once. They are kept in order: what needs the person first, then a task to run, then the chat to carry on, then the standing ones. A whole number from 0 to 8; 0 shows none, and a number outside that range is read as the nearer end."
+    },
+    {
+      "key": "interface.suggestions_continue_within",
+      "title": "How recent a chat to carry on",
+      "summary": "How long after its last message a chat is still offered as Continue.",
+      "type": "duration",
+      "default": "24h",
+      "scope": "install",
+      "description": "How long after its last message a chat is still offered as Continue on the new chat screen. A chat with a reply, a task or research still under way is offered however old it is. Nothing or less offers only those."
+    },
+    {
+      "key": "interface.suggestions_label_chars",
+      "title": "Suggestion label length",
+      "summary": "The most characters of a name or title a quick button shows.",
+      "type": "int",
+      "default": "28",
+      "scope": "install",
+      "description": "The most characters of a schedule's name, a chat's title or a connector's label a quick button shows, so the button stays one pill. A longer one is cut at a word where it can be and ends with an ellipsis; the whole of it is in the button's tooltip. A whole number from 8 to 80; a number outside that range is read as the nearer end."
+    },
+    {
+      "key": "interface.suggestions_show",
+      "title": "Suggest what to do next",
+      "summary": "Shows quick buttons under the new chat's composer.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "Whether your new chat screen shows quick buttons under the composer: something that needs you, a scheduled task to run now, the chat to carry on, and what you have set up. Off, the screen is the greeting and the composer alone. An incognito new chat never shows them."
+    },
+    {
+      "key": "interface.suggestions_wiki_starter",
+      "title": "Ask my wiki starter",
+      "summary": "The words Ask my wiki puts in the composer for you to finish.",
+      "type": "string",
+      "default": "Look in my wiki and tell me what it says about ",
+      "scope": "tenant",
+      "description": "The words the Ask my wiki button puts in the new chat's composer, for you to finish and send. Nothing is sent until you send it. Empty takes the button away."
     }
   ]
 }

@@ -363,6 +363,7 @@ func (p *Pool) googleTool(tenantID string, c Connector, t Tool) (tools.Tool, boo
 				if ctx.Err() != nil {
 					return "", ctx.Err()
 				}
+				p.noteSignInGone(ctx, in.Store, c, err) // P10-21: the new chat screen offers Reconnect (signingone.go)
 				return "", errors.New(r.redactText(fmt.Sprintf("the %s connector's %s failed: %s", c.DisplayName(), t.Tool, err.Error())))
 			}
 			text = r.redactText(text)

@@ -34287,6 +34287,92 @@
         "summary": "Make a style the person's default: the style a new chat uses until another is chosen for it. Chats that have had a turn keep their own. It takes no body."
       }
     },
+    "/api/v1/suggestions": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "suggestions": {
+                      "items": {
+                        "properties": {
+                          "action": {
+                            "properties": {
+                              "chat_id": {
+                                "type": "string"
+                              },
+                              "schedule_id": {
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              },
+                              "to": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ],
+                            "type": "object"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "says": {
+                            "type": "string"
+                          },
+                          "source": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "source",
+                          "label",
+                          "says",
+                          "action"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "suggestions"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The quick buttons under the new chat's composer, in the order they are drawn, at most interface.suggestions_max: what needs you (a connector whose sign-in is gone, a scheduled run that failed today or waits for your answer), a scheduled task to run now, the chat to carry on, and the standing ones for what is set up. They are picked by rules over what Keystone already keeps, with no model call. Each says what pressing it does: open a path of the app, run a schedule, open a chat, put words in the composer, or turn Research on. None sends a message. With the install's switch or your own off, on is false and there are none."
+      }
+    },
     "/api/v1/tools": {
       "get": {
         "responses": {
