@@ -228,3 +228,45 @@
   display: inline-flex;
   align-items: center;
 }
+
+/* The models as one card (P10-20, after the owner's reference screenshots):
+   the rows share a rounded surface, a rule between each, the check at the
+   right end. The Effort row and the Effort page's levels are cards too. */
+.model-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sunk);
+}
+
+.model-card > .model-item {
+  border-radius: 0;
+  padding: 8px 12px;
+}
+
+.model-card > .model-item + .model-item {
+  border-top: 1px solid var(--line);
+}
+
+.model-card > .model-item.is-auto {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.model-card .model-item-check {
+  order: 3;
+  justify-content: flex-end;
+}
+
+.model-card > .model-item:hover:not(:disabled),
+.model-card > .model-item:focus-visible {
+  background: var(--page);
+}
+
+.model-sheet .model-card > .model-item {
+  min-height: 52px;
+  padding: 10px 14px;
+  font-size: 16px;
+}
