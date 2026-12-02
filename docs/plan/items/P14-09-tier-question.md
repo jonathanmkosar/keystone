@@ -1,6 +1,6 @@
 # P14-09. Auto asks the measured tier question
 
-Status: provisional (models), on the owner's live check: his decision model answering the tier question through Keystone, with his ladder and his tier steps. Everything else in the proof passes on hand-written exchanges, the fake provider and the test tenant's recorded verdicts (journal models 013).
+Status: done
 Lane: models
 Depends on: P14-02, P14-03
 Owner gate: His decision model (`d3:4b` on Ollama, the one he measured) registered as the decision model, and his ladder; his tier steps if the spread over the ladder is not what he wants.
@@ -23,4 +23,8 @@ Branch `models/p14-09-tier-question`, cut from `reboot`.
 
 ## Status
 
-Provisional on the owner's live check. Built and proven offline on December 1, 2026 (journal models 013).
+Done. Built and proven offline on December 1, 2026 (journal models 013), and live-checked on December 2 (below).
+
+## Live check
+
+December 2, 2026, with the owner's `d3:4b` and his ladder Qwen, Haiku, Sonnet, Opus: four messages written for tiers 0 to 3 each answered on their tier, decisions in 0.5 to 1 s. Journal `docs/journal/2026-12-02-models-014.md`.
