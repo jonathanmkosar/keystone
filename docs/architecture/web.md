@@ -702,6 +702,15 @@ The spec's section 4 (`docs/plan/SPEC-menus-and-settings.md`), after the owner's
 - **The way in**: `Shell.tsx` draws `ChatMoreButton` on a phone; `ChatLinks.tsx` draws it at the desktop header's right; `ChatTitle.tsx` opens the menu and holds the rename box; `Chat.tsx` draws `FindBar` over the conversation, `ArchivedNote` at its top and `Outline` beside it, with the person's name from `App.tsx`; `Conversation.tsx` puts `data-item` on each message and `layout.ts` gives each item its time (`at`); `PhoneSheet.tsx` exports `SheetScope`, so a control draws its sheet row in the desktop panel; `Projects.tsx` names the project's row Add to project or Move; `MessageActions.tsx` has Keep in context; `Icon.tsx` has `newchat`, `outline`, `archive`, `keep` and `up`.
 - **The setting**: `interface.find_shortcut` (bool, true, each person), read once a page.
 
+## Suggestions on the new chat screen (P10-21)
+
+Under the new chat's composer, up to four quick buttons the server picks: "Reconnect Google", "Run my morning brief", "Continue …", "Ask my wiki", "Start a research report". The rules, the route and the row are in [suggestions.md](suggestions.md); decision [1000](decisions/1000-suggestions-are-rules-over-what-is-kept.md). Provisional on the owner's look: there is no mockup file for the row.
+
+- **Files**: `src/Suggestions.tsx` (the call, `GET /api/v1/suggestions`, and the row), `src/suggestionRules.ts` (what the page works out, import-free), `src/suggestions.css`. Test: `test/suggestionRules.test.ts`.
+- **The Start screen** in `src/Chat.tsx` puts the row under the composer, after the Incognito switch, and leaves it out while the new chat is incognito.
+- **The composer** takes a `fill` prop, `{ text, n }`: a new `n` puts the text into an empty box, never over what was typed, and gives it the focus with the caret at the end. "Ask my wiki" uses it; "Start a research report" turns the Research control on the same way the control's own button does.
+- **The settings**: `interface.suggestions_show` (bool, true, each person) is an everyday row under Chats and styles, headed "New chat"; the install's switch and bounds are in [suggestions.md](suggestions.md).
+
 Seen in the desktop app's browser pane on November 29, 2026, against the server built from the branch on 127.0.0.1:7963 with a data folder inside the worktree (removed afterwards), as the test tenant in its lighthouse chat: see the journal entry, interface 017, for what was seen and what was not.
 ## The API it calls
 

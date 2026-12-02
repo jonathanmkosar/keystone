@@ -30,6 +30,7 @@ import { messageWith } from "./uploads";
 import type { SentPosition } from "./location";
 import "./LocationRequests"; // P10-08: answers get_location's requests on the streams this page reads
 import { SignInCards } from "./SignInCards"; // P10-10: browser_sign_in's cards
+import { Suggestions } from "./Suggestions"; // P10-21: the quick buttons under the new chat's composer
 import { ArchivedNote } from "./ChatMenu"; // P10-15: the chat's menu, find and outline
 import { FindBar } from "./FindBar";
 import { Outline } from "./Outline";
@@ -56,6 +57,9 @@ export function Start({ person }: { person: Person }) {
   useEffect(() => () => setNewChatIncognito(false), []);
   const narrow = useNarrow(); // a phone: the greeting in the free space, the composer at the foot (P10-07)
   const part = partOfDay();
+  // P10-21: a quick button's starter for the composer, counted so the same one can be pressed twice.
+  const [fill, setFill] = useState({ text: "", n: 0 });
+  const compose = useCallback((text: string) => setFill((f) => ({ text, n: f.n + 1 })), []);
 
   async function begin(text: string, files: File[], location?: SentPosition) {
     setBusy(true);
@@ -96,13 +100,14 @@ export function Start({ person }: { person: Person }) {
       {narrow && <OperationsNotice />}
       <div className="composer-column">
         <ResearchHint newChatFor={person.id} />
-        <Composer key={unsent.tries} large placeholder={`How can I help you this ${part}?`} busy={busy} focusKey="start" initial={unsent.text} onSend={begin} beside={<><ResearchControl newChatFor={person.id} /><ConnectorMenu newChatFor={person.id} /><StylePicker newChatFor={person.id} /></>} model={<ModelPicker newChatFor={person.id} />} />
+        <Composer key={unsent.tries} large placeholder={`How can I help you this ${part}?`} busy={busy} focusKey="start" initial={unsent.text} fill={fill} onSend={begin} beside={<><ResearchControl newChatFor={person.id} /><ConnectorMenu newChatFor={person.id} /><StylePicker newChatFor={person.id} /></>} model={<ModelPicker newChatFor={person.id} />} />
         {!narrow && <IncognitoSwitch on={incognito} onChange={setNewChatIncognito} />}
         {problem && (
           <p className="composer-problem" role="alert">
             {problem}
           </p>
         )}
+        <Suggestions personId={person.id} incognito={incognito} onCompose={compose} onProblem={setProblem} />
       </div>
       {!narrow && <OperationsNotice />}
     </div>
