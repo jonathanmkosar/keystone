@@ -18,6 +18,10 @@ Starts Keystone in the background with no window unless its address is already i
 
 `install-watchdog.ps1` registers the "Keystone watchdog" scheduled task, which runs `start-keystone.ps1 -Watch` at sign-in and every two minutes, so a server that stops is started again; `-Remove` takes it away. `release-keystone.ps1` holds the watchdog, stops the server, builds, starts it again and lets the hold go; `-StopOnly` stops and holds, for a restore. Both in [docs/runbooks/start-at-sign-in.md](../runbooks/start-at-sign-in.md).
 
+## windows/route-tunnel-host.ps1
+
+Points a host name on the Cloudflare tunnel at Keystone in `C:\ProgramData\cloudflared\config.yml`, which only an administrator may change: it keeps a dated copy, changes the host's rule or adds one before the catch-all, has `cloudflared tunnel ingress validate` check the rules (putting the copy back if they fail), restarts the service and prints the rule the host matches. DNS and Cloudflare Access stay in Cloudflare's dashboard. Used on December 1, 2026 to send the bare domain to Keystone on 9080, beside its `stones.` name; it had pointed at port 8140, where nothing answered.
+
 ## tenant
 
 `go run ./tools/tenant add "Name"` adds a tenant to the data folder and prints its id. `go run ./tools/tenant list` lists the tenants. `--data <folder>` names another data folder; without it the `data.dir` setting is used. It is a thin wrapper over `internal/tenant` ([tenants.md](tenants.md)).
