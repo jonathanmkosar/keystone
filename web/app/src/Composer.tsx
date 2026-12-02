@@ -24,6 +24,7 @@ export function Composer({
   large = false,
   focusKey,
   initial = "",
+  fill,
   onSend,
   onStop,
   beside,
@@ -39,6 +40,12 @@ export function Composer({
   focusKey?: string;
   /** What the box holds at first: a message that could not be sent. */
   initial?: string;
+  /**
+   * Words a quick button puts in the box for the person to finish (P10-21).
+   * Each new n puts text into the box when it is empty, never over what was
+   * typed, and gives the box the focus, on a phone too: it was a press.
+   */
+  fill?: { text: string; n: number };
   /** The message, the files to upload with it (P9-02), and the rounded location that goes with it alone (P10-06). */
   onSend: (text: string, files: File[], location?: SentPosition) => void;
   onStop?: () => void;
@@ -102,6 +109,20 @@ export function Composer({
   useEffect(() => {
     if (mayTakeFocus()) area.current?.focus();
   }, [focusKey]);
+
+  // A quick button's starter (P10-21): into an empty box, the caret at its end.
+  const filled = useRef(fill?.n ?? 0);
+  useEffect(() => {
+    if (!fill || fill.n === filled.current) return;
+    filled.current = fill.n;
+    const el = area.current;
+    const starter = el && el.value.trim() === "" ? fill.text : null;
+    if (starter !== null) setText(starter);
+    el?.focus();
+    // After the box holds the words, so the caret is past them.
+    const later = window.setTimeout(() => el?.setSelectionRange(el.value.length, el.value.length), 0);
+    return () => window.clearTimeout(later);
+  }, [fill]);
 
   const ready = (text.trim() !== "" || attach.files.length > 0) && !busy;
 

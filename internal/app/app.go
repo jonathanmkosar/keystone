@@ -30,6 +30,7 @@ import (
 	"github.com/jonathanmkosar/keystone/internal/shareapi"
 	"github.com/jonathanmkosar/keystone/internal/signin"
 	"github.com/jonathanmkosar/keystone/internal/subagents"
+	"github.com/jonathanmkosar/keystone/internal/suggestions"
 	"github.com/jonathanmkosar/keystone/internal/tenant"
 	"github.com/jonathanmkosar/keystone/internal/tools"
 	"github.com/jonathanmkosar/keystone/internal/tools/browser"
@@ -332,6 +333,8 @@ func routes(c Config, log *api.Log) []api.Route {
 	all = append(all, wikijobs.Routes(c.wiki)...)
 	// Operations and Monitor (P11-03).
 	all = append(all, operations.Routes(operations.Options{Schedules: c.schedules.List, Log: log, Now: c.Clock})...)
+	// The new chat screen's suggestions (P10-21): rules over what is kept, with no model call.
+	all = append(all, suggestions.Routes(suggestions.Options{Sources: c.suggestionSources(), Log: log, Now: c.Clock})...)
 	// Share links (P10-04): the person's four, and the two doors that show a
 	// link's chat without a session.
 	all = append(all, shareapi.Routes(shareapi.Options{Install: c.Install, Log: log})...)
