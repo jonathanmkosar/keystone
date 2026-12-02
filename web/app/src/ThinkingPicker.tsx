@@ -69,7 +69,8 @@ export type Thinking = {
   /** A reply is being written: no level may be picked until it ends. */
   active: boolean;
   problem: string;
-  choose: (level: string) => Promise<void>;
+  /** Says whether the level was taken. */
+  choose: (level: string) => Promise<boolean>;
   /** Reads the chat's level again, as the menu opens. */
   read: () => Promise<void>;
 };
@@ -109,21 +110,23 @@ export function useThinking(props: { chatId: string; initial?: ModelChoice } | {
   const current = isNew ? (pickForNew.get(personId) ?? thinkingAuto) : stored;
   const view: ThinkingView = { choice: current, levels, onAuto };
 
-  async function choose(level: string) {
+  async function choose(level: string): Promise<boolean> {
     setProblem("");
     if (isNew) {
       if (level === thinkingAuto) pickForNew.delete(personId);
       else pickForNew.set(personId, level);
       tell();
-      return;
+      return true;
     }
-    if (level === current) return;
+    if (level === current) return true;
     setBusy(true);
     try {
       setStored((await chooseChatThinking(chatId, level)).thinking);
+      return true;
     } catch (e) {
       if (e instanceof ApiError && e.kind === "signed-out") lost();
       else setProblem("The thinking level could not be changed. Check that the server is running.");
+      return false;
     } finally {
       setBusy(false);
     }
@@ -143,32 +146,60 @@ export function useThinking(props: { chatId: string; initial?: ModelChoice } | {
   };
 }
 
+/** The menu's name for thinking, as the owner calls it (P10-20). */
+export const effortName = "Effort";
+
 /**
- * The thinking part of the model menu: a heading and Auto and each level as
- * menu radio items, under the models. Picking a level keeps the menu open,
- * so the person sees it taken; picking a model closes it.
+ * The Effort row at the foot of the model menu's models (P10-20): the level
+ * in force and a caret. It opens the Effort page in the menu's place.
  */
-export function ThinkingSection({ thinking: t }: { thinking: Thinking }) {
+export function EffortRow({ thinking: t, open }: { thinking: Thinking; open: () => void }) {
   if (t.levels.length === 0) return null;
   return (
-    <div className="thinking-part" role="group" aria-label="Thinking">
-      <p className="model-menu-head thinking-head">
-        <Icon name="thinking" size={14} />
-        Thinking
-      </p>
-      {thinkingItems(t.levels).map((level) => {
-        const on = level === t.applied;
-        const line = levelLine(level, t.onAuto);
-        return (
-          <button key={level} type="button" role="menuitemradio" aria-checked={on} className={on ? "model-item thinking-item is-current" : "model-item thinking-item"} disabled={t.busy || t.active} onClick={() => void t.choose(level)}>
-            <span className="model-item-check">{on && <Icon name="check" size={16} />}</span>
-            <span className="model-item-text">
-              <span className="model-item-label">{levelName(level, t.levels)}</span>
-              {line && <span className="model-item-why">{line}</span>}
-            </span>
-          </button>
-        );
-      })}
+    <div className="model-card effort-card">
+      <button type="button" role="menuitem" aria-haspopup="menu" className="model-item effort-row" onClick={open} aria-label={`${effortName}: ${t.state}. Pick another level`}>
+        <span className="model-item-text">
+          <span className="model-item-label">{effortName}</span>
+        </span>
+        <span className="effort-row-value">{t.state}</span>
+        <Icon name="caret" size={16} />
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The Effort page (P10-20): the menu's models move out and the levels take
+ * their place, under a back caret. Picking a level goes back to the models,
+ * where the Effort row shows it.
+ */
+export function EffortPage({ thinking: t, back }: { thinking: Thinking; back: () => void }) {
+  async function pick(level: string) {
+    if (await t.choose(level)) back();
+  }
+  return (
+    <div className="effort-page" role="group" aria-label={effortName}>
+      <div className="effort-top">
+        <button type="button" role="menuitem" className="effort-back" aria-label="Back to the models" onClick={back}>
+          <Icon name="back" size={18} />
+        </button>
+        <p className="effort-title">{effortName}</p>
+      </div>
+      <div className="model-card">
+        {thinkingItems(t.levels).map((level) => {
+          const on = level === t.applied;
+          const line = levelLine(level, t.onAuto);
+          return (
+            <button key={level} type="button" role="menuitemradio" aria-checked={on} className={on ? "model-item thinking-item is-current" : "model-item thinking-item"} disabled={t.busy || t.active} onClick={() => void pick(level)}>
+              <span className="model-item-check">{on && <Icon name="check" size={16} />}</span>
+              <span className="model-item-text">
+                <span className="model-item-label">{levelName(level, t.levels)}</span>
+                {line && <span className="model-item-why">{line}</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
       {t.active && <p className="model-menu-note">A reply is being written. Pick a level when it ends.</p>}
       {t.problem && (
         <p className="model-menu-note thinking-problem" role="alert">

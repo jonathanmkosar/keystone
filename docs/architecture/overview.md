@@ -524,5 +524,6 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 0996 | [Thinking is the lower part of the model menu, not a chip of its own](decisions/0996-thinking-is-the-lower-part-of-the-model-menu.md) |
 | 0997 | [Auto asks the measured tier question, on the message's text alone](decisions/0997-auto-asks-the-measured-tier-question-on-the-text-alone.md) |
 | 0998 | [Auto routes again before the fallback chain answers for a local step](decisions/0998-auto-routes-again-before-the-fallback-chain-answers-for-a-local-step.md) |
+| 0999 | [Effort is its own page of the model menu](decisions/0999-effort-is-its-own-page-of-the-model-menu.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.

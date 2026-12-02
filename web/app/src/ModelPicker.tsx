@@ -9,7 +9,7 @@ import { Sheet, useNarrow } from "./PhoneSheet";
 import { mayReadSensitive, newChatKey, pickModel, rememberChoice, shownModel, showsAuto, usePickEntry } from "./modelPicks";
 import { allowedByHand, autoRequired, autoRequiredNote, newChatPolicy, notAllowedWhy } from "./policyWords";
 import { sortLevels, thinkingAuto } from "./thinkingWords";
-import { ThinkingSection, useThinking, type Thinking } from "./ThinkingPicker";
+import { EffortPage, EffortRow, useThinking, type Thinking } from "./ThinkingPicker";
 import { isActive, useLive } from "./turns";
 import "./model-picker.css";
 import "./auto.css";
@@ -106,12 +106,15 @@ export function ModelPicker(props: { chatId: string; initial?: ModelChoice } | {
   const thinking = useThinking(props);
   const [registry, setRegistry] = useState<Map<string, RegisteredModel>>();
   const [open, setOpen] = useState(false);
+  // The menu shows the models, or the Effort page in their place (P10-20).
+  const [page, setPage] = useState<Page>("models");
+  const fromEffort = useRef(false);
   const wrap = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
 
   function enabledItems(): HTMLButtonElement[] {
-    return Array.from(menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]:not(:disabled)') ?? []);
+    return Array.from(menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]:not(:disabled), [role="menuitem"]:not(:disabled)') ?? []);
   }
 
   // Reads the choice and the registry again. idle says no turn of the chat
@@ -165,12 +168,15 @@ export function ModelPicker(props: { chatId: string; initial?: ModelChoice } | {
     };
   }, [open, narrow]);
 
-  // The menu opens on the model that will answer.
+  // The menu opens on the model that will answer, and the Effort page on
+  // the level in force; back from it, on the Effort row.
   useEffect(() => {
     if (!open) return;
     const items = enabledItems();
-    (items.find((b) => b.getAttribute("aria-checked") === "true") ?? items[0])?.focus();
-  }, [open]);
+    const row = page === "models" && fromEffort.current ? items.find((b) => b.classList.contains("effort-row")) : undefined;
+    fromEffort.current = page === "effort";
+    (row ?? items.find((b) => b.getAttribute("aria-checked") === "true") ?? items[0])?.focus();
+  }, [open, page]);
 
   const choice = entry?.choice ?? initial;
   if (!choice || choice.models.length === 0) return null;
@@ -201,6 +207,8 @@ export function ModelPicker(props: { chatId: string; initial?: ModelChoice } | {
     if (!open) {
       void refresh(!active);
       void thinking.read();
+      setPage("models");
+      fromEffort.current = false;
     }
     setOpen((o) => !o);
   }
@@ -228,6 +236,13 @@ export function ModelPicker(props: { chatId: string; initial?: ModelChoice } | {
     else if (e.key === "Home") next = 0;
     else if (e.key === "End") next = items.length - 1;
     else if (e.key === "Tab") setOpen(false);
+    else if (page === "effort" && (e.key === "ArrowLeft" || e.key === "Escape")) {
+      // Back to the models, not out of the menu.
+      e.preventDefault();
+      e.stopPropagation();
+      setPage("models");
+      return;
+    }
     if (next >= 0) {
       e.preventDefault();
       items[next].focus();
@@ -239,7 +254,7 @@ export function ModelPicker(props: { chatId: string; initial?: ModelChoice } | {
   const autoRow = ladder.length > 0 ? { current: auto, steps: ladder.length, choose: chooseAuto } : undefined;
   // P14-05: while the admin keeps the person on Auto, the model rows, which are the switch off Auto, are hidden.
   const required = autoRequired(choice);
-  const menuBody = <MenuBody isNew={isNew} rows={required ? [] : rows} held={held && !required} foot={required ? autoRequiredNote : foot} choose={choose} close={() => setOpen(false)} phone={narrow} auto={autoRow} thinking={thinking} />;
+  const menuBody = <MenuBody isNew={isNew} rows={required ? [] : rows} held={held && !required} foot={required ? autoRequiredNote : foot} choose={choose} close={() => setOpen(false)} phone={narrow} auto={autoRow} thinking={thinking} page={page} setPage={setPage} />;
   // The chip names the thinking level too, once one other than Auto is picked (P10-19).
   const thinks = thinking.levels.length > 0 && thinking.applied !== thinkingAuto;
   const menuName = isNew ? "Model and thinking for the new chat" : "Model and thinking for this chat";
@@ -284,54 +299,59 @@ export function ModelPicker(props: { chatId: string; initial?: ModelChoice } | {
 }
 
 type AutoRow = { current: boolean; steps: number; choose: () => void };
+type Page = "models" | "effort";
 
-function MenuBody({ isNew, rows, held, foot, choose, close, phone, auto, thinking }: { isNew: boolean; rows: Row[]; held: boolean; foot: string; choose: (r: Row) => void; close: () => void; phone: boolean; auto?: AutoRow; thinking: Thinking }) {
+function MenuBody({ isNew, rows, held, foot, choose, close, phone, auto, thinking, page, setPage }: { isNew: boolean; rows: Row[]; held: boolean; foot: string; choose: (r: Row) => void; close: () => void; phone: boolean; auto?: AutoRow; thinking: Thinking; page: Page; setPage: (p: Page) => void }) {
+  // The Effort page takes the models' place, under a back caret (P10-20).
+  if (page === "effort" && thinking.levels.length > 0) return <EffortPage thinking={thinking} back={() => setPage("models")} />;
   return (
     <>
-          <p className="model-menu-head">{isNew ? "Model for the new chat" : "Model for this chat"}</p>
-          {/* Auto first, while the person has a ladder (P14-04), on a computer and on a phone's sheet alike. */}
-          {auto && (
-            <button type="button" role="menuitemradio" aria-checked={auto.current} className={auto.current ? "model-item is-auto is-current" : "model-item is-auto"} onClick={auto.choose}>
-              <span className="model-item-check">{auto.current && <Icon name="check" size={16} />}</span>
-              <span className="model-item-text">
-                <span className="model-item-label">{autoLabel}</span>
-                <span className="model-item-why">{autoLine(auto.steps)}</span>
-              </span>
-              <span className="model-tags">
-                <span className="model-tag is-auto">auto</span>
-              </span>
-            </button>
-          )}
-          {rows.map((r) => (
-            <button
-              key={r.model.name}
-              type="button"
-              role="menuitemradio"
-              aria-checked={r.current}
-              className={r.current ? "model-item is-current" : "model-item"}
-              disabled={r.blocked !== ""}
-              onClick={() => choose(r)}
-            >
-              <span className="model-item-check">{r.current && <Icon name="check" size={16} />}</span>
-              <span className="model-item-text">
-                <span className="model-item-label">{labelOf(r.model)}</span>
-                {r.blocked && <span className="model-item-why">{r.blocked}</span>}
-              </span>
-              <span className="model-tags">
-                <span className={mayReadSensitive(r.model) ? "model-tag is-private" : "model-tag"}>{r.model.class}</span>
-                {r.keyMissing && <span className="model-tag is-bad">key missing</span>}
-              </span>
-            </button>
-          ))}
-          {held && <p className="model-menu-note">This chat holds content from a sensitive space, so only local and trusted models can answer it.</p>}
-          {foot && <p className="model-menu-note">{foot}</p>}
-          {/* The thinking levels the model takes, under the models (P10-19). */}
-          <ThinkingSection thinking={thinking} />
-          <Link className="model-menu-link" to="/settings/models" onClick={close}>
-            Models and keys
-          </Link>
-          {/* On a phone the note under the composer is gone; its words are here (P10-07). */}
-          {phone && <p className="model-menu-note model-menu-foot">{footnote}</p>}
+      <p className="model-menu-head">{isNew ? "Model for the new chat" : "Model for this chat"}</p>
+      {/* The models as one card, Auto first while the person has a ladder (P14-04, P10-20). */}
+      <div className="model-card">
+        {auto && (
+          <button type="button" role="menuitemradio" aria-checked={auto.current} className={auto.current ? "model-item is-auto is-current" : "model-item is-auto"} onClick={auto.choose}>
+            <span className="model-item-check">{auto.current && <Icon name="check" size={16} />}</span>
+            <span className="model-item-text">
+              <span className="model-item-label">{autoLabel}</span>
+              <span className="model-item-why">{autoLine(auto.steps)}</span>
+            </span>
+            <span className="model-tags">
+              <span className="model-tag is-auto">auto</span>
+            </span>
+          </button>
+        )}
+        {rows.map((r) => (
+          <button
+            key={r.model.name}
+            type="button"
+            role="menuitemradio"
+            aria-checked={r.current}
+            className={r.current ? "model-item is-current" : "model-item"}
+            disabled={r.blocked !== ""}
+            onClick={() => choose(r)}
+          >
+            <span className="model-item-check">{r.current && <Icon name="check" size={16} />}</span>
+            <span className="model-item-text">
+              <span className="model-item-label">{labelOf(r.model)}</span>
+              {r.blocked && <span className="model-item-why">{r.blocked}</span>}
+            </span>
+            <span className="model-tags">
+              <span className={mayReadSensitive(r.model) ? "model-tag is-private" : "model-tag"}>{r.model.class}</span>
+              {r.keyMissing && <span className="model-tag is-bad">key missing</span>}
+            </span>
+          </button>
+        ))}
+      </div>
+      {held && <p className="model-menu-note">This chat holds content from a sensitive space, so only local and trusted models can answer it.</p>}
+      {foot && <p className="model-menu-note">{foot}</p>}
+      {/* The thinking level, as a row of its own that opens the Effort page (P10-20). */}
+      <EffortRow thinking={thinking} open={() => setPage("effort")} />
+      <Link className="model-menu-link" to="/settings/models" onClick={close}>
+        Models and keys
+      </Link>
+      {/* On a phone the note under the composer is gone; its words are here (P10-07). */}
+      {phone && <p className="model-menu-note model-menu-foot">{footnote}</p>}
     </>
   );
 }
