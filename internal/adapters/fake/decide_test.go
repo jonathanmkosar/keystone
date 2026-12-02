@@ -108,6 +108,28 @@ func TestDecideFromScripts(t *testing.T) {
 	}
 }
 
+// A recorded score answer (P14-09) keeps each level's probability and the
+// score, and is refused for a score question with other levels.
+func TestDecideAScore(t *testing.T) {
+	p := shipped(t)
+	ctx := context.Background()
+	levels := []seam.DecisionOption{{ID: "0", Description: "small"}, {ID: "1", Description: "fast"}, {ID: "2", Description: "strong"}, {ID: "3", Description: "most capable"}}
+	tier := seam.DecisionRequest{Model: "test-decide", State: "Sort the seed packets by month.", Questions: []seam.DecisionQuestion{
+		{ID: "tier", Instructions: "Which is the weakest tier of model that can complete this task?", Type: seam.QuestionScore, Options: levels},
+		{ID: "effort", Instructions: "How much thinking does it need?", Type: seam.QuestionChoice, Options: []seam.DecisionOption{{ID: "low"}, {ID: "medium"}, {ID: "high"}}},
+	}}
+	res, err := p.Decide(ctx, tier)
+	a, _ := res.Answer("tier")
+	if err != nil || a.Choice != "0" || a.Score != 0.52 || a.Probabilities["3"] != 0.04 || len(a.Probabilities) != 4 {
+		t.Errorf("the tier question got %+v, %v", res, err)
+	}
+	tier.Questions[0].Options = levels[:3]
+	var se *seam.Error
+	if _, err := p.Decide(ctx, tier); !errors.As(err, &se) || se.Kind != seam.ErrInvalid || !strings.Contains(se.Message, "does not answer the request") {
+		t.Errorf("a score over three levels answered from a script of four gave %v", err)
+	}
+}
+
 // A decision script is checked when it is read.
 func TestDecisionScriptChecks(t *testing.T) {
 	answer := &seam.DecisionResult{Answers: []seam.DecisionAnswer{{Question: "q", Choice: "a", Probabilities: map[string]float64{"a": 1, "b": 0}}}}

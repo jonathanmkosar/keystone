@@ -8,7 +8,8 @@ import (
 	"github.com/jonathanmkosar/keystone/internal/seam"
 )
 
-// The verdict's two questions, by id.
+// The verdict's questions in steps mode, by id; tiers mode asks
+// QuestionTier (tier.go) in place of the step.
 const (
 	QuestionStep   = "step"
 	QuestionEffort = "effort"
@@ -18,11 +19,36 @@ const (
 // asks for no more than router.max_effort whatever it chooses.
 var verdictEfforts = []seam.Effort{seam.EffortLow, seam.EffortMedium, seam.EffortHigh}
 
-// request is the decision request the verdict sends for these candidates:
-// the newest message's text, cut to router.verdict_max_chars, and the
-// call's facts, never the rest of the chat; and the two questions, the
-// step among the candidates and the effort.
+// effortQuestion is the effort question, the same in either mode.
+func effortQuestion() seam.DecisionQuestion {
+	efforts := []seam.DecisionOption{
+		{ID: string(seam.EffortLow), Description: "a quick answer: a fact, a short reply, a small change"},
+		{ID: string(seam.EffortMedium), Description: "some thought: a few steps, a careful explanation"},
+		{ID: string(seam.EffortHigh), Description: "hard thinking: a long plan, a proof, a tricky problem"},
+	}
+	return seam.DecisionQuestion{ID: QuestionEffort, Type: seam.QuestionChoice, Options: efforts,
+		Instructions: "How much thinking does the newest message need?"}
+}
+
+// request is the decision request the verdict sends for these candidates,
+// in the mode router.verdict_question names. Never the rest of the chat.
+//
+// tiers (P14-09): the newest message's text alone, as the measurement sent
+// it, cut to its head and tail when long (tierText); the tier question and
+// the effort.
+//
+// steps (P14-03): the newest message's text, cut to
+// router.verdict_max_chars, and the call's facts; the step among the
+// candidates and the effort.
 func request(s Settings, f Facts, cands []Candidate, dm models.Model, usable []models.Model) seam.DecisionRequest {
+	if s.VerdictQuestion == QuestionTiers {
+		text := tierText(s, strings.TrimSpace(f.Text))
+		if text == "" {
+			text = "(no text)"
+		}
+		return seam.DecisionRequest{Model: dm.Name, State: text,
+			Questions: []seam.DecisionQuestion{tierQuestion(s), effortQuestion()}}
+	}
 	text := strings.TrimSpace(f.Text)
 	if r := []rune(text); len(r) > s.VerdictMaxChars {
 		text = string(r[:s.VerdictMaxChars])
@@ -59,30 +85,25 @@ func request(s Settings, f Facts, cands []Candidate, dm models.Model, usable []m
 		}
 		steps[i] = seam.DecisionOption{ID: c.Model.Name, Description: desc}
 	}
-	efforts := []seam.DecisionOption{
-		{ID: string(seam.EffortLow), Description: "a quick answer: a fact, a short reply, a small change"},
-		{ID: string(seam.EffortMedium), Description: "some thought: a few steps, a careful explanation"},
-		{ID: string(seam.EffortHigh), Description: "hard thinking: a long plan, a proof, a tricky problem"},
-	}
 	return seam.DecisionRequest{
 		Model: dm.Name,
 		State: b.String(),
 		Questions: []seam.DecisionQuestion{
 			{ID: QuestionStep, Type: seam.QuestionChoice, Options: steps,
 				Instructions: "Which is the smallest model that will answer the newest message well? The models are listed smallest first."},
-			{ID: QuestionEffort, Type: seam.QuestionChoice, Options: efforts,
-				Instructions: "How much thinking does the newest message need?"},
+			effortQuestion(),
 		},
 	}
 }
 
-// read takes the step and the effort out of a verdict, which must answer
-// the request it was sent for.
+// read takes the step or tier answer, as the request's first question
+// names it, and the effort out of a verdict, which must answer the request
+// it was sent for.
 func read(req seam.DecisionRequest, out seam.DecisionResult) (seam.DecisionAnswer, seam.Effort, error) {
 	if err := seam.ValidateDecisionResult(req, out); err != nil {
 		return seam.DecisionAnswer{}, "", err
 	}
-	step, ok := out.Answer(QuestionStep)
+	step, ok := out.Answer(req.Questions[0].ID)
 	if !ok {
 		return seam.DecisionAnswer{}, "", fmt.Errorf("the verdict has no step")
 	}

@@ -32,16 +32,53 @@ const (
 	KeyMaxEffort = "router.max_effort"
 	// KeyLocalDownFor is how long a local endpoint that failed is passed over.
 	KeyLocalDownFor = "router.local_down_for"
+
+	// The tier question (P14-09, tier.go).
+
+	// KeyVerdictQuestion is which question the verdict asks: tiers or steps.
+	KeyVerdictQuestion = "router.verdict_question"
+	// KeyTierInstructions is the tier question's instructions.
+	KeyTierInstructions = "router.tier_instructions"
+	// KeyTierLevel0 to KeyTierLevel3 describe the tier question's levels.
+	KeyTierLevel0 = "router.tier_level_0"
+	KeyTierLevel1 = "router.tier_level_1"
+	KeyTierLevel2 = "router.tier_level_2"
+	KeyTierLevel3 = "router.tier_level_3"
+	// KeyTierQuantile is the share of probability the tier rule climbs to.
+	KeyTierQuantile = "router.tier_quantile"
+	// KeyTierSteps maps each tier to a step of the ladder (tenant-admin).
+	KeyTierSteps = "router.tier_steps"
+	// KeyVerdictHeadChars and KeyVerdictTailChars are how much of the start
+	// and the end of a long message the tier question sees.
+	KeyVerdictHeadChars = "router.verdict_head_chars"
+	KeyVerdictTailChars = "router.verdict_tail_chars"
 )
 
-// Keys returns every setting Load reads, in the order the spec lists them.
+// The two questions the verdict may ask (router.verdict_question).
+const (
+	// QuestionTiers asks the measured tier question, a score over four
+	// tiers, on the newest message's text alone (P14-09).
+	QuestionTiers = "tiers"
+	// QuestionSteps asks a choice among the candidates, with the call's
+	// facts (P14-03).
+	QuestionSteps = "steps"
+)
+
+// Keys returns every setting Load reads, in the order the spec lists them,
+// then the tier question's.
 func Keys() []string {
 	return []string{
 		KeyLadder, KeyDecisionModel, KeyStepNotes,
 		KeyMinConfidence, KeyVerdictTimeout, KeyVerdictMaxChars,
 		KeyDefaultEffort, KeyMaxEffort, KeyLocalDownFor,
+		KeyVerdictQuestion, KeyTierInstructions,
+		KeyTierLevel0, KeyTierLevel1, KeyTierLevel2, KeyTierLevel3,
+		KeyTierQuantile, KeyTierSteps, KeyVerdictHeadChars, KeyVerdictTailChars,
 	}
 }
+
+// tierLevelKeys are the level settings, tier 0 first.
+var tierLevelKeys = [Tiers]string{KeyTierLevel0, KeyTierLevel1, KeyTierLevel2, KeyTierLevel3}
 
 // Rung is one step of the ladder as the setting writes it: a registry name
 // and, with `name<=tokens`, the largest call the step takes.
@@ -76,6 +113,58 @@ type Settings struct {
 	// LocalDownFor is how long after a local endpoint failed with
 	// unavailable local steps are passed over. Zero passes over none.
 	LocalDownFor time.Duration
+
+	// VerdictQuestion is QuestionTiers or QuestionSteps.
+	VerdictQuestion string
+	// TierInstructions and TierLevels are the tier question's wording:
+	// its instructions and what each tier means, tier 0 first.
+	TierInstructions string
+	TierLevels       [Tiers]string
+	// TierQuantile is the share of probability, above 0 and up to 1, the
+	// tier rule adds up to from tier 0 (tier.go).
+	TierQuantile float64
+	// TierSteps is the registry name of the ladder's step for each tier,
+	// tier 0 first, or nil to spread the tiers over the ladder.
+	TierSteps []string
+	// VerdictHeadChars and VerdictTailChars are how many characters of the
+	// start and of the end of a long message the tier question sees. Head
+	// one or more, tail zero or more.
+	VerdictHeadChars int
+	VerdictTailChars int
+}
+
+// ParseTierSteps reads the tier steps setting: `tier=name` for each of the
+// four tiers, separated by commas, as `0=house-chat,1=small-hosted,
+// 2=mid-hosted,3=large-hosted`. Spaces are ignored. Empty gives nil. It
+// refuses a tier that is not 0 to 3, a tier written twice or left out, and
+// an entry with no name.
+func ParseTierSteps(list string) ([]string, error) {
+	if strings.TrimSpace(list) == "" {
+		return nil, nil
+	}
+	steps := make([]string, Tiers)
+	for _, part := range strings.Split(list, ",") {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		tier, name, ok := strings.Cut(part, "=")
+		tier, name = strings.TrimSpace(tier), strings.TrimSpace(name)
+		n, err := strconv.Atoi(tier)
+		if !ok || err != nil || n < 0 || n >= Tiers || name == "" {
+			return nil, fmt.Errorf("the tier step %q is not written as tier=name with a tier from 0 to %d", short(part), Tiers-1)
+		}
+		if steps[n] != "" {
+			return nil, fmt.Errorf("the tier steps name tier %d twice", n)
+		}
+		steps[n] = name
+	}
+	for i, name := range steps {
+		if name == "" {
+			return nil, fmt.Errorf("the tier steps leave out tier %d: name a step for each of the %d tiers", i, Tiers)
+		}
+	}
+	return steps, nil
 }
 
 // ParseLadder reads the ladder setting: registry names separated by commas,
@@ -196,6 +285,36 @@ func Load(value func(key string) (string, bool)) (Settings, error) {
 	if v, ok := get(KeyMaxEffort); ok {
 		s.MaxEffort = seam.Effort(v)
 	}
+	s.VerdictQuestion, _ = get(KeyVerdictQuestion)
+	s.TierInstructions, _ = get(KeyTierInstructions)
+	for i, key := range tierLevelKeys {
+		s.TierLevels[i], _ = get(key)
+	}
+	if v, ok := get(KeyTierQuantile); ok {
+		f, err := strconv.ParseFloat(v, 64)
+		if err != nil {
+			problems = append(problems, errors.New(KeyTierQuantile+" is not a number"))
+		}
+		s.TierQuantile = f
+	}
+	if v, ok := get(KeyTierSteps); ok {
+		steps, err := ParseTierSteps(v)
+		if err != nil {
+			problems = append(problems, fmt.Errorf("%s: %w", KeyTierSteps, err))
+		}
+		s.TierSteps = steps
+	}
+	whole := func(key string, into *int) {
+		if v, ok := get(key); ok {
+			n, err := strconv.Atoi(v)
+			if err != nil {
+				problems = append(problems, errors.New(key+" is not a whole number"))
+			}
+			*into = n
+		}
+	}
+	whole(KeyVerdictHeadChars, &s.VerdictHeadChars)
+	whole(KeyVerdictTailChars, &s.VerdictTailChars)
 	if len(problems) > 0 {
 		return Settings{}, fmt.Errorf("router: %w", errors.Join(problems...))
 	}
@@ -226,10 +345,68 @@ func (s Settings) Check() error {
 	if s.LocalDownFor < 0 {
 		problems = append(problems, KeyLocalDownFor+" cannot be negative")
 	}
+	problems = append(problems, s.checkTiers()...)
 	if len(problems) > 0 {
 		return fmt.Errorf("router: %s", strings.Join(problems, "; "))
 	}
 	return nil
+}
+
+// checkTiers is what Check says about the tier question's settings. They
+// are checked in either mode, so a mistake shows before the mode is
+// switched. The tier steps must name steps of the ladder, a higher tier
+// never a lower step than a lower tier's; with an empty ladder there is no
+// Auto, and they are not held to it.
+func (s Settings) checkTiers() []string {
+	var problems []string
+	if s.VerdictQuestion != QuestionTiers && s.VerdictQuestion != QuestionSteps {
+		problems = append(problems, KeyVerdictQuestion+" must be tiers or steps")
+	}
+	if strings.TrimSpace(s.TierInstructions) == "" {
+		problems = append(problems, KeyTierInstructions+" cannot be empty")
+	}
+	for i, level := range s.TierLevels {
+		if strings.TrimSpace(level) == "" {
+			problems = append(problems, tierLevelKeys[i]+" cannot be empty")
+		}
+	}
+	if !(s.TierQuantile > 0 && s.TierQuantile <= 1) {
+		problems = append(problems, KeyTierQuantile+" must be above 0 and at most 1")
+	}
+	if s.VerdictHeadChars < 1 {
+		problems = append(problems, KeyVerdictHeadChars+" must be one or more")
+	}
+	if s.VerdictTailChars < 0 {
+		problems = append(problems, KeyVerdictTailChars+" cannot be negative")
+	}
+	if s.TierSteps != nil && len(s.TierSteps) != Tiers {
+		problems = append(problems, fmt.Sprintf("%s must name a step for each of the %d tiers", KeyTierSteps, Tiers))
+	} else if s.TierSteps != nil && len(s.Ladder) > 0 {
+		last := -1
+		for tier, name := range s.TierSteps {
+			at := s.ladderIndex(name)
+			switch {
+			case at < 0:
+				problems = append(problems, fmt.Sprintf("%s names %s for tier %d, which is not on the ladder", KeyTierSteps, short(name), tier))
+			case at < last:
+				problems = append(problems, fmt.Sprintf("%s gives tier %d a lower step of the ladder than tier %d", KeyTierSteps, tier, tier-1))
+			}
+			if at > last {
+				last = at
+			}
+		}
+	}
+	return problems
+}
+
+// ladderIndex is a registry name's place on the ladder, from 0, or -1.
+func (s Settings) ladderIndex(name string) int {
+	for i, r := range s.Ladder {
+		if r.Name == name {
+			return i
+		}
+	}
+	return -1
 }
 
 // capped is an effort no higher than the most the router asks for. An

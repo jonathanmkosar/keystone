@@ -514,7 +514,7 @@
       "type": "float",
       "default": "0.6",
       "scope": "install",
-      "description": "The probability, from 0 to 1, under which the step a verdict chose moves one step up the ladder, to the next step that may take the call."
+      "description": "The probability, from 0 to 1, under which the step a verdict chose moves one step up the ladder, to the next step that may take the call. It is used only when Auto's verdict question is steps: with tiers, the default, the measured rule and Auto's tier quantile take its place."
     },
     {
       "key": "router.verdict_timeout",
@@ -532,7 +532,7 @@
       "type": "int",
       "default": "8000",
       "scope": "install",
-      "description": "How many characters of the newest message the decision model is shown, with the call's facts. It is never shown the rest of the chat."
+      "description": "How many characters of the newest message the decision model is shown, with the call's facts, when Auto's verdict question is steps. With tiers, the default, the message's start and end are shown instead, as the two settings for them say. It is never shown the rest of the chat."
     },
     {
       "key": "router.default_effort",
@@ -562,6 +562,97 @@
       "default": "2m",
       "scope": "install",
       "description": "How long after a call to a local endpoint, the decision call included, failed as unavailable that Auto passes over local steps and says so on the reply. A held chat with only local steps then fails and says to try again when the machine is back."
+    },
+    {
+      "key": "router.verdict_question",
+      "title": "Auto's verdict question",
+      "summary": "Which question Auto asks the decision model about each message.",
+      "type": "string",
+      "default": "tiers",
+      "options": ["tiers", "steps"],
+      "scope": "install",
+      "description": "The question the decision model is asked about each message on Auto. tiers asks the question measured on a small local decision model: which of four tiers of model can do the task, on the message's text alone, and turns the answer into a step with the tier quantile and the tier steps. steps asks it to choose among the steps that may take the call, with the call's facts, and moves up under Auto's confidence level. The effort is asked in the same call either way."
+    },
+    {
+      "key": "router.tier_instructions",
+      "title": "Tier question's instructions",
+      "summary": "The words of Auto's tier question to the decision model.",
+      "type": "string",
+      "default": "The state is a task that an agent harness wants an AI model to carry out. Which is the weakest tier of model that can complete this task correctly and reliably? Judge how hard the task is, not how long its text is.",
+      "scope": "install",
+      "description": "The instructions of the tier question, used when Auto's verdict question is tiers. The default is the wording that was measured: 85% of 120 tasks got the right tier, and no task that needed a cloud model was kept local. Changing the wording leaves that measurement behind, so measure again before relying on it."
+    },
+    {
+      "key": "router.tier_level_0",
+      "title": "Tier 0 described",
+      "summary": "What the smallest tier of Auto's tier question means.",
+      "type": "string",
+      "default": "Tier 0, small local model: a simple lookup, extraction, classification, reformatting, short rewrite, basic arithmetic or a trivial code snippet. Little reasoning and low stakes, even when the input text is long.",
+      "scope": "install",
+      "description": "The description of tier 0 in the tier question, the smallest. The default is the wording that was measured. Changing the wording leaves that measurement behind, so measure again before relying on it."
+    },
+    {
+      "key": "router.tier_level_1",
+      "title": "Tier 1 described",
+      "summary": "What the second tier of Auto's tier question means.",
+      "type": "string",
+      "default": "Tier 1, fast cloud model: routine work with a few reasoning steps, such as a single-file code change or a small function with edge cases, a multi-step calculation, or a summary that needs some judgement.",
+      "scope": "install",
+      "description": "The description of tier 1 in the tier question. The default is the wording that was measured. Changing the wording leaves that measurement behind, so measure again before relying on it."
+    },
+    {
+      "key": "router.tier_level_2",
+      "title": "Tier 2 described",
+      "summary": "What the third tier of Auto's tier question means.",
+      "type": "string",
+      "default": "Tier 2, strong cloud model: demanding work, such as designing or changing code across several files, finding a root cause from logs, a non-trivial algorithm, or analysis that has to weigh several constraints.",
+      "scope": "install",
+      "description": "The description of tier 2 in the tier question. The default is the wording that was measured. Changing the wording leaves that measurement behind, so measure again before relying on it."
+    },
+    {
+      "key": "router.tier_level_3",
+      "title": "Tier 3 described",
+      "summary": "What the largest tier of Auto's tier question means.",
+      "type": "string",
+      "default": "Tier 3, most capable cloud model: long-horizon planning, open-ended architecture or research, or high-stakes legal, medical, financial or security analysis where a subtle mistake is costly, even when the request is short.",
+      "scope": "install",
+      "description": "The description of tier 3 in the tier question, the largest. The default is the wording that was measured. Changing the wording leaves that measurement behind, so measure again before relying on it."
+    },
+    {
+      "key": "router.tier_quantile",
+      "title": "Auto's tier quantile",
+      "summary": "How much of the decision Auto climbs through before it picks a tier.",
+      "type": "float",
+      "default": "0.7",
+      "scope": "install",
+      "description": "The share of probability, above 0 and at most 1, of the measured rule that turns the tier question's answer into a tier. When tier 0 is the most probable, the tier is 0. Otherwise the tiers' probabilities are added from tier 0 upward, and the tier is the first whose sum reaches this share, never tier 0. A higher share sends more messages to larger steps. The default is the value that was measured; another leaves that measurement behind."
+    },
+    {
+      "key": "router.tier_steps",
+      "title": "Auto's tier steps",
+      "summary": "Which step of the ladder each tier of Auto's tier question goes to.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant-admin",
+      "description": "The step of the ladder for each of the four tiers, as tier=name separated by commas, such as 0=local-chat,1=small-hosted,2=mid-hosted,3=large-hosted. Each name must be on the ladder, and a higher tier may not go to a lower step. Empty spreads the tiers over the ladder: tier i goes to step round(i*(n-1)/3) of its n steps, smallest first. A tier whose step cannot take the call goes to the next step above that can, or to the highest that can when none above can."
+    },
+    {
+      "key": "router.verdict_head_chars",
+      "title": "Start of a long message shown",
+      "summary": "How much of a long message's start the tier question sees.",
+      "type": "int",
+      "default": "2800",
+      "scope": "install",
+      "description": "How many characters of the start of the newest message the tier question is shown when the message is longer than this and the end shown together. The two are joined by a short marker line. Measured: the same accuracy as the whole text, and the slowest decision went from 15 seconds to 1.2. Used only when Auto's verdict question is tiers."
+    },
+    {
+      "key": "router.verdict_tail_chars",
+      "title": "End of a long message shown",
+      "summary": "How much of a long message's end the tier question sees.",
+      "type": "int",
+      "default": "1200",
+      "scope": "install",
+      "description": "How many characters of the end of the newest message the tier question is shown when the message is longer than this and the start shown together. Zero shows the start alone. Used only when Auto's verdict question is tiers."
     },
     {
       "key": "research.local_slots",

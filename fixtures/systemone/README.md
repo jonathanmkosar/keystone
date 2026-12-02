@@ -6,7 +6,7 @@ Test data. Everything in this folder is invented: the models, the addresses, the
 
 | Part | Shows |
 | --- | --- |
-| `exchanges` | The router's two questions (a step and an effort) on a local Ollama with no key, and two yes or no questions on an endpoint with a key. Each has the seam's request, the body sent (`sent`, with `sent_order` for the order its questions are written in), the endpoint's answer and the seam's result. |
+| `exchanges` | The router's two questions (a step and an effort) on a local Ollama with no key, the router's tier question (P14-09: a score over four levels with the measured wording, and the effort), and two yes or no questions on an endpoint with a key. Each has the seam's request, the body sent (`sent`, with `sent_order` for the order its questions are written in), the endpoint's answer and the seam's result. |
 | `refusals` | A status and body from the endpoint, and the seam error kind it becomes. |
 | `malformed` | Answers that do not answer the request `{step: choice of a or b, check: yes or no}`, each refused. |
 

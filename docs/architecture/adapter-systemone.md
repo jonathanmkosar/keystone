@@ -24,7 +24,11 @@ A `seam.DecisionRequest` becomes:
 
 - Questions are an object keyed by id, and a choice's options an object keyed by id with the description as the value, `null` when there is none. Both are written in the request's order (an ordered writer, `object`), so the model reads options as the caller listed them.
 - A `yes_no` question is Ollama's `noul`. Its `criteria` holds only the answers the question describes, `true` for yes and `false` for no; with none, Ollama's defaults stand.
-- Ollama's `score` questions and `images` are not used.
+- A `score` question (P14-09) is Ollama's `score`: its `criteria` is a list of the levels' descriptions, level 0 first, the list's order numbering them. The router's tier question is one ([router.md](router.md), "The tier question"):
+
+      "tier": {"type": "score", "instructions": "...", "criteria": ["Tier 0, small local model: ...", "Tier 1, ...", "Tier 2, ...", "Tier 3, ..."]}
+
+- Ollama's `images` are not used.
 
 The answer:
 
@@ -33,7 +37,12 @@ The answer:
        "simple": {"type": "noul", "noul": 0.8}},
      "usage": {"input_tokens": 212, "output_tokens": 2}}
 
-becomes one `seam.DecisionAnswer` for each question, in the request's order. A choice keeps its probabilities; a `noul` of p gives yes p and no 1 - p. The choice is worked out from the probabilities (`seam.ChoiceOf`), so it is always the most probable option, the earlier on a tie. Ollama's `confidence` is not kept: it measures how spread the probabilities are, which the caller can work out itself. `usage` is kept as given; Ollama's output tokens are its internal scoring tokens. The result's model is the request's registry name. An answer that does not answer the request (a question missing, an option missing or not asked, a probability outside 0 to 1, a set that does not sum to one within a hundredth, or a choice answered as a yes or no) is refused as `other` (`Read`, with `seam.ValidateDecisionResult`).
+becomes one `seam.DecisionAnswer` for each question, in the request's order. A choice keeps its probabilities; a `noul` of p gives yes p and no 1 - p. A score's answer,
+
+    "tier": {"type": "score", "score": 0.97, "legend": {"0": "...", "1": "...", "2": "...", "3": "..."},
+             "probabilities": {"0": 0.41, "1": 0.31, "2": 0.16, "3": 0.12}, "confidence": 0.08}
+
+keeps its probabilities, keyed by level, and its `score` (the levels weighed by their probabilities) in `DecisionAnswer.Score`; the `legend` repeats the request and is not kept. A score answer with no `score` or no `probabilities`, a level missing or not asked, or a score outside the levels is refused. The choice is worked out from the probabilities (`seam.ChoiceOf`), so it is always the most probable option, the earlier on a tie. Ollama's `confidence` is not kept: it measures how spread the probabilities are, which the caller can work out itself. `usage` is kept as given; Ollama's output tokens are its internal scoring tokens. The result's model is the request's registry name. An answer that does not answer the request (a question missing, an option missing or not asked, a probability outside 0 to 1, a set that does not sum to one within a hundredth, or a choice answered as a yes or no) is refused as `other` (`Read`, with `seam.ValidateDecisionResult`).
 
 ## Limits, before anything is sent
 
@@ -83,10 +92,11 @@ A connection that fails is `unavailable` and retryable; an untrusted certificate
 
 ## Checked by
 
-- `go test ./internal/adapters/systemone`: the recorded exchanges in `fixtures/systemone/exchanges.json` (the router's two questions on a local Ollama with no key, two yes or no questions on an endpoint with a key and `/v1` in its address), each refusal's kind and that it is sent once and holds no key, each malformed answer refused, the limits kept before sending, the timeout, a cancelled call, a redirect not followed, `Stream` refused.
+- `go test ./internal/adapters/systemone`: the recorded exchanges in `fixtures/systemone/exchanges.json` (the router's two questions on a local Ollama with no key, the router's tier question as a score with the measured wording and the effort, two yes or no questions on an endpoint with a key and `/v1` in its address), the score's body and answer and each malformed score refused (`score_test.go`), each refusal's kind and that it is sent once and holds no key, each malformed answer refused, the limits kept before sending, the timeout, a cancelled call, a redirect not followed, `Stream` refused.
 - The `sensitive content` check in `verify`, which opens three decision models on this adapter's name with the fake behind them ([decision-calls.md](decision-calls.md)).
 
 ## Not here yet
 
 - **The live check.** No real Ollama has been called. It waits on the owner's Ollama 0.35.1 or later with the decision model pulled (P14-02's owner gate). The wire shape is from Ollama's published API page, and the exchanges are hand-written from it.
-- Images and `score` questions, which nothing asks for.
+- Images, which nothing asks for.
+- **The score shape against a real Ollama.** The tier question was measured on the owner's decision model through Ollama; the exchange here is hand-written from the shape he gave (P14-09, provisional on his live check).
