@@ -124,6 +124,11 @@ type Research struct {
 	// AtBudget says the task reached its budget: a part or the report step
 	// was refused a call, and the report is what there was.
 	AtBudget bool `json:"at_budget"`
+	// BudgetAddedMicros is what the person's answers at the budget have
+	// added to it, and BudgetAsk the question while the task waits for one
+	// (budgetask.go).
+	BudgetAddedMicros int64      `json:"budget_added_micros"`
+	BudgetAsk         *BudgetAsk `json:"budget_ask,omitempty"`
 	// Plan is the parts the question was split into, once the plan is read.
 	Plan []PlanPart `json:"plan"`
 	// Parts are the sub-agents, one for each part of the plan, by place.

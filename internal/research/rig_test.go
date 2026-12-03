@@ -88,6 +88,9 @@ type rig struct {
 	tools []tools.Tool
 	// config changes the shipped settings of research for a test.
 	config func(*Config)
+	// ask puts the ask at the budget before the budget's gate, as
+	// internal/app does (budgetask.go).
+	ask bool
 }
 
 func newRig(t *testing.T, pages map[string][]web.Result) *rig {
@@ -241,8 +244,12 @@ func (g *rig) serve(provider seam.Provider) *served {
 	for name, build := range g.extra {
 		set[name] = build
 	}
+	var gate turn.Gate = unattended.Gate
+	if g.ask {
+		gate = BudgetGate(gate)
+	}
 	runner := turn.NewRunner(turn.Options{Install: g.install, Config: cfg, PageLimit: 50, TestProvider: provider, Adapters: set, Tools: reg,
-		Gate: unattended.Gate, Moved: unattended.Moved, MaxSteps: subs.MaxSteps, SkipMemory: res.SkipMemory(subs.SkipMemory(nil))})
+		Gate: gate, Moved: unattended.Moved, MaxSteps: subs.MaxSteps, SkipMemory: res.SkipMemory(subs.SkipMemory(nil))})
 	runner.Recover()
 	subs.Bind(runner)
 	subs.Recover()

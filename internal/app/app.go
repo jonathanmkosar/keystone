@@ -488,6 +488,8 @@ func (c Config) turnOptions(log *api.Log) turn.Options {
 		// or trusted models for them, and no memory pass of them.
 		o.Connectors = wikijobs.Connectors(o.Connectors)
 		o.Gate = wikijobs.Gate(o.Gate)
+		// A research task at its budget asks before a call is refused (decision 1007).
+		o.Gate = research.BudgetGate(o.Gate)
 		o.SkipMemory = wikijobs.SkipMemory
 		// Sub-agents (P8-02): a sub-agent's chat has its own step limit, and no
 		// memory pass reads it.

@@ -63,6 +63,18 @@ The task and each of its parts are unattended runs ([unattended-spend.md](unatte
 
 In each case `at_budget` is set, the report's "About this report" and the note say "The research reached its budget of $…, having spent $…, so it stopped there: this report is what it had found.", and a model that stood in is named.
 
+## Asking at its budget
+
+Since decision [1007](decisions/1007-research-asks-at-its-budget-before-a-call-is-refused.md), a call the budget of a task's run would refuse is not refused at once. `research.BudgetGate` (`internal/research/budgetask.go`) wraps the turn's gate: the call waits, the task's row is marked as asking (`budget_ask`), and its card shows two answers.
+
+| Answer | Then |
+| --- | --- |
+| **Add more and continue** | The budget is raised by `agents.research_budget_add_usd` ($5), shared evenly between the runs whose calls were waiting, and each call is asked of the gate again. It asks again if the new budget is reached. |
+| **Finish with what it has** | The calls are refused as in the table above, and the task does not ask again. |
+| None within `agents.research_budget_ask_wait` (30m) | The same as finish. |
+
+`agents.research_budget_ask`, on as shipped, switches the ask off for a person. The monthly cap is asked before the budget and is never asked about here. The answer is `POST chats/{id}/research/{research}/budget` with `{"answer": "add"}` or `{"answer": "finish"}`; a task that is not asking answers 409. While it asks, a task reads as waiting, its progress "At its budget: waiting for you", with `budget_ask` holding what a yes would add and the budget's own refusal. `budget_added_micros` is what the answers have added. The gate itself is unchanged: no call is sent that it did not let through.
+
 ## The fixed rules
 
 | Rule | How it holds |

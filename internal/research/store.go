@@ -55,6 +55,10 @@ type row struct {
 	// when it started (context.go). Empty when there was nothing before
 	// the question.
 	chatContext string
+	// budgetAsk is the state of the task's ask at its budget, and
+	// budgetAskWhy the refusal it shows (budgetask.go).
+	budgetAsk    string
+	budgetAskWhy string
 	// ext is set on a task that extends a report, read by its own query
 	// (P8-09, followups.go).
 	ext *extension
@@ -64,7 +68,8 @@ const columns = `id, chat_id, work_chat_id, title, question, status, stage, paus
 	started_request, actor, model, budget_micros, spent_micros, max_parts, sources_per_part, report_words, plan,
 	plan_turn_id, call_id, write_turn_id, sources, sources_read, dropped, report, summary, at_budget, notice, artifact_id,
 	artifact_chat_id, error, progress, note_turn_id, note_message_id, created_at, started_at, ended_at,
-	card, card_offer, card_turn_id, verdict_id, card_probability, chat_context`
+	card, card_offer, card_turn_id, verdict_id, card_probability, chat_context,
+	budget_ask, budget_ask_why, budget_added_micros`
 
 func scan(sc interface{ Scan(...any) error }) (row, error) {
 	var j row
@@ -73,7 +78,8 @@ func scan(sc interface{ Scan(...any) error }) (row, error) {
 		&j.startedRequest, &j.actor, &j.model, &j.BudgetMicros, &j.SpentMicros, &j.maxParts, &j.sourcesPerPart, &j.reportWords, &plan,
 		&j.planTurnID, &j.callID, &j.writeTurnID, &sources, &j.SourcesRead, &j.Dropped, &j.report, &j.Summary, &j.AtBudget, &j.Notice, &j.ArtifactID,
 		&j.ArtifactChatID, &failure, &j.Progress, &j.noteTurnID, &j.NoteMessageID, &created, &started, &finished,
-		&j.card, &j.cardOffer, &j.cardTurnID, &j.verdictID, &j.cardProbability, &j.chatContext)
+		&j.card, &j.cardOffer, &j.cardTurnID, &j.verdictID, &j.cardProbability, &j.chatContext,
+		&j.budgetAsk, &j.budgetAskWhy, &j.BudgetAddedMicros)
 	if errors.Is(err, sql.ErrNoRows) {
 		return row{}, errNoResearch
 	}
