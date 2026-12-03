@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 	"syscall"
 	"unsafe"
 
@@ -65,7 +66,7 @@ func startProcess(program string, l Launch) (*process, error) {
 	}
 	cmd := exec.Command(program, args...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{AdditionalInheritedHandles: []syscall.Handle{hIn, hOut}, HideWindow: true}
-	cmd.Env = os.Environ()
+	cmd.Env = browserEnv(os.Environ())
 	if err := cmd.Start(); err != nil {
 		windows.CloseHandle(job)
 		closeAll()
@@ -84,6 +85,27 @@ func startProcess(program string, l Launch) (*process, error) {
 	}()
 	return p, nil
 }
+
+// browserEnv is the environment the browser is started with: Keystone's own,
+// without __COMPAT_LAYER. That is the variable Windows uses to hand a
+// compatibility layer down to the programs a process starts, and some shells
+// carry it. Edge started with it set starts itself again as a new process
+// without it and ends the first one; the new process is not Keystone's child
+// and does not inherit the pipe's handles, so the pipe closes at once and
+// the browser reads as stopped. Windows names are matched in any case.
+func browserEnv(env []string) []string {
+	kept := make([]string, 0, len(env))
+	for _, kv := range env {
+		name, _, _ := strings.Cut(kv, "=")
+		if strings.EqualFold(name, compatLayerVar) {
+			continue
+		}
+		kept = append(kept, kv)
+	}
+	return kept
+}
+
+const compatLayerVar = "__COMPAT_LAYER"
 
 func killOnCloseJob() (windows.Handle, error) {
 	job, err := windows.CreateJobObject(nil, nil)

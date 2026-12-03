@@ -530,5 +530,6 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1000 | [Suggestions are rules over what is kept, picked by the server](decisions/1000-suggestions-are-rules-over-what-is-kept.md) |
 | 1001 | [A person Cloudflare Access let through is signed in by its verified token, with no password](decisions/1001-a-person-cloudflare-access-let-through-is-signed-in-by-its-verified-token.md) |
 | 1002 | [A person's email is kept in keystone.json, one person to an address](decisions/1002-a-persons-email-is-kept-in-keystone-json-one-person-to-an-address.md) |
+| 1003 | [The browser is started without Windows' compatibility layer variable](decisions/1003-the-browser-is-started-without-windows-compatibility-layer-variable.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.
