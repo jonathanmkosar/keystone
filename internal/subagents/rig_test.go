@@ -168,7 +168,7 @@ func (g *rig) serve(provider seam.Provider) *served {
 	if err != nil {
 		g.t.Fatal(err)
 	}
-	routes = append(routes, unattended.Routes(unattended.Options{Config: uc})...)
+	routes = append(routes, unattended.Routes(unattended.Options{Config: uc, Subagents: Working})...)
 	h, err := api.Handler(api.Options{Install: g.install, MaxBodyBytes: 1 << 20, Heartbeat: time.Minute}, routes)
 	if err != nil {
 		g.t.Fatal(err)

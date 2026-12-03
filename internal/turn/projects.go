@@ -313,6 +313,7 @@ func (r *Runner) projectAnswer(w http.ResponseWriter, req *http.Request, c api.C
 	}
 	sort.SliceStable(reply.Chats, func(i, j int) bool { return reply.Chats[i].Active.After(reply.Chats[j].Active) })
 	r.withSummaries(ctx, c.Store, reply.Chats)
+	r.withParents(ctx, c.Store, reply.Chats) // decision 1015, parents.go
 	api.WriteJSON(w, status, reply)
 }
 

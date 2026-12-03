@@ -290,6 +290,14 @@ func TestTheSwitchsRoutes(t *testing.T) {
 			}
 			return n, nil
 		},
+		// A stand-in for the sub-agents: three of the first person's have
+		// not ended, all the way through (decision 1015).
+		Subagents: func(_ context.Context, s *tenant.Store) (int, error) {
+			if s.TenantID() == one.TenantID() {
+				return 3, nil
+			}
+			return 0, nil
+		},
 		Pause: func(_ context.Context, s *tenant.Store) error {
 			order = append(order, "pause "+s.TenantID())
 			stopAt = time.Now().Add(150 * time.Millisecond)
@@ -326,7 +334,7 @@ func TestTheSwitchsRoutes(t *testing.T) {
 		return out
 	}
 
-	if got := call(one.TenantID(), "GET", "agents"); got.Paused || got.Working != 2 {
+	if got := call(one.TenantID(), "GET", "agents"); got.Paused || got.Working != 2 || got.Subagents != 3 {
 		t.Fatalf("before the pause the switch reads %+v", got)
 	}
 	began := time.Now()
@@ -334,8 +342,13 @@ func TestTheSwitchsRoutes(t *testing.T) {
 	if !got.Paused || got.Working != 0 || got.Held != 2 || time.Since(began) < 100*time.Millisecond {
 		t.Fatalf("the pause answered %+v after %v", got, time.Since(began))
 	}
-	if other := call(two.ID, "GET", "agents"); other.Paused || other.Working != 1 {
-		t.Fatalf("one person's pause reached another: %+v", other)
+	// Sub-agents are counted beside the runs and are not runs: the pause
+	// did not wait for the three that have not ended.
+	if got.Subagents != 3 || time.Since(began) >= cfg.PauseWait {
+		t.Fatalf("the pause answered %+v after %v: it should count 3 sub-agents and not wait %v for them", got, time.Since(began), cfg.PauseWait)
+	}
+	if other := call(two.ID, "GET", "agents"); other.Paused || other.Working != 1 || other.Subagents != 0 {
+		t.Fatalf("one person's pause, or their sub-agents, reached another: %+v", other)
 	}
 	got = call(one.TenantID(), "POST", "agents/resume")
 	if got.Paused || strings.Join(order, ", ") != "pause "+one.TenantID()+", rearm, resume" {

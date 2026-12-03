@@ -333,7 +333,7 @@ func routes(c Config, log *api.Log) []api.Route {
 	all = append(all, schedules.Routes(c.schedules)...) // scheduled tasks' (P8-03)
 	// The switch that pauses every agent and schedule (P8-05).
 	all = append(all, unattended.Routes(unattended.Options{Config: c.Unattended, Log: log,
-		Runs: c.jobs.Runs, Pause: c.jobs.PauseAll, Rearm: c.schedules.Rearm, Resume: c.jobs.ResumeAll})...)
+		Runs: c.jobs.Runs, Subagents: subagents.Working, Pause: c.jobs.PauseAll, Rearm: c.schedules.Rearm, Resume: c.jobs.ResumeAll})...)
 	// Uploads to a chat (P9-02).
 	all = append(all, uploads.Routes(c.Uploads)...)
 	all = append(all, usagereport.Routes(usagereport.Options{PageLimit: c.PageLimit, Log: log})...) // the usage report (P11-02)

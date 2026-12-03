@@ -67,6 +67,9 @@ func (r *Runner) whole(ctx context.Context, s *tenant.Store, c chat.Chat) (ChatR
 		out.Turns = append(out.Turns, t.Turn)
 	}
 	r.withImport(ctx, s, &out) // an imported chat's mark, and its replies' models (P12-03, imported.go)
+	one := []Chat{out.Chat}
+	r.withParents(ctx, s, one) // a sub-agent's chat names the chat it was started from (decision 1015, parents.go)
+	out.Chat = one[0]
 	return out, nil
 }
 
@@ -123,6 +126,7 @@ func (r *Runner) list(w http.ResponseWriter, req *http.Request, c api.Call) {
 	}
 	r.withSummaries(req.Context(), c.Store, reply.Chats) // each chat's summary (P5-05, recap.go)
 	r.withImports(req.Context(), c.Store, reply.Chats)   // each imported chat's mark (P12-03, imported.go)
+	r.withParents(req.Context(), c.Store, reply.Chats)   // each sub-agent's chat names the chat it was started from (decision 1015, parents.go)
 	api.WriteJSON(w, http.StatusOK, reply)
 }
 
@@ -216,6 +220,7 @@ func (r *Runner) patch(w http.ResponseWriter, req *http.Request, c api.Call) {
 	}
 	changed := []Chat{shown(got, busy[id])}
 	r.withImports(req.Context(), c.Store, changed) // a renamed, starred or archived chat keeps its mark (P12-03)
+	r.withParents(req.Context(), c.Store, changed) // and, a sub-agent's, the chat it was started from (decision 1015)
 	api.WriteJSON(w, http.StatusOK, changed[0])
 }
 

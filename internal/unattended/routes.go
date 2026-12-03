@@ -33,6 +33,12 @@ type SwitchReply struct {
 	Working int `json:"working"`
 	// Held is how many the switch holds.
 	Held int `json:"held"`
+	// Subagents is how many of the person's sub-agents have not ended:
+	// working, or waiting for a lane. A sub-agent is part of a turn and is
+	// not a run the switch holds, so Working and Held do not count it, and
+	// a pause does not wait for it. The side menu adds it to Working for
+	// the count on its Agents row (decision 1015).
+	Subagents int `json:"subagents"`
 }
 
 // Config is the install's settings the switch runs with, in
@@ -79,6 +85,9 @@ type Options struct {
 	Log    *api.Log
 	// Runs counts the person's unattended runs (jobs.Runner.Runs).
 	Runs func(ctx context.Context, s *tenant.Store) (Count, error)
+	// Subagents counts the person's sub-agents that have not ended
+	// (subagents.Working). Nil counts none.
+	Subagents func(ctx context.Context, s *tenant.Store) (int, error)
 	// Pause is called once the switch is on: what runs unattended work
 	// looks at it now instead of at its next look (jobs.Runner.PauseAll).
 	Pause func(ctx context.Context, s *tenant.Store) error
@@ -98,7 +107,7 @@ func Routes(o Options) []api.Route {
 	return []api.Route{
 		{
 			Method: "GET", Path: agents, Handle: o.get,
-			Summary: "The switch that pauses every agent and schedule of yours, and how many of your background tasks and scheduled runs are working and held.",
+			Summary: "The switch that pauses every agent and schedule of yours, how many of your background tasks and scheduled runs are working and held, and how many of your sub-agents have not ended.",
 			Reply:   SwitchReply{},
 		},
 		{
@@ -132,6 +141,11 @@ func (o Options) reply(ctx context.Context, s *tenant.Store) (SwitchReply, error
 			return SwitchReply{}, err
 		}
 		out.Working, out.Held = n.Working, n.Held
+	}
+	if o.Subagents != nil {
+		if out.Subagents, err = o.Subagents(ctx, s); err != nil {
+			return SwitchReply{}, err
+		}
 	}
 	return out, nil
 }

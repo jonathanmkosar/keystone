@@ -1,8 +1,12 @@
 // The person's list of chats, shared by the sidebar, the header and the
-// chats screen, so a new title or a star shows in all three at once.
+// chats screen, so a new title or a star shows in all three at once. With
+// it, since decision 1015, how many of the person's agents are running,
+// for the side menu's Agents row: it is read whenever the list is, and at
+// no other time.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ApiError, listChats, type Chat } from "./api";
+import { ApiError, getAgentsSwitch, listChats, type Chat } from "./api";
+import { runningCount } from "./sideMenuRules";
 import { onEnd, onSignedOut, onTitle, reset } from "./turns";
 
 type Chats = {
@@ -11,6 +15,8 @@ type Chats = {
   chats: Chat[];
   /** The server has more chats than this list holds. */
   more: boolean;
+  /** How many background tasks, scheduled runs and sub-agents were running when the list was last read. */
+  running: number;
   /** Reads the list from the server again. */
   refresh: () => void;
   /** Adds a chat, or replaces the one with its id. `front` moves it to the top, as a new message does. */
@@ -27,6 +33,7 @@ export function ChatsProvider({ onSignedOut: lost, children }: { onSignedOut: ()
   const [status, setStatus] = useState<Chats["status"]>("loading");
   const [chats, setChats] = useState<Chat[]>([]);
   const [more, setMore] = useState(false);
+  const [running, setRunning] = useState(0);
 
   const refresh = useCallback(() => {
     listChats().then(
@@ -39,6 +46,13 @@ export function ChatsProvider({ onSignedOut: lost, children }: { onSignedOut: ()
         if (e instanceof ApiError && e.kind === "signed-out") lost();
         else setStatus((s) => (s === "ready" ? s : "failed"));
       },
+    );
+    // The count on the Agents row, read with the list: no timer asks for it.
+    // A count that cannot be read stays as it was; the list's own call says
+    // when the session has ended.
+    getAgentsSwitch().then(
+      (state) => setRunning(runningCount(state)),
+      () => {},
     );
   }, [lost]);
 
@@ -70,7 +84,7 @@ export function ChatsProvider({ onSignedOut: lost, children }: { onSignedOut: ()
     };
   }, [refresh, lost]);
 
-  const value = useMemo(() => ({ status, chats, more, refresh, put, drop, lost }), [status, chats, more, refresh, put, drop, lost]);
+  const value = useMemo(() => ({ status, chats, more, running, refresh, put, drop, lost }), [status, chats, more, running, refresh, put, drop, lost]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

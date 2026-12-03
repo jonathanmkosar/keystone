@@ -185,6 +185,10 @@ html:has(.frame) body {
 }
 
 .sidebar {
+  /* How tall a row of the menu is: 36 pixels, and 44 on a phone, where a
+     finger presses it (the owner's board "Phone menu, 44 px rows",
+     decision 1015). */
+  --row-h: 36px;
   flex: none;
   width: var(--sidebar-width);
   display: flex;
@@ -213,10 +217,16 @@ html:has(.frame) body {
   gap: 2px;
 }
 
-/* On a phone the drawer's head is the wordmark alone, large, and a round
-   magnifier; a tap on the page beside the drawer closes it, so it has no
-   close button (the owner, November 27, 2026). */
+/* On a phone the drawer's head is the wordmark alone, large, with Search
+   and Close beside it, each 44 pixels, as the owner's board "Phone menu, 44
+   px rows" draws them (decision 1015). Before that the head had a round
+   magnifier and no close button (the owner, November 27, 2026); a tap on
+   the page beside the drawer still closes it, and Close does the same. */
 @media (max-width: 760px) {
+  .sidebar {
+    --row-h: 44px;
+  }
+
   .sidebar-head {
     min-height: 56px;
     padding: 6px 2px 6px 8px;
@@ -226,21 +236,16 @@ html:has(.frame) body {
     display: none;
   }
 
+  /* 30 pixels, and a little less on the narrowest phones, so the wordmark
+     and the two buttons never crowd each other. */
   .sidebar-head .wordmark {
-    font-size: 30px;
+    font-size: clamp(24px, 8vw, 30px);
   }
 
-  .sidebar-head .search-button {
-    width: 48px;
-    height: 48px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: var(--raised);
-    color: var(--ink);
-  }
-
+  .sidebar-head .search-button,
   .sidebar-head .close-sidebar {
-    display: none;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -258,7 +263,7 @@ html:has(.frame) body {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 36px;
+  min-height: var(--row-h, 36px);
   padding: 0 10px;
   border-radius: 8px;
   color: var(--ink);
@@ -276,16 +281,30 @@ html:has(.frame) body {
 }
 
 .nav-with-end > .nav {
-  padding-right: 44px;
+  padding-right: calc(var(--row-h, 36px) + 8px);
 }
 
 .nav-with-end > .nav-end {
   position: absolute;
   top: 50%;
   right: 2px;
-  width: 36px;
-  height: 36px;
+  width: var(--row-h, 36px);
+  height: var(--row-h, 36px);
   transform: translateY(-50%);
+}
+
+/* A small count at a row's end: how many agents are running, on Agents
+   (decision 1015). The soft accent, so it reads in both themes. */
+.nav-count {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--soft);
+  color: var(--softink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
 }
 
 .nav.active {

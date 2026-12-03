@@ -130,6 +130,17 @@ func ended(status string) bool {
 	return status != StatusQueued && status != StatusRunning
 }
 
+// Working counts the person's sub-agents that have not ended: those at
+// work and those waiting for a lane, in every chat. It is the count the
+// switch's route gives beside its own (unattended.Options.Subagents,
+// decision 1015), which the side menu shows on its Agents row. It reads
+// the store it is handed and no other, and changes nothing.
+func Working(ctx context.Context, s *tenant.Store) (int, error) {
+	var n int
+	err := s.DB().QueryRowContext(ctx, "SELECT count(*) FROM subagents WHERE status IN (?, ?)", StatusQueued, StatusRunning).Scan(&n)
+	return n, err
+}
+
 func newID() (string, error) {
 	var b [8]byte
 	if _, err := rand.Read(b[:]); err != nil {
