@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"unicode"
+	"unicode/utf8"
 )
 
 // fakeWaymarks is a small Waymarks served on this machine, for the recall
@@ -193,10 +194,26 @@ func wmWords(text string) map[string]bool {
 	return out
 }
 
-// search ranks pages and sources by how many words of the query they hold.
+// wmWordList is the words of a text in the order they come, each once.
+func wmWordList(text string) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, w := range strings.FieldsFunc(strings.ToLower(text), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }) {
+		if !seen[w] {
+			seen[w] = true
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+// search finds the pages and sources that hold every word of the query,
+// the last word, of two characters or more, also as the start of a longer
+// one: as Waymarks itself does (decision 1008). A query of more words
+// scores higher.
 func (f *fakeWaymarks) search(r *http.Request) (any, bool, int) {
 	q := r.URL.Query()
-	query := wmWords(q.Get("q"))
+	query := wmWordList(q.Get("q"))
 	space := q.Get("space")
 	limit, _ := strconv.Atoi(q.Get("limit"))
 	if limit <= 0 || limit > 100 {
@@ -204,13 +221,21 @@ func (f *fakeWaymarks) search(r *http.Request) (any, bool, int) {
 	}
 	score := func(texts ...string) float64 {
 		have := wmWords(strings.Join(texts, " "))
-		n := 0.0
-		for w := range query {
+		for i, w := range query {
 			if have[w] {
-				n++
+				continue
+			}
+			starts := false
+			if i == len(query)-1 && utf8.RuneCountInString(w) >= 2 {
+				for h := range have {
+					starts = starts || strings.HasPrefix(h, w)
+				}
+			}
+			if !starts {
+				return 0
 			}
 		}
-		return n
+		return float64(len(query))
 	}
 	type hit struct {
 		row   map[string]any

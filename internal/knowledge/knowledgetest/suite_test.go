@@ -62,6 +62,7 @@ func TestFaultyStoreFails(t *testing.T) {
 		{faultFindsAnything, "fresh store"},
 		{faultUnsorted, "catalog"},
 		{faultIgnoresSpace, "search"},
+		{faultNeedsEveryWord, "search"},
 		{faultIgnoresLimit, "search"},
 		{faultWorstFirst, "vector search"},
 		{faultClaimsAddSource, "add source"},

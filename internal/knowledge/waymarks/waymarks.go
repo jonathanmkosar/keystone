@@ -42,6 +42,7 @@ const (
 	SettingAddress       = "knowledge.waymarks_address"
 	SettingTimeout       = "knowledge.waymarks_timeout"
 	SettingSearchResults = "knowledge.waymarks_search_max_results"
+	SettingAnyWords      = "knowledge.waymarks_search_any_words"
 	SettingVectorsNeeded = "knowledge.waymarks_vectors_needed_max"
 	SettingReplyMaxMB    = "knowledge.waymarks_reply_max_mb"
 )
@@ -61,8 +62,9 @@ const (
 
 // What Waymarks itself allows in one call.
 const (
-	waymarksSearchMax = 100
-	waymarksNeedsMax  = 1000
+	waymarksSearchMax   = 100
+	waymarksSearchTerms = 32 // the words of one query it reads
+	waymarksNeedsMax    = 1000
 )
 
 func init() { knowledge.Register(Name, open) }
@@ -78,6 +80,7 @@ type store struct {
 	reader, intake, embedder string
 
 	searchResults int
+	anyWords      int // the most words searched for one by one; 0 is Waymarks' own search alone
 	vectorsNeeded int
 }
 
@@ -131,6 +134,7 @@ func open(ctx context.Context, t *tenant.Store) (knowledge.Store, error) {
 		min, max int
 	}{
 		{SettingSearchResults, &s.searchResults, 1, waymarksSearchMax},
+		{SettingAnyWords, &s.anyWords, 0, waymarksSearchTerms},
 		{SettingVectorsNeeded, &s.vectorsNeeded, 1, waymarksNeedsMax},
 		{SettingReplyMaxMB, &replyMB, 1, 1024},
 	} {
