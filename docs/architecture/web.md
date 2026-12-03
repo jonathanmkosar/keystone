@@ -25,7 +25,7 @@ The web shell (P4-01), the frame every screen sits in, and the chat screen (P4-0
 | Entry | `src/main.tsx` | Mounts the app under the router. |
 | Session and routes | `src/App.tsx` | Asks the server who is signed in, then shows one of four states: loading, the server is not ready, sign-in, or the shell with its routes. |
 | Server calls | `src/api.ts` | Every call to the Keystone server. See "The API it calls". |
-| Sign-in | `src/SignIn.tsx` | Lists the people on the install. The person picks their own and types a password. Also the "server is not ready" screen. |
+| Sign-in | `src/SignIn.tsx`, `src/signInPage.ts`, `src/signin-page.css` | Lists the people on the install. The person picks their own and types a password. Also the "server is not ready" screen. See "The sign-in page". (`SignInView.tsx`, `signInWords.ts` and `signin.css` are another thing: the agent's browser signing in to a site, P10-09.) |
 | Sign-in through Cloudflare Access | `src/accessWords.ts`, `src/AccessPage.tsx` | Since P2-06, with no session `App.tsx` asks `POST /api/v1/session/access` once before it shows sign-in. Signed in, the app opens with no card. A verified email that is nobody's, or a disabled person, gets the plain page `AccessPage`, a fifth state with no list of people and no password box. Anything else is sign-in as before. After sign-out the page follows the reply's `leave_to`, a path on its own site, so Cloudflare's session ends too. `accessWords.ts` reads the answers and holds the words, tested by `test/accessWords.test.ts`. See [access.md](access.md). |
 | Frame | `src/Shell.tsx` | The sidebar with its starred and recent chats, the header and the main area. |
 | Screens | `src/pages.tsx` | The list of every chat, the placeholder for screens later items build, and the page-not-found screen. |
@@ -68,11 +68,23 @@ Decision [1010](decisions/1010-the-app-loads-inside-its-own-frame.md), from the 
 
 The bars are still and every colour is a token. The places and the header's titles are in `places.ts`, read by `Shell.tsx` and by `LoadingFrame`, so the two frames show the same rows. The loading frame mirrors the app's home as it is drawn today. Since decision [1011](decisions/1011-the-large-arch-behind-the-greeting-and-the-double-rule-under-the-wordmark.md) that home has the canvas's large arch behind the greeting (`Arch` in `Mark.tsx`, the mark's token colours at 35 percent, as tall as the window has room for up to 350 pixels; on a phone as wide as the screen), and the side menu's head has a 3 pixel double copper rule under the mark and the wordmark, so both are in the loading frame too. Since decision [1012](decisions/1012-the-wide-composer-is-one-pill-with-one-plus-menu.md) the composer is the canvas's pill on a wide screen too. A chat that is opening still says "Opening the chat.", and the other screens keep their own "Loading." lines.
 
+### The sign-in page
+
+Keystone's own sign-in, shown only when Cloudflare is not in front. Decision [1016](decisions/1016-a-models-row-in-plain-words-photo-size-as-two-dropdowns-and-the-sign-in-card.md), from the owner's canvas board "Keystone's own sign-in". `SignIn.tsx`, `signInPage.ts` and `signin-page.css`.
+
+- **The arch and the card.** The large arch (`Arch` in `Mark.tsx`, the one behind the new chat screen's greeting) stands on the card, as wide as the card, 400 pixels at most. `Arch` is not changed: it is wrapped in `.si-arch`, and `.si-arch .start-arch` puts it in the page's flow at full strength in place of `chat.css`'s place and 35 percent. The card has square top corners and the wordmark inside it at 32 pixels, with a 3 pixel double rule under the wordmark in the middle copper (`border-bottom: 3px double var(--c2)`), as under the side menu's wordmark. The board draws the rule along the card's top in the outer copper instead; see decision 1016.
+- **The people.** Each is a row of a `radiogroup`: a round avatar in the keystone's colour (`--key`, with the letters in `--page`: dark stone on the light page, ivory on the dark one) holding the person's initials in the serif, the name, and a copper tick on the chosen one. The initials are `initials` in `signInPage.ts`: the first letters of the first and last words, or the first two letters of a one-word name. The page's old function split a name on `/s+/`, the letter s, where `/\s+/` was meant, so "Dana Example" gave "DA"; it now gives "DE".
+- **The password.** Its label uses the first name, "Password for Dana" (`passwordLabel`, with `firstName` from `composerSheet.ts`). The box is 48 pixels tall and 16px, so a phone does not zoom in; its focus is a copper border and a soft ring. The button is sunk and grey until a person and a password are there.
+- **The theme.** One quiet button under the card in place of the three-way switch inside it. It says the theme that is on ("Theme: Dark", with that theme's icon), and each press wears the next of dark, light and system (`nextTheme`), so every choice is two presses away at most; its longer name for a screen reader, and on hover, also says what a press gives ("Theme: Dark. Press for Light."). The board draws "Dark theme" on a light page, a switch between two; with three choices a button named for the next one could not say which is on.
+- **The other states.** The same card says "The server is not ready" and "No one has been added yet", with the arch and the theme button. The setup page, the Cloudflare Access page and the admin's sign-in keep the plain centred card (`.center-card` in `styles.css`) and the three-way switch.
+
+`test/signInPage.test.ts` holds the theme button's order and words, the label, the initials, and that the page and its stylesheet are made as above. Nothing here was seen in a browser when it was built.
+
 ### Colours and the theme
 
 Every colour is a CSS variable generated from `design/tokens-draft.json` when the interface is built (decision [0070](decisions/0070-design-tokens-become-css-at-build-time.md)). No colour value is written in the app's stylesheets or components, with two exceptions the tokens have no name for: the dimmed area beside the drawer and the shadow under the composer and the menu are black at part strength. The person's bubble is halfway between the raised ground and the line, mixed in CSS, which is the mockups' value in both themes.
 
-The theme switch offers dark, light and system. Dark leads, as in the design. The choice is kept in the browser under `keystone.theme`. `public/theme.js` applies it before the page paints, so a person who chose light on a dark system sees no dark flash; it is a separate file because the server's content security policy allows no inline script.
+The theme switch offers dark, light and system. Dark leads, as in the design. On Keystone's own sign-in page it is one button that goes through the three (see "The sign-in page"). The choice is kept in the browser under `keystone.theme`. `public/theme.js` applies it before the page paints, so a person who chose light on a dark system sees no dark flash; it is a separate file because the server's content security policy allows no inline script.
 
 ### Fonts
 
@@ -275,7 +287,32 @@ Its calls, all in `src/api.ts`:
 
 A refusal with a 4xx status other than 404 carries the server's words, and the screen shows them as a sentence. A 401 on any of these calls shows sign-in.
 
-The screens are provisional: there is no settings mockup, and three open owner questions shape them. [settings-screens.md](settings-screens.md) lists what rests on each.
+The screens are provisional: there is no settings mockup, and three open owner questions shape them. [settings-screens.md](settings-screens.md) lists what rests on each. Two parts have a board now, the owner's canvas "Settings: models and photo size in words", and are built to it (decision [1016](decisions/1016-a-models-row-in-plain-words-photo-size-as-two-dropdowns-and-the-sign-in-card.md)):
+
+### A model's row in plain words
+
+Models and keys, `ModelRow` in `Settings.tsx`, with the words in `src/modelWords.ts` and the tests in `test/modelWords.test.ts`.
+
+- **The row** shows the model's label (the plain name the person gave it, "Qwen on the Mac mini"), a small tag for where it runs, and two sentences: where it runs, then what it costs. Edit and Remove stay on the row. In a narrow column the buttons go under the words.
+- **The tag** (`whereTag`) is `Local` in the "ok" green for a local model, `Cloud` for a hosted one and `Cloud, trusted` for a trusted one, both grey; the stylesheet sets it in capitals. Only a model at home wears the green. The board tags the local model alone; the app tags every model, so a row never leaves where it runs to be guessed.
+- **The sentence** (`whereSentence`) is true for the model's class as `internal/models` defines it, and only a local model is said to keep what it is sent at home:
+
+  | Class | What the registry means by it | The sentence |
+  | --- | --- | --- |
+  | `local` | This machine or the home network. The registry refuses a local entry whose endpoint is anywhere else. | "Runs at home. Nothing you send it leaves the house." For the adapter that runs inside Keystone: "Runs inside Keystone itself. Nothing you send it leaves the house." |
+  | `hosted` | Run by someone else. Never sent content from a sensitive space (fixed rule 3). | "Someone else runs it. What you send it leaves the house, and nothing from a sensitive space is ever sent to it." |
+  | `trusted` | Not local, and trusted with content from a sensitive space. | "Someone else runs it, and it is marked trusted. What you send it leaves the house, content from sensitive spaces included." |
+
+  A class the registry does not have, which it would refuse, is said to leave the house. The board's two lines for the hosted models ("Quick, for everyday questions.") describe what a model is good for, which the registry does not hold, so the app says where the model runs instead. The test reads the three classes and their meaning from `internal/models/models.go`, so a fourth class, or a changed meaning, fails it.
+- **The price sentence** (`priceSentence`) is the registry's price in dollars for a million tokens: "Costs about $3 for a million tokens in, $15 for a million out.", or "No cost is counted for it." for a model with no price, as a local one usually is.
+- **A key that is not stored** is said on the row in the error colour (`keyWarning`), because a model that cannot answer should not look ready with Details closed.
+- **Details**, closed when the screen opens, is a button with `aria-expanded` that opens the registry's own facts under the row (`modelDetails`): "Name in setup files" (the registry name), the adapter, the provider's model, the address it calls (the endpoint), the context size in tokens, the longest reply (the output limit), the whole price with the cache prices when there are any, the thinking levels a person may pick for it (the route's `thinking_levels`: the entry's own or its adapter's default, by their plain names), and the key's name with whether it is stored.
+
+The class sentences inside the form (`classNotes`) are as they were.
+
+### Photo size as two dropdowns
+
+`PhotoSettings.tsx`, `photoSize.ts` and `photo-size.css`, at `/settings/photos`. One card with two rows for the longest side and a third for the quality. The quality row, "Quality of a shrunken photo" (`uploads.image_quality`), is a dropdown of Low 60, Medium 75, High 85 (the default) and Highest 95 (`qualityChoices`, `qualityLabel`), with a line under it (`qualityLine`) that says higher keeps more detail in more bytes and the tokens stay the same; a value typed on General that is none of the four is shown as the person's own. The board draws only the two size rows; the brief for decision 1016 asked for one dropdown for the size and one for the quality, so both are here. All three rows are one `ChoiceRow`. The two size rows, "For the model at home" (`uploads.image_max_edge_local`) and "For cloud models" (`uploads.image_max_edge_hosted`), each a real `select` that reads like "Medium, 1,024 px" (`optionLabel`), which a phone opens as its own wheel and a keyboard's arrows move through. Before decision 1016 it was two groups of five radio rows. The keys and the values kept are the same, and a choice is still kept as soon as it is made. Under each dropdown a quiet line (`costLine`) says about how many tokens a full phone photo costs at the chosen size, and names the default when another size is chosen; a size typed elsewhere that is none of the five is shown in the dropdown as the person's own, with where it came from. A size the admin holds for the whole install is shown and cannot be changed. On a phone the dropdown is under its name, as wide as the card. [uploads.md](uploads.md) has the rest.
 
 ## Approvals (P7-02)
 

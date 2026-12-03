@@ -1,29 +1,43 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, listPeople, signIn, type Person } from "./api";
-import { Icon } from "./Icon";
-import { Mark } from "./Mark";
-import { ThemeSwitch } from "./ThemeSwitch";
+import { firstName } from "./composerSheet";
+import { Icon, type IconName } from "./Icon";
+import { Arch } from "./Mark";
+import { initials, nextTheme, passwordLabel, themeButtonHint, themeButtonText } from "./signInPage";
 import type { ThemeChoice } from "./theme";
+import "./signin-page.css";
+
+// Keystone's own sign-in page, shown only when Cloudflare is not in front,
+// from the owner's canvas board of that name (decision 1016): the large arch
+// standing on the card, the wordmark inside it with a double copper rule
+// under it, the people as rows with a round of their initials and a copper
+// tick on the chosen one, and one quiet theme button under the card. The
+// same card says the server is not ready, and that no one has been added.
+// The words that are worked out are in signInPage.ts, with the tests.
 
 type People = { state: "loading" } | { state: "ready"; people: Person[] } | { state: "not-ready"; status: number };
 
-function initials(name: string): string {
-  const words = name.trim().split(/s+/).filter(Boolean);
-  if (words.length === 0) return "?";
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[words.length - 1][0]).toUpperCase();
-}
+const themeIcons: Record<ThemeChoice, IconName> = { dark: "moon", light: "sun", system: "system" };
 
-function Card({ children }: { children: React.ReactNode }) {
+/** The arch, the card under it with the wordmark, and the theme button under the card. */
+function Card({ theme, onTheme, children }: { theme: ThemeChoice; onTheme: (c: ThemeChoice) => void; children: React.ReactNode }) {
   return (
-    <div className="center-page">
-      <div className="center-card">
-        <div className="brand brand-center">
-          <Mark size={40} />
-          <span className="wordmark wordmark-large">Keystone</span>
+    <div className="center-page si-page">
+      <div className="si-stack">
+        <div className="si-arch">
+          <Arch />
         </div>
-        {children}
+        <div className="si-card">
+          <div className="si-wordmark">Keystone</div>
+          {children}
+        </div>
       </div>
+      {/* One button in place of the three-way switch: it says the theme that
+          is on, and each press wears the next of dark, light and system. */}
+      <button type="button" className="si-theme" aria-label={themeButtonHint(theme)} title={themeButtonHint(theme)} onClick={() => onTheme(nextTheme(theme))}>
+        <Icon name={themeIcons[theme]} size={16} />
+        {themeButtonText(theme)}
+      </button>
     </div>
   );
 }
@@ -41,17 +55,16 @@ export function NotReady({
   onRetry: () => void;
 }) {
   return (
-    <Card>
-      <h1 className="card-title">The server is not ready</h1>
+    <Card theme={theme} onTheme={onTheme}>
+      <h1 className="si-title">The server is not ready</h1>
       <p className="quiet">
         The page loaded, but Keystone did not answer the interface's calls
         {status ? ` (${status})` : ""}. Start it with keystone serve, or wait for the server to finish starting.
       </p>
-      <button type="button" className="button button-primary" onClick={onRetry}>
+      <button type="button" className="button button-primary si-submit" onClick={onRetry}>
         <Icon name="retry" size={16} />
         Try again
       </button>
-      <ThemeSwitch choice={theme} onChoose={onTheme} />
     </Card>
   );
 }
@@ -111,7 +124,7 @@ export function SignIn({
 
   if (people.state === "loading") {
     return (
-      <Card>
+      <Card theme={theme} onTheme={onTheme}>
         <p className="quiet" aria-busy="true">
           Loading.
         </p>
@@ -123,49 +136,58 @@ export function SignIn({
   }
   if (people.people.length === 0) {
     return (
-      <Card>
-        <h1 className="card-title">No one has been added yet</h1>
+      <Card theme={theme} onTheme={onTheme}>
+        <h1 className="si-title">No one has been added yet</h1>
         <p className="quiet">
           This install has no people. Add one with go run ./tools/tenant, give them a password, then try again.
         </p>
-        <button type="button" className="button button-primary" onClick={load}>
+        <button type="button" className="button button-primary si-submit" onClick={load}>
           <Icon name="retry" size={16} />
           Try again
         </button>
-        <ThemeSwitch choice={theme} onChoose={onTheme} />
       </Card>
     );
   }
 
   const person = people.people.find((p) => p.id === chosen);
   return (
-    <Card>
-      <h1 className="card-title">Sign in</h1>
-      <form className="signin-form" onSubmit={submit}>
-        <div className="people" role="radiogroup" aria-label="Who is signing in">
-          {people.people.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              role="radio"
-              aria-checked={chosen === p.id}
-              className={chosen === p.id ? "person-option is-on" : "person-option"}
-              onClick={() => {
-                setChosen(p.id);
-                setMessage("");
-              }}
-            >
-              <span className="avatar" aria-hidden="true">
-                {initials(p.name)}
-              </span>
-              <span className="person-name">{p.name}</span>
-            </button>
-          ))}
+    <Card theme={theme} onTheme={onTheme}>
+      <form className="si-form" onSubmit={submit}>
+        <div className="si-who-part">
+          <h1 className="si-title">Sign in</h1>
+          <div className="si-people" role="radiogroup" aria-label="Who is signing in">
+            {people.people.map((p) => {
+              const on = chosen === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  className={on ? "si-who is-on" : "si-who"}
+                  onClick={() => {
+                    setChosen(p.id);
+                    setMessage("");
+                  }}
+                >
+                  <span className="si-avatar" aria-hidden="true">
+                    {initials(p.name)}
+                  </span>
+                  <span className="si-who-name">{p.name}</span>
+                  {on && (
+                    <span className="si-tick" aria-hidden="true">
+                      <Icon name="check" size={20} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <label className="field">
-          <span className="field-label">Password{person ? ` for ${person.name}` : ""}</span>
+        <label className="si-field">
+          <span className="si-label">{passwordLabel(person ? firstName(person.name) : "")}</span>
           <input
-            className="input"
+            className="input si-input"
             type="password"
             autoComplete="current-password"
             value={password}
@@ -178,11 +200,10 @@ export function SignIn({
             {message}
           </p>
         )}
-        <button type="submit" className="button button-primary" disabled={!chosen || !password || busy}>
+        <button type="submit" className="button button-primary si-submit" disabled={!chosen || !password || busy}>
           {busy ? "Signing in" : "Sign in"}
         </button>
       </form>
-      <ThemeSwitch choice={theme} onChoose={onTheme} />
     </Card>
   );
 }

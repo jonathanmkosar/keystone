@@ -1,5 +1,7 @@
-// Photo size (P9-06): the choices of Settings, Photo size, what each says,
-// and how the turn inspector says the size an image was sent at.
+// Photo size (P9-06): the choices of Settings, Photo size, what each says
+// in its dropdown, the line under the dropdown, the quality's dropdown
+// (decision 1016), and how the
+// turn inspector says the size an image was sent at.
 // PhotoSettings.tsx and Attachments.tsx draw them;
 // docs/architecture/uploads.md describes them.
 //
@@ -57,12 +59,9 @@ export function roughly(tokens: number): string {
   return (Math.round(tokens / step) * step).toLocaleString("en-US");
 }
 
-/** The line under a choice: its size and about what a phone photo costs there. */
-export function choiceLine(edge: number, perToken: number): string {
-  const size = phoneSizeAt(edge);
-  const px = edge > 0 ? `${edge.toLocaleString("en-US")} px on the long side` : "As it was taken";
-  const tokens = tokensFor(size.width, size.height, perToken);
-  return tokens > 0 ? `${px} · about ${roughly(tokens)} tokens a photo` : px;
+/** A choice as its dropdown says it: "Medium, 1,024 px". Original has no size of its own. */
+export function optionLabel(c: PhotoChoice): string {
+  return c.edge > 0 ? `${c.label}, ${c.edge.toLocaleString("en-US")} px` : `${c.label}, as it was taken`;
 }
 
 /** The choice a setting's value is, or null for a value set elsewhere, such as on General. */
@@ -71,6 +70,77 @@ export function choiceOf(value: string): PhotoChoice | null {
   if (!Number.isInteger(n)) return null;
   const edge = n < 0 ? 0 : n;
   return photoChoices.find((c) => c.edge === edge) ?? null;
+}
+
+/** The long edge a setting's value asks for: 0, as it is stored, for a value that is no size. */
+function edgeOf(value: string): number {
+  const n = Number(value.trim());
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/**
+ * The quiet line under a dropdown: about what a phone photo costs at the
+ * chosen size, then the default when another size is chosen, or where a
+ * size that is none of the choices came from. Empty when there is nothing
+ * to say: the default is chosen and the install has no estimate.
+ */
+export function costLine(value: string, perToken: number, defaultValue: string): string {
+  const size = phoneSizeAt(edgeOf(value));
+  const tokens = tokensFor(size.width, size.height, perToken);
+  const parts: string[] = [];
+  if (tokens > 0) parts.push(`About ${roughly(tokens)} tokens for a phone photo.`);
+  const chosen = choiceOf(value);
+  const usual = choiceOf(defaultValue);
+  if (chosen === null) parts.push("Typed in Models and thinking. Pick a size here to use one of these instead.");
+  else if (usual !== null && usual.edge !== chosen.edge) parts.push(`The default is ${usual.label}.`);
+  return parts.join(" ");
+}
+
+/** How finely a shrunken photo is written, the JPEG quality from 1 to 100. */
+export const qualityKey = "uploads.image_quality";
+
+export type QualityChoice = {
+  quality: number;
+  label: string;
+};
+
+/** The quality dropdown's choices, lowest first. The setting's default, 85, is High. */
+export const qualityChoices: readonly QualityChoice[] = [
+  { quality: 60, label: "Low" },
+  { quality: 75, label: "Medium" },
+  { quality: 85, label: "High" },
+  { quality: 95, label: "Highest" },
+];
+
+/** A quality as its dropdown says it: "High, 85 of 100". */
+export function qualityLabel(c: QualityChoice): string {
+  return `${c.label}, ${c.quality} of 100`;
+}
+
+/** The quality choice a setting's value is, or null for a value set elsewhere. */
+export function qualityOf(value: string): QualityChoice | null {
+  const n = Number(value.trim());
+  if (!Number.isInteger(n)) return null;
+  return qualityChoices.find((c) => c.quality === n) ?? null;
+}
+
+/**
+ * The quiet line under the quality dropdown: what the quality changes, then
+ * the default when another is chosen, or where a value that is none of the
+ * choices came from.
+ */
+export function qualityLine(value: string, defaultValue: string): string {
+  const parts = ["Higher keeps more detail in more bytes. The tokens stay the same."];
+  const chosen = qualityOf(value);
+  const usual = qualityOf(defaultValue);
+  if (chosen === null) parts.push("Typed in Models and thinking. Pick one here to use one of these instead.");
+  else if (usual !== null && usual.quality !== chosen.quality) parts.push(`The default is ${usual.label}.`);
+  return parts.join(" ");
+}
+
+/** What the screen calls a quality that is none of the choices. */
+export function customQualityLabel(value: string): string {
+  return `Your own quality, ${value.trim()}`;
 }
 
 /** What the screen calls a value that is none of the choices. */

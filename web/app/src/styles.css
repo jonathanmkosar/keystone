@@ -326,31 +326,9 @@ html:has(.frame) body {
   margin: 0;
 }
 
-/* The side menu's foot and rows are side-menu.css's (P10-14). */
-
-.avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--soft);
-  color: var(--softink);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.person-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 500;
-}
+/* The side menu's foot and rows are side-menu.css's (P10-14). The sign-in
+   page's people and their round initials are signin-page.css's (decision
+   1016); nothing else drew the square avatar that was here. */
 
 .theme-switch {
   display: flex;
@@ -462,7 +440,9 @@ html:has(.frame) body {
   letter-spacing: -0.01em;
 }
 
-/* Sign-in and the waiting states */
+/* The centred cards: setup, the Cloudflare Access page and the admin's
+   sign-in. Keystone's own sign-in page stands in .center-page too, with a
+   card of its own (signin-page.css, decision 1016). */
 
 .center-page {
   display: flex;
@@ -501,42 +481,6 @@ html:has(.frame) body {
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-.people {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.person-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: none;
-  color: var(--ink);
-  font: 500 14px var(--font-sans);
-  text-align: left;
-  cursor: pointer;
-}
-
-.person-option:hover {
-  background: var(--page);
-}
-
-.person-option.is-on {
-  border-color: var(--accent);
-  background: var(--soft);
-  color: var(--softink);
-}
-
-.person-option.is-on .avatar {
-  background: var(--accent);
-  color: var(--on);
 }
 
 .field {
