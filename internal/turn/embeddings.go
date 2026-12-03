@@ -642,3 +642,27 @@ func (r *Runner) embeddingsReply(ctx context.Context, s *tenant.Store, ran *refr
 	}
 	return reply
 }
+
+// probeText is the one invented sentence EmbeddingProbe sends.
+const probeText = "The ferry to the island leaves at nine in the morning."
+
+// EmbeddingProbe says what the person's embedding model makes: the name its
+// vectors carry in a store, and how many numbers each holds. It learns the
+// size from one call with one invented sentence, recorded and gated like
+// any other embedding call. The error wraps embedding.ErrNoModel when the
+// person has no embedding model Keystone may use. The setup of search by
+// meaning in a Waymarks instance asks it (internal/wikijobs, decision 1017).
+func (r *Runner) EmbeddingProbe(ctx context.Context, s *tenant.Store, requestID string) (string, int, error) {
+	oe, err := r.embedder(ctx, s)
+	if err != nil {
+		return "", 0, err
+	}
+	vectors, err := r.embedTexts(ctx, s, embedCaller{requestID: requestID, actor: api.ActorPerson}, oe, []string{probeText})
+	if err != nil {
+		return "", 0, err
+	}
+	if len(vectors) != 1 || len(vectors[0]) == 0 {
+		return "", 0, errors.New("the embedding model answered with no vector")
+	}
+	return embedding.VectorModel(oe.m), len(vectors[0]), nil
+}

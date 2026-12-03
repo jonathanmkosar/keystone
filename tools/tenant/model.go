@@ -19,7 +19,8 @@ import (
 
 const modelUsage = "tenant model add <tenant-id> <file.json|->   (- reads the entry from standard input)\n" +
 	"       tenant model list <tenant-id>\n" +
-	"       tenant model remove <tenant-id> <name>"
+	"       tenant model remove <tenant-id> <name>\n" +
+	"       tenant model check <tenant-id> <name>   (an embedding model: the engine, the store and the last refresh)"
 
 var errModelUsage = errors.New("usage: " + modelUsage)
 
@@ -57,7 +58,7 @@ func runModel(in *tenant.Install, args []string, stdin io.Reader, out io.Writer)
 		return errModelUsage
 	}
 	command, id, rest := args[0], args[1], args[2:]
-	wantArgs := map[string]int{"add": 1, "list": 0, "remove": 1}
+	wantArgs := map[string]int{"add": 1, "list": 0, "remove": 1, "check": 1}
 	if n, ok := wantArgs[command]; !ok || len(rest) != n {
 		return errModelUsage
 	}
@@ -69,6 +70,13 @@ func runModel(in *tenant.Install, args []string, stdin io.Reader, out io.Writer)
 	ctx := context.Background()
 
 	switch command {
+	case "check":
+		// embedcheck.go: three invented sentences to the engine, and what the store says.
+		reg, err := settings.Registry()
+		if err != nil {
+			return err
+		}
+		return checkModel(ctx, s, reg, rest[0], out, realEmbedder(reg))
 	case "add":
 		raw, err := readEntry(rest[0], stdin)
 		if err != nil {

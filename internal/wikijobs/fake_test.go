@@ -27,6 +27,7 @@ type fakeWaymarks struct {
 	mu         sync.Mutex
 	principals map[string]fakePrincipal // by token
 	made       map[string][]string      // principals made through the API, name to actions
+	settings   map[string]string        // set through the API, an administrator's call
 	issued     int
 	spaces     map[string]string        // name to label
 	sources    []fakeSource
@@ -449,6 +450,22 @@ func (f *fakeWaymarks) serve(w http.ResponseWriter, r *http.Request) {
 		action = "audit.list"
 		if need("administer") {
 			ok200(200, f.audit)
+		}
+	case r.Method == "PUT" && parts[0] == "settings" && len(parts) == 2:
+		action, target = "settings.set", "setting:"+parts[1]
+		var in struct {
+			Value string `json:"value"`
+		}
+		if err := decode(r, &in); err != nil {
+			refuse(w, http.StatusBadRequest, "invalid", err.Error())
+			return
+		}
+		if need("administer") {
+			if f.settings == nil {
+				f.settings = map[string]string{}
+			}
+			f.settings[parts[1]] = in.Value
+			ok200(200, map[string]string{"name": parts[1], "value": in.Value})
 		}
 	default:
 		refuse(w, http.StatusNotFound, "not_found", "no such route")
