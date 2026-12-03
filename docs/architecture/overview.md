@@ -538,6 +538,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1012 | [The wide composer is one pill with one + menu](decisions/1012-the-wide-composer-is-one-pill-with-one-plus-menu.md) |
 | 1013 | [The Scheduled screen is drawn to the canvas](decisions/1013-the-scheduled-screen-is-drawn-to-the-canvas.md) |
 | 1015 | [A sub-agent's chat is under the chat that started it](decisions/1015-sub-agents-chats-are-under-the-chat-that-started-them.md) |
+| 1016 | [A model's row in plain words, photo size as two dropdowns, and the sign-in card](decisions/1016-a-models-row-in-plain-words-photo-size-as-two-dropdowns-and-the-sign-in-card.md) |
 | 1011 | [The large arch behind the greeting, and the double rule under the wordmark](decisions/1011-the-large-arch-behind-the-greeting-and-the-double-rule-under-the-wordmark.md) |
 | 1010 | [The app loads inside its own frame](decisions/1010-the-app-loads-inside-its-own-frame.md) |
 | 1009 | [An administrator's Waymarks token sets the wiki jobs up once, and is not kept](decisions/1009-an-administrators-waymarks-token-sets-the-wiki-jobs-up-once-and-is-not-kept.md) |
