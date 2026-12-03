@@ -1,5 +1,7 @@
-// Auto on the screen (P14-04), apart from the picker: the reply's footnote,
-// "Try a stronger model" beside Copy, and the verdict in the turn inspector.
+// Auto on the screen (P14-04), apart from the picker: the line in the reply's
+// work box that says which model wrote it and why, the notice under a reply
+// when the local machine was passed over, "Try a stronger model" beside Copy,
+// and the verdict in the turn inspector.
 // Provisional on the chat mockups (P1-04): there is no mockup of Auto yet,
 // so it is drawn from the tokens like the reply's other actions. The words
 // are in autoWords.ts.
@@ -10,25 +12,34 @@ import { Icon } from "./Icon";
 import { isActive, stronger, useLive } from "./turns";
 import "./auto.css";
 
-/** The footnote under a reply on Auto: which model wrote it, at what effort, and why. Nothing off Auto. */
-export function RouteFootnote({ route }: { route: TurnRoute | undefined }) {
+/** Under a reply on Auto, only when the local machine was passed over: the person should see that without opening anything. */
+export function RouteNotice({ route }: { route: TurnRoute | undefined }) {
+  const notice = routeNotice(route);
+  if (routeLine(route) === "" || !notice) return null;
+  return (
+    <div className="reply-route">
+      <p className="reply-route-notice" role="note">
+        <Icon name="alert" size={14} />
+        <span>{notice}</span>
+      </p>
+    </div>
+  );
+}
+
+/**
+ * The last line of a reply's open work box on Auto: which model wrote it, at
+ * what effort, and why (the owner, December 2, 2026: with the thinking and in
+ * the turn's inspector, not under the reply). Nothing off Auto.
+ */
+export function RouteLine({ route }: { route: TurnRoute | undefined }) {
   const line = routeLine(route);
   if (line === "") return null;
   const reason = routeReason(route);
-  const notice = routeNotice(route);
   return (
-    <div className="reply-route">
-      {notice && (
-        <p className="reply-route-notice" role="note">
-          <Icon name="alert" size={14} />
-          <span>{notice}</span>
-        </p>
-      )}
-      <p className="reply-route-line" title={reason || undefined}>
-        <span>{line}</span>
-        {reason && <span className="reply-route-reason">{reason}</span>}
-      </p>
-    </div>
+    <p className="reply-route-line work-route">
+      <span>{line}</span>
+      {reason && <span className="reply-route-reason">{reason}</span>}
+    </p>
   );
 }
 

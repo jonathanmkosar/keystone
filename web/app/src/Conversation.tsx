@@ -6,8 +6,8 @@
 import { Fragment, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { useNarrow } from "./PhoneSheet";
 import { useParams } from "react-router";
-import type { Block, TurnRoute } from "./api";
-import { RouteFootnote, StrongerButton } from "./AutoParts";
+import { listSettings, type Block, type TurnRoute } from "./api";
+import { RouteLine, RouteNotice, StrongerButton } from "./AutoParts";
 import { useWaitingFor } from "./Approval";
 import { ArtifactCard, isArtifactCard } from "./ArtifactCard";
 import { ReplyNotices, SaidMedia } from "./Attachments";
@@ -18,7 +18,7 @@ import { InlineVisuals } from "./InlineVisuals";
 import { LocationMark } from "./LocationControl";
 import { InspectButton, PinButton, SaidActions } from "./MessageActions";
 import { errorLabel, toolLine } from "./steps";
-import { workLabel, type WorkEntry } from "./workBox";
+import { gatherWork, workLabel, type WorkEntry, type WorkRow } from "./workBox";
 import { CitationSources, sourcesOf } from "./citations";
 import { TaskNote } from "./Tasks";
 import { isSubagentsStep, SubagentLanes } from "./Subagents";
@@ -173,16 +173,42 @@ function isCard(s: Step): boolean {
   return s.kind === "tool" && (isArtifactCard(s) || isSubagentsStep(s));
 }
 
-// The thinking and the tool calls between two stretches of text are one box,
-// closed until the person opens it. Its line says what is happening while
-// the reply runs, with the turning mark when the work is the last thing,
-// and a summary once it is done (workBox.ts). Opened, the steps are listed
-// and the thinking is shown open. Artifact cards and sub-agents' lanes are
-// drawn under the box, never inside it.
-function Steps({ steps, spinLast = false, live = false }: { steps: Step[]; spinLast?: boolean; live?: boolean }) {
+// interface.work_box_said_chars, read once a page: how long a line said
+// between steps may be and still be drawn inside the work box.
+let saidChars = 280;
+let saidAsked = false;
+
+function readSaidChars() {
+  if (saidAsked) return;
+  saidAsked = true;
+  listSettings().then(
+    ({ settings }) => {
+      const n = Number(settings.find((s) => s.key === "interface.work_box_said_chars")?.value);
+      if (Number.isFinite(n) && n >= 0) saidChars = n;
+    },
+    () => {
+      // The default stands.
+    },
+  );
+}
+
+/** The artifact cards and sub-agents' lanes of some steps, which stay in sight. */
+function StepCards({ steps }: { steps: Step[] }) {
+  return <>{steps.filter(isCard).map((s, i) => (s.kind !== "tool" ? null : isArtifactCard(s) ? <ArtifactCard key={s.id || i} step={s} /> : <SubagentLanes key={s.id || i} step={s} />))}</>;
+}
+
+// All of a reply's thinking and tool calls are one box (workBox.ts,
+// gatherWork), closed until the person opens it. Its line says what is
+// happening while the reply runs, with the turning mark when the work is
+// the last thing, and a summary once it is done. Opened, the steps are
+// listed in order with the short lines the model said between them, the
+// thinking is shown open, and on Auto the last line says which model wrote
+// the reply and why. Artifact cards and sub-agents' lanes are drawn under
+// the box, never inside it.
+function Steps({ rows, cards, route, spinLast = false, live = false }: { rows: WorkRow<Step>[]; cards: Step[]; route?: TurnRoute; spinLast?: boolean; live?: boolean }) {
   const [open, setOpen] = useState(false);
-  const work = steps.filter((s) => !isCard(s));
-  const cards = steps.filter(isCard);
+  const shown = rows.filter((r) => r.kind === "said" || !isCard(r.step));
+  const work = shown.flatMap((r) => (r.kind === "step" ? [r.step] : []));
   const lastTool = [...work].reverse().find((s): s is Extract<Step, { kind: "tool" }> => s.kind === "tool");
   const waiting = useWaitingFor(lastTool?.id ?? "") && lastTool?.running === true;
   const entries: WorkEntry[] = work.map((s) =>
@@ -208,12 +234,23 @@ function Steps({ steps, spinLast = false, live = false }: { steps: Step[]; spinL
           </button>
           {open && (
             <div className="work-body">
-              {work.map((s, i) => (s.kind === "thinking" ? <ThinkingStep key={i} step={s} defaultOpen /> : <ToolStep key={s.id || i} step={s} />))}
+              {shown.map((r, i) =>
+                r.kind === "said" ? (
+                  <p key={i} className="work-said">
+                    {r.text}
+                  </p>
+                ) : r.step.kind === "thinking" ? (
+                  <ThinkingStep key={i} step={r.step} defaultOpen />
+                ) : (
+                  <ToolStep key={r.step.id || i} step={r.step} />
+                ),
+              )}
+              <RouteLine route={route} />
             </div>
           )}
         </div>
       )}
-      {cards.map((s, i) => (s.kind !== "tool" ? null : isArtifactCard(s) ? <ArtifactCard key={s.id || i} step={s} /> : <SubagentLanes key={s.id || i} step={s} />))}
+      <StepCards steps={cards} />
     </>
   );
 }
@@ -249,19 +286,27 @@ function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
   // own message (proposedWords.ts).
   const proposed = inPlace && offer?.proposed === true && !item.streaming;
   const parts = proposed ? withoutCardMessage(item.parts) : item.parts;
+  readSaidChars();
+  const gathered = gatherWork<Step>(parts, saidChars);
+  const stepsLast = item.parts[item.parts.length - 1]?.kind === "steps";
   if (inPlace && offer && !item.streaming && !proposed) {
     return (
       <div className="reply" data-item={item.key}>
         <ResearchOfferReply chatId={chatId} offer={offer} />
-        <RouteFootnote route={item.route} />
+        <RouteNotice route={item.route} />
       </div>
     );
   }
   return (
     <div className="reply" aria-busy={item.streaming} data-item={item.key}>
       {parts.map((p, i) => {
-        if (p.kind === "steps") return <Steps key={i} steps={p.steps} spinLast={inline && i === item.parts.length - 1} live={item.streaming && i === item.parts.length - 1} />;
+        // The reply's one work box, at its first steps; later steps are in it, and only their cards are drawn in place.
+        if (p.kind === "steps") {
+          if (i !== gathered.at) return <StepCards key={i} steps={p.steps} />;
+          return <Steps key={i} rows={gathered.rows} cards={p.steps} route={item.route} spinLast={inline && stepsLast} live={item.streaming && stepsLast} />;
+        }
         if (p.kind === "text") {
+          if (gathered.inBox.has(i)) return null; // a short line said between steps: in the box
           const last = i === item.parts.length - 1;
           return (
             <div key={i} className={item.streaming && last ? "reply-text is-streaming" : "reply-text"}>
@@ -310,8 +355,8 @@ function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
           instead, so the working and its words are one line. */}
       {proposed && offer && <ResearchOfferReply chatId={chatId} offer={offer} />}
       {item.streaming && !inline && (waits ? <WaitSpinner /> : <ReplySpinner words={empty ? "Thinking" : undefined} />)}
-      {/* On Auto: the model, the effort, the reason and any notice (P14-04, AutoParts.tsx). */}
-      <RouteFootnote route={item.route} />
+      {/* On Auto: a notice when the local machine was passed over (P14-04, AutoParts.tsx). The model, the effort and the reason are in the work box and the turn's inspector. */}
+      <RouteNotice route={item.route} />
       {!item.streaming && (text !== "" || item.turnId) && (
         <div className="reply-actions">
           {text !== "" && <CopyButton text={text} />}

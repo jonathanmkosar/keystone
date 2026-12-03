@@ -166,6 +166,24 @@ a {
   height: 100%;
 }
 
+/* Inside the frame the page itself never scrolls: the side menu, the content
+   and the chat each scroll within it. Left able to, an iPhone took a swipe
+   that reached the end of a list for the page, stretched the page instead,
+   and held the list still until it settled: the chat "locked" (the owner,
+   December 2, 2026). So the page is fixed in place, and a list that reaches
+   its end keeps the swipe to itself. */
+html:has(.frame),
+html:has(.frame) body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.sidebar,
+.content,
+.chat-scroll {
+  overscroll-behavior-y: contain;
+}
+
 .sidebar {
   flex: none;
   width: var(--sidebar-width);

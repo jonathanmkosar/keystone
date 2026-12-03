@@ -56,7 +56,7 @@ The Weather Service covers the United States alone. A place geocoded with a coun
 | Key | Type | Default | Scope |
 | --- | --- | --- | --- |
 | `weather.home` | string | empty | tenant |
-| `weather.units` | string | `metric` (or `imperial`) | tenant |
+| `weather.units` | string | `imperial` (or `metric`) | tenant |
 | `weather.max_days` | int | 16 | install |
 | `weather.default_days` | int | 7 | install |
 | `weather.hourly_max` | int | 48 | install |

@@ -262,9 +262,12 @@ func (o Options) runWeather(ctx context.Context, in tools.Input, ledger *shareds
 		return "", err
 	}
 	s := in.Store
-	units := weather.Metric
-	if personSetting(ctx, s, KeyWeatherUnits) == weather.Imperial {
-		units = weather.Imperial
+	// Imperial unless the person chose metric: the setting's own default is
+	// imperial (the owner, December 2, 2026), and a value that reads as
+	// neither is taken as that default.
+	units := weather.Imperial
+	if personSetting(ctx, s, KeyWeatherUnits) == weather.Metric {
+		units = weather.Metric
 	}
 	decimals, err := strconv.Atoi(personSetting(ctx, s, keyLocationDecimals))
 	if err != nil {

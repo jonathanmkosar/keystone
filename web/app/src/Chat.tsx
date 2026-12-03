@@ -140,6 +140,7 @@ function OneChat({ id, name }: { id: string; name: string }) {
   const shown = useShownChoice(id, loaded.state === "ready" ? loaded.model : undefined);
   const scroller = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
+  const held = useRef(false); // a finger is on the chat
   const narrow = useNarrow(); // a phone: no note under the composer (P10-07)
 
   // The phone's composer grows when it takes the focus and shrinks when it
@@ -148,7 +149,7 @@ function OneChat({ id, name }: { id: string; name: string }) {
     const el = scroller.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const watch = new ResizeObserver(() => {
-      if (stick.current) el.scrollTop = el.scrollHeight;
+      if (stick.current && !held.current) el.scrollTop = el.scrollHeight;
     });
     watch.observe(el);
     return () => watch.disconnect();
@@ -195,12 +196,26 @@ function OneChat({ id, name }: { id: string; name: string }) {
   // Follow the reply down the page, unless the person has scrolled up to read.
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (el && stick.current) el.scrollTop = el.scrollHeight;
+    if (el && stick.current && !held.current) el.scrollTop = el.scrollHeight;
   }, [items]);
 
   function scrolled() {
     const el = scroller.current;
     if (el) stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  }
+
+  // While a finger is on the chat the page never moves it: following the
+  // reply down then fought the person's own scrolling, and near the end of a
+  // chat on a phone the list could not be moved at all (the owner, December
+  // 2, 2026). A wheel turned upward lets go of the end at once, for the
+  // same reason, without waiting to be 80 pixels away.
+  function touched(down: boolean) {
+    held.current = down;
+    if (!down) scrolled();
+  }
+
+  function wheeled(e: { deltaY: number }) {
+    if (e.deltaY < 0) stick.current = false;
   }
 
   function sendHere(text: string, files: File[], location?: SentPosition) {
@@ -244,7 +259,7 @@ function OneChat({ id, name }: { id: string; name: string }) {
   return (
     <div className="chat">
       <FindBar chatId={id} scroller={scroller} items={items} />
-      <div className="chat-scroll" ref={scroller} onScroll={scrolled}>
+      <div className="chat-scroll" ref={scroller} onScroll={scrolled} onTouchStart={() => touched(true)} onTouchEnd={() => touched(false)} onTouchCancel={() => touched(false)} onWheel={wheeled}>
         <IncognitoMark chatId={id} />
         <ArchivedNote chatId={id} />
         <ImportedNote chatId={id} />

@@ -171,7 +171,7 @@ func TestAPlaceIsGeocodedAndRoundedBeforeItLeaves(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{"comes from outside Keystone", "For Riverton, North Province, Exampleland (12.35, -45.68, rounded to about 1 km): the place given.",
-		"Other places of that name: Riverton, South Province, Otherland.", "Forecast for 2 days, in °C, km/h and mm", weather.OpenMeteoAttribution} {
+		"Other places of that name: Riverton, South Province, Otherland.", "Forecast for 2 days, in °F, mph and in", weather.OpenMeteoAttribution} {
 		if !strings.Contains(res, want) {
 			t.Errorf("the forecast\n%s\nlacks %q", res, want)
 		}
@@ -179,11 +179,11 @@ func TestAPlaceIsGeocodedAndRoundedBeforeItLeaves(t *testing.T) {
 	if r := g.last("/v1/search"); r.Query.Get("name") != "Riverton" {
 		t.Errorf("the place search was sent %v", r.Query)
 	}
-	if r := g.last("/v1/forecast"); r.Query.Get("latitude") != "12.35" || r.Query.Get("longitude") != "-45.68" || r.Query.Get("forecast_days") != "2" {
+	if r := g.last("/v1/forecast"); r.Query.Get("latitude") != "12.35" || r.Query.Get("longitude") != "-45.68" || r.Query.Get("forecast_days") != "2" || r.Query.Get("temperature_unit") != "fahrenheit" {
 		t.Errorf("the forecast was sent %v", r.Query)
 	}
-	// Person two keeps three decimals and imperial units.
-	for key, v := range map[string]string{keyLocationDecimals: "3", KeyWeatherUnits: weather.Imperial} {
+	// Person two keeps three decimals and metric units; imperial is the default.
+	for key, v := range map[string]string{keyLocationDecimals: "3", KeyWeatherUnits: weather.Metric} {
 		if err := tenantsettings.Set(bg(), g.twos, g.reg, tenantsettings.Person, key, v); err != nil {
 			t.Fatal(err)
 		}
@@ -193,10 +193,10 @@ func TestAPlaceIsGeocodedAndRoundedBeforeItLeaves(t *testing.T) {
 		t.Fatal(err)
 	}
 	r := g.last("/v1/forecast")
-	if r.Query.Get("latitude") != "12.346" || r.Query.Get("longitude") != "-45.679" || r.Query.Get("temperature_unit") != "fahrenheit" {
+	if r.Query.Get("latitude") != "12.346" || r.Query.Get("longitude") != "-45.679" || r.Query.Get("temperature_unit") != "" {
 		t.Errorf("person two's call was sent %v", r.Query)
 	}
-	if !strings.Contains(res, "For 12.346, -45.679, rounded to about 110 m: the coordinates given.") || !strings.Contains(res, "°F") {
+	if !strings.Contains(res, "For 12.346, -45.679, rounded to about 110 m: the coordinates given.") || !strings.Contains(res, "°C") {
 		t.Errorf("person two's answer reads\n%s", res)
 	}
 	// No coordinates more exact than the setting were sent anywhere.

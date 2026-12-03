@@ -124,6 +124,15 @@
       "description": "Whether Ctrl+F, or Cmd+F on a Mac, opens Keystone's own Find in chat while a chat is open, instead of the browser's find. A second press while the find box has the focus is left to the browser, so its own find is one more press away. Off, the keys are the browser's, and Find in chat is in the chat's menu."
     },
     {
+      "key": "interface.work_box_said_chars",
+      "title": "Lines said while working",
+      "summary": "The longest line said between steps that sits in the work box.",
+      "type": "int",
+      "default": "280",
+      "scope": "install",
+      "description": "A reply's thinking and tool calls are one box, closed until it is opened. A line the model says between two steps, such as that it will check the weather, is drawn inside that box when it is one paragraph of at most this many characters; anything longer is part of the answer and stays under the box. 0 keeps every line under the box."
+    },
+    {
       "key": "interface.suggestions",
       "title": "Suggestions on the new chat screen",
       "summary": "Lets Keystone offer quick buttons under the new chat's composer.",
