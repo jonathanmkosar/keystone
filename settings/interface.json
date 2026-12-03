@@ -186,6 +186,15 @@
       "default": "Look in my wiki and tell me what it says about ",
       "scope": "tenant",
       "description": "The words the Ask my wiki button puts in the new chat's composer, for you to finish and send. Nothing is sent until you send it. Empty takes the button away."
+    },
+    {
+      "key": "interface.scheduled_pause_toast",
+      "title": "Pause notice on Scheduled",
+      "summary": "How long the notice with Undo stays after you pause scheduled runs.",
+      "type": "duration",
+      "default": "8s",
+      "scope": "tenant",
+      "description": "How long the notice that says scheduled runs are paused, with its Undo button, stays on the Scheduled screen after you pause them. When it goes, a quiet line in its place says the same and has Resume scheduled runs, for as long as they are paused. 0 shows no notice, only the line."
     }
   ]
 }

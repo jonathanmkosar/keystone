@@ -23,42 +23,81 @@ export function wall(text: string): Wall | null {
   return { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]), hour: Number(m[4]), minute: Number(m[5]), offset };
 }
 
-const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function dayNumber(y: number, m: number, d: number): number {
   return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
 }
 
+/** The time of day on the 24-hour clock with no leading zero: "7:00", "18:30", "0:05". */
 function clock(w: Wall): string {
-  return `${String(w.hour).padStart(2, "0")}:${String(w.minute).padStart(2, "0")}`;
+  return `${w.hour}:${String(w.minute).padStart(2, "0")}`;
+}
+
+function dayWords(w: Wall, now: number): string {
+  const here = new Date(now + w.offset * 60000);
+  const today = dayNumber(here.getUTCFullYear(), here.getUTCMonth() + 1, here.getUTCDate());
+  const that = dayNumber(w.year, w.month, w.day);
+  if (that === today) return "today";
+  if (that === today + 1) return "tomorrow";
+  if (that === today - 1) return "yesterday";
+  const weekday = days[new Date(Date.UTC(w.year, w.month - 1, w.day)).getUTCDay()];
+  // Within six days either way a weekday names one day only.
+  if (Math.abs(that - today) <= 6) return weekday;
+  const year = w.year === here.getUTCFullYear() ? "" : ` ${w.year}`;
+  return `${weekday} ${w.day} ${months[w.month - 1]}${year}`;
+}
+
+/**
+ * The day of a time, in the zone it was written in: "today", "tomorrow",
+ * "yesterday", the weekday alone within six days either way ("Tuesday"),
+ * and past that the weekday with its date ("Tuesday 1 Dec"), with the year
+ * when it is not this year's.
+ */
+export function dayOf(text: string | undefined, now = Date.now()): string {
+  const w = text ? wall(text) : null;
+  return w ? dayWords(w, now) : "";
 }
 
 /**
  * A time as the screen shows it, in the zone it was written in: "today
- * 07:00", "tomorrow 07:00", "yesterday 07:00", "Fri 27 Nov 07:00", with the
- * year when it is not this year's.
+ * 7:00", "tomorrow 7:00", "Tuesday 7:00", "Tuesday 1 Dec 7:00". The clock
+ * is the 24-hour one, with no leading zero.
  */
 export function when(text: string | undefined, now = Date.now()): string {
   if (!text) return "";
   const w = wall(text);
   if (!w) return text;
-  const here = new Date(now + w.offset * 60000);
-  const today = dayNumber(here.getUTCFullYear(), here.getUTCMonth() + 1, here.getUTCDate());
-  const that = dayNumber(w.year, w.month, w.day);
-  const t = clock(w);
-  if (that === today) return `today ${t}`;
-  if (that === today + 1) return `tomorrow ${t}`;
-  if (that === today - 1) return `yesterday ${t}`;
-  const weekday = days[new Date(Date.UTC(w.year, w.month - 1, w.day)).getUTCDay()];
-  const year = w.year === here.getUTCFullYear() ? "" : ` ${w.year}`;
-  return `${weekday} ${w.day} ${months[w.month - 1]}${year} ${t}`;
+  return `${dayWords(w, now)} ${clock(w)}`;
 }
 
-/** The time of day of a time as it was written: "07:00". */
+/** A time as a sentence says it: "tomorrow at 7:00", "Tuesday at 7:00". */
+export function whenAt(text: string | undefined, now = Date.now()): string {
+  if (!text) return "";
+  const w = wall(text);
+  if (!w) return text;
+  return `${dayWords(w, now)} at ${clock(w)}`;
+}
+
+/** The time of day of a time as it was written: "7:00". */
 export function timeOf(text: string | undefined): string {
   const w = text ? wall(text) : null;
   return w ? clock(w) : "";
+}
+
+/** Words with a capital first: "Today 7:00" at the head of a table cell. */
+export function capital(words: string): string {
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/**
+ * The server's words for a recurrence with each time's leading zero
+ * dropped, as the screen writes every time: "Weekdays at 07:00" reads
+ * "Weekdays at 7:00". A time from ten o'clock on is left as it is.
+ */
+export function plainTimes(words: string): string {
+  return words.replace(/\b0(\d:[0-5]\d)\b/g, "$1");
 }
 
 /** How long between two times: "48 s", "3 min", "1 h 5 min". */
@@ -132,12 +171,132 @@ export function why(r: ScheduleRun): string {
 }
 
 /** How a schedule's last run went, for its row in the list. */
-export function lastSaid(r: ScheduleRun | undefined): { label: string; tone: Tone } | null {
+export function lastSaid(r: ScheduleRun | undefined, now = Date.now()): { label: string; tone: Tone } | null {
   if (!r) return null;
   const p = pill(r);
   if (open(r)) return p;
-  const day = when(r.started).replace(/ \d{2}:\d{2}$/, "");
-  return { label: `${p.label} ${day}`.trim(), tone: p.tone };
+  return { label: `${p.label} ${dayOf(r.started, now)}`.trim(), tone: p.tone };
+}
+
+/** The time a run is listed under: when it was due, or when it was started by Run now. */
+export function runTime(r: ScheduleRun): string {
+  return r.trigger === "now" ? r.started : r.due;
+}
+
+/** A reason as a sentence of its own: a capital first and a full stop last. */
+function sentence(words: string): string {
+  const s = words.trim();
+  if (s === "") return "";
+  return capital(/[.!?]$/.test(s) ? s : `${s}.`);
+}
+
+/** What the strip under a task's head says when its latest run failed. */
+export type FailedStrip = {
+  says: string;
+  /** Where the person signs Google in again, when that is what the run wants. Empty: the strip offers only Run it again. */
+  reconnect: string;
+};
+
+/**
+ * The strip under a task's head, from its latest run's own state and
+ * reason: nothing unless that run failed. `google` is the app's path where
+ * the person signs Google in again, given only while the server says
+ * Google's sign-in is gone (googleReconnect); the strip offers it when the
+ * run gave no reason of its own or its reason names Google. A run that
+ * failed for anything else says its own reason, and the strip offers only
+ * Run it again.
+ */
+export function failedStrip(runs: readonly ScheduleRun[], google: string | null, now = Date.now()): FailedStrip | null {
+  const r = runs[0];
+  if (!r || r.waiting || r.status !== "failed") return null;
+  const day = dayOf(runTime(r), now);
+  let head = "The latest run failed.";
+  if (day === "today" || day === "yesterday") head = `${capital(day)}'s run failed.`;
+  else if (day !== "" && day !== "tomorrow") head = /\d/.test(day) ? `The run on ${day} failed.` : `${day}'s run failed.`;
+  const reason = sentence(r.error ?? "");
+  if (google && (reason === "" || /\b(google|gmail)\b/i.test(reason))) {
+    return { says: `${head} Google needs you to sign in again.`, reconnect: google };
+  }
+  return { says: reason ? `${head} ${reason}` : head, reconnect: "" };
+}
+
+/** A banner at the top of the screen for a task whose latest run failed. */
+export type FailedBanner = { id: string; name: string; says: string; reconnect: string };
+
+/**
+ * The banners at the top of the screen: one for each task whose latest run
+ * failed, other than the chosen one, whose strip is under its own head. Each
+ * names the task and says why in the strip's words ("Morning brief: today's
+ * run failed. Google needs you to sign in again."), and offers Reconnect
+ * Google on the strip's rule.
+ */
+export function failedBanners(
+  list: readonly { id: string; name: string; last_run?: ScheduleRun }[],
+  chosen: string,
+  google: string | null,
+  now = Date.now(),
+): FailedBanner[] {
+  const out: FailedBanner[] = [];
+  for (const s of list) {
+    if (s.id === chosen || !s.last_run) continue;
+    const strip = failedStrip([s.last_run], google, now);
+    if (!strip) continue;
+    const says = /^(Today's|Yesterday's|The) /.test(strip.says) ? strip.says.charAt(0).toLowerCase() + strip.says.slice(1) : strip.says;
+    out.push({ id: s.id, name: s.name, says: `${s.name}: ${says}`, reconnect: strip.reconnect });
+  }
+  return out;
+}
+
+/** The toast's words after one task is paused by its switch. */
+export function pausedOne(name: string): string {
+  return `${name} is paused. Nothing is lost.`;
+}
+
+/**
+ * Where the person signs Google in again, when the server says its sign-in
+ * no longer works: the path of the "Reconnect Google" button the new chat
+ * screen is offered (GET /api/v1/suggestions, kind needs_you, P10-21).
+ * Null when the server offers none. The screen asks nothing else about it.
+ */
+export function googleReconnect(
+  list: readonly { kind: string; source: string; label: string; action: { type: string; to?: string } }[],
+): string | null {
+  for (const s of list) {
+    if (s.kind === "needs_you" && s.source === "connector" && s.label === "Reconnect Google" && s.action.type === "open" && s.action.to) return s.action.to;
+  }
+  return null;
+}
+
+/**
+ * What a schedule that names no model runs on. The server puts such a run
+ * on Auto when router.auto_default is on and the person has a ladder
+ * (P14-06, docs/architecture/unattended-auto.md); otherwise it uses the
+ * model a new chat would. `value` reads a setting by its key.
+ */
+export function unsetModel(value: (key: string) => string | undefined): string {
+  const ladder = (value("router.ladder") ?? "").split(",").some((name) => name.trim() !== "");
+  return value("router.auto_default") === "true" && ladder ? "Auto" : "The default for a new chat";
+}
+
+/**
+ * The words on the toast and on the line that stays: scheduled runs are
+ * held by the person's own switch.
+ */
+export const pausedWords = {
+  pause: "Pause scheduled runs",
+  resume: "Resume scheduled runs",
+  toast: "Scheduled runs are paused. Nothing is lost.",
+  line: "Scheduled runs are paused. No task starts a run until you resume them, and the times that pass meanwhile are not made up. A run under way goes on, and Run now still runs one.",
+} as const;
+
+/**
+ * How long the toast stays, in milliseconds, from the setting
+ * interface.scheduled_pause_toast already read as a time. Nothing, or a
+ * time that did not read, is 0: no toast is shown, and the line that stays
+ * says it at once, with its own way back.
+ */
+export function toastStays(ms: number | undefined): number {
+  return ms !== undefined && Number.isFinite(ms) && ms > 0 ? ms : 0;
 }
 
 /** The zone as it reads in the middle of a sentence. */

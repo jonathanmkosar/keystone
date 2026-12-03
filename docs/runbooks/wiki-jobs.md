@@ -6,7 +6,7 @@ You type every token yourself. None goes in a file, a chat, a commit or the jour
 
 ## The short way
 
-Open **Scheduled**. Under **Wiki upkeep**, a box says how many jobs have no Waymarks token yet. In Waymarks, open Admin, People and agents, your own name, and issue a token; copy it. Paste it in the box and press **Set up the jobs**. Keystone makes each job's agent in Waymarks with its grant, issues its token and keeps it in your vault. The token you pasted is used once and is not kept (decision 1009); revoke it in Waymarks afterwards if you made it only for this. Then go to step 3 below.
+Open **Scheduled**. At the foot of the screen, open **Wiki upkeep** and press **Connect Waymarks**: a box says how many jobs have no Waymarks token yet. In Waymarks, open Admin, People and agents, your own name, and issue a token; copy it. Paste it in the box and press **Set up the jobs**. Keystone makes each job's agent in Waymarks with its grant, issues its token and keeps it in your vault. The token you pasted is used once and is not kept (decision 1009); revoke it in Waymarks afterwards if you made it only for this. Then go to step 3 below.
 
 The agents it makes cover your normal spaces only. To let a job read a sensitive space, change its grant in Waymarks afterwards.
 
@@ -48,15 +48,15 @@ If you issued a token in the Waymarks app instead, run `go run ./tools/tenant se
 
 ## 3. Watch the first run, then switch it on
 
-1. Open **Scheduled**. Under **Wiki upkeep**, each job says whether it can run. "Cannot run" names what is missing: the token, the store, or a local or trusted model.
-2. Press **Run now** on the job. Its run is a chat of its own, in the sidebar: open it to watch each step. When it ends, Keystone writes what the job's answer asked for, and a note at the end of the chat says what it wrote and that Waymarks shows it as the job's principal.
+1. Open **Scheduled** and open **Wiki upkeep**. Each job's row says whether it can run: "Needs a Waymarks connection" is a missing token, and "Cannot run" is anything else. **Details** on the row names what is missing: the token, the store, or a local or trusted model.
+2. Open **Details** on the job and press **Run now**. Its run is a chat of its own, in the sidebar: open it to watch each step. When it ends, Keystone writes what the job's answer asked for, and a note at the end of the chat says what it wrote and that Waymarks shows it as the job's principal.
 3. Look at the change in Waymarks (`waymarks log`, or the change feed). Any batch can be undone there with `waymarks revert <id>`.
 4. Switch the job on. It runs at the time in `agents.wiki_<job>_when` (Settings → General), in your time zone: `daily 04:00` for upkeep as shipped.
 
 ## Changing or stopping a job
 
 - **When, model, budget**: Settings → General, the `agents.wiki_<job>_…` settings. Its schedule follows at the next look, within `agents.wiki_poll`.
-- **Stop one job**: its switch on the Scheduled screen. In Waymarks, `waymarks suspend keystone-upkeep --reason "…"` refuses every call it makes.
+- **Stop one job**: its switch on the Scheduled screen, in its row under Wiki upkeep, or behind Details while it cannot run. In Waymarks, `waymarks suspend keystone-upkeep --reason "…"` refuses every call it makes.
 - **Stop everything**: **Pause all agents** on the Scheduled screen holds every job with every other agent.
 - **Take a job's access away**: `waymarks token revoke keystone-upkeep`, then `go run ./tools/tenant secret delete <tenant-id> knowledge.waymarks.upkeep`. The job then says it cannot run, and its schedule is paused.
 
