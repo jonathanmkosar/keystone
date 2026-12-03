@@ -12,7 +12,7 @@ import { Icon } from "./Icon";
 import { ImportedNote } from "./Imported";
 import { Inspector } from "./Inspector";
 import { IncognitoMark, IncognitoSwitch, setNewChatIncognito, useNewChatIncognito } from "./Incognito";
-import { footnote, phoneGreeting } from "./composerSheet";
+import { footnote, partOfDay, phoneGreeting } from "./composerSheet";
 import { useNarrow } from "./PhoneSheet";
 import { createIncognitoChat } from "./memoryCalls";
 import { layout } from "./layout";
@@ -34,13 +34,6 @@ import { Suggestions } from "./Suggestions"; // P10-21: the quick buttons under 
 import { ArchivedNote } from "./ChatMenu"; // P10-15: the chat's menu, find and outline
 import { FindBar } from "./FindBar";
 import { Outline } from "./Outline";
-
-function partOfDay(): "morning" | "afternoon" | "evening" {
-  const hour = new Date().getHours();
-  if (hour < 12) return "morning";
-  if (hour < 18) return "afternoon";
-  return "evening";
-}
 
 /** New chat: the greeting over a composer. The first message makes the chat. */
 export function Start({ person }: { person: Person }) {

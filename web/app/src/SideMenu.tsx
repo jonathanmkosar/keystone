@@ -27,6 +27,7 @@ import { refreshProjects, useProjects } from "./projectStore";
 import { KindIcon, MenuLayer, MoreButton, RowDot, RowMenu, useRowMenu, type Change } from "./RowMenu";
 import { sawChat, useSeenChats } from "./seen";
 import { firstInitial, isUnread, kindOf, pinnedOf, recentsDefault, recentsLimit, recentsOf, type Kind } from "./sideMenuRules";
+import { ChatsLoading } from "./Loading";
 import { waymarksLink } from "./waymarksLink";
 import "./side-menu.css";
 
@@ -285,7 +286,7 @@ export function SideMenu({ person, places, onClose }: { person: Person; places: 
       )}
       <SidebarProjects />
       <div className="nav-group nav-grow">
-        <div className="nav-heading">Recents</div>
+        {status !== "loading" && <div className="nav-heading">Recents</div>}
         {recents.chats.map(row)}
         {status === "ready" && (recents.chats.length > 0 || recents.more) && (
           <Link to="/chats" className="nav nav-more side-view-all">
@@ -294,7 +295,7 @@ export function SideMenu({ person, places, onClose }: { person: Person; places: 
           </Link>
         )}
         {status === "ready" && recents.chats.length === 0 && !recents.more && <p className="nav-empty">{hasPinned ? "No other chats." : "No chats yet."}</p>}
-        {status === "loading" && <p className="nav-empty">Loading.</p>}
+        {status === "loading" && <ChatsLoading />}
         {status === "failed" && <p className="nav-empty">The chats could not be read.</p>}
       </div>
       <div className="side-foot">

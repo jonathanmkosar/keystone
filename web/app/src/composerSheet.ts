@@ -49,6 +49,14 @@ export function composerExpanded(s: ComposerState): boolean {
   return s.focused || s.text !== "" || s.files > 0 || s.dictating === true;
 }
 
+/** The part of the day the new chat screen greets a person in, and its composer asks about. */
+export function partOfDay(now: Date = new Date()): "morning" | "afternoon" | "evening" {
+  const hour = now.getHours();
+  if (hour < 12) return "morning";
+  if (hour < 18) return "afternoon";
+  return "evening";
+}
+
 /** A person's first name, for the phone's one-line greeting: the first word of their name. */
 export function firstName(name: string): string {
   const first = name.trim().split(/\s+/)[0] ?? "";

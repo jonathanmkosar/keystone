@@ -11,6 +11,7 @@ import { ChatsProvider } from "./chats";
 import { Chats, Missing, Soon } from "./pages";
 import { Settings } from "./Settings";
 import { Scheduled } from "./Scheduled";
+import { LoadingFrame } from "./Loading";
 import { Memory } from "./Memory";
 import { ProjectPage, Projects } from "./Projects";
 import { Operations } from "./Operations";
@@ -112,16 +113,8 @@ export function App() {
   );
 
   if (session.state === "loading") {
-    return (
-      <div className="center-page" aria-busy="true">
-        <div className="center-card">
-          <div className="brand brand-center">
-            <span className="wordmark">Keystone</span>
-          </div>
-          <p className="quiet">Loading.</p>
-        </div>
-      </div>
-    );
+    // The frame the person is about to use, with bars where its words will be (decision 1010).
+    return <LoadingFrame />;
   }
 
   if (session.state === "not-ready") {

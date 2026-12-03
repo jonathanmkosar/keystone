@@ -4,34 +4,13 @@ import { type Person } from "./api";
 import { ChatLinks } from "./ChatLinks";
 import { ChatMoreButton } from "./ChatMenu"; // P10-15: the chat's menu
 import { useNarrow } from "./PhoneSheet";
+import { places, titleFor } from "./places"; // shared with the frame drawn while the app loads (Loading.tsx)
 import { ChatTitle } from "./ChatTitle";
-import { Icon, type IconName } from "./Icon";
+import { Icon } from "./Icon";
 import { IncognitoButton } from "./Incognito";
 import { ChatProjectChip } from "./Projects";
 import { SideMenu } from "./SideMenu";
 import { UsageButton } from "./UsageRing";
-
-// Search and Chats are not rows: the magnifier in the sidebar's head opens the
-// chats screen with its search box ready (the owner, November 27, 2026).
-// Operations is not a row either: it is reached from Settings, under
-// Activity (the owner, November 29, 2026: "it's in settings, we don't need
-// it"); /operations and the notice's "See Operations" link still open it.
-const places: { to: string; label: string; icon: IconName }[] = [
-  { to: "/projects", label: "Projects", icon: "projects" },
-  { to: "/artifacts", label: "Artifacts", icon: "artifacts" },
-  { to: "/agents", label: "Agents", icon: "agents" },
-  { to: "/scheduled", label: "Scheduled", icon: "scheduled" },
-  { to: "/memory", label: "Memory", icon: "memory" },
-];
-
-function titleFor(path: string): string {
-  if (path === "/") return "New chat";
-  if (path === "/settings" || path.startsWith("/settings/")) return "Settings";
-  if (path.startsWith("/projects/")) return "Projects";
-  if (path === "/chats") return "Recents";
-  const place = places.find((p) => p.to === path);
-  return place ? place.label : "Keystone";
-}
 
 /** The frame every signed-in screen sits in: sidebar, header, main area. */
 export function Shell({

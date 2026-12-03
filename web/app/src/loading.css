@@ -1,0 +1,180 @@
+/* Loading, in the real frame (Loading.tsx, decision 1010). Bars stand where
+   words will be. Every colour is a token from design/tokens-draft.json, so
+   both themes are drawn from one sheet. The bars are still: a person who
+   asked for less motion and one who did not see the same thing. */
+
+.loading-bar {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--sunk);
+}
+
+/* The side menu's chats: the sidebar is the sunk colour itself, so its bars
+   are the line colour. */
+
+.loading-chats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.loading-label {
+  margin: 0;
+  padding: 0 10px 4px;
+  color: var(--muted);
+  font: 500 12px/16px var(--font-sans);
+}
+
+.loading-row {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 10px;
+}
+
+.loading-row .loading-bar {
+  width: 68%;
+  background: var(--line);
+}
+
+.loading-row:nth-child(3) .loading-bar {
+  width: 84%;
+}
+
+.loading-row:nth-child(4) .loading-bar {
+  width: 56%;
+}
+
+.loading-row:nth-child(5) .loading-bar {
+  width: 76%;
+}
+
+.loading-row:nth-child(6) .loading-bar {
+  width: 62%;
+}
+
+.loading-row:nth-child(7) .loading-bar {
+  width: 80%;
+}
+
+/* The frame before the person is known. Its rows are not links, so they
+   take no pointer and wear no hover. */
+
+.loading-frame .nav,
+.loading-frame .side-new,
+.loading-frame .brand {
+  pointer-events: none;
+}
+
+.loading-initial {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.loading-float {
+  pointer-events: none;
+}
+
+/* The new chat screen: a bar for the greeting, the composer's own box with
+   nothing to press, and the quick buttons' places. */
+
+.loading-greeting {
+  display: block;
+  width: 340px;
+  max-width: 60%;
+  height: 30px;
+  border-radius: 15px;
+  background: var(--sunk);
+}
+
+.loading-composer {
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.1);
+}
+
+.loading-placeholder {
+  padding: 0 4px;
+  color: var(--muted);
+  font: 400 16px/26px var(--font-sans);
+}
+
+.loading-composer.is-phone {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 28px;
+}
+
+.loading-composer.is-phone .loading-placeholder {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.loading-round {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--sunk);
+}
+
+.loading-chip {
+  width: 170px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--sunk);
+}
+
+.loading-chip:nth-child(2) {
+  width: 110px;
+}
+
+.loading-chip:nth-child(3) {
+  width: 130px;
+}
+
+.loading-chip:nth-child(4) {
+  width: 180px;
+}
+
+/* Any other page: bars down the reading column. */
+
+.loading-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+
+.loading-page .loading-bar:nth-child(1) {
+  width: 38%;
+  height: 20px;
+  border-radius: 10px;
+}
+
+.loading-page .loading-bar:nth-child(2) {
+  width: 92%;
+}
+
+.loading-page .loading-bar:nth-child(3) {
+  width: 84%;
+}
+
+.loading-page .loading-bar:nth-child(4) {
+  width: 88%;
+}
+
+.loading-page .loading-bar:nth-child(5) {
+  width: 56%;
+}
