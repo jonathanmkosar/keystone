@@ -51,8 +51,9 @@ import (
 //     and its parts could together spend no more than its budget; and its
 //     model calls and its parts' searches are in the audit log.
 //  2. An invented person's task on a hosted model with a price, given a
-//     budget too small for its plan, stops and says so, and the hosted
-//     model is never called.
+//     budget too small for its plan, asks before it stops, is told to
+//     finish with what it has, stops and says so, and the hosted model is
+//     never called.
 //
 // internal/research/cite, the check on citations, reads no setting. The
 // research routes are walked with every other route by the tenant
@@ -89,24 +90,43 @@ func checkResearch(string) error {
 // researchEnds starts a research task through the API and waits for it to
 // end, with its note written and, when it is done, its report saved.
 func researchEnds(w *walker, token, chatID string, body research.StartBody) (research.Research, error) {
+	got, _, err := researchEndsAnswering(w, token, chatID, body, "")
+	return got, err
+}
+
+// researchEndsAnswering is researchEnds for a task that asks at its budget
+// (decision 1007): the first time the task asks, it is given the answer,
+// and asked says whether it asked at all. With no answer a task that asks
+// is waited for like any other.
+func researchEndsAnswering(w *walker, token, chatID string, body research.StartBody, answer string) (got research.Research, asked bool, err error) {
 	raw, _ := json.Marshal(body)
 	rec := w.request("POST", api.Prefix+"chats/"+chatID+"/research", token, string(raw), nil)
-	var got research.Research
 	if rec.Code != http.StatusCreated || json.Unmarshal(rec.Body.Bytes(), &got) != nil {
-		return got, fmt.Errorf("a research task cannot be started: status %d: %s", rec.Code, rec.Body.String())
+		return got, false, fmt.Errorf("a research task cannot be started: status %d: %s", rec.Code, rec.Body.String())
 	}
 	deadline := time.Now().Add(researchWaitUp)
 	for {
 		rec := w.request("GET", api.Prefix+"chats/"+chatID+"/research/"+got.ID, token, "", nil)
+		// Read into an empty value: a field the reply leaves out, as it does
+		// the ask once it is answered, must not stay from the read before.
+		got = research.Research{}
 		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil {
-			return got, fmt.Errorf("a research task cannot be read: status %d", rec.Code)
+			return got, asked, fmt.Errorf("a research task cannot be read: status %d", rec.Code)
+		}
+		if answer != "" && !asked && got.BudgetAsk != nil {
+			asked = true
+			raw, _ := json.Marshal(research.BudgetAnswerBody{Answer: answer})
+			if rec := w.request("POST", api.Prefix+"chats/"+chatID+"/research/"+got.ID+"/budget", token, string(raw), nil); rec.Code != http.StatusOK {
+				return got, asked, fmt.Errorf("a research task that asks at its budget cannot be answered: status %d: %s", rec.Code, rec.Body.String())
+			}
+			continue
 		}
 		over := got.Status == research.StatusDone || got.Status == research.StatusStopped || got.Status == research.StatusFailed
 		if over && got.NoteMessageID != 0 && (got.Status != research.StatusDone || got.ArtifactID != "") {
-			return got, nil
+			return got, asked, nil
 		}
 		if time.Now().After(deadline) {
-			return got, fmt.Errorf("waited too long for a research task to end: it is %s, %q", got.Status, got.Progress)
+			return got, asked, fmt.Errorf("waited too long for a research task to end: it is %s, %q", got.Status, got.Progress)
 		}
 		time.Sleep(25 * time.Millisecond)
 	}
@@ -392,9 +412,17 @@ func researchAtItsBudget() (problems []string, err error) {
 	if rec.Code != http.StatusCreated || json.Unmarshal(rec.Body.Bytes(), &made) != nil {
 		return nil, fmt.Errorf("a chat cannot be made: status %d", rec.Code)
 	}
-	got, err := researchEnds(w, token, made.Chat.ID, research.StartBody{Question: researchQuestion})
+	// It asks before it stops (decision 1007), and is told to finish with
+	// what it has; the paid model is called neither while it asks nor after.
+	got, asked, err := researchEndsAnswering(w, token, made.Chat.ID, research.StartBody{Question: researchQuestion}, "finish")
 	if err != nil {
 		return nil, err
+	}
+	if !asked {
+		problems = append(problems, "a research task with no budget for its plan did not ask before it stopped")
+	}
+	if got.BudgetAsk != nil {
+		problems = append(problems, "a research task told to finish with what it has is still asking")
 	}
 	if got.Status != research.StatusFailed || got.Error == nil || got.Error.Code != string(seam.ErrSpendCap) || !got.AtBudget ||
 		!strings.Contains(got.Error.Message, "stopped at its budget") || !strings.Contains(got.Error.Message, "budget of $0.00") ||
