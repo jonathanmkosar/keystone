@@ -29,6 +29,7 @@ import { ChangedScreen, SearchResults, SectionScreen, type SettingsData } from "
 import { SignedInSites } from "./SignedInSites"; // P10-09: Browser use, Signed-in sites
 import { StyleSettings } from "./StyleSettings";
 import type { ThemeChoice } from "./theme";
+import { keyWarning, modelDetails, priceSentence, whereSentence, whereTag } from "./modelWords"; // a model's row in plain words (decision 1016)
 import { levelName, levelOrder, sortLevels } from "./thinkingWords"; // the model form's thinking levels (P10-17)
 import { UsageSettings } from "./UsageSettings";
 import { ShareSettings } from "./ShareSettings";
@@ -610,6 +611,7 @@ function ModelsAndKeys({ onSignedOut }: Props) {
             <ModelRow
               key={m.entry.name}
               model={m}
+              inProcess={registry.adapters.find((a) => a.name === m.entry.adapter)?.in_process ?? false}
               onEdit={() => setEditing(m)}
               onRemove={() => void act(() => removeModel(m.entry.name), "The model could not be removed.")}
             />
@@ -695,8 +697,10 @@ function KeyForm({ onSave }: { onSave: (name: string, value: string) => Promise<
   );
 }
 
-function ModelRow({ model, onEdit, onRemove }: { model: RegisteredModel; onEdit: () => void; onRemove: () => void }) {
+function ModelRow({ model, inProcess, onEdit, onRemove }: { model: RegisteredModel; inProcess: boolean; onEdit: () => void; onRemove: () => void }) {
   const e = model.entry;
+  const [open, setOpen] = useState(false);
+  const panel = useId();
   if (model.problem) {
     return (
       <div className="set-item">
@@ -708,32 +712,46 @@ function ModelRow({ model, onEdit, onRemove }: { model: RegisteredModel; onEdit:
       </div>
     );
   }
-  const facts = [e.adapter, e.provider_model, `${e.context_window.toLocaleString()} tokens`].filter(Boolean).join(" · ");
+  // The row is in plain words: the name the person gave it, where it runs and
+  // what that means for what it is sent. The registry's own facts are behind
+  // Details (decision 1016; the words are modelWords.ts's, with the tests).
+  const tag = whereTag(e.class);
+  const warning = keyWarning(model);
   return (
-    <div className="set-item">
-      <div className="set-item-main">
-        <span className="set-item-title">
-          {e.label} <span className="set-mono set-quiet">{e.name}</span>
-        </span>
-        <span className="set-hint">{facts}</span>
-        <span className="set-pills">
-          <span className={model.may_read_sensitive ? "set-pill is-ok" : "set-pill"}>{e.class}</span>
-          {e.key ? (
-            <span className={model.key_present ? "set-pill is-ok" : "set-pill is-bad"}>
-              key {e.key} {model.key_present ? "stored" : "missing"}
-            </span>
-          ) : (
-            <span className="set-pill">no key</span>
-          )}
+    <div className="set-model">
+      <div className="set-item">
+        <div className="set-item-main">
+          <span className="set-model-name">
+            <span className="set-item-title">{e.label}</span>
+            <span className={tag.home ? "set-where is-home" : "set-where"}>{tag.word}</span>
+          </span>
+          <span className="set-hint">
+            {whereSentence(e.class, inProcess)} {priceSentence(e.price)}
+          </span>
+          {warning && <span className="form-error">{warning}</span>}
+        </div>
+        <span className="set-row">
+          <button type="button" className="set-details" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
+            Details
+            <Icon name="caret" size={16} />
+          </button>
+          <button type="button" className="button set-small" onClick={onEdit}>
+            <Icon name="pencil" size={16} />
+            Edit
+          </button>
+          <Remove label="Remove this model" onRemove={onRemove} />
         </span>
       </div>
-      <span className="set-row">
-        <button type="button" className="button set-small" onClick={onEdit}>
-          <Icon name="pencil" size={16} />
-          Edit
-        </button>
-        <Remove label="Remove this model" onRemove={onRemove} />
-      </span>
+      {open && (
+        <dl id={panel} className="set-facts">
+          {modelDetails(model, levelName).map((d) => (
+            <div key={d.label} className="set-fact">
+              <dt>{d.label}</dt>
+              <dd className={[d.mono ? "set-mono" : "", d.bad ? "is-bad" : ""].filter(Boolean).join(" ") || undefined}>{d.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   );
 }

@@ -345,6 +345,113 @@
   color: var(--err);
 }
 
+/* A model's row in plain words (the owner's canvas, "Settings: models and
+   photo size in words", decision 1016): its name with a small tag for where
+   it runs, one sentence, and Details, which opens the registry's own facts
+   under the row. */
+
+.set-model {
+  border-bottom: 1px solid var(--line);
+}
+
+.set-model:last-child,
+.set-model > .set-item {
+  border-bottom: 0;
+}
+
+/* In a narrow column Details, Edit and Remove go under the words, so the
+   sentence keeps room to be read. */
+.set-model > .set-item {
+  flex-wrap: wrap;
+}
+
+.set-model .set-item-main {
+  flex-basis: 260px;
+}
+
+.set-model-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.set-where {
+  flex: none;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--sunk);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Only a model at home wears the green. */
+.set-where.is-home {
+  background: color-mix(in srgb, var(--ok) 16%, var(--raised));
+  color: var(--ok);
+}
+
+.set-details {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: 500 13px var(--font-sans);
+  cursor: pointer;
+}
+
+.set-details:hover {
+  background: var(--sunk);
+  color: var(--ink);
+}
+
+.set-details:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The caret points right while Details is closed, and down while it is open. */
+.set-details[aria-expanded="true"] .ico {
+  transform: rotate(90deg);
+}
+
+.set-facts {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0 20px 16px;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.set-fact {
+  display: contents;
+}
+
+.set-facts dt {
+  color: var(--muted);
+}
+
+.set-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.set-facts dd.is-bad {
+  color: var(--err);
+}
+
 .set-fieldset {
   margin: 0;
   padding: 0;
@@ -394,6 +501,21 @@
 
   .set-item {
     flex-direction: column;
+  }
+
+  /* A model's row is one column here: its words take the height they need,
+     and Details' facts keep a narrower column of names. */
+  .set-model > .set-item {
+    flex-wrap: nowrap;
+  }
+
+  .set-model .set-item-main {
+    flex-basis: auto;
+  }
+
+  .set-facts {
+    grid-template-columns: 116px minmax(0, 1fr);
+    gap: 6px 12px;
   }
 
   .set-control {
