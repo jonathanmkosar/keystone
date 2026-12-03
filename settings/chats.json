@@ -199,7 +199,7 @@
       "title": "Steps in one turn",
       "summary": "The most model calls one reply may take.",
       "type": "int",
-      "default": "8",
+      "default": "20",
       "restart": true,
       "scope": "install",
       "description": "The most model calls one turn may make, counting each call that follows a tool."
