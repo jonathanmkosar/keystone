@@ -235,7 +235,7 @@ In `settings/loadtest.json`, all for the whole install. The budgets are in the t
 `go test ./internal/loadtest`:
 
 - `TestTheFastPathLeavesWhatARealTurnLeaves`: the proof above.
-- `TestTheSmallLoadStaysInsideItsBudgets`: the small profile passes, every measurement was made its number of times, the sizes hold the load, and the Monitor was compared.
+- `TestTheSmallLoadStaysInsideItsBudgets`: the small profile passes apart from its times, every measurement was made its number of times, the sizes hold the load, and the Monitor was compared. A measurement over its budget is logged there and not failed, since the test runs beside every other package and a time depends on what else the machine is doing; the standing check `load test` holds the budgets, running the profile alone (journal core 025).
 
 In `verify`: the standing check `load test` (`tools/verify/loadtest.go`) runs the small profile and fails on any problem.
 
