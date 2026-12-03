@@ -22,9 +22,9 @@ Hard rules:
 - Work ONLY inside your own worktree directory. Never write to another checkout or to the main checkout's `data/` folder. A server you start for a check runs on a port of its own (never 7900 or 9080) with a data folder inside your worktree, and is stopped when you finish.
 - Do not edit `docs/plan/STATE.md` or `AGENTS.md`. In shared files (`docs/architecture/overview.md`, `docs/architecture/tools.md`, `tools/verify/*.go`, `internal/app/*.go`, `settings/*.json`, `internal/README.md`) only add lines.
 - A package that enforces a fixed rule must not import `settings` or `internal/tenantsettings`. A package that imports a network package is listed in `tools/verify/offline.go` with its reason. Tests talk only to this machine.
-- `go run ./tools/verify` must be green before every commit; run it once per commit, no long or repeated runs; never weaken a check.
+- The quick gate, `go run ./tools/verify -quick`, must be green before every commit; every check, `go run ./tools/verify`, must be green once, on the finished item, before you report back; no long or repeated runs; never weaken a check.
 - Commit messages and authorship carry NO agent or AI attribution: no Co-Authored-By line, nothing. Subject style: `<id>: <what>`.
-- Commit each time verify is green, and after every commit push your branch: `git push -u origin <branch>`. Never push `reboot` or any other branch. Do not open a pull request or merge.
+- Commit each time the quick gate is green, and after every commit push your branch: `git push -u origin <branch>`. Never push `reboot` or any other branch. Do not open a pull request or merge.
 - Public repo: invented data only. No real names, addresses, keys or tokens.
 
 Order:

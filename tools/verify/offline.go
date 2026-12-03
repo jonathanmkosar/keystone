@@ -24,6 +24,7 @@ var networkAllowed = map[string]string{
 	"cmd/keystone":   "the server listens for its clients",
 	"internal/audit": "wraps the server's handlers to record each call; it opens no connection",
 	"tools/rebuild":  "fetches the page from the binary it has just started, on this machine",
+	"tools/smoke":    "asks a Keystone on this machine, a build it has just started or the server at a loopback address, and refuses any other address; its tests call a stand-in server on this machine",
 	"internal/api":   "the API's handlers, served by the server; it opens no connection",
 	"internal/app":   "builds the API's handler from the settings; it opens no connection",
 	"tools/verify":   "calls the API's handlers in memory for the route walks; it opens no connection",

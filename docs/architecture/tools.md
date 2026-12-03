@@ -12,11 +12,20 @@ Since P3-09 it also loads the test tenant, in the step `the test tenant` after t
 
 ## windows/start-keystone.ps1
 
-Starts Keystone in the background with no window unless its address is already in use, logging to `%LOCALAPPDATA%\Keystone\logs`. With `-Watch`, as the watchdog runs it, it also starts nothing while `bin\keystone.hold` exists, builds nothing, and writes each start to `restarts.log`: [docs/runbooks/start-at-sign-in.md](../runbooks/start-at-sign-in.md).
+Starts the live build (the slot `bin\live.txt` names, or `bin\keystone.exe` in a checkout that has never been released) in the background with no window unless its address is already in use, logging to `%LOCALAPPDATA%\Keystone\logs`. It starts the server through `cmd`, which writes the logs, so the server does not hold the caller's output pipe and a caller that reads the script's output is not kept waiting. With `-Watch`, as the watchdog runs it, it also starts nothing while `bin\keystone.hold` exists, builds nothing, and writes each start to `restarts.log`: [docs/runbooks/start-at-sign-in.md](../runbooks/start-at-sign-in.md).
+
+## smoke
+
+`go run ./tools/smoke` asks a Keystone that is running the few questions that tell a working server from a broken one, in a second or two. It is the test on each side of a release (decision [1004](decisions/1004-a-quick-gate-before-a-release-and-every-check-after-it.md)).
+
+- `-candidate <binary>` is for a build before it is live. It makes a new data folder under the system's temporary folder, loads the test tenant into it, starts the binary on it at a free port of this machine, and asks ten things: the page is served and is this checkout's `web/dist`, its script is served, the sign-in screen's list answers, a call with no sign-in gets 401, a wrong password is refused, the test person signs in with the invented password of `fixtures/test-tenant`, the session is theirs, suggestions and the audit log answer from their database, and signing out ends the session. Then it stops the binary and removes the folder. It never opens the live data.
+- `-address <host:port>` is for the live server, at a loopback address only; any other address is refused, so smoke never reaches off this machine. It asks the first five only, which need no sign-in: smoke holds no person's password. `-any-page` drops the question whether the page is this checkout's, for a server on an earlier build; `-wait` is how long to wait for a server that is still starting (30 seconds).
+
+The steps are plain functions over one HTTP client (`checks.go`); the tests put them to a stand-in server with a switch for each way a build can be broken.
 
 ## windows/install-watchdog.ps1 and windows/release-keystone.ps1
 
-`install-watchdog.ps1` registers the "Keystone watchdog" scheduled task, which runs `start-keystone.ps1 -Watch` at sign-in and every two minutes, so a server that stops is started again; `-Remove` takes it away. `release-keystone.ps1` holds the watchdog, stops the server, builds, starts it again and lets the hold go; `-StopOnly` stops and holds, for a restore. Both in [docs/runbooks/start-at-sign-in.md](../runbooks/start-at-sign-in.md).
+`install-watchdog.ps1` registers the "Keystone watchdog" scheduled task, which runs `start-keystone.ps1 -Watch` at sign-in and every two minutes, so a server that stops is started again; `-Remove` takes it away. `release-keystone.ps1` keeps two builds, `bin\a\keystone.exe` and `bin\b\keystone.exe`, with `bin\live.txt` naming the live one (`slots.ps1`, which `start-keystone.ps1` reads too). It builds beside the live server, smoke-tests the build on test data, moves it into the slot that is not live, holds the watchdog, stops the live server, copies the databases first when the build carries a new migration, starts the new slot, lets the hold go and smoke-tests the live server; a build that fails before the switch never touches the live server, and one that fails after it is switched back when no migration was carried. Only one build ever runs on the data folder. `-SwitchBack` starts the other slot again, with `-Restore <folder>` when the live build went live over a migration; `-StopOnly` stops and holds, for a restore. Both in [docs/runbooks/start-at-sign-in.md](../runbooks/start-at-sign-in.md).
 
 ## windows/route-tunnel-host.ps1
 
@@ -40,7 +49,11 @@ Since P2-06 the `tenant isolation` check also walks that door, in `tools/verify/
 
 ## verify
 
-`go run ./tools/verify` runs the standing checks. It needs no network and no keys. Nothing merges to `main` while it is red, and a check is never weakened to get to green.
+`go run ./tools/verify` runs the standing checks, one after another, and prints how long each took. It needs no network and no keys. A check is never weakened to get to green.
+
+`go run ./tools/verify -quick` is the quick gate (decision [1004](decisions/1004-a-quick-gate-before-a-release-and-every-check-after-it.md), `quick.go`): the build, vet, the tests, the checks that read the tree (settings registry, plan items, state, docs, no secrets) and the three that are never left for later (tenant isolation, fixed rules, no keys in output). Go runs again only the tests of packages a change reaches, so a small change is through quickly. Nothing is committed or released while the quick gate is red. Every check runs once before an item is handed to the integrator and again after each release.
+
+A full run writes how it ended to `bin/verify-full.txt`: green or red, the commit, the time, the count and the checks that failed. `bin/` is not in the repository, so the record is the checkout's own. While the record says red, the quick gate does not pass, whatever its own checks say: what a full run found is put right on a full run. An unknown flag or a stray word prints the usage and runs nothing.
 
 | Check | What it proves |
 | --- | --- |

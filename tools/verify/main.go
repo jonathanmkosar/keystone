@@ -1,10 +1,14 @@
-// Command verify runs the standing checks. Every check must pass before a
-// merge to main. It needs no network and no keys.
+// Command verify runs the standing checks. It needs no network and no keys.
 //
-//	go run ./tools/verify
+//	go run ./tools/verify          every check
+//	go run ./tools/verify -quick   the quick gate, before a commit or a release
+//
+// The quick gate must be green before a commit and before a release; every
+// check must be green after each release (decision 1004, quick.go).
 package main
 
 import (
+	"flag"
 	"fmt"
 	"io/fs"
 	"os"
@@ -37,6 +41,7 @@ var componentDocs = map[string]string{
 	"tools/verify":     "docs/architecture/tools.md",
 	"tools/doctor":     "docs/architecture/tools.md",
 	"tools/snapshot":   "docs/architecture/tools.md",
+	"tools/smoke":      "docs/architecture/tools.md",
 	"tools/rebuild":    "docs/architecture/tools.md",
 	"web":              "docs/architecture/web.md",
 
@@ -158,19 +163,47 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	failed := 0
+	quick := flag.Bool("quick", false, "run the quick gate only: the checks a commit and a release wait for")
+	flag.Usage = func() {
+		fmt.Fprintln(os.Stderr, "usage: verify [-quick]")
+		flag.PrintDefaults()
+	}
+	flag.Parse()
+	if flag.NArg() > 0 {
+		flag.Usage()
+		os.Exit(2)
+	}
+	running := chosen(checks, *quick)
+	var failed []string
 	start := time.Now()
-	for _, c := range checks {
-		if err := c.run(root); err != nil {
-			failed++
-			fmt.Printf("FAIL  %s\n      %s\n", c.name, strings.ReplaceAll(err.Error(), "\n", "\n      "))
+	for _, c := range running {
+		began := time.Now()
+		err := c.run(root)
+		took := time.Since(began).Round(100 * time.Millisecond)
+		if err != nil {
+			failed = append(failed, c.name)
+			fmt.Printf("FAIL  %-22s %s\n      %s\n", c.name, took, strings.ReplaceAll(err.Error(), "\n", "\n      "))
 			continue
 		}
-		fmt.Printf("ok    %s\n", c.name)
+		fmt.Printf("ok    %-22s %s\n", c.name, took)
 	}
-	fmt.Printf("\n%d of %d checks passed in %s\n", len(checks)-failed, len(checks), time.Since(start).Round(time.Millisecond))
-	if failed > 0 {
+	kind := "checks"
+	if *quick {
+		kind = "quick checks"
+	}
+	fmt.Printf("\n%d of %d %s passed in %s\n", len(running)-len(failed), len(running), kind, time.Since(start).Round(time.Millisecond))
+	if !*quick {
+		writeRecord(root, failed, len(running), time.Now())
+	}
+	if len(failed) > 0 {
 		os.Exit(1)
+	}
+	if *quick {
+		if held := heldByARedFullRun(root); held != "" {
+			fmt.Println("\n" + held)
+			os.Exit(1)
+		}
+		fmt.Println("The quick gate is green. The full run follows the release: go run ./tools/verify")
 	}
 }
 
