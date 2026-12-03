@@ -5,7 +5,7 @@ import { autoFoot, autoLabel, autoLine, autoPick, ladderNames } from "./autoWord
 import { useChats } from "./chats";
 import { footnote, shortModelName } from "./composerSheet";
 import { Icon } from "./Icon";
-import { Sheet, useNarrow } from "./PhoneSheet";
+import { Sheet, SheetRow, useNarrow, useSheet } from "./PhoneSheet";
 import { mayReadSensitive, newChatKey, pickModel, rememberChoice, shownModel, showsAuto, usePickEntry } from "./modelPicks";
 import { allowedByHand, autoRequired, autoRequiredNote, newChatPolicy, notAllowedWhy } from "./policyWords";
 import { sortLevels, thinkingAuto } from "./thinkingWords";
@@ -102,6 +102,7 @@ export function ModelPicker(props: { chatId: string; initial?: ModelChoice } | {
   const live = useLive(isNew ? undefined : chatId);
   const active = isActive(live);
   const narrow = useNarrow(); // a phone: the chip beside the composer's + shows the model's short name (decision 0590)
+  const sheet = useSheet(); // a wide screen: the picker is a row of the composer's + menu (decision 1012)
   // The chat's thinking level, whose levels are the menu's lower part (P10-19).
   const thinking = useThinking(props);
   const [registry, setRegistry] = useState<Map<string, RegisteredModel>>();
@@ -258,6 +259,29 @@ export function ModelPicker(props: { chatId: string; initial?: ModelChoice } | {
   // The chip names the thinking level too, once one other than Auto is picked (P10-19).
   const thinks = thinking.levels.length > 0 && thinking.applied !== thinkingAuto;
   const menuName = isNew ? "Model and thinking for the new chat" : "Model and thinking for this chat";
+
+  // In the composer's + menu it is a row, and the models open under it.
+  if (sheet) {
+    const short = shortModelName(label);
+    return (
+      <div className="model-picker sheet-item" ref={wrap}>
+        <SheetRow
+          ref={trigger}
+          icon={warn ? "alert" : "layers"}
+          name="Model"
+          state={thinks ? `${short}, ${thinking.state}` : short}
+          expanded={open}
+          title={warn || `The model that will answer: ${label}${thinking.levels.length > 0 ? `. Thinking: ${thinking.state}` : ""}`}
+          onClick={toggle}
+        />
+        {open && (
+          <div className="model-menu" role="menu" aria-label={menuName} ref={menu} onKeyDown={menuKey}>
+            {menuBody}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="model-picker" ref={wrap}>

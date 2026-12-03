@@ -21,7 +21,7 @@ import { CitationSources, type Source } from "./citations";
 import { Icon } from "./Icon";
 import { switchState } from "./composerSheet";
 import { CopyButton, Markdown } from "./Markdown";
-import { SheetRow, useSheet } from "./PhoneSheet";
+import { SheetRow, useNarrow, useSheet } from "./PhoneSheet";
 import {
   armResearch,
   getResearch,
@@ -115,13 +115,60 @@ export function ResearchControl({ chatId, newChatFor }: { chatId?: string; newCh
   );
 }
 
-/** What a research task will run with, shown above the composer while the control is on. */
-export function ResearchHint({ chatId, newChatFor }: { chatId?: string; newChatFor?: string }) {
+/** What a research task will run with, in one plain line: the chip's title on a wide screen. */
+function termsLine(terms: ResearchTerms | undefined): string {
+  if (!terms) return "Your next message starts a research task, which runs in the background within its own budget.";
+  return `Your next message starts a research task. It may spend up to ${researchDollars(terms.budget_micros)}, splits the question into up to ${plural(terms.parts, "part", "parts")}, each reading about ${plural(terms.sources_per_part, "source", "sources")}, and writes a report of about ${terms.report_words.toLocaleString()} words with its sources cited. It runs in the background. Files are left out.`;
+}
+
+/**
+ * Research is on, as a chip inside a wide screen's composer (decision
+ * 1012): the most the task may spend, the rest of its terms on its title,
+ * and a button that turns it off.
+ */
+export function ResearchChip({ chatId, newChatFor }: { chatId?: string; newChatFor?: string }) {
   const key = chatId ?? newChatKey(newChatFor ?? "");
   const on = useResearchArmed(key);
   const terms = useTerms(on);
   if (!on) return null;
+  return (
+    <span className="research-chip" role="status" title={termsLine(terms)}>
+      <Icon name="search" size={14} />
+      <span className="research-chip-words">{terms ? `Research, up to ${researchDollars(terms.budget_micros)}` : "Research"}</span>
+      <button type="button" className="research-chip-off" aria-label="Turn research off" title="Turn research off" onClick={() => armResearch(key, false)}>
+        <Icon name="close" size={14} />
+      </button>
+    </span>
+  );
+}
+
+/**
+ * What a research task will run with, shown above the composer while the
+ * control is on. On a wide screen the chip in the composer says it is on
+ * and what it may spend (decision 1012), so this line is drawn only when
+ * the task would not start as the person expects: every agent paused, or as
+ * many tasks under way as there may be.
+ */
+export function ResearchHint({ chatId, newChatFor }: { chatId?: string; newChatFor?: string }) {
+  const key = chatId ?? newChatKey(newChatFor ?? "");
+  const on = useResearchArmed(key);
+  const terms = useTerms(on);
+  const narrow = useNarrow();
+  if (!on) return null;
   const full = terms !== undefined && terms.open >= terms.open_max;
+  if (!narrow) {
+    if (!terms || (!terms.paused && !full)) return null;
+    return (
+      <p className="research-hint" role="status">
+        <Icon name="search" size={16} />
+        <span>
+          {terms.paused && "Every agent is paused, so the research task waits until they are resumed."}
+          {terms.paused && full && " "}
+          {full && `You have ${plural(terms.open, "research task", "research tasks")} under way, the most at once, so this one will not start until one ends.`}
+        </span>
+      </p>
+    );
+  }
   return (
     <p className="research-hint" role="status">
       <Icon name="search" size={16} />

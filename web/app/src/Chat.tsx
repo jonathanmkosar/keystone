@@ -11,18 +11,18 @@ import { Conversation } from "./Conversation";
 import { Icon } from "./Icon";
 import { ImportedNote } from "./Imported";
 import { Inspector } from "./Inspector";
-import { IncognitoMark, IncognitoSwitch, setNewChatIncognito, useNewChatIncognito } from "./Incognito";
-import { footnote, partOfDay, phoneGreeting } from "./composerSheet";
+import { IncognitoMark, setNewChatIncognito, useNewChatIncognito } from "./Incognito";
+import { composerNote, partOfDay, phoneGreeting, type Answerer } from "./composerSheet";
 import { useNarrow } from "./PhoneSheet";
 import { createIncognitoChat } from "./memoryCalls";
 import { layout } from "./layout";
 import { Arch } from "./Mark";
 import { OperationsNotice } from "./OperationsNotice";
-import { ResearchCards, ResearchControl, ResearchHint } from "./Research";
+import { ResearchCards, ResearchChip, ResearchControl, ResearchHint } from "./Research";
 import { newChatKey as researchKey, sendAsResearch } from "./researchCalls";
 import { Tasks } from "./Tasks";
 import { ModelPicker } from "./ModelPicker";
-import { adoptNewChatPick, takePick, useShownChoice } from "./modelPicks";
+import { adoptNewChatPick, newChatKey, takePick, useShownChoice } from "./modelPicks";
 import { applyNewChatStyle, StylePicker } from "./StylePicker";
 import { applyNewChatThinking } from "./ThinkingPicker"; // the thinking levels are in the model menu (P10-19)
 import { isActive, join, send, settle, stop, useLive } from "./turns";
@@ -43,9 +43,10 @@ export function Start({ person }: { person: Person }) {
   const [problem, setProblem] = useState("");
   // A message that could not be sent goes back into the box.
   const [unsent, setUnsent] = useState({ text: "", tries: 0 });
-  // P6-07: a chat that keeps no record. Its switch is under the composer, or
-  // on a phone a round button in the header (P10-07), so it is held outside
-  // this screen; leaving the screen turns it off, as it always has.
+  // P6-07: a chat that keeps no record. Its switch is in the header: a pill
+  // on a wide screen (decision 1012), a round button on a phone (P10-07). So
+  // it is held outside this screen; leaving the screen turns it off, as it
+  // always has.
   const incognito = useNewChatIncognito();
   useEffect(() => () => setNewChatIncognito(false), []);
   const narrow = useNarrow(); // a phone: the greeting in the free space, the composer at the foot (P10-07)
@@ -53,6 +54,10 @@ export function Start({ person }: { person: Person }) {
   // P10-21: a quick button's starter for the composer, counted so the same one can be pressed twice.
   const [fill, setFill] = useState({ text: "", n: 0 });
   const compose = useCallback((text: string) => setFill((f) => ({ text, n: f.n + 1 })), []);
+  // What will answer the first message, for the line under the composer: the model picker reads it (decision 1012).
+  const shown = useShownChoice(newChatKey(person.id), undefined);
+  // The quick buttons: under the composer on a wide screen, over it on a phone, where the composer is at the foot.
+  const quick = <Suggestions personId={person.id} incognito={incognito} onCompose={compose} onProblem={setProblem} />;
 
   async function begin(text: string, files: File[], location?: SentPosition) {
     setBusy(true);
@@ -84,7 +89,7 @@ export function Start({ person }: { person: Person }) {
       <div className="start-greeting">
         <Arch />
         <h1 className="home-greeting">{narrow ? phoneGreeting(part, person.name) : `Good ${part}, ${person.name}`}</h1>
-        {narrow && incognito && (
+        {incognito && (
           <p className="start-incognito" role="status">
             Incognito: nothing from this chat is remembered, and it is deleted when you leave it.
           </p>
@@ -92,15 +97,27 @@ export function Start({ person }: { person: Person }) {
       </div>
       {narrow && <OperationsNotice />}
       <div className="composer-column">
+        {narrow && quick}
         <ResearchHint newChatFor={person.id} />
-        <Composer key={unsent.tries} large placeholder={`How can I help you this ${part}?`} busy={busy} focusKey="start" initial={unsent.text} fill={fill} onSend={begin} beside={<><ResearchControl newChatFor={person.id} /><ConnectorMenu newChatFor={person.id} /><StylePicker newChatFor={person.id} /></>} model={<ModelPicker newChatFor={person.id} />} />
-        {!narrow && <IncognitoSwitch on={incognito} onChange={setNewChatIncognito} />}
+        <Composer
+          key={unsent.tries}
+          busy={busy}
+          focusKey="start"
+          initial={unsent.text}
+          fill={fill}
+          onSend={begin}
+          beside={<ResearchControl newChatFor={person.id} />}
+          settings={<><ConnectorMenu newChatFor={person.id} /><StylePicker newChatFor={person.id} /></>}
+          model={<ModelPicker newChatFor={person.id} />}
+          chips={<ResearchChip newChatFor={person.id} />}
+        />
+        {!narrow && <p className="composer-note">{composerNote(answerer(shown))}</p>}
         {problem && (
           <p className="composer-problem" role="alert">
             {problem}
           </p>
         )}
-        <Suggestions personId={person.id} incognito={incognito} onCompose={compose} onProblem={setProblem} />
+        {!narrow && quick}
       </div>
       {!narrow && <OperationsNotice />}
     </div>
@@ -113,10 +130,12 @@ type Loaded =
   | { state: "missing" }
   | { state: "failed" };
 
-function modelLine(model: ModelChoice): string {
-  if (model.auto) return "Auto"; // the router picks each message's model (P14-04)
-  if (!model.model) return "";
-  return model.model.test ? `${model.model.label || model.model.name} · recorded test replies` : model.model.label || model.model.name;
+/** What will answer the next message, for the line under the composer (composerNote). */
+function answerer(model: ModelChoice | undefined): Answerer | undefined {
+  if (!model) return undefined;
+  if (model.auto) return { auto: true, label: "" }; // the router picks each message's model (P14-04)
+  if (!model.model) return undefined;
+  return { auto: false, label: model.model.label || model.model.name, test: model.model.test === true };
 }
 
 /** The chat at this address. Each chat gets a screen of its own, so nothing of the last one shows. */
@@ -247,7 +266,7 @@ function OneChat({ id, name }: { id: string; name: string }) {
   const busy = isActive(live);
   // A chat on Auto needs no model picked by hand (P14-05: the admin may allow none).
   const noModel = loaded.state === "ready" && !loaded.model.model && shown?.auto !== true;
-  const note = loaded.state === "ready" && shown ? modelLine(shown) : "";
+  const answers = loaded.state === "ready" ? answerer(shown) : undefined;
 
   return (
     <div className="chat">
@@ -279,22 +298,23 @@ function OneChat({ id, name }: { id: string; name: string }) {
               {(loaded.state === "ready" && loaded.model.reason) || "There is no model to answer in this chat."}
             </p>
           )}
-          <AttachedChats chatId={id} />
+          {narrow && <AttachedChats chatId={id} />}
           <ResearchHint chatId={id} />
           <Composer
-            placeholder="Reply to Keystone…"
             busy={busy || loaded.state === "loading"}
             stopping={live?.stopping ?? false}
             focusKey={id}
             onSend={sendHere}
             onStop={busy ? () => stop(id) : undefined}
-            beside={<><AttachChatRow chatId={id} /><ResearchControl chatId={id} /><ConnectorMenu chatId={id} /><StylePicker chatId={id} /></>}
+            beside={<><AttachChatRow chatId={id} /><ResearchControl chatId={id} /></>}
+            settings={<><ConnectorMenu chatId={id} /><StylePicker chatId={id} /></>}
             model={<ModelPicker chatId={id} initial={loaded.state === "ready" ? loaded.model : undefined} />}
+            chips={<><AttachedChats chatId={id} /><ResearchChip chatId={id} /></>}
           />
           {/* A phone has no room for the note: the footnote is at the foot of
               the model's sheet and the model is on its chip. The test
               tenant's notice stays on screen (P10-07). */}
-          {!narrow ? <p className="composer-note">{note ? `${note} · ${footnote}` : footnote}</p> : shown?.model?.test ? <p className="composer-note is-test">Test tenant: recorded test replies</p> : null}
+          {!narrow ? <p className="composer-note">{composerNote(answers)}</p> : shown?.model?.test ? <p className="composer-note is-test">Test tenant: recorded test replies</p> : null}
         </div>
       </div>
       <Inspector chatId={id} />

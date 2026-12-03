@@ -1,5 +1,5 @@
 // Incognito chats (P6-07), provisional on the memory mockups (P1-06): the
-// switch on the new-chat screen, and the mark an incognito chat wears. An
+// switch in the new chat's header, and the mark an incognito chat wears. An
 // incognito chat runs no memory pass, gets no recap, is not found by
 // past-chat search, and is deleted when the person leaves it: when its
 // screen goes, or when the page goes. The server deletes one that was not
@@ -11,9 +11,10 @@ import { Icon } from "./Icon";
 import { closeIncognito, closeIncognitoAsPageGoes, isIncognito } from "./memoryCalls";
 import "./memory.css";
 
-// Whether the new chat will be incognito. On a phone its switch is a round
-// button in the header (P10-07), outside the new chat screen, so the choice
-// is held here; the screen turns it off when it goes.
+// Whether the new chat will be incognito. Its switch is in the header, a
+// pill on a wide screen (decision 1012) and a round button on a phone
+// (P10-07), outside the new chat screen, so the choice is held here; the
+// screen turns it off when it goes.
 let newChatIncognito = false;
 const listeners = new Set<() => void>();
 
@@ -45,14 +46,14 @@ export function IncognitoButton() {
   );
 }
 
-/** The switch on the new-chat screen. */
-export function IncognitoSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+/** A wide screen's switch: a pill at the right of the new chat's header (the owner's canvas, decision 1012). */
+export function IncognitoPill() {
+  const on = useNewChatIncognito();
   return (
-    <label className={on ? "incognito-switch is-on" : "incognito-switch"} title={incognitoWhy}>
-      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
+    <button type="button" className={on ? "incognito-pill is-on" : "incognito-pill"} aria-pressed={on} title={on ? `Incognito is on. ${incognitoWhy}` : incognitoWhy} onClick={() => setNewChatIncognito(!on)}>
       <Icon name="incognito" size={16} />
       <span>Incognito</span>
-    </label>
+    </button>
   );
 }
 
