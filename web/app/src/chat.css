@@ -277,6 +277,21 @@
   border-top: 1px solid var(--line);
 }
 
+/* A short line the model said between steps, in its place among them. */
+.work-said {
+  margin: 6px 0;
+  padding-left: 26px;
+  color: var(--ink);
+  font: 400 14px/22px var(--font-sans);
+}
+
+/* On Auto: which model wrote the reply and why, the box's last line. */
+.work-route {
+  margin: 6px 0 2px;
+  padding: 8px 0 0 26px;
+  border-top: 1px solid var(--line);
+}
+
 .step {
   display: flex;
   align-items: center;

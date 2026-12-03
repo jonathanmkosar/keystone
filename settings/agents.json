@@ -175,7 +175,7 @@
       "title": "Weather units",
       "summary": "Whether weather comes in metric or imperial units.",
       "type": "string",
-      "default": "metric",
+      "default": "imperial",
       "options": ["metric", "imperial"],
       "scope": "tenant",
       "tier": "everyday",

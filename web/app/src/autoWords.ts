@@ -75,7 +75,7 @@ export function autoFoot(s: { auto: boolean; pickedAuto: boolean; pickedModel: b
   if (s.pending && s.pickedModel && s.auto) return "Sent with your next message. It takes the chat off Auto.";
   if (s.auto && !s.pickedModel) {
     const last = s.lastStep ? ` The last message used ${s.lastStep}.` : "";
-    return `Each message is routed afresh, and its reply says which model wrote it and why.${last}`;
+    return `Each message is routed afresh; which model wrote a reply, and why, is with its thinking.${last}`;
   }
   return "";
 }

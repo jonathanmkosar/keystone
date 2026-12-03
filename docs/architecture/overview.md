@@ -532,5 +532,6 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1002 | [A person's email is kept in keystone.json, one person to an address](decisions/1002-a-persons-email-is-kept-in-keystone-json-one-person-to-an-address.md) |
 | 1003 | [The browser is started without Windows' compatibility layer variable](decisions/1003-the-browser-is-started-without-windows-compatibility-layer-variable.md) |
 | 1004 | [A quick gate before a release and every check after it, with two builds kept and one live](decisions/1004-a-quick-gate-before-a-release-and-every-check-after-it.md) |
+| 1005 | [A reply has one work box, with the model line inside it](decisions/1005-a-reply-has-one-work-box-with-the-model-line-inside-it.md) |
 
 `verify` fails if a record in `decisions/` is not linked here.
