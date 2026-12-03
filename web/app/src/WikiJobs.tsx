@@ -113,8 +113,8 @@ function Job({ j, onChanged }: { j: WikiJob; onChanged: () => void }) {
         <div className="wiki-job-name">
           <span className="wiki-job-title">{j.title}</span>
           <span className="wiki-job-facts sched-mono">
-            {j.store === "waymarks" ? `Waymarks, as ${j.principal}` : "The built-in store"} Â· {j.says ?? j.when}
-            {j.model ? ` Â· ${j.model}` : ""} Â· ${j.budget_usd.toFixed(2)} a run
+            {j.store === "waymarks" ? `Waymarks, as ${j.principal}` : "The built-in store"} · {j.says ?? j.when}
+            {j.model ? ` · ${j.model}` : ""} · ${j.budget_usd.toFixed(2)} a run
           </span>
         </div>
         <div className="wiki-job-tools">
