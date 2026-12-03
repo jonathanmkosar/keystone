@@ -34,7 +34,8 @@ import { pinMessage, putPins, usePins } from "./pins";
 import { onEnd } from "./turns";
 import "./inspector.css";
 
-let shown: { chatId: string; turnId: string } | undefined;
+// at: the section to open at, "auto" for How Auto chose (decision 1014).
+let shown: { chatId: string; turnId: string; at?: "auto" } | undefined;
 const listeners = new Set<() => void>();
 
 function tell() {
@@ -46,9 +47,9 @@ function subscribe(fn: () => void): () => void {
   return () => listeners.delete(fn);
 }
 
-/** Opens the inspector on one turn of a chat. */
-export function openInspector(chatId: string, turnId: string) {
-  shown = { chatId, turnId };
+/** Opens the inspector on one turn of a chat, at "auto" for How Auto chose the model. */
+export function openInspector(chatId: string, turnId: string, at?: "auto") {
+  shown = { chatId, turnId, at };
   tell();
 }
 
@@ -148,7 +149,7 @@ function itemState(it: ItemRecord): string {
 export function Inspector({ chatId }: { chatId: string }) {
   const open = useSyncExternalStore(subscribe, () => shown);
   if (!open || open.chatId !== chatId) return null;
-  return <Panel key={open.turnId} chatId={chatId} turnId={open.turnId} />;
+  return <Panel key={`${open.turnId}:${open.at ?? ""}`} chatId={chatId} turnId={open.turnId} at={open.at} />;
 }
 
 type Loaded = { state: "loading" } | { state: "ready"; data: Inspection } | { state: "missing" } | { state: "failed" };
@@ -156,7 +157,7 @@ type Loaded = { state: "loading" } | { state: "ready"; data: Inspection } | { st
 /** What one change for the next turn needs: an item's kind and id, and whether it is taken out. */
 type SkipChange = (kind: string, ref: string, out: boolean) => void;
 
-function Panel({ chatId, turnId }: { chatId: string; turnId: string }) {
+function Panel({ chatId, turnId, at }: { chatId: string; turnId: string; at?: "auto" }) {
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
   const [skips, setSkips] = useState<Skip[]>([]);
   const [problem, setProblem] = useState("");
@@ -237,13 +238,13 @@ function Panel({ chatId, turnId }: { chatId: string; turnId: string }) {
             {problem}
           </p>
         )}
-        {loaded.state === "ready" && <Inspected chatId={chatId} data={loaded.data} skips={skips} change={change} />}
+        {loaded.state === "ready" && <Inspected chatId={chatId} data={loaded.data} skips={skips} change={change} at={at} />}
       </div>
     </aside>
   );
 }
 
-function Inspected({ chatId, data, skips, change }: { chatId: string; data: Inspection; skips: Skip[]; change: SkipChange }) {
+function Inspected({ chatId, data, skips, change, at }: { chatId: string; data: Inspection; skips: Skip[]; change: SkipChange; at?: "auto" }) {
   const t = data.turn;
   const chats = data.calls.filter((c) => c.kind === "chat");
   const others = data.calls.filter((c) => c.kind !== "chat");
@@ -255,7 +256,7 @@ function Inspected({ chatId, data, skips, change }: { chatId: string; data: Insp
     <>
       {line && <p className="inspector-line">{line}</p>}
       <TotalsTiles totals={data.totals} />
-      <VerdictSection verdict={data.verdict} />
+      <VerdictSection verdict={data.verdict} focused={at === "auto"} />
       <NextTurn skips={skips} change={change} />
       {chats.length === 0 && <p className="quiet">This turn made no model call.</p>}
       {chats.map((c, i) => (

@@ -959,3 +959,57 @@
     transition: none;
   }
 }
+
+/* A step that failed outright (decision 1014, the owner's board "Chat
+   after a failed brief"): a cross in the error colour, what could not be
+   done in ink, and why on the right in the error colour. */
+.step-tool.is-failed > .ico {
+  color: var(--err);
+}
+
+.step-tool.is-failed .step-label {
+  color: var(--ink);
+}
+
+.step-why {
+  flex: none;
+  max-width: 50%;
+  color: var(--err);
+  font-size: 13px;
+  text-align: right;
+}
+
+/* Under a reply whose run failed: Reconnect and Run again (ReplyRecovery.tsx). */
+.reply-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The reply's actions are icons only at every width, with their names for
+   a screen reader and on hover (decision 1014). */
+.reply > .reply-actions {
+  margin-left: -9px;
+}
+
+.reply-actions .copy-button {
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+.reply-actions .copy-button .ico {
+  width: 18px;
+  height: 18px;
+}
+
+.reply-actions .action-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
