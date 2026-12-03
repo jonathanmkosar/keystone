@@ -130,3 +130,23 @@ test("the fold's styles are drawn from the tokens, and a row is three places and
   assert.match(css, /\.wiki-job-details\[hidden\] \{[^}]*display: none/, "closed Details are not drawn");
   assert.match(css, /@media \(max-width: 760px\)/);
 });
+
+// Search by meaning (decision 1017): Connect Waymarks is offered for it
+// when every job has its token, there is a model, and no token is kept.
+test("Connect Waymarks is offered for search by meaning alone", async () => {
+  const { searchWaits, searchWords } = await import("../src/wikiJobWords.ts");
+  assert.equal(searchWaits(undefined), false);
+  assert.equal(searchWaits({ connected: false }), false);
+  assert.equal(searchWaits({ connected: true, model: "harbour-embed" }), false);
+  assert.equal(searchWaits({ connected: false, model: "harbour-embed" }), true);
+
+  assert.equal(connectWords(0, 5), "");
+  assert.match(connectWords(0, 5, true), /by what they mean/);
+  // A job that waits keeps its own sentence.
+  assert.equal(connectWords(2, 5, true), connectWords(2, 5));
+
+  assert.equal(searchWords(undefined), "");
+  assert.equal(searchWords({ connected: true, model: "harbour-embed" }), "Search by meaning is connected, with harbour-embed.");
+  assert.match(searchWords({ connected: false, model: "harbour-embed" }), /not connected yet.*harbour-embed/);
+  assert.match(searchWords({ connected: false }), /waits for an embedding model/);
+});

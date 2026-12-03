@@ -29,6 +29,10 @@ type Chats = {
 
 const Context = createContext<Chats | undefined>(undefined);
 
+// How often the count of running agents is read again while it is above
+// nothing. The page's own, as the wiki jobs' fold has its own.
+const runningRecheckMs = 5000;
+
 export function ChatsProvider({ onSignedOut: lost, children }: { onSignedOut: () => void; children: ReactNode }) {
   const [status, setStatus] = useState<Chats["status"]>("loading");
   const [chats, setChats] = useState<Chat[]>([]);
@@ -83,6 +87,15 @@ export function ChatsProvider({ onSignedOut: lost, children }: { onSignedOut: ()
       reset();
     };
   }, [refresh, lost]);
+
+  // While something is running, the list and the count are read again, so
+  // the Agents row does not go on saying "1 running" after the run ended
+  // with no reply on this page to say so. With nothing running, no timer.
+  useEffect(() => {
+    if (running <= 0) return;
+    const timer = window.setInterval(refresh, runningRecheckMs);
+    return () => window.clearInterval(timer);
+  }, [running, refresh]);
 
   const value = useMemo(() => ({ status, chats, more, running, refresh, put, drop, lost }), [status, chats, more, running, refresh, put, drop, lost]);
   return <Context.Provider value={value}>{children}</Context.Provider>;

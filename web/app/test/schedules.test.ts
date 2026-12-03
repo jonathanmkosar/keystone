@@ -243,3 +243,15 @@ test("a banner at the top names each other task whose latest run failed", () => 
 test("pausing one task: the toast says which", () => {
   assert.equal(pausedOne("Morning brief"), "Morning brief is paused. Nothing is lost.");
 });
+
+// An embedding model, or a decision model, answers no chat, so the form
+// for a scheduled task does not offer it (decision 0630).
+test("a scheduled task is offered only models that answer a chat", async () => {
+  const { runsTasks } = await import("../src/schedules.ts");
+  assert.equal(runsTasks(undefined), true);
+  assert.equal(runsTasks(["tools", "vision"]), true);
+  assert.equal(runsTasks(["embedding"]), false);
+  assert.equal(runsTasks(["tools", "decision"]), false);
+  const form = readFileSync(new URL("../src/ScheduleForm.tsx", import.meta.url), "utf8");
+  assert.match(form, /runsTasks\(m\.entry\.capabilities\)/, "the form asks it of each model");
+});

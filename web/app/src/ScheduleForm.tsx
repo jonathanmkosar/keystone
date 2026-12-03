@@ -4,7 +4,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, listModels, type Recurrence, type Schedule, type ScheduleBody } from "./api";
-import { dayNames } from "./schedules";
+import { dayNames, runsTasks } from "./schedules";
 
 type Kind = Recurrence["kind"];
 
@@ -70,7 +70,7 @@ export function ScheduleForm({
     listModels().then(
       (reg) => {
         if (!live) return;
-        setModels(reg.models.filter((m) => !m.problem).map((m) => ({ name: m.entry.name, label: m.entry.label || m.entry.name })));
+        setModels(reg.models.filter((m) => !m.problem && runsTasks(m.entry.capabilities)).map((m) => ({ name: m.entry.name, label: m.entry.label || m.entry.name })));
       },
       () => {
         // With no list, the default model still works.

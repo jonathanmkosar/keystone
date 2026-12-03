@@ -65,6 +65,10 @@ type Runner struct {
 	// setup of search by meaning (setup.go). Nil means the turn runner's
 	// own EmbeddingProbe; a test sets it.
 	probe func(ctx context.Context, s *tenant.Store, requestID string) (model string, size int, err error)
+	// named says the name the person's embedding model's vectors carry,
+	// with no call to the model, for the list (routes.go). Nil means the
+	// turn runner's own EmbeddingModel; a test sets it.
+	named func(ctx context.Context, s *tenant.Store) (string, error)
 }
 
 // New makes the jobs' runner. Start starts its goroutine.

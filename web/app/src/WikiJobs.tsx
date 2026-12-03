@@ -14,15 +14,17 @@ import { Link } from "react-router";
 import { ApiError, call } from "./api";
 import { Icon } from "./Icon";
 import { lastSaid, open, plainTimes, when, whenAt } from "./schedules";
-import { connectWords, foldWords, jobFacts, jobState, needsSetup, written, type WikiJob } from "./wikiJobWords";
+import { connectWords, foldWords, jobFacts, jobState, needsSetup, searchWaits, searchWords, written, type SearchState, type WikiJob } from "./wikiJobWords";
 import "./wiki-jobs.css";
 
 const base = "/api/v1/wiki-jobs";
 
-async function listJobs(): Promise<WikiJob[]> {
-  const got = (await call("GET", base)) as { jobs?: WikiJob[] } | undefined;
+type Listed = { jobs: WikiJob[]; search?: SearchState };
+
+async function listJobs(): Promise<Listed> {
+  const got = (await call("GET", base)) as { jobs?: WikiJob[]; search?: SearchState } | undefined;
   if (!got || !Array.isArray(got.jobs)) throw new ApiError("not-ready", 200);
-  return got.jobs;
+  return { jobs: got.jobs, search: got.search };
 }
 
 function failure(e: unknown, fallback: string): string {
@@ -147,6 +149,9 @@ function Job({ j, onChanged }: { j: WikiJob; onChanged: () => void }) {
 }
 
 type SetupJob = { name: string; title: string; principal: string; made: boolean; stored: boolean; said: string; problem?: string };
+/** What the setup did for search by meaning (decision 1017). */
+type SetupSearch = { model?: string; size?: number; stored: boolean; said: string; problem?: string };
+type SetupDone = { jobs: SetupJob[]; search?: SetupSearch };
 
 /**
  * Setting the Waymarks jobs up in one step (P8-11): the person pastes an
@@ -154,12 +159,14 @@ type SetupJob = { name: string; title: string; principal: string; made: boolean;
  * issues its token and keeps it. The token typed here is sent with that one
  * call and is cleared from the page whatever the answer. Connect Waymarks
  * shows it; what it sends and where is as it was built (decision 1009).
+ * The same step connects search by meaning (decision 1017), so it is also
+ * shown when every job has its token and search by meaning has none.
  */
-function Setup({ waiting, onDone }: { waiting: WikiJob[]; onDone: () => void }) {
+function Setup({ waiting, search, onDone }: { waiting: WikiJob[]; search: boolean; onDone: () => void }) {
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
-  const [done, setDone] = useState<SetupJob[] | null>(null);
+  const [done, setDone] = useState<SetupDone | null>(null);
 
   async function run() {
     setBusy(true);
@@ -167,22 +174,33 @@ function Setup({ waiting, onDone }: { waiting: WikiJob[]; onDone: () => void }) 
     const sent = token;
     setToken("");
     try {
-      const got = (await call("POST", `${base}/setup`, { admin_token: sent.trim() })) as { jobs?: SetupJob[] } | undefined;
-      setDone(Array.isArray(got?.jobs) ? got.jobs : []);
+      const got = (await call("POST", `${base}/setup`, { admin_token: sent.trim() })) as { jobs?: SetupJob[]; search?: SetupSearch } | undefined;
+      setDone({ jobs: Array.isArray(got?.jobs) ? got.jobs : [], search: got?.search });
       onDone();
     } catch (e) {
-      setProblem(failure(e, "The jobs were not set up. Check that Waymarks is running, then try again."));
+      setProblem(failure(e, "Nothing was set up. Check that Waymarks is running, then try again."));
     }
     setBusy(false);
   }
 
+  const jobsWait = waiting.length > 0;
   return (
     <div className="wiki-setup">
-      {waiting.length > 0 && (
+      {(jobsWait || search) && (
         <>
-          <p className="wiki-setup-title">Set the Waymarks jobs up</p>
+          <p className="wiki-setup-title">{jobsWait ? "Set the Waymarks jobs up" : "Connect search by meaning"}</p>
           <p className="wiki-setup-words">
-            {waiting.length === 1 ? "One job has" : `${waiting.length} jobs have`} no Waymarks token of {waiting.length === 1 ? "its" : "their"} own yet. Paste an administrator's Waymarks token, and Keystone makes each job's agent in Waymarks with its grant, issues its token and keeps it in your vault. The token you paste is used for this once and is not kept. To get one: in Waymarks, Admin, People and agents, open your own name and issue a token.
+            {jobsWait && (
+              <>
+                {waiting.length === 1 ? "One job has" : `${waiting.length} jobs have`} no Waymarks token of {waiting.length === 1 ? "its" : "their"} own yet. Paste an administrator's Waymarks token, and Keystone makes each job's agent in Waymarks with its grant, issues its token and keeps it in your vault.{" "}
+              </>
+            )}
+            {search && (
+              <>
+                {jobsWait ? "The same step connects search by meaning:" : "Paste an administrator's Waymarks token, and"} Keystone tells Waymarks which embedding model makes your pages' vectors, makes the embedder's agent there, and keeps its token in your vault.{" "}
+              </>
+            )}
+            The token you paste is used for this once and is not kept. To get one: in Waymarks, Admin, People and agents, open your own name and issue a token.
           </p>
           <form
             className="wiki-setup-form"
@@ -193,7 +211,7 @@ function Setup({ waiting, onDone }: { waiting: WikiJob[]; onDone: () => void }) 
           >
             <input className="input" type="password" autoComplete="off" autoFocus aria-label="An administrator's Waymarks token" placeholder="An administrator's Waymarks token" value={token} onChange={(e) => setToken(e.target.value)} />
             <button type="submit" className="button button-primary" disabled={busy || token.trim() === ""}>
-              {busy ? "Setting up" : "Set up the jobs"}
+              {busy ? "Setting up" : jobsWait ? "Set up the jobs" : "Connect"}
             </button>
           </form>
         </>
@@ -205,11 +223,16 @@ function Setup({ waiting, onDone }: { waiting: WikiJob[]; onDone: () => void }) 
       )}
       {done && (
         <ul className="wiki-setup-done" aria-label="What the setup did">
-          {done.map((d) => (
+          {done.jobs.map((d) => (
             <li key={d.name} className={d.problem ? "is-bad" : undefined}>
               <strong>{d.title}</strong>: {d.problem ? `it was not set up. ${d.problem}` : d.said}
             </li>
           ))}
+          {done.search && (
+            <li className={done.search.problem ? "is-bad" : undefined}>
+              <strong>Search by meaning</strong>: {done.search.problem || done.search.said}
+            </li>
+          )}
         </ul>
       )}
     </div>
@@ -222,6 +245,7 @@ function Setup({ waiting, onDone }: { waiting: WikiJob[]; onDone: () => void }) 
  */
 export function WikiJobs({ onChange }: { onChange?: () => void }) {
   const [jobs, setJobs] = useState<WikiJob[] | null>(null);
+  const [search, setSearch] = useState<SearchState | undefined>(undefined);
   const [problem, setProblem] = useState("");
   const [shown, setShown] = useState(false); // closed until it is opened
   const [connecting, setConnecting] = useState(false); // Connect Waymarks was pressed: the setup is shown
@@ -229,7 +253,9 @@ export function WikiJobs({ onChange }: { onChange?: () => void }) {
 
   const refresh = useCallback(async () => {
     try {
-      setJobs(await listJobs());
+      const got = await listJobs();
+      setJobs(got.jobs);
+      setSearch(got.search);
       setProblem("");
     } catch (e) {
       setProblem(failure(e, "The wiki upkeep jobs could not be read."));
@@ -249,6 +275,8 @@ export function WikiJobs({ onChange }: { onChange?: () => void }) {
 
   const waiting = jobs ? jobs.filter(needsSetup) : [];
   const fold = jobs ? foldWords(jobs) : null;
+  const searchToConnect = searchWaits(search);
+  const searchSays = searchWords(search);
 
   return (
     <section className="wiki-jobs" aria-label="Wiki upkeep">
@@ -268,9 +296,9 @@ export function WikiJobs({ onChange }: { onChange?: () => void }) {
             {problem}
           </p>
         )}
-        {jobs && waiting.length > 0 && !connecting && (
+        {jobs && (waiting.length > 0 || searchToConnect) && !connecting && (
           <div className="wiki-connect">
-            <span className="wiki-connect-says">{connectWords(waiting.length, jobs.length)}</span>
+            <span className="wiki-connect-says">{connectWords(waiting.length, jobs.length, searchToConnect)}</span>
             <button type="button" className="button" onClick={() => setConnecting(true)}>
               Connect Waymarks
             </button>
@@ -279,6 +307,7 @@ export function WikiJobs({ onChange }: { onChange?: () => void }) {
         {jobs && connecting && (
           <Setup
             waiting={waiting}
+            search={searchToConnect}
             onDone={() => {
               void refresh();
               onChange?.();
@@ -299,6 +328,7 @@ export function WikiJobs({ onChange }: { onChange?: () => void }) {
             ))}
           </ul>
         )}
+        {searchSays && <p className="quiet wiki-jobs-words wiki-search-says">{searchSays}</p>}
         <p className="quiet wiki-jobs-words">
           The memory pass adds what you tell Keystone to your knowledge store as sources. These jobs, from Waymarks' agent kit, file them into pages that cite them. Each runs on a local or trusted model only, with a token and a grant of its own, and writes only to your knowledge store. All are off until you switch them on; the daily round (upkeep) does the work of the other three.
         </p>

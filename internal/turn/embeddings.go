@@ -643,6 +643,18 @@ func (r *Runner) embeddingsReply(ctx context.Context, s *tenant.Store, ran *refr
 	return reply
 }
 
+// EmbeddingModel says the name the vectors of the person's embedding model
+// carry in a store, and makes no call to the model. The error wraps
+// embedding.ErrNoModel when the person has no embedding model Keystone may
+// use. The wiki jobs' list asks it (internal/wikijobs, decision 1017).
+func (r *Runner) EmbeddingModel(ctx context.Context, s *tenant.Store) (string, error) {
+	oe, err := r.embedder(ctx, s)
+	if err != nil {
+		return "", err
+	}
+	return embedding.VectorModel(oe.m), nil
+}
+
 // probeText is the one invented sentence EmbeddingProbe sends.
 const probeText = "The ferry to the island leaves at nine in the morning."
 
