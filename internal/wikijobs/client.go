@@ -44,6 +44,24 @@ func openClient(ctx context.Context, s *tenant.Store, j Job) (*client, error) {
 	if j.Store != StoreWaymarks || j.Secret == "" {
 		return nil, fmt.Errorf("%w: %s does not keep Waymarks", errNotSetUp, j.Name)
 	}
+	c, err := dial(ctx, s, "")
+	if err != nil {
+		return nil, err
+	}
+	token, _, err := s.Secrets().Get(j.Secret)
+	if err != nil {
+		return nil, fmt.Errorf("the secret %s: %w", j.Secret, err)
+	}
+	if token = strings.TrimSpace(token); token == "" {
+		return nil, fmt.Errorf("%w: there is no secret named %s, the job's own Waymarks token (docs/runbooks/wiki-jobs.md)", errNotSetUp, j.Secret)
+	}
+	c.token = token
+	return c, nil
+}
+
+// dial makes a caller of the person's Waymarks instance under one token,
+// from the person's settings.
+func dial(ctx context.Context, s *tenant.Store, token string) (*client, error) {
 	reg, err := settings.Registry()
 	if err != nil {
 		return nil, err
@@ -72,13 +90,6 @@ func openClient(ctx context.Context, s *tenant.Store, j Job) (*client, error) {
 	mb, err := strconv.Atoi(text)
 	if err != nil || mb < 1 || mb > 1024 {
 		return nil, fmt.Errorf("the setting %s is %q, and must be a number from 1 to 1024", waymarks.SettingReplyMaxMB, text)
-	}
-	token, _, err := s.Secrets().Get(j.Secret)
-	if err != nil {
-		return nil, fmt.Errorf("the secret %s: %w", j.Secret, err)
-	}
-	if token = strings.TrimSpace(token); token == "" {
-		return nil, fmt.Errorf("%w: there is no secret named %s, the job's own Waymarks token (docs/runbooks/wiki-jobs.md)", errNotSetUp, j.Secret)
 	}
 	// No redirect is followed, so the token never goes to another address.
 	transport := http.DefaultTransport.(*http.Transport).Clone()

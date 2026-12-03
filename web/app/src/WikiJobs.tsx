@@ -113,8 +113,8 @@ function Job({ j, onChanged }: { j: WikiJob; onChanged: () => void }) {
         <div className="wiki-job-name">
           <span className="wiki-job-title">{j.title}</span>
           <span className="wiki-job-facts sched-mono">
-            {j.store === "waymarks" ? `Waymarks, as ${j.principal}` : "The built-in store"} · {j.says ?? j.when}
-            {j.model ? ` · ${j.model}` : ""} · ${j.budget_usd.toFixed(2)} a run
+            {j.store === "waymarks" ? `Waymarks, as ${j.principal}` : "The built-in store"} Â· {j.says ?? j.when}
+            {j.model ? ` Â· ${j.model}` : ""} Â· ${j.budget_usd.toFixed(2)} a run
           </span>
         </div>
         <div className="wiki-job-tools">
@@ -147,7 +147,7 @@ function Job({ j, onChanged }: { j: WikiJob; onChanged: () => void }) {
           It cannot run: {j.problem}.{" "}
           {j.secret && !j.has_token && j.problem.includes(j.secret) && (
             <>
-              Make its principal in Waymarks with the grant <code>{j.grant}</code>, and store its token as <code>{j.secret}</code>: the steps are in docs/runbooks/wiki-jobs.md.
+              Set it up with the box above. By hand, make its principal in Waymarks with the grant <code>{j.grant}</code> and store its token as <code>{j.secret}</code>: docs/runbooks/wiki-jobs.md.
             </>
           )}
         </p>
@@ -173,6 +173,80 @@ function Job({ j, onChanged }: { j: WikiJob; onChanged: () => void }) {
         </p>
       )}
     </li>
+  );
+}
+
+type SetupJob = { name: string; title: string; principal: string; made: boolean; stored: boolean; said: string; problem?: string };
+
+/** Whether a Waymarks job waits only on its own token: the setup can give it one. */
+export function needsSetup(j: WikiJob): boolean {
+  return j.store === "waymarks" && !j.has_token && Boolean(j.secret) && Boolean(j.problem?.includes(j.secret ?? ""));
+}
+
+/**
+ * Setting the Waymarks jobs up in one step (P8-11): the person pastes an
+ * administrator's Waymarks token once, and Keystone makes each job's agent,
+ * issues its token and keeps it. The token typed here is sent with that one
+ * call and is cleared from the page whatever the answer.
+ */
+function Setup({ waiting, onDone }: { waiting: WikiJob[]; onDone: () => void }) {
+  const [token, setToken] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const [done, setDone] = useState<SetupJob[] | null>(null);
+
+  async function run() {
+    setBusy(true);
+    setProblem("");
+    const sent = token;
+    setToken("");
+    try {
+      const got = (await call("POST", `${base}/setup`, { admin_token: sent.trim() })) as { jobs?: SetupJob[] } | undefined;
+      setDone(Array.isArray(got?.jobs) ? got.jobs : []);
+      onDone();
+    } catch (e) {
+      setProblem(failure(e, "The jobs were not set up. Check that Waymarks is running, then try again."));
+    }
+    setBusy(false);
+  }
+
+  return (
+    <div className="wiki-setup">
+      {waiting.length > 0 && (
+        <>
+          <p className="wiki-setup-title">Set the Waymarks jobs up</p>
+          <p className="wiki-setup-words">
+            {waiting.length === 1 ? "One job has" : `${waiting.length} jobs have`} no Waymarks token of {waiting.length === 1 ? "its" : "their"} own yet. Paste an administrator's Waymarks token, and Keystone makes each job's agent in Waymarks with its grant, issues its token and keeps it in your vault. The token you paste is used for this once and is not kept. To get one: in Waymarks, Admin, People and agents, open your own name and issue a token.
+          </p>
+          <form
+            className="wiki-setup-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (token.trim() && !busy) void run();
+            }}
+          >
+            <input className="input" type="password" autoComplete="off" aria-label="An administrator's Waymarks token" placeholder="An administrator's Waymarks token" value={token} onChange={(e) => setToken(e.target.value)} />
+            <button type="submit" className="button button-primary" disabled={busy || token.trim() === ""}>
+              {busy ? "Setting up" : "Set up the jobs"}
+            </button>
+          </form>
+        </>
+      )}
+      {problem && (
+        <p className="form-error" role="alert">
+          {problem}
+        </p>
+      )}
+      {done && (
+        <ul className="wiki-setup-done" aria-label="What the setup did">
+          {done.map((d) => (
+            <li key={d.name} className={d.problem ? "is-bad" : undefined}>
+              <strong>{d.title}</strong>: {d.problem ? `it was not set up. ${d.problem}` : d.said}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -214,6 +288,15 @@ export function WikiJobs({ onChange }: { onChange?: () => void }) {
         <p className="form-error" role="alert">
           {problem}
         </p>
+      )}
+      {jobs && (
+        <Setup
+          waiting={jobs.filter(needsSetup)}
+          onDone={() => {
+            void refresh();
+            onChange?.();
+          }}
+        />
       )}
       {jobs && (
         <ul className="wiki-jobs-list">

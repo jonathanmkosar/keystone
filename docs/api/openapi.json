@@ -37429,6 +37429,93 @@
         "summary": "The wiki upkeep jobs, each with its switch, why it cannot run if it cannot, its schedule, model and budget, whether its own Waymarks token is stored, and its last and next run."
       }
     },
+    "/api/v1/wiki-jobs/setup": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "admin_token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "admin_token"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "jobs": {
+                      "items": {
+                        "properties": {
+                          "made": {
+                            "type": "boolean"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "principal": {
+                            "type": "string"
+                          },
+                          "problem": {
+                            "type": "string"
+                          },
+                          "said": {
+                            "type": "string"
+                          },
+                          "stored": {
+                            "type": "boolean"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "title",
+                          "principal",
+                          "made",
+                          "stored",
+                          "said"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "jobs"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Set the Waymarks jobs up in one step. It takes an administrator's Waymarks token, used for this call only and never kept: for each job with no token of its own, Keystone makes its principal in Waymarks with the agent kit's grant if there is none, issues it a token, and keeps that token in the person's vault. No token is sent back."
+      }
+    },
     "/api/v1/wiki-jobs/{job}/off": {
       "post": {
         "parameters": [
