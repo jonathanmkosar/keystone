@@ -20,6 +20,7 @@ The adapter is written against Waymarks' own source, read on the owner's machine
 | `knowledge.waymarks_web_address` | empty | Where the small icon at the end of the sidebar's Memory row opens Waymarks' own page in the browser, such as `https://waymarks.example.com`. Empty uses `knowledge.waymarks_address`. Only the interface reads it (`web/app/src/waymarksLink.ts`), and only an http or https address with no name or password is linked. The person signs in to Waymarks on its own page; Keystone hands it no sign-in. |
 | `knowledge.waymarks_timeout` | `5s` | How long one request may take, from `100ms` to `2m`. |
 | `knowledge.waymarks_search_max_results` | 20 | The limit of a search that names none, from 1 to 100. Waymarks allows 100 at most. |
+| `knowledge.waymarks_search_any_words` | 12 | The most words of a search that are also searched one by one, from 0 to 32. At 0 a search is Waymarks' own, which wants every word. See "A search by words". |
 | `knowledge.waymarks_vectors_needed_max` | 100 | The limit of a list of pages needing a vector that names none, from 1 to 1000. For the whole install. |
 | `knowledge.waymarks_reply_max_mb` | 32 | The largest answer the adapter reads. For the whole install. |
 
@@ -41,6 +42,18 @@ Store one with the tenant command, which reads the value from standard input:
 
 Each call goes out under the token of its role and no other. A test reads the fake's record of who called what.
 
+## A search by words
+
+Waymarks finds only what holds every word of a search, and reads the last word also as the start of a longer one. A knowledge store finds what holds any word (`knowledge.Query`), which recall depends on: a message is a sentence, and no page holds every word of it. Decision [1008](decisions/1008-a-waymarks-search-finds-what-holds-any-word.md) puts that right in the adapter, `internal/knowledge/waymarks/anyword.go`.
+
+- A search of one word is one call.
+- A search of more is asked of Waymarks once whole and once for each of its first words, up to `knowledge.waymarks_search_any_words`, side by side. What any of them finds is one result.
+- A result's score is the sum of its scores for each word alone, which is what Waymarks would give a search for any of the words. A result the whole search found keeps that score when it is the higher.
+- The results are best first, a tie by kind and then id, cut to the limit.
+- An error of any call is the search's error.
+
+Each word alone is matched as the start of a longer word too, so `ticket` finds `tickets`. Waymarks does not stem.
+
 A search by vector goes out under the reader. It is offered only when the embedder token is there, because an instance nobody pushes vectors to has none to search.
 
 A sensitive space is reached only by a token whose grant names it. That is Waymarks' rule. A sensitive space the reader's grant does not name is not in the store as Keystone sees it: its pages are not listed, not found by a search, and a read of one by id is `ErrNotFound`.
@@ -52,7 +65,7 @@ All under `/v1`, with `Authorization: Bearer <token>`. Every answer is `{"data":
 | Here | The call | Token |
 | --- | --- | --- |
 | `Catalog` | `GET /catalog`. The kind is the page property `kind`. | reader |
-| `Search` with words | `GET /search?q=&space=&limit=` | reader |
+| `Search` with words | `GET /search?q=&space=&limit=`, once for the whole query and once for each of its first words | reader |
 | `Search` with a vector | `POST /search/hybrid` with `q`, `vector`, `model`, `space` and `limit` | reader |
 | `ReadPage` | `GET /pages/{id}`. The revision is `rev`, and the citations are `sources`. A deleted page is not found. | reader |
 | `ReadSource` | `GET /sources/{id}/text`, which answers with the record and the text together. An erased source is not found. | reader |

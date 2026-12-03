@@ -152,7 +152,8 @@ func CheckNewSource(n NewSource) error {
 
 // Query is one search.
 type Query struct {
-	// Text is plain words, not a query language.
+	// Text is plain words, not a query language. A page or source that
+	// holds any one of them is found; no store asks for every word.
 	Text string
 	// Vector is the same question as a vector, and Model is the embedding
 	// model it came from. Only a store with VectorSearch takes them.

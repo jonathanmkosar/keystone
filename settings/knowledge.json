@@ -48,6 +48,15 @@
       "description": "The most results one search of Waymarks returns when the search names no limit, from 1 to 100."
     },
     {
+      "key": "knowledge.waymarks_search_any_words",
+      "title": "Waymarks words searched one by one",
+      "summary": "The most search words that each find pages alone; 0 needs every word.",
+      "type": "int",
+      "default": "12",
+      "scope": "tenant",
+      "description": "Waymarks finds only what holds every word of a search. With this above 0, a search of more than one word is asked of Waymarks once whole and once for each of its first words, up to this many, and what any of them finds is a result, the best match first. From 0 to 32. At 0 a search is Waymarks' own, and a message of several words recalls a page only when the page holds them all."
+    },
+    {
       "key": "knowledge.waymarks_vectors_needed_max",
       "title": "Waymarks vector batch",
       "summary": "The most pages asked of Waymarks at once when making vectors.",

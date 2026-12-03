@@ -597,3 +597,74 @@ func TestASpaceWithNoLabelReadsAsSensitive(t *testing.T) {
 		}
 	}
 }
+
+// Waymarks finds only what holds every word of a search. The adapter finds
+// what holds any of them, the thing with more of the words first, because a
+// message is a sentence and no page holds every word of it (decision 1008).
+func TestASearchFindsWhatHoldsAnyOfItsWords(t *testing.T) {
+	f := newFake(t)
+	f.seed(knowledgetest.Content{Pages: []knowledgetest.SeedPage{
+		{Space: "home", Path: "aquarium", Title: "Aquarium visit", Body: "The aquarium opens at nine and tickets are cheaper online."},
+		{Space: "home", Path: "dentist", Title: "Dentist", Body: "The dentist moved the appointment to Tuesday."},
+		{Space: "home", Path: "parking", Title: "Parking", Body: "Parking near the aquarium fills by ten."},
+	}})
+	ts := setUp(t, f, readerToken)
+	paths := func(hits []knowledge.Hit) string {
+		var out []string
+		for _, h := range hits {
+			out = append(out, h.Path)
+		}
+		return strings.Join(out, " ")
+	}
+
+	// No page holds all three words, and "waitlist" is in none.
+	const message = "aquarium tickets waitlist"
+	s := openStore(t, ts)
+	hits, err := s.Search(bg, knowledge.Query{Text: message})
+	if err != nil || paths(hits) != "aquarium parking" {
+		t.Errorf("a search for %q finds %q, error %v; it must find the page with two of the words, then the page with one", message, paths(hits), err)
+	}
+	if len(hits) == 2 && hits[0].Score <= hits[1].Score {
+		t.Errorf("the page with two of the words scores %v and the page with one %v", hits[0].Score, hits[1].Score)
+	}
+	// A page that holds every word is found once, and first.
+	if hits, err := s.Search(bg, knowledge.Query{Text: "Aquarium tickets aquarium"}); err != nil || paths(hits) != "aquarium parking" {
+		t.Errorf("a search for words one page holds all of finds %q, error %v", paths(hits), err)
+	}
+	if hits, err := s.Search(bg, knowledge.Query{Text: message, Limit: 1}); err != nil || paths(hits) != "aquarium" {
+		t.Errorf("with a limit of 1 the search finds %q, error %v", paths(hits), err)
+	}
+	if hits, err := s.Search(bg, knowledge.Query{Text: message, Space: "no-such-space"}); err != nil || len(hits) != 0 {
+		t.Errorf("in a space the store does not hold the search finds %d, error %v", len(hits), err)
+	}
+
+	// Only the first words are searched one by one, as many as the setting.
+	setSetting(t, ts, SettingAnyWords, "2")
+	if hits, err := openStore(t, ts).Search(bg, knowledge.Query{Text: "waitlist tickets aquarium"}); err != nil || paths(hits) != "aquarium" {
+		t.Errorf("with two words searched one by one the search finds %q, error %v; the third word, which alone finds the parking page, is not searched", paths(hits), err)
+	}
+	// At 0 the search is Waymarks' own, which wants every word.
+	setSetting(t, ts, SettingAnyWords, "0")
+	if hits, err := openStore(t, ts).Search(bg, knowledge.Query{Text: message}); err != nil || len(hits) != 0 {
+		t.Errorf("with the setting at 0 the search finds %q, error %v; Waymarks' own search finds nothing", paths(hits), err)
+	}
+	setSetting(t, ts, SettingAnyWords, "33")
+	if _, err := knowledge.Open(bg, Name, ts); err == nil {
+		t.Error("the setting takes 33 words, more than Waymarks reads of one search")
+	}
+}
+
+func TestTheWordsOfASearch(t *testing.T) {
+	for text, want := range map[string]string{
+		"":                            "",
+		"aquarium":                    "aquarium",
+		"Aquarium tickets, AQUARIUM!": "Aquarium tickets",
+		"café-au-lait 2026":           "café au lait 2026",
+		"one two three four five":     "one two three four",
+		"́ heron":                     "heron",
+	} {
+		if got := strings.Join(searchWords(text, 4), " "); got != want {
+			t.Errorf("the words of %q are %q, want %q", text, got, want)
+		}
+	}
+}

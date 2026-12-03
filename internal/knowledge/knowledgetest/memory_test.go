@@ -50,6 +50,7 @@ const (
 	faultFindsAnything   = "returns an empty page for an id it does not hold"
 	faultUnsorted        = "lists the catalog out of order"
 	faultIgnoresSpace    = "searches every space when one is named"
+	faultNeedsEveryWord  = "finds only what holds every word of a search"
 	faultIgnoresLimit    = "returns more hits than the limit"
 	faultWorstFirst      = "returns the worst hit first"
 	faultClaimsAddSource = "claims AddSource and refuses it"
@@ -224,12 +225,12 @@ func (m *memory) Search(ctx context.Context, q knowledge.Query) ([]knowledge.Hit
 	}
 	if words := tokens(q.Text); len(words) > 0 {
 		for _, pg := range m.pages {
-			if n := count(words, pg.title+" "+pg.body); n > 0 && in(pg.space) {
+			if n := count(words, pg.title+" "+pg.body, m.fault == faultNeedsEveryWord); n > 0 && in(pg.space) {
 				add(pageHit(pg), float64(n))
 			}
 		}
 		for _, src := range m.sources {
-			if n := count(words, src.name+" "+src.text); n > 0 && in(src.space) {
+			if n := count(words, src.name+" "+src.text, m.fault == faultNeedsEveryWord); n > 0 && in(src.space) {
 				add(knowledge.Hit{Type: knowledge.HitSource, ID: src.id, Space: src.space, Label: m.label(src.space), Title: src.name, Snippet: src.text}, float64(n))
 			}
 		}
@@ -415,16 +416,16 @@ func tokens(text string) []string {
 	})
 }
 
-// count returns how many times the words appear in text, or zero when any
-// one of them is missing.
-func count(words []string, text string) int {
+// count returns how many times the words appear in text. With every, it is
+// zero when any one of them is missing.
+func count(words []string, text string, every bool) int {
 	have := map[string]int{}
 	for _, w := range tokens(text) {
 		have[w]++
 	}
 	total := 0
 	for _, w := range words {
-		if have[w] == 0 {
+		if every && have[w] == 0 {
 			return 0
 		}
 		total += have[w]

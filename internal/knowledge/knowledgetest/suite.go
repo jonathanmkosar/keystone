@@ -636,6 +636,16 @@ func checkSearch(p *probe) {
 		p.errorf(`a search of the home space finds %d hits for a word only the health space holds`, len(hits))
 	}
 
+	// Any word of the query finds a thing: no one thing holds all three of
+	// these, and each of three pages holds one. A message is a sentence, and
+	// a store that asked for every word of it would recall nothing.
+	hits = p.search(s, knowledge.Query{Text: "tomatoes insomnia starter"}, baseSensitive)
+	for id, what := range map[string]string{garden: "tomatoes", sleep: "insomnia", bread: "starter"} {
+		if _, ok := hitFor(hits, knowledge.HitPage, id); !ok {
+			p.errorf(`a search for "tomatoes insomnia starter" does not find the page that holds only %q of the three`, what)
+		}
+	}
+
 	// Nothing to find.
 	for _, q := range []knowledge.Query{
 		{},

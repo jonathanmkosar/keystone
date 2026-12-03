@@ -14,6 +14,7 @@ import (
 	"sync"
 	"testing"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/jonathanmkosar/keystone/internal/knowledge/knowledgetest"
 )
@@ -417,6 +418,19 @@ func wordsOf(text string) map[string]bool {
 	return out
 }
 
+// wordList is the words of a text in the order they come, each once.
+func wordList(text string) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, w := range strings.FieldsFunc(strings.ToLower(text), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }) {
+		if !seen[w] {
+			seen[w] = true
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
 type fakeHit struct {
 	kind  string
 	id    int64
@@ -427,16 +441,27 @@ type fakeHit struct {
 // share with the query, and by how near a page's vector is to the query's.
 func (f *fake) find(spaces map[string]bool, text string, vector []float32, limit int) (any, bool) {
 	scores := map[[2]int64]float64{} // {0 for a page or 1 for a source, id}
-	query := wordsOf(text)
+	// As Waymarks does: a thing is found only when it holds every word of
+	// the query, and the last word, of two characters or more, also as the
+	// start of a longer word. The score is higher the more words there are.
+	query := wordList(text)
 	shared := func(texts ...string) float64 {
 		have := wordsOf(strings.Join(texts, " "))
-		n := 0.0
-		for w := range query {
+		for i, w := range query {
 			if have[w] {
-				n++
+				continue
+			}
+			starts := false
+			if i == len(query)-1 && utf8.RuneCountInString(w) >= 2 {
+				for h := range have {
+					starts = starts || strings.HasPrefix(h, w)
+				}
+			}
+			if !starts {
+				return 0
 			}
 		}
-		return n
+		return float64(len(query))
 	}
 	for _, p := range f.pages {
 		if p.deleted || !spaces[p.space] {

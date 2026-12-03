@@ -133,11 +133,8 @@ func (s *store) Search(ctx context.Context, q knowledge.Query) ([]knowledge.Hit,
 		r, err = s.into(ctx, request{token: s.reader, method: http.MethodPost, path: "/v1/search/hybrid",
 			body: body, contentType: "application/json"}, &rows)
 	} else {
-		query := url.Values{"q": {text}, "limit": {strconv.Itoa(limit)}}
-		if q.Space != "" {
-			query.Set("space", q.Space)
-		}
-		r, err = s.get(ctx, s.reader, "/v1/search", query, &rows)
+		// Any word of the query, not every word: anyword.go.
+		rows, r, err = s.byWords(ctx, text, q.Space, limit)
 	}
 	if err != nil {
 		// A space the reader's grant does not reach is, for Keystone, a
