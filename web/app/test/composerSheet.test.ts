@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { attachedState, composerExpanded, connectorsState, filesState, firstName, footnote, phoneGreeting, phonePlaceholder, phoneQuery, projectState, rowLabel, saidActionsShown, shortModelName, styleState, switchState } from "../src/composerSheet.ts";
+import { attachedState, composerExpanded, composerNote, connectorsState, filesState, firstName, footnote, menuOpensUp, phoneGreeting, phonePlaceholder, phoneQuery, projectState, rowLabel, saidActionsShown, shortModelName, styleState, switchState } from "../src/composerSheet.ts";
 
 test("the model chip drops what is in brackets at the end of a label", () => {
   assert.equal(shortModelName("Qwen 3.8 27B (Mac mini)"), "Qwen 3.8 27B");
@@ -114,4 +114,34 @@ test("a person's message waits for a tap on a phone, unless it is pinned", () =>
 test("the phone's words are short and keep the footnote", () => {
   assert.equal(phonePlaceholder, "Message Keystone");
   assert.match(footnote, /^Keystone can make mistakes\./);
+});
+
+// The wide screen's pill composer (decision 1012).
+
+test("the line under the composer says what will answer, then the caution", () => {
+  const caution = "Keystone can make mistakes, so check what matters against its sources.";
+  assert.equal(composerNote({ auto: true, label: "" }), `Auto picks the model. ${caution}`);
+  assert.equal(composerNote({ auto: false, label: "Harbour model" }), `Harbour model answers. ${caution}`);
+  assert.equal(composerNote({ auto: false, label: "Recorded turns", test: true }), `Test tenant: recorded test replies. ${caution}`);
+});
+
+test("with nothing known to answer, the line is the caution alone", () => {
+  const caution = "Keystone can make mistakes, so check what matters against its sources.";
+  assert.equal(composerNote(undefined), caution);
+  assert.equal(composerNote({ auto: false, label: "  " }), caution);
+});
+
+test("Auto is named even when a label came with it", () => {
+  assert.match(composerNote({ auto: true, label: "Harbour model" }), /^Auto picks the model\./);
+});
+
+test("the + menu opens under the + while the room below holds it", () => {
+  assert.equal(menuOpensUp(300, 400, 380), false);
+  assert.equal(menuOpensUp(900, 380, 380), false);
+});
+
+test("without the room below, the + menu opens on the side with more room", () => {
+  assert.equal(menuOpensUp(700, 90, 380), true); // a chat: the composer is at the foot
+  assert.equal(menuOpensUp(200, 300, 380), false); // a short window: under, and it scrolls
+  assert.equal(menuOpensUp(300, 300, 380), false);
 });

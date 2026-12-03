@@ -1,7 +1,8 @@
-// The chats attached to a chat (P5-06), over its composer: each as a chip
-// that opens it, with a button that takes it off, and the control that
-// attaches another of the person's chats, picked from their list and
-// filtered by title and summary as they type. The chat it continues from,
+// The chats attached to a chat (P5-06): each as a chip that opens it, with
+// a button that takes it off, inside the composer on a wide screen
+// (decision 1012) and over it on a phone; and the row of the composer's +
+// menu that attaches another of the person's chats, picked from their list
+// and filtered by title and summary as they type. The chat it continues from,
 // after a handoff, is a chip too, and stays. There is no mockup for any of
 // it, so it is provisional: the chips follow the composer's own lines and
 // the picker is drawn like the model picker's menu (model-picker.css).
@@ -14,7 +15,7 @@ import { keepAttached, useAttached } from "./attached";
 import { titleOf, useChats } from "./chats";
 import { attachedState } from "./composerSheet";
 import { Icon } from "./Icon";
-import { SheetRow, useNarrow, useSheet } from "./PhoneSheet";
+import { SheetRow, useSheet } from "./PhoneSheet";
 import "./model-picker.css";
 import "./attach.css";
 
@@ -61,24 +62,14 @@ function failure(e: unknown, attach: boolean, max: number | undefined, lost: () 
 export function AttachedChats({ chatId }: { chatId: string }) {
   const { lost } = useChats();
   const a = useAttached(chatId, lost);
-  const narrow = useNarrow(); // a phone: attaching is a row of the composer's + sheet (decision 0590)
-  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
-  const wrap = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const close = useCallback((escape: boolean) => {
-    setOpen(false);
-    if (escape) trigger.current?.focus();
-  }, []);
-  useCloses(open, wrap, close);
 
   // An incognito chat attaches nothing, so nothing is drawn.
   if (!a || a.incognito) return null;
-  // On a phone, with no chip to show, nothing is drawn over the composer.
-  if (narrow && a.attached.length === 0 && !problem) return null;
-
-  const full = a.attached.length >= a.max;
+  // With no chip to show, nothing is drawn. Attaching is a row of the
+  // composer's + menu (decision 1012), and of its sheet on a phone (0590).
+  if (a.attached.length === 0 && !problem) return null;
 
   async function takeOff(otherId: string) {
     setBusy(otherId);
@@ -92,9 +83,8 @@ export function AttachedChats({ chatId }: { chatId: string }) {
     }
   }
 
-  const addLabel = full ? `This chat has as many attached chats as it may (${a.max})` : "Attach another of your chats: each reply in this chat is given its summary, and can open the rest of it";
   return (
-    <div className="attached" ref={wrap}>
+    <div className="attached">
       <ul className="attached-chips" aria-label="Chats attached to this one">
         {a.attached.map((x) => {
           const title = x.title || "Untitled chat";
@@ -118,28 +108,7 @@ export function AttachedChats({ chatId }: { chatId: string }) {
             </li>
           );
         })}
-        {!narrow && (
-          <li>
-            <button
-              type="button"
-              ref={trigger}
-              className="attached-add"
-              aria-haspopup="dialog"
-              aria-expanded={open}
-              title={addLabel}
-              disabled={full && !open}
-              onClick={() => {
-                setProblem("");
-                setOpen((o) => !o);
-              }}
-            >
-              <Icon name="chatlink" size={16} />
-              {a.attached.length === 0 ? "Attach a chat" : "Attach"}
-            </button>
-          </li>
-        )}
       </ul>
-      {open && !narrow && <ChatPicker chatId={chatId} onPicked={() => setOpen(false)} onClose={() => close(true)} />}
       {problem && (
         <p className="composer-problem" role="alert">
           {problem}
@@ -150,10 +119,9 @@ export function AttachedChats({ chatId }: { chatId: string }) {
 }
 
 /**
- * Attach a chat, as a row of the composer's + sheet on a phone (decision
- * 0590): its state is how many chats are attached, and it opens the same
- * picker in the sheet. Outside a sheet it draws nothing: the strip over the
- * composer has the control there.
+ * Attach a chat, as a row of the composer's + menu (decision 1012) and of
+ * its sheet on a phone (decision 0590): its state is how many chats are
+ * attached, and it opens the picker under it. Outside both it draws nothing.
  */
 export function AttachChatRow({ chatId }: { chatId: string }) {
   const sheet = useSheet();

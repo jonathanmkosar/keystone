@@ -755,15 +755,6 @@
   font: 400 15px/24px var(--font-sans);
 }
 
-.composer-large {
-  gap: 12px;
-  padding-top: 16px;
-}
-
-.composer-large .composer-text {
-  font-size: 16px;
-  line-height: 26px;
-}
 
 .composer-text::placeholder {
   color: var(--muted);
@@ -776,11 +767,6 @@
   gap: 8px;
 }
 
-.composer-hint {
-  padding-left: 4px;
-  color: var(--muted);
-  font-size: 12px;
-}
 
 .send-button {
   display: inline-flex;
@@ -946,9 +932,6 @@
     padding: 0 10px 10px;
   }
 
-  .composer-hint {
-    visibility: hidden;
-  }
 
   .reply-text {
     font-size: 17px;

@@ -68,7 +68,6 @@
 
 .attached-chip-title:focus-visible,
 .attached-remove:focus-visible,
-.attached-add:focus-visible,
 .chat-link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -109,30 +108,6 @@
   color: var(--ink);
 }
 
-.attached-add {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px 0 10px;
-  border: 1px dashed var(--strong);
-  border-radius: 15px;
-  background: none;
-  color: var(--muted);
-  font: 500 13px var(--font-sans);
-  cursor: pointer;
-}
-
-.attached-add:hover:not(:disabled),
-.attached-add[aria-expanded="true"] {
-  background: var(--sunk);
-  color: var(--ink);
-}
-
-.attached-add:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 
 /* The picker opens upwards, from the left of the strip. Both classes are
    named so these rules win over the model picker's menu, whose stylesheet

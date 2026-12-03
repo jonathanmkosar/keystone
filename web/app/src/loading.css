@@ -102,7 +102,8 @@
   font: 400 16px/26px var(--font-sans);
 }
 
-.loading-composer.is-phone {
+.loading-composer.is-phone,
+.loading-composer.is-wide {
   flex-direction: row;
   align-items: center;
   gap: 6px;
@@ -110,13 +111,34 @@
   border-radius: 28px;
 }
 
-.loading-composer.is-phone .loading-placeholder {
+/* The wide pill's own measure (composer-pill.css). */
+.loading-composer.is-wide {
+  padding: 7px;
+  border-radius: 30px;
+}
+
+.loading-composer.is-phone .loading-placeholder,
+.loading-composer.is-wide .loading-placeholder {
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
   font-size: 15px;
   line-height: 24px;
   white-space: nowrap;
+}
+
+.loading-composer.is-wide .loading-placeholder {
+  padding: 0 6px;
+  font-size: 16px;
+  line-height: 26px;
+}
+
+/* The line under the composer. */
+.loading-note {
+  align-self: center;
+  width: min(460px, 80%);
+  height: 10px;
+  margin: 4px 0;
 }
 
 .loading-round {

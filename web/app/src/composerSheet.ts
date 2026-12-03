@@ -23,11 +23,37 @@ export function shortModelName(label: string): string {
   return s === "" ? whole : s;
 }
 
-/** What the box says on a phone, where the screen has no room for a longer line (P10-07). */
+/** What the box says: on a phone since P10-07, and on a wide screen's pill since decision 1012. */
 export const phonePlaceholder = "Message Keystone";
 
-/** The note that sat under the composer; on a phone it is at the foot of the model's sheet (P10-07). */
+/** The note at the foot of the model's sheet on a phone (P10-07), where the line under the composer has no room. */
 export const footnote = "Keystone can make mistakes. Check what matters against its sources.";
+
+/** What will answer, as the line under the composer says it: Auto, or a model by its label. */
+export type Answerer = { auto: boolean; label: string; test?: boolean };
+
+/**
+ * The line under a wide screen's composer (decision 1012): what will answer
+ * the next message, then the standing caution. The model is picked in the
+ * composer's + menu, so this line is where it shows without opening anything.
+ */
+export function composerNote(a: Answerer | undefined): string {
+  const caution = "Keystone can make mistakes, so check what matters against its sources.";
+  if (a?.auto) return `Auto picks the model. ${caution}`;
+  const label = a?.label.trim() ?? "";
+  if (label === "") return caution;
+  // The test tenant's model answers with recorded replies whatever is asked: its label says so.
+  return a?.test ? `Test tenant: recorded test replies. ${caution}` : `${label} answers. ${caution}`;
+}
+
+/**
+ * Whether the composer's + menu opens over the + and not under it: under,
+ * while the room below holds it; otherwise on whichever side has more room.
+ */
+export function menuOpensUp(above: number, below: number, wanted: number): boolean {
+  if (below >= wanted) return false;
+  return above > below;
+}
 
 /** What the phone's composer holds and does: enough to say how it is drawn. */
 export type ComposerState = {

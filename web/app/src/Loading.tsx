@@ -8,7 +8,7 @@
 // (loading.css). The bars do not move: nothing here asks for attention.
 
 import { useLocation } from "react-router";
-import { partOfDay, phonePlaceholder } from "./composerSheet";
+import { phonePlaceholder } from "./composerSheet";
 import { Icon } from "./Icon";
 import { Arch, Mark } from "./Mark";
 import { useNarrow } from "./PhoneSheet";
@@ -44,7 +44,12 @@ export function SuggestionsLoading() {
   );
 }
 
-/** The new chat screen before the person is known: the mark, a bar for the greeting, the composer's box and the quick buttons' places. */
+/**
+ * The new chat screen before the person is known: the arch, a bar for the
+ * greeting, the composer's pill with its own words, a bar for the line
+ * under it, and the quick buttons' places: under the composer on a wide
+ * screen, over it on a phone, as the real screen has them (decision 1012).
+ */
 function HomeLoading({ narrow }: { narrow: boolean }) {
   return (
     <div className={narrow ? "start is-phone" : "start"}>
@@ -53,24 +58,16 @@ function HomeLoading({ narrow }: { narrow: boolean }) {
         <span className="loading-greeting" role="img" aria-label="Loading" />
       </div>
       <div className="composer-column">
-        {narrow ? (
-          // A phone's composer at rest is one pill: +, the words, the microphone and send.
-          <div className="composer loading-composer is-phone" aria-hidden="true">
-            <span className="loading-round" />
-            <span className="loading-placeholder">{phonePlaceholder}</span>
-            <span className="loading-round" />
-            <span className="loading-round" />
-          </div>
-        ) : (
-          <div className="composer composer-large loading-composer" aria-hidden="true">
-            <span className="loading-placeholder">{`How can I help you this ${partOfDay()}?`}</span>
-            <div className="composer-row">
-              <span className="loading-round" />
-              <span className="loading-round" />
-            </div>
-          </div>
-        )}
-        <SuggestionsLoading />
+        {narrow && <SuggestionsLoading />}
+        {/* The composer at rest is one pill on both: +, the words, the microphone and send. */}
+        <div className={narrow ? "composer loading-composer is-phone" : "composer loading-composer is-wide"} aria-hidden="true">
+          <span className="loading-round" />
+          <span className="loading-placeholder">{phonePlaceholder}</span>
+          <span className="loading-round" />
+          <span className="loading-round" />
+        </div>
+        {!narrow && <span className="loading-bar loading-note" aria-hidden="true" />}
+        {!narrow && <SuggestionsLoading />}
       </div>
     </div>
   );

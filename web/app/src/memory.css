@@ -257,37 +257,8 @@
   font: 12px/18px var(--font-mono);
 }
 
-/* Incognito: the switch on the new-chat screen and the mark on a chat. */
-
-.incognito-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  font: 500 13px var(--font-sans);
-  cursor: pointer;
-}
-
-.incognito-switch input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.incognito-switch:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.incognito-switch.is-on {
-  border-color: var(--accent);
-  background: var(--soft);
-  color: var(--softink);
-}
+/* Incognito: the mark on a chat. The switch is the header's pill
+   (composer-pill.css) and, on a phone, its round button. */
 
 .incognito-mark {
   display: flex;

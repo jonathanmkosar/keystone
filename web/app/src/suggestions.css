@@ -76,27 +76,13 @@
   opacity: 0.6;
 }
 
-/* A phone: the composer is at the foot, so the row under it is one line
-   that scrolls sideways rather than three that push the composer up. While
-   the message is being written the keyboard has the room, and the row
-   waits. */
+/* A phone: the composer is at the foot, and the quick buttons stand over
+   it, wrapped from the left (the owner's canvas, decision 1012). While the
+   message is being written the keyboard has the room, and they wait. */
 .start.is-phone .suggestions {
-  flex-wrap: nowrap;
   justify-content: flex-start;
-  margin: 0 -10px;
-  padding: 2px 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.start.is-phone .suggestions::-webkit-scrollbar {
-  display: none;
-}
-
-.start.is-phone .suggestions li {
-  flex: none;
-  max-width: none;
+  margin: 0;
+  padding: 0 2px;
 }
 
 .start.is-phone .composer-column:has(.composer:focus-within) .suggestions {

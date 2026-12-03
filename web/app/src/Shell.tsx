@@ -7,7 +7,7 @@ import { useNarrow } from "./PhoneSheet";
 import { places, titleFor } from "./places"; // shared with the frame drawn while the app loads (Loading.tsx)
 import { ChatTitle } from "./ChatTitle";
 import { Icon } from "./Icon";
-import { IncognitoButton } from "./Incognito";
+import { IncognitoButton, IncognitoPill } from "./Incognito";
 import { ChatProjectChip } from "./Projects";
 import { SideMenu } from "./SideMenu";
 import { UsageButton } from "./UsageRing";
@@ -87,6 +87,8 @@ export function Shell({
             {openChat && <ChatProjectChip key={openChat} chatId={openChat} />}
           </div>
           {openChat && <ChatLinks key={openChat} id={openChat} />}
+          {/* The new chat's Incognito switch (the owner's canvas, decision 1012). */}
+          {location.pathname === "/" && <IncognitoPill />}
         </header>
         )}
         <div className="content">{children}</div>

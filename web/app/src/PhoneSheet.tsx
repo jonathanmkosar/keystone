@@ -49,7 +49,7 @@ export function mayTakeFocus(): boolean {
 const focusable = 'button:not(:disabled), a[href], input:not(:disabled), [tabindex]';
 
 /** The rows and boxes of a sheet the keyboard can reach, as drawn: not the file picker's hidden box. */
-function reachable(box: HTMLElement | null): HTMLElement[] {
+export function reachable(box: HTMLElement | null): HTMLElement[] {
   return Array.from(box?.querySelectorAll<HTMLElement>(focusable) ?? []).filter((x) => x.tabIndex >= 0 && !x.closest(".offscreen") && x.getClientRects().length > 0);
 }
 

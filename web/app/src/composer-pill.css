@@ -1,0 +1,326 @@
+/* The composer on a wide screen (the owner's canvas, "Composer on a wide
+   screen" and the home board, December 2026; decision 1012): one pill with
+   a round +, the box, the microphone and a round send button, and the menu
+   the + opens (PlusMenu.tsx). Every colour is a token from
+   design/tokens-draft.json, so both themes are drawn from one sheet; the
+   shadows are black at part strength, as the other menus' are, because the
+   tokens hold no shadow. The phone's composer is phone-sheet.css. */
+
+/* One element, a wrapping flex box, as the phone's is: the row's buttons
+   join it through display: contents and order places the box between them.
+   Anything over the box (chips, the dictation line) takes a whole line. */
+form.composer.is-pill {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 7px;
+  border-radius: 30px;
+}
+
+form.composer.is-pill > * {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
+form.composer.is-pill > .composer-row.is-pill {
+  display: contents;
+}
+
+form.composer.is-pill > .attach-chips,
+form.composer.is-pill > .location-row,
+form.composer.is-pill > .composer-chips,
+form.composer.is-pill > .dictation-status {
+  padding: 5px 10px 1px;
+}
+
+.composer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.composer-chips:empty {
+  display: none;
+}
+
+.composer-chips .attached {
+  display: contents;
+}
+
+.composer-chips .attached-chips {
+  display: contents;
+}
+
+.composer-chips .attached .composer-problem {
+  flex: 1 0 100%;
+  text-align: left;
+}
+
+form.composer.is-pill .plus-wrap {
+  position: relative;
+  order: 1;
+  display: flex;
+  flex: none;
+}
+
+form.composer.is-pill .plus-button {
+  background: var(--page);
+}
+
+form.composer.is-pill .plus-button[aria-expanded="true"] {
+  background: var(--sunk);
+}
+
+form.composer.is-pill .composer-text {
+  order: 2;
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 9px 6px;
+  font: 400 16px/26px var(--font-sans);
+}
+
+form.composer.is-pill .icon-button.dictation-button {
+  order: 3;
+  width: 44px;
+  height: 44px;
+  margin-left: 0;
+  border-radius: 50%;
+}
+
+form.composer.is-pill .send-button {
+  order: 4;
+  border: 1px solid var(--c3);
+  border-radius: 50%;
+}
+
+/* The menu under the +, or over it where the window has no room below
+   (PlusMenu.tsx sets --room to the side it opens on). */
+
+.plus-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  max-height: var(--room, 70vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.22);
+}
+
+.plus-menu.is-up {
+  top: auto;
+  bottom: calc(100% + 10px);
+}
+
+.plus-menu[hidden] {
+  display: none;
+}
+
+.plus-menu-head {
+  margin: 0;
+  padding: 6px 12px;
+  color: var(--muted);
+  font: 500 12px/16px var(--font-sans);
+}
+
+.plus-menu-rule {
+  flex: none;
+  height: 1px;
+  margin: 6px 4px;
+  border: 0;
+  background: var(--line);
+}
+
+/* A composer with nothing under the rule has no rule. */
+.plus-menu-rule:last-child {
+  display: none;
+}
+
+/* A control's own place in a row pushed it right; in the menu it is as
+   wide as the menu. */
+.plus-menu > .sheet-item {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+  margin: 0;
+}
+
+.plus-menu .sheet-row {
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font: 400 15px var(--font-sans);
+}
+
+.plus-menu .sheet-row > .ico {
+  width: 18px;
+  height: 18px;
+}
+
+.plus-menu .sheet-row:hover:not(:disabled),
+.plus-menu .sheet-row.is-open {
+  background: var(--page);
+}
+
+.plus-menu .sheet-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* A switch that is on says so in the copper. */
+.plus-menu .sheet-row.is-on .sheet-row-state {
+  color: var(--softink);
+  font-weight: 500;
+}
+
+/* While a row's picker is open, everything else steps aside, as in the
+   phone's sheet: the row stays as the picker's head and closes it again. */
+.plus-menu:has(.sheet-row.is-open) > :not(:has(.sheet-row.is-open)) {
+  display: none;
+}
+
+/* A control's own picker, opened in the menu: in its flow, as wide as the
+   menu. Doubled classes, so these win over each menu's own placing. */
+.plus-menu .model-menu.model-menu,
+.plus-menu .menu.menu,
+.plus-menu .model-menu.attached-menu {
+  position: static;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  margin: 4px 0 0;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.plus-menu .model-menu-head,
+.plus-menu .attached-menu-top {
+  display: none;
+}
+
+.plus-menu .attached-search {
+  margin: 4px 0 6px;
+}
+
+.plus-menu .sheet-note {
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+/* Research while it is on, inside the composer: the soft copper, with a
+   button that turns it off (Research.tsx's ResearchChip). */
+
+.research-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  height: 30px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--accent);
+  border-radius: 15px;
+  background: var(--soft);
+  color: var(--softink);
+  font: 500 13px var(--font-sans);
+}
+
+.research-chip-words {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.research-chip-off {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.research-chip-off:hover {
+  background: var(--raised);
+}
+
+.research-chip-off:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Incognito, at the right of the new chat's header (Incognito.tsx's
+   IncognitoPill). */
+
+.incognito-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin-left: auto;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: none;
+  color: var(--muted);
+  font: 500 13px var(--font-sans);
+  cursor: pointer;
+}
+
+.incognito-pill:hover {
+  border-color: var(--strong);
+  color: var(--ink);
+}
+
+.incognito-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.incognito-pill.is-on {
+  border-color: var(--accent);
+  background: var(--soft);
+  color: var(--softink);
+}
+
+/* The line under the greeting while Incognito is on, on a wide screen: over
+   the arch, as the greeting is. */
+.start:not(.is-phone) .start-greeting {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.start:not(.is-phone) .start-incognito {
+  position: relative;
+  max-width: 420px;
+}
+
+/* The line under the composer says what will answer, so it is given room
+   to be read. */
+.start .composer-note {
+  line-height: 18px;
+}
