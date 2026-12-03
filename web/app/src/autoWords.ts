@@ -38,6 +38,18 @@ export function routeLine(r: RouteWords | undefined): string {
   return parts.join(" · ");
 }
 
+/**
+ * The last line of a reply's work box on Auto, as the owner's board draws
+ * it: "Answered with Recorded small, picked by Auto" (decision 1014). The
+ * effort, the step and the reason are behind "How Auto chose", in the
+ * turn's inspector. Empty off Auto.
+ */
+export function answeredLine(r: RouteWords | undefined): string {
+  if (!r || !r.auto) return "";
+  const name = (r.label || r.model).trim();
+  return name === "" ? "Picked by Auto" : `Answered with ${name}, picked by Auto`;
+}
+
 /** Why the router chose it: Keystone's own line, never a model's. */
 export function routeReason(r: RouteWords | undefined): string {
   return r?.auto && r.reason ? r.reason : "";

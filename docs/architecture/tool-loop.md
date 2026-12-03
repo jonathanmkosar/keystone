@@ -18,6 +18,8 @@ Decisions [0200](decisions/0200-a-tool-is-data-and-a-function-in-a-registry.md) 
 | `ReadOnly` | True for a tool that only reads. Anything else changes something, inside Keystone or outside it, and runs only with a person's approval. |
 | `Run` | `func(ctx, tools.Input) (string, error)`. It is given the tenant's store, the arguments and the chat's id, and returns the text the model reads. An error becomes an error result with the error's text, so it is written for the model. |
 
+Since decision 1014 a tool whose own code knows why it failed returns `tools.WithProblem(err, tools.Problem{Code, Connector})` in place of `err`. The words are the error's own, so the model and the audit log read the same with it and without. `Registry.Run` puts the problem on `Result.Problem`, and the turn sends it beside the result for the screen (`tool_result`'s `code` and `connector`, a message's `tool_problems`; [turns.md](turns.md)). Only code makes one: nothing a tool was sent and nothing a server answered becomes a problem by its words. The codes are `tools.ProblemSignInGone` and `tools.ProblemUnreachable`.
+
 `ctx` is cancelled when the person stops the turn or the tool has run for `agents.tool_timeout`. `Run` should return soon after, and the loop does not wait for it if it does not.
 
 ## The registry

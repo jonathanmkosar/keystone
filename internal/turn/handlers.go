@@ -63,6 +63,7 @@ func (r *Runner) whole(ctx context.Context, s *tenant.Store, c chat.Chat) (ChatR
 	for _, m := range path {
 		out.Messages = append(out.Messages, withMeta(m, metas[m.ID]))
 	}
+	r.withToolProblems(ctx, s, out.Messages) // why a tool failed, where it could say (decision 1014, toolproblems.go)
 	for _, t := range open {
 		out.Turns = append(out.Turns, t.Turn)
 	}

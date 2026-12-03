@@ -9,6 +9,7 @@ import { useSyncExternalStore } from "react";
 import { ApiError, followTurn, openChat, sendMessage, stopTurn, strongerTurn, type Block, type Message, type StreamReader, type TurnEvent, type TurnRoute } from "./api";
 import { strongerProblem } from "./autoWords";
 import { policyProblem } from "./policyWords";
+import { problemOf, readProblem, type StepProblem } from "./stepProblems";
 
 /** A block of the reply that is still being written. */
 export type DraftBlock =
@@ -41,7 +42,7 @@ export type Live = {
   /** The reply being written now, by block. A stored message replaces it. */
   draft: DraftBlock[];
   /** What each tool gave back, by the call's id. */
-  results: Record<string, { text: string; failed: boolean }>;
+  results: Record<string, { text: string; failed: boolean; problem?: StepProblem }>;
   /** Why the turn failed, in words for a person. Empty otherwise. */
   problem: string;
   /** The turn ended and the screen has taken its messages. Only a failure is kept this long. */
@@ -138,7 +139,8 @@ function apply(entry: Entry, event: TurnEvent) {
         if (m.blocks.some((b) => b.type !== "tool_result")) patch.said = "";
         const results = { ...live.results };
         for (const b of m.blocks) {
-          if (b.type === "tool_result" && b.id) results[b.id] = { text: textOf(b.content), failed: b.is_error === true };
+          // Why it failed, where the server could say (decision 1014): the message's, or what the tool_result event said.
+          if (b.type === "tool_result" && b.id) results[b.id] = { text: textOf(b.content), failed: b.is_error === true, problem: problemOf(m.tool_problems, b.id) ?? live.results[b.id]?.problem };
         }
         patch.results = results;
       } else {
@@ -183,7 +185,7 @@ function apply(entry: Entry, event: TurnEvent) {
     }
     case "tool_result":
       change(entry, {
-        results: { ...live.results, [event.data.id]: { text: textOf(event.data.content), failed: event.data.is_error === true } },
+        results: { ...live.results, [event.data.id]: { text: textOf(event.data.content), failed: event.data.is_error === true, problem: readProblem(event.data.code, event.data.connector) } },
       });
       return;
     case "usage":

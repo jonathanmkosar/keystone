@@ -5,10 +5,11 @@
 
 import type { Block, Message } from "./api";
 import type { Item, Part, Step } from "./Conversation";
+import { problemOf, type StepProblem } from "./stepProblems";
 import { isActive, thoughtFor, type Live } from "./turns";
 
 type Reply = Extract<Item, { kind: "reply" }>;
-type Result = { text: string; failed: boolean };
+type Result = { text: string; failed: boolean; problem?: StepProblem };
 
 function textOf(blocks: Block[] | undefined): string {
   return (blocks ?? [])
@@ -49,7 +50,7 @@ export function layout(record: Message[], live: Live | undefined): Item[] {
   const results = new Map<string, Result>();
   for (const m of messages) {
     for (const b of m.blocks) {
-      if (b.type === "tool_result" && b.id) results.set(b.id, { text: textOf(b.content), failed: b.is_error === true });
+      if (b.type === "tool_result" && b.id) results.set(b.id, { text: textOf(b.content), failed: b.is_error === true, problem: problemOf(m.tool_problems, b.id) });
     }
   }
   if (live) for (const [id, r] of Object.entries(live.results)) results.set(id, r);
@@ -69,7 +70,7 @@ export function layout(record: Message[], live: Live | undefined): Item[] {
 
   const toolStep = (id: string, name: string, input: string): Step => {
     const r = results.get(id);
-    return { kind: "tool", id, name, input, running: active && !r, result: r?.text, failed: r?.failed };
+    return { kind: "tool", id, name, input, running: active && !r, result: r?.text, failed: r?.failed, problem: r?.problem };
   };
 
   for (const m of messages) {
