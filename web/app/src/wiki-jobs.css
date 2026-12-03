@@ -1,83 +1,179 @@
-/* The wiki upkeep jobs (P8-06), a section of the Scheduled screen, in the
-   tokens of design/README.md. No mockup yet (P1-05). The pills and the
-   switch are the Scheduled screen's own. */
+/* The wiki upkeep jobs (P8-06), one folded row of the Scheduled screen, from
+   the owner's canvas board ScheduledStates (decision 1013) in the tokens of
+   design/README.md. The pills and the switch are the Scheduled screen's
+   own. */
 
 .wiki-jobs {
+  display: flex;
+  flex-direction: column;
+  margin: 24px 28px 28px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+}
+
+.wiki-fold-head {
   margin: 0;
-  padding: 18px 28px 28px;
-  border-top: 1px solid var(--line);
+  font: inherit;
 }
 
-.wiki-jobs-title {
-  margin: 0 0 4px;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
+.wiki-fold {
+  display: flex;
+  align-items: center;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.wiki-jobs-words {
-  margin: 0 0 12px;
-  max-width: 72ch;
-  font-size: 13px;
-  line-height: 20px;
+.wiki-fold > .ico {
+  color: var(--muted);
+}
+
+.wiki-fold-title {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.wiki-fold-says {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.wiki-fold-state {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.wiki-fold-state.is-bad,
+.wiki-job-cannot {
+  color: var(--err);
+}
+
+.wiki-jobs-problem {
+  padding: 0 16px 12px;
+}
+
+/* The sentence and Connect Waymarks, while jobs wait on a Waymarks token. */
+.wiki-connect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  padding: 4px 16px 16px;
+}
+
+.wiki-connect-says {
+  flex: 1 1 260px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.wiki-connect .button {
+  flex: none;
 }
 
 .wiki-jobs-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: 8px;
 }
 
 .wiki-job {
-  padding: 12px 14px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--sunk);
 }
 
-.wiki-job:first-child {
-  border-top: none;
-}
-
-.wiki-job-head {
-  display: flex;
+/* A job's row: its name, its schedule, then why it cannot run or its
+   switch. Details is the narrow fourth place. */
+.wiki-job-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
-}
-
-.wiki-job-name {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  min-height: 52px;
+  padding: 6px 16px;
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .wiki-job-title {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.wiki-job-when {
+  color: var(--muted);
+}
+
+.wiki-job-state {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.wiki-job-more {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: 500 13px var(--font-sans);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.wiki-job-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 16px 14px;
+}
+
+.wiki-job-details[hidden] {
+  display: none;
 }
 
 .wiki-job-facts {
-  font-size: 12px;
-  line-height: 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 10px 16px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.wiki-job-facts dt {
   color: var(--muted);
+  font: 500 12px/16px var(--font-sans);
+}
+
+.wiki-job-facts dd {
+  margin: 2px 0 0;
   overflow-wrap: anywhere;
 }
 
 .wiki-job-tools {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .wiki-job-problem {
-  margin: 8px 0 0;
+  margin: 0;
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -94,24 +190,32 @@
 }
 
 .wiki-job-line {
-  margin: 6px 0 0;
+  margin: 0;
   font-size: 13px;
   line-height: 22px;
 }
 
-@media (max-width: 640px) {
-  .wiki-jobs {
-    padding: 16px;
-  }
+.wiki-job > .form-error {
+  padding: 0 16px 12px;
 }
 
-/* Setting the Waymarks jobs up in one step (P8-11). */
+/* What the jobs are, under the last of them. */
+.wiki-jobs-words {
+  margin: 0;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--sunk);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* Setting the Waymarks jobs up in one step (P8-11), shown by Connect
+   Waymarks. */
 .wiki-setup:empty {
   display: none;
 }
 
 .wiki-setup {
-  margin: 0 0 12px;
+  margin: 0 16px 16px;
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -153,4 +257,39 @@
 
 .wiki-setup-done .is-bad {
   color: var(--err);
+}
+
+/* A phone: the name with Details beside it, then the schedule, then the
+   state, each on a line of its own. */
+@media (max-width: 760px) {
+  .wiki-jobs {
+    margin: 16px 16px 24px;
+  }
+
+  .wiki-job-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title more"
+      "when when"
+      "state state";
+    gap: 2px 12px;
+    padding: 8px 16px 12px;
+  }
+
+  .wiki-job-title {
+    grid-area: title;
+  }
+
+  .wiki-job-when {
+    grid-area: when;
+  }
+
+  .wiki-job-state {
+    grid-area: state;
+    min-height: 28px;
+  }
+
+  .wiki-job-more {
+    grid-area: more;
+  }
 }
