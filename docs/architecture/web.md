@@ -58,6 +58,16 @@ Laid out as in `MainDark.html` and `MainLight.html`. The sidebar is 272 pixels w
 
 Below 760 pixels wide the sidebar becomes a drawer over the page, opened from the header and closed by its own button, by the dimmed area beside it, or by moving to another screen.
 
+### While it loads
+
+Decision [1010](decisions/1010-the-app-loads-inside-its-own-frame.md), from the owner's canvas board "Loading, in the real frame". `Loading.tsx` and `loading.css`.
+
+- **Before the session is known**, `App.tsx` draws `LoadingFrame`: the sidebar with its head, the five places, "Loading your chats" over six bars, a round place for the initial and New chat; the header with the page's title (`loadingTitle`, none for an open chat); and the page. On `/` the page is the new chat screen's shape: the mark, a bar for the greeting, the composer's box with the words the real one will say, and four places for the quick buttons. On a phone it is the phone's: the floating menu button and the composer as one pill. On any other path it is five bars (`loadingView`). Nothing in it can be pressed.
+- **While the chats are read**, the side menu draws `ChatsLoading` in place of the Recents heading and its rows.
+- **While the quick buttons are read**, `Suggestions.tsx` draws `SuggestionsLoading`, so their places are kept.
+
+The bars are still and every colour is a token. The places and the header's titles are in `places.ts`, read by `Shell.tsx` and by `LoadingFrame`, so the two frames show the same rows. The loading frame mirrors the app's home as it is drawn today, not the canvas's home with the arch and the pill composer, which is not built. A chat that is opening still says "Opening the chat.", and the other screens keep their own "Loading." lines.
+
 ### Colours and the theme
 
 Every colour is a CSS variable generated from `design/tokens-draft.json` when the interface is built (decision [0070](decisions/0070-design-tokens-become-css-at-build-time.md)). No colour value is written in the app's stylesheets or components, with two exceptions the tokens have no name for: the dimmed area beside the drawer and the shadow under the composer and the menu are black at part strength. The person's bubble is halfway between the raised ground and the line, mixed in CSS, which is the mockups' value in both themes.

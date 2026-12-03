@@ -12,6 +12,7 @@ import { useNavigate } from "react-router";
 import { ApiError, call, runScheduleNow } from "./api";
 import { useChats } from "./chats";
 import { Icon } from "./Icon";
+import { SuggestionsLoading } from "./Loading";
 import { armResearch, newChatKey } from "./researchCalls";
 import { pathFor, readSuggestions, runPath, runProblem, shownSuggestions, sourceIcon, type Suggestion } from "./suggestionRules";
 import "./suggestions.css";
@@ -38,17 +39,22 @@ export function Suggestions({
   const navigate = useNavigate();
   const { refresh, lost } = useChats();
   const [list, setList] = useState<Suggestion[]>([]);
+  const [read, setRead] = useState(false); // the first answer is in, or will not come
   const [running, setRunning] = useState(""); // the label of the run being started
 
   useEffect(() => {
     let live = true;
     loadSuggestions().then(
       (got) => {
-        if (live) setList(got);
+        if (!live) return;
+        setList(got);
+        setRead(true);
       },
       (e) => {
         // They are a comfort: without them the screen is the greeting and the composer.
-        if (live && e instanceof ApiError && e.kind === "signed-out") lost();
+        if (!live) return;
+        setRead(true);
+        if (e instanceof ApiError && e.kind === "signed-out") lost();
       },
     );
     return () => {
@@ -86,6 +92,8 @@ export function Suggestions({
     }
   }
 
+  // While they are read, their places are kept, so the buttons do not push in (decision 1010).
+  if (!read && !incognito) return <SuggestionsLoading />;
   const shown = shownSuggestions(list, incognito);
   if (shown.length === 0) return null;
   return (

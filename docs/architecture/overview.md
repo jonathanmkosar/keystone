@@ -534,6 +534,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1004 | [A quick gate before a release and every check after it, with two builds kept and one live](decisions/1004-a-quick-gate-before-a-release-and-every-check-after-it.md) |
 | 1008 | [A Waymarks search finds what holds any word](decisions/1008-a-waymarks-search-finds-what-holds-any-word.md) |
 | 1007 | [Research asks at its budget before a call is refused](decisions/1007-research-asks-at-its-budget-before-a-call-is-refused.md) |
+| 1010 | [The app loads inside its own frame](decisions/1010-the-app-loads-inside-its-own-frame.md) |
 | 1009 | [An administrator's Waymarks token sets the wiki jobs up once, and is not kept](decisions/1009-an-administrators-waymarks-token-sets-the-wiki-jobs-up-once-and-is-not-kept.md) |
 | 1006 | [Research is sent the chat before its question, and unattended calls keep a smaller reply room](decisions/1006-research-is-sent-the-chat-before-its-question-and-unattended-calls-keep-a-smaller-reply-room.md) |
 | 1005 | [A reply has one work box, with the model line inside it](decisions/1005-a-reply-has-one-work-box-with-the-model-line-inside-it.md) |
