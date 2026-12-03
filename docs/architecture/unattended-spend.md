@@ -97,6 +97,7 @@ The seam other lanes use, P8-02's sub-agents first:
     unattended.Micros(usd)                                  // a budget in dollars, checked
     unattended.ForRequest(ctx, db, rid), unattended.ForTurn(ctx, store, turnID)
     unattended.Spent(ctx, store, rid)                        // spend on models that are not local
+    unattended.ReplyRoom                                     // turn.Options.ReplyRoom: a run's calls ask for at most agents.unattended_max_output_tokens (8,000), so the most a call could cost is a sum its budget can hold (decision 1006)
     unattended.Gate                                          // turn.Options.Gate, through jobs.Gate
     unattended.Moved                                         // turn.Options.Moved
     unattended.Notices(ctx, store, rid), unattended.Summary(ctx, store, rid)

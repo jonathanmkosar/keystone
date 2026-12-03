@@ -3,7 +3,7 @@
   "scripts": [
     {
       "name": "research proposed in the middle of a reply: the agent proposes research, and answers from what it has after Just answer",
-      "when": { "user_text_contains": "compare the ferry timetables of every harbour on the north coast" },
+      "when": { "user_text": "Please compare the ferry timetables of every harbour on the north coast over the last ten years." },
       "steps": [
         {
           "reply": {
