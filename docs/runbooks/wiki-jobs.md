@@ -4,6 +4,14 @@ For the owner. Keystone runs Waymarks' agent-kit jobs (compile, lint, upkeep, fi
 
 You type every token yourself. None goes in a file, a chat, a commit or the journal.
 
+## The short way
+
+Open **Scheduled**. Under **Wiki upkeep**, a box says how many jobs have no Waymarks token yet. In Waymarks, open Admin, People and agents, your own name, and issue a token; copy it. Paste it in the box and press **Set up the jobs**. Keystone makes each job's agent in Waymarks with its grant, issues its token and keeps it in your vault. The token you pasted is used once and is not kept (decision 1009); revoke it in Waymarks afterwards if you made it only for this. Then go to step 3 below.
+
+The agents it makes cover your normal spaces only. To let a job read a sensitive space, change its grant in Waymarks afterwards.
+
+The rest of this page is the same work by hand.
+
 ## Before you start
 
 - Keystone already reads your Waymarks: `knowledge.adapter` is `waymarks`, `knowledge.waymarks_address` says where it is, and the reader and intake tokens are stored ([knowledge-waymarks.md](../architecture/knowledge-waymarks.md)).

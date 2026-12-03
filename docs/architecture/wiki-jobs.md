@@ -58,18 +58,28 @@ Every path starts with `/api/v1`. `{job}` is a job's name. Each route reaches on
 | `POST /wiki-jobs/{job}/on` | No body. | `JobState`, after setting `agents.wiki_<job>_on` and putting its schedule in step. |
 | `POST /wiki-jobs/{job}/off` | No body. | `JobState`. A run under way goes on. |
 | `POST /wiki-jobs/{job}/run` | No body. | `schedules.Run`, 201: a run now, on or off, its schedule made first if it has none. |
+| `POST /wiki-jobs/setup` | `admin_token`, an administrator's Waymarks token, used for this call only. | `SetupReply`: `jobs`, each Waymarks job with `made`, `stored`, `said` and `problem`. No token is sent back. |
 
 | Code | Status | Meaning |
 | --- | --- | --- |
 | `not_found` | 404 | No such job. |
 | `not_set_up` | 409 | Run now for a job that cannot run, and why: the person's store is not the job's, the job's token is not stored, no model is named, or the model is not local or trusted. |
 | `run_open` | 409 | Run now while a run of the job is under way. |
+| `bad_token` | 400 | Setup with no token, or with more than one word. |
+| `not_admin` | 409 | Setup with a token Waymarks does not know, or whose grant does not hold `administer`. |
+| `waymarks` | 502 | Setup when Waymarks could not be asked whose the token is. |
 
 `JobState` is the job (`name`, `title`, `store`, `secret`, `principal`, `grant`, `kit`, `tools`), and `on`; `problem`, why it cannot run, for a person; `when` and `says`, its schedule as set and in words; `model`; `budget_usd`; `has_token`, whether its token is in the vault (the token never leaves it); `schedule_id`; `held`, when a switch holds every schedule or every agent; `next`; `last_run`, the schedule's newest run; and `last_written`, the record of the newest ended run: `state` (`applied`, `refused`, `failed`, `nothing`, `interrupted`), the note's words as `summary`, and `written`.
 
+## Setting the jobs up
+
+One step sets every Waymarks job up (P8-11, decision 1009, `setup.go`). The person pastes an administrator's Waymarks token in the box above the jobs. Keystone asks Waymarks whose it is and wants `administer` in its grant. Then, for each Waymarks job with no token kept, it reads the job's principal, makes it as an agent with the kit's grant if Waymarks has none, issues it a token labelled `keystone`, keeps that token in the vault under the job's secret, and puts the job's schedule in step. A job that has its token is left alone, and a principal that was there keeps the grant it had. It stops at the first job that fails; running it again skips what was done.
+
+The administrator's token is used for that call's requests to the address in `knowledge.waymarks_address` and nothing else. It is not kept, logged or sent back, and it is taken out of every error text. A job's own token goes from Waymarks' answer to the vault and never to the page.
+
 ## On the screen
 
-The Scheduled screen has a section, **Wiki upkeep**, under its list (`web/app/src/WikiJobs.tsx` and `wiki-jobs.css`): each job with its title, its store and whether its token is stored, its schedule in words, its state as a pill (Off, On, Cannot run, Held), its last run and what was written, its next run, a switch, and **Run now**. A job that cannot run says why, and names the runbook. Built from the tokens in `design/README.md` after `design/screens/Scheduled.html`; there is no mockup for it, so it is provisional on the agent mockups (P1-05). Each job's schedule is also in the list above it, where its runs and their chats are.
+The Scheduled screen has a section, **Wiki upkeep**, under its list (`web/app/src/WikiJobs.tsx` and `wiki-jobs.css`): each job with its title, its store and whether its token is stored, its schedule in words, its state as a pill (Off, On, Cannot run, Held), its last run and what was written, its next run, a switch, and **Run now**. A job that cannot run says why. While a Waymarks job waits only on its token, a box above the jobs sets them all up in one step from an administrator's Waymarks token, and then says what it did for each. Built from the tokens in `design/README.md` after `design/screens/Scheduled.html`; there is no mockup for it, so it is provisional on the agent mockups (P1-05). Each job's schedule is also in the list above it, where its runs and their chats are.
 
 ## Tables
 

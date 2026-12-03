@@ -104,3 +104,53 @@
     padding: 16px;
   }
 }
+
+/* Setting the Waymarks jobs up in one step (P8-11). */
+.wiki-setup:empty {
+  display: none;
+}
+
+.wiki-setup {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+  max-width: 72ch;
+}
+
+.wiki-setup-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.wiki-setup-words {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--softink);
+}
+
+.wiki-setup-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wiki-setup-form .input {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.wiki-setup-done {
+  margin: 10px 0 0;
+  padding: 0 0 0 18px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.wiki-setup-done .is-bad {
+  color: var(--err);
+}

@@ -26,6 +26,8 @@ type fakeWaymarks struct {
 
 	mu         sync.Mutex
 	principals map[string]fakePrincipal // by token
+	made       map[string][]string      // principals made through the API, name to actions
+	issued     int
 	spaces     map[string]string        // name to label
 	sources    []fakeSource
 	pages      map[int64]*fakePage
@@ -96,7 +98,7 @@ var fakeGrants = map[string][]string{
 }
 
 func newFakeWaymarks(t *testing.T) *fakeWaymarks {
-	f := &fakeWaymarks{t: t, principals: map[string]fakePrincipal{}, spaces: map[string]string{"wiki": "normal", "memory": "normal"},
+	f := &fakeWaymarks{t: t, principals: map[string]fakePrincipal{}, made: map[string][]string{}, spaces: map[string]string{"wiki": "normal", "memory": "normal"},
 		pages: map[int64]*fakePage{}, batches: map[int64]*fakeBatch{}}
 	f.pages[1] = &fakePage{ID: 1, Space: "wiki", Path: "schema", Title: "How this wiki works", Body: "One thing, one page. Cite every fact.", Rev: 1, Properties: map[string]string{}}
 	f.nextPage = 1
@@ -441,6 +443,8 @@ func (f *fakeWaymarks) serve(w http.ResponseWriter, r *http.Request) {
 		default:
 			refuse(w, http.StatusNotFound, "not_found", "no such route")
 		}
+	case parts[0] == "principals":
+		f.servePrincipals(w, r, p, parts, need, ok200, &action, &target)
 	case r.Method == "GET" && parts[0] == "audit":
 		action = "audit.list"
 		if need("administer") {
@@ -458,4 +462,82 @@ func (f *fakeWaymarks) sortedPages() []fakePage {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	return out
+}
+
+// servePrincipals is the fake's side of making a principal, reading one and
+// issuing it a token, each an administrator's call as in Waymarks.
+func (f *fakeWaymarks) servePrincipals(w http.ResponseWriter, r *http.Request, p fakePrincipal, parts []string, need func(string) bool, ok200 func(int, any), action, target *string) {
+	known := func(name string) ([]string, bool) {
+		if acts, ok := f.made[name]; ok {
+			return acts, true
+		}
+		for _, q := range f.principals {
+			if q.name == name {
+				return fakeGrants[name], true
+			}
+		}
+		return nil, false
+	}
+	switch {
+	case r.Method == "POST" && len(parts) == 1:
+		*action = "principals.create"
+		var in struct {
+			Name  string `json:"name"`
+			Kind  string `json:"kind"`
+			Tool  string `json:"tool"`
+			Model string `json:"model"`
+			Grant []struct {
+				Space   string   `json:"space"`
+				Actions []string `json:"actions"`
+			} `json:"grant"`
+		}
+		if err := decode(r, &in); err != nil {
+			refuse(w, http.StatusBadRequest, "invalid", err.Error())
+			return
+		}
+		*target = "principal:" + in.Name
+		if !need("administer") {
+			return
+		}
+		if _, had := known(in.Name); had {
+			refuse(w, http.StatusBadRequest, "invalid", in.Name+" already exists")
+			return
+		}
+		var acts []string
+		for _, g := range in.Grant {
+			acts = append(acts, g.Actions...)
+		}
+		f.made[in.Name] = acts
+		ok200(201, map[string]any{"name": in.Name, "kind": in.Kind, "tool": in.Tool, "model": in.Model})
+	case r.Method == "GET" && len(parts) == 2:
+		*action, *target = "principals.get", "principal:"+parts[1]
+		if !need("administer") {
+			return
+		}
+		if _, had := known(parts[1]); !had {
+			refuse(w, http.StatusNotFound, "not_found", "no such principal")
+			return
+		}
+		ok200(200, map[string]any{"name": parts[1], "kind": "agent"})
+	case r.Method == "POST" && len(parts) == 3 && parts[2] == "tokens":
+		*action, *target = "principals.token", "principal:"+parts[1]
+		if !need("administer") {
+			return
+		}
+		list, had := known(parts[1])
+		if !had {
+			refuse(w, http.StatusNotFound, "not_found", "no such principal")
+			return
+		}
+		f.issued++
+		tok := "invented-issued-token-" + strconv.Itoa(f.issued) + "-of-" + parts[1]
+		acts := map[string]bool{}
+		for _, a := range list {
+			acts[a] = true
+		}
+		f.principals[tok] = fakePrincipal{name: parts[1], actions: acts}
+		ok200(201, map[string]string{"token": tok, "note": "shown once: only its hash is stored"})
+	default:
+		refuse(w, http.StatusNotFound, "not_found", "no such route")
+	}
 }

@@ -77,6 +77,11 @@ func Routes(r *Runner) []api.Route {
 			Reply:   JobsReply{},
 		},
 		{
+			Method: "POST", Path: all + "/setup", Handle: r.setup,
+			Summary: "Set the Waymarks jobs up in one step. It takes an administrator's Waymarks token, used for this call only and never kept: for each job with no token of its own, Keystone makes its principal in Waymarks with the agent kit's grant if there is none, issues it a token, and keeps that token in the person's vault. No token is sent back.",
+			Body:    SetupBody{}, Reply: SetupReply{},
+		},
+		{
 			Method: "POST", Path: one + "/on", Handle: r.switchOn,
 			Summary: "Switch a wiki job on: it runs on its schedule from its next due time. It takes no body.",
 			Reply:   JobState{},
