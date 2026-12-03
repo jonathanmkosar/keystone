@@ -34,6 +34,7 @@ import {
   researchTerms,
   researchUnderWay,
   stopResearch,
+  answerBudget,
   useResearch,
   useResearchArmed,
   useResearchProblem,
@@ -229,6 +230,20 @@ export function ResearchCard({ chatId, task, onChange }: { chatId: string; task:
     }
   }
 
+  const [answering, setAnswering] = useState("");
+  async function answer(how: "add" | "finish") {
+    setAnswering(how);
+    setProblem("");
+    try {
+      keepOneResearch(chatId, await answerBudget(chatId, task.id, how));
+      onChange();
+    } catch (e) {
+      setProblem(e instanceof ApiError && e.kind === "signed-out" ? "You are signed out. Sign in, then answer again." : "Your answer did not reach Keystone. Try again.");
+    } finally {
+      setAnswering("");
+    }
+  }
+
   const where = open ? task.progress || stateOf(task) : "Writing its report in this chat";
   return (
     <section ref={card} className={task.waiting ? "research is-waiting" : task.status === "paused" ? "research is-paused" : "research"} aria-label="Research task">
@@ -248,6 +263,23 @@ export function ResearchCard({ chatId, task, onChange }: { chatId: string; task:
       <p className={working ? "research-where is-running" : "research-where"} role="status">
         {where} · {researchDollars(task.spent_micros)} of {researchDollars(task.budget_micros)}
       </p>
+      {open && task.budget_ask && (
+        <div className="research-ask" role="group" aria-label="Research is at its budget">
+          <p className="research-ask-words">
+            This research has reached its budget of {researchDollars(task.budget_micros)}. Add {researchDollars(task.budget_ask.add_micros)} and let it go on, or have it finish with what it has
+            found so far.
+          </p>
+          <div className="research-ask-actions">
+            <button type="button" className="button button-primary" disabled={answering !== ""} onClick={() => void answer("add")}>
+              {answering === "add" ? "Adding" : `Add ${researchDollars(task.budget_ask.add_micros)} and continue`}
+            </button>
+            <button type="button" className="button" disabled={answering !== ""} onClick={() => void answer("finish")}>
+              {answering === "finish" ? "Finishing" : "Finish with what it has"}
+            </button>
+          </div>
+          {task.budget_ask.why && <p className="research-ask-why">{task.budget_ask.why}</p>}
+        </div>
+      )}
       {(task.plan.length > 0 || task.parts.length > 0) && (
         <>
           <div className="research-heading">{task.parts.length > 0 ? plural(task.parts.length, "part", "parts") : "The plan"}</div>

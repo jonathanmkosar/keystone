@@ -1582,6 +1582,34 @@
       "description": "What each part of a research task is given beside its own task, before the question. {sources} becomes agents.research_sources_per_part. agents.subagent_brief still opens the part's message, as it does any sub-agent's."
     },
     {
+      "key": "agents.research_budget_ask",
+      "title": "Ask when research reaches its budget",
+      "summary": "Research pauses at its budget and asks before it goes on.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "When a call of a research task would pass its budget, the task waits and its card asks you: add more and continue, or finish with what it has. Off, or with no answer in time, it goes on with a smaller or local model when you have one, or writes its report from what it has, as before. The monthly cap is never asked about."
+    },
+    {
+      "key": "agents.research_budget_add_usd",
+      "title": "Added when you let research go on",
+      "summary": "What each yes at the budget adds to a research task's budget.",
+      "type": "float",
+      "default": "5",
+      "scope": "tenant",
+      "description": "The US dollars one answer of Add more and continue adds to a research task's budget. The task asks again if it reaches the new budget. It must be more than 0."
+    },
+    {
+      "key": "agents.research_budget_ask_wait",
+      "title": "How long research waits for your answer",
+      "summary": "How long a research task waits at its budget before it finishes.",
+      "type": "duration",
+      "default": "30m",
+      "scope": "tenant",
+      "description": "How long a research task that asked at its budget waits for your answer. With none in that time it finishes with what it has, as if you had said so, and does not ask again."
+    },
+    {
       "key": "agents.research_chat_context_chars",
       "title": "Chat sent with a research question",
       "summary": "How much of the chat before a question research is sent with it.",

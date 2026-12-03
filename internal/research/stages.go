@@ -667,6 +667,13 @@ func noteText(j row, pass bool) string {
 // show is a task as the routes give it: its parts, the sources they have
 // read so far, and where it is, read now for one that has not ended.
 func (r *Runner) show(ctx context.Context, s *tenant.Store, j row) Research {
+	out := r.showStage(ctx, s, j)
+	r.withBudgetAsk(ctx, s, j, &out) // the ask at its budget, over the stage's own progress (budgetask.go)
+	return out
+}
+
+// showStage is show without the ask at the budget.
+func (r *Runner) showStage(ctx context.Context, s *tenant.Store, j row) Research {
 	if x, err := r.extended(ctx, s, j); err == nil { // P8-09: a task that extends a report (followups.go)
 		j = x
 	}

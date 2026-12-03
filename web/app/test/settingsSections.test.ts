@@ -164,7 +164,7 @@ test("only a handful of each section's settings are everyday, and they are the o
     approvals: ["agents.approval_timeout"],
     thinking: ["chats.default_model", "uploads.image_max_edge_hosted", "uploads.image_max_edge_local"],
     memory: ["knowledge.memory", "knowledge.recall", "knowledge.recall_meaning"],
-    tools: ["agents.browser_use", "agents.paused", "agents.tools_enabled", "research.suggest"],
+    tools: ["agents.browser_use", "agents.paused", "agents.research_budget_ask", "agents.tools_enabled", "research.suggest"],
     schedules: ["agents.schedule_budget_usd", "agents.schedules_paused", "agents.time_zone"],
     connections: ["weather.home", "weather.units"],
     activity: ["usage.report_period"],

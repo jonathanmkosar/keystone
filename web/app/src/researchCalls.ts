@@ -41,6 +41,10 @@ export type Research = {
   budget_micros: number;
   spent_micros: number;
   at_budget: boolean;
+  /** What the person's answers at the budget have added to it. */
+  budget_added_micros?: number;
+  /** Set while the task waits at its budget for the person's answer (decision 1007). */
+  budget_ask?: { add_micros: number; why: string };
   plan: { title: string; task: string }[];
   parts: Subagent[];
   sources: ResearchSource[];
@@ -140,6 +144,11 @@ export async function getResearch(chatId: string, id: string): Promise<Research>
 
 export async function stopResearch(chatId: string, id: string): Promise<Research> {
   return researchFrom(await call("POST", `${chatPath(chatId)}/research/${encodeURIComponent(id)}/stop`));
+}
+
+/** Answer a task that waits at its budget: add to the budget and go on, or finish with what it has. */
+export async function answerBudget(chatId: string, id: string, answer: "add" | "finish"): Promise<Research> {
+  return researchFrom(await call("POST", `${chatPath(chatId)}/research/${encodeURIComponent(id)}/budget`, { answer }));
 }
 
 /** A task has not ended, or has and its note or its report is not yet written. */

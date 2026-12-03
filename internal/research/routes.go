@@ -41,6 +41,11 @@ func Routes(r *Runner) []api.Route {
 			Summary: "Stop a research task. The step under way and its parts are stopped, what they did is kept in their chats, and the chat it was started from is told. It takes no body. Stopping one that has ended changes nothing.",
 			Reply:   Research{},
 		},
+		{
+			Method: "POST", Path: one + "/budget", Handle: r.answerBudget,
+			Summary: "Answer a research task that waits at its budget. add raises the budget by agents.research_budget_add_usd and its calls go on; finish refuses them, so the task goes on with a smaller model or writes its report from what it has, and does not ask again. Refused when the task is not asking.",
+			Body:    BudgetAnswerBody{}, Reply: Research{},
+		},
 		// P8-07: the card's answers, and "Research this instead" (card.go).
 		{
 			Method: "POST", Path: all + "/cards", Handle: r.openCard,

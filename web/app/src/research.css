@@ -108,6 +108,42 @@
   border-color: var(--strong);
 }
 
+/* The ask at its budget (decision 1007): the question, two answers, and
+   the budget's own refusal in small quiet type. */
+.research-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0;
+  padding: 12px;
+  border: 1px solid var(--strong);
+  border-radius: 8px;
+  background: var(--page);
+}
+
+.research-ask-words {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.research-ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.research-ask-actions .button {
+  min-height: 44px;
+}
+
+.research-ask-why {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .research.is-paused {
   border-color: var(--accent);
 }
