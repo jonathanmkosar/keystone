@@ -163,6 +163,9 @@ var (
 	ErrSessionGone = errors.New("the server no longer knows this session")
 	// ErrRefused is a server that refused the request's credentials.
 	ErrRefused = errors.New("the server refused the token it was sent")
+	// ErrUnreachable is a request that had no answer at all: the server,
+	// or the way to it, is down. It wraps the transport's own error.
+	ErrUnreachable = errors.New("the server could not be reached")
 )
 
 // RPCError is an error the server answered a request with.

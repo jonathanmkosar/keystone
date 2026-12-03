@@ -220,7 +220,7 @@ func (a API) call(ctx context.Context, method, address string, body any, header 
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return errors.New("Keystone could not reach Google: try again later")
+		return ErrUnreachable
 	}
 	defer resp.Body.Close()
 	raw, err := readMost(resp.Body, a.MaxBytes)

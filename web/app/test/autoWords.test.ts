@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { autoFoot, autoLabel, autoLine, autoPick, ladderNames, routeLine, routeNotice, routeReason, strongerOffered, strongerProblem } from "../src/autoWords.ts";
+import { answeredLine, autoFoot, autoLabel, autoLine, autoPick, ladderNames, routeLine, routeNotice, routeReason, strongerOffered, strongerProblem } from "../src/autoWords.ts";
 import { shortModelName } from "../src/composerSheet.ts";
 
 const small = { auto: true, model: "recorded-small", label: "Recorded turns, small (test data)", step: 1, steps: 3, effort: "low", reason: "Recorded turns, small (test data), effort low, decision 0.92" };
@@ -55,4 +55,12 @@ test("the picker's foot says what a pick does to Auto", () => {
 test("a refused stronger model says why", () => {
   assert.equal(strongerProblem("no_stronger", "no step above the one that answered may take this message"), "No step above the one that answered may take this message.");
   assert.equal(strongerProblem("no_stronger", ""), "No stronger model may write this reply.");
+});
+
+test("the work box's line names the model Auto picked (decision 1014)", () => {
+  assert.equal(answeredLine(small), "Answered with Recorded turns, small (test data), picked by Auto");
+  assert.equal(answeredLine({ auto: true, model: "house-chat" }), "Answered with house-chat, picked by Auto");
+  assert.equal(answeredLine({ auto: true, model: " " }), "Picked by Auto");
+  assert.equal(answeredLine({ auto: false, model: "house-chat" }), "");
+  assert.equal(answeredLine(undefined), "");
 });

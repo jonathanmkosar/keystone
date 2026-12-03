@@ -311,6 +311,62 @@ type Result struct {
 	// Log is for the server's own log and never for the model: what a
 	// tool that broke said as it did. Empty otherwise.
 	Log string
+	// Problem is why the tool failed, where the tool's own code could say
+	// (WithProblem). It is for the screen and never for the model, which
+	// reads the result's words. The zero value says nothing is known.
+	Problem Problem
+}
+
+// Problem says why a tool failed, in a word a screen can read and act on,
+// where the tool's own code knows it. A tool's error is written for the
+// model; this rides beside it, never in it, so the words a model reads are
+// the same with it and without (decision 1014).
+type Problem struct {
+	// Code is the kind of failure: ProblemSignInGone or ProblemUnreachable.
+	Code string
+	// Connector is the connector it is about, by the name the person knows
+	// it by: "Google" for Gmail and Calendar, which share one sign-in.
+	Connector string
+}
+
+// ProblemSignInGone is a connector whose sign-in no longer works, or was
+// never made: the person signs in again, or gives a new token, on
+// Settings, Connectors.
+const ProblemSignInGone = "sign_in_gone"
+
+// ProblemUnreachable is a connector whose server, or Google, gave no
+// answer at all: it, or the way to it, is down. Trying again later may
+// work.
+const ProblemUnreachable = "unreachable"
+
+// problemError is a tool's error with its Problem. Its words are the
+// error's own.
+type problemError struct {
+	err error
+	p   Problem
+}
+
+func (e problemError) Error() string { return e.err.Error() }
+func (e problemError) Unwrap() error { return e.err }
+
+// WithProblem returns err as it is, carrying p for the screen. A tool's
+// Run returns it in place of err when its own code knows why it failed.
+// Only code makes one: nothing a tool was sent, and nothing a server
+// answered, becomes a Problem by its words.
+func WithProblem(err error, p Problem) error {
+	if err == nil || p.Code == "" {
+		return err
+	}
+	return problemError{err: err, p: p}
+}
+
+// ProblemOf returns the Problem a tool's error carries, if any.
+func ProblemOf(err error) (Problem, bool) {
+	var pe problemError
+	if errors.As(err, &pe) {
+		return pe.p, true
+	}
+	return Problem{}, false
 }
 
 // What a model reads when a tool did not give a result of its own.
@@ -471,7 +527,9 @@ func (r *Registry) run(ctx context.Context, c Call, input json.RawMessage) Resul
 	case out.err != nil && ctx.Err() != nil:
 		return Result{Block: failed(c.ID, textStopped), Status: StatusStopped, Ran: true}
 	case out.err != nil:
-		return Result{Block: failed(c.ID, cut(upper(out.err.Error()), c.MaxResultChars)), Status: StatusError, Ran: true}
+		// Why, for the screen. The words are the model's, the same with it and without.
+		p, _ := ProblemOf(out.err)
+		return Result{Block: failed(c.ID, cut(upper(out.err.Error()), c.MaxResultChars)), Status: StatusError, Ran: true, Problem: p}
 	}
 	text := out.text
 	if strings.TrimSpace(text) == "" {

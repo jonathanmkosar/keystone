@@ -255,6 +255,8 @@ export type Message = {
   location?: SentLocation;
   /** How a reply's turn on Auto was routed, for its footnote (P14-04). */
   route?: TurnRoute;
+  /** Why tool results in this message failed, for those whose tool could say (decision 1014, stepProblems.ts). */
+  tool_problems?: { id: string; code: string; connector?: string }[];
 };
 
 /** How one turn on Auto was routed (P14-04): the route event's data, and the route of a turn and its replies. */
@@ -414,7 +416,8 @@ export type TurnEvent =
   | { name: "start"; data: { step: number; model: string } }
   | { name: "thinking" | "text"; data: { step: number; index: number; text: string } }
   | { name: "tool_call"; data: { step: number; index: number; id: string; name: string; input: unknown } }
-  | { name: "tool_result"; data: { id: string; is_error: boolean; content: Block[] } }
+  // code and connector say why a tool failed, where its own code could tell (decision 1014).
+  | { name: "tool_result"; data: { id: string; is_error: boolean; content: Block[]; code?: string; connector?: string } }
   | { name: "usage"; data: { step: number; model: string; stop_reason: string } }
   | { name: "title"; data: { chat_id: string; title: string } }
   | { name: "error"; data: TurnError }

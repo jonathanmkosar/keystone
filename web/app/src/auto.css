@@ -19,11 +19,6 @@
   font: 400 12px/18px var(--font-sans);
 }
 
-.reply-route-reason {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
 
 .reply-route-notice {
   display: inline-flex;
@@ -85,4 +80,24 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
+}
+
+/* "How Auto chose" at the end of the work box's line (decision 1014). */
+.work-route {
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.reply-route-how {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: 400 13px var(--font-sans);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.reply-route-how:hover {
+  color: var(--ink);
 }

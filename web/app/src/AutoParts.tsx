@@ -1,13 +1,14 @@
 // Auto on the screen (P14-04), apart from the picker: the line in the reply's
-// work box that says which model wrote it and why, the notice under a reply
-// when the local machine was passed over, "Try a stronger model" beside Copy,
-// and the verdict in the turn inspector.
-// Provisional on the chat mockups (P1-04): there is no mockup of Auto yet,
-// so it is drawn from the tokens like the reply's other actions. The words
-// are in autoWords.ts.
+// work box that says which model wrote it, with "How Auto chose", the notice
+// under a reply when the local machine was passed over, "Try a stronger
+// model" beside Copy, and the verdict in the turn inspector.
+// The work box's line is from the owner's board "Chat after a failed brief"
+// (decision 1014); the rest is drawn from the tokens like the reply's other
+// actions. The words are in autoWords.ts.
 
+import { useEffect, useRef } from "react";
 import type { TurnRoute, Verdict } from "./api";
-import { routeLine, routeNotice, routeReason, strongerOffered } from "./autoWords";
+import { answeredLine, routeNotice, routeReason, strongerOffered } from "./autoWords";
 import { Icon } from "./Icon";
 import { isActive, stronger, useLive } from "./turns";
 import "./auto.css";
@@ -15,7 +16,7 @@ import "./auto.css";
 /** Under a reply on Auto, only when the local machine was passed over: the person should see that without opening anything. */
 export function RouteNotice({ route }: { route: TurnRoute | undefined }) {
   const notice = routeNotice(route);
-  if (routeLine(route) === "" || !notice) return null;
+  if (answeredLine(route) === "" || !notice) return null;
   return (
     <div className="reply-route">
       <p className="reply-route-notice" role="note">
@@ -27,18 +28,23 @@ export function RouteNotice({ route }: { route: TurnRoute | undefined }) {
 }
 
 /**
- * The last line of a reply's open work box on Auto: which model wrote it, at
- * what effort, and why (the owner, December 2, 2026: with the thinking and in
- * the turn's inspector, not under the reply). Nothing off Auto.
+ * The last line of a reply's open work box on Auto: "Answered with …,
+ * picked by Auto", and "How Auto chose", which opens the turn's inspector
+ * at How Auto chose the model (decision 1014). The reason is its hover
+ * text. Nothing off Auto. onHow is absent while the turn has no id yet.
  */
-export function RouteLine({ route }: { route: TurnRoute | undefined }) {
-  const line = routeLine(route);
+export function RouteLine({ route, onHow }: { route: TurnRoute | undefined; onHow?: () => void }) {
+  const line = answeredLine(route);
   if (line === "") return null;
   const reason = routeReason(route);
   return (
     <p className="reply-route-line work-route">
-      <span>{line}</span>
-      {reason && <span className="reply-route-reason">{reason}</span>}
+      <span title={reason || undefined}>{line}</span>
+      {onHow && (
+        <button type="button" className="link-button reply-route-how" onClick={onHow}>
+          How Auto chose
+        </button>
+      )}
     </p>
   );
 }
@@ -48,15 +54,8 @@ export function StrongerButton({ chatId, turnId, route }: { chatId: string; turn
   const busy = isActive(useLive(chatId));
   if (!strongerOffered(route)) return null;
   return (
-    <button
-      type="button"
-      className="copy-button"
-      aria-label="Try a stronger model"
-      title="Write this reply again with the next model up the ladder. The new reply is a branch beside this one."
-      disabled={busy}
-      onClick={() => stronger(chatId, turnId)}
-    >
-      <Icon name="send" size={14} />
+    <button type="button" className="copy-button" aria-label="Try a stronger model" title="Try a stronger model" disabled={busy} onClick={() => stronger(chatId, turnId)}>
+      <Icon name="up" size={14} />
       <span className="action-label">Try a stronger model</span>
     </button>
   );
@@ -75,7 +74,14 @@ const rulesOnlyWhy: Record<string, string> = {
 };
 
 /** The router's record of how the turn was routed, in the turn inspector. */
-export function VerdictSection({ verdict }: { verdict: Verdict | undefined }) {
+export function VerdictSection({ verdict, focused = false }: { verdict: Verdict | undefined; focused?: boolean }) {
+  // Opened from "How Auto chose" (decision 1014): this section is scrolled to and its heading takes the focus.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!focused || !heading.current) return;
+    heading.current.scrollIntoView({ block: "start" });
+    heading.current.focus();
+  }, [focused, verdict]);
   if (!verdict) return null;
   const v = verdict;
   const rows: [string, string][] = [
@@ -95,7 +101,9 @@ export function VerdictSection({ verdict }: { verdict: Verdict | undefined }) {
   if (v.stronger_asked) rows.push(["Afterwards", "you asked for a stronger model"]);
   return (
     <section className="inspector-section" aria-label="How Auto chose the model">
-      <h3 className="inspector-heading">How Auto chose the model</h3>
+      <h3 className="inspector-heading" tabIndex={-1} ref={heading}>
+        How Auto chose the model
+      </h3>
       <dl className="verdict-list">
         {rows.map(([k, val]) => (
           <div key={k} className="verdict-row">

@@ -55,6 +55,7 @@ Every path starts with `/api/v1`. `{id}` is a chat's id, sixteen hex characters.
 | `model` | On an assistant message: the registry name of the model that wrote it. |
 | `stop_reason` | On an assistant message: `end`, `tool_call`, `max_tokens` or `refused` from the model, `stopped` when the person stopped it, `failed` when the call broke off, `step_limit` on the note a turn writes when it reaches its step limit. |
 | `usage`, `cost_micros` | On an assistant message: the token count of the call that wrote it, and its cost in millionths of a US dollar. |
+| `tool_problems` | Since decision 1014, on a message of tool results: why results that are errors failed, for those whose tool's own code could say. Each is `id` (the call's), `code` (`sign_in_gone` or `unreachable`) and `connector` (the name the person knows it by; Google for Gmail and Calendar). Absent when none could. It is for the screen: no model is sent it, and it is not kept in the message. |
 
 **`ChatReply`**: `chat`, `messages`, `model` (a `ModelChoice`) and `turns`. `turns` holds the chat's turns that have not ended, oldest first. A screen that opens a chat and finds one reads its events to join the stream.
 
@@ -125,7 +126,7 @@ Once a stream is open the status is 200, and a failure is an `error` event.
 | `thinking` | `step`, `index`, `text` | More of a thinking block. |
 | `text` | `step`, `index`, `text` | More of a text block. |
 | `tool_call` | `step`, `index`, `id`, `name`, `input` | The model asks for a tool. Sent once, when the call is whole. `input` is a JSON object. |
-| `tool_result` | `id`, `is_error`, `content` | What the tool gave back. `id` is the call's. |
+| `tool_result` | `id`, `is_error`, `content`, and `code`, `connector` | What the tool gave back. `id` is the call's. Since decision 1014, a failed result whose tool's own code knew why also has `code` (`sign_in_gone`: the connector's sign-in is refused; `unreachable`: its server, or Google, gave no answer) and `connector`. Neither is in what a model is sent. |
 | `approval` | `Approval` | Since P7-02: a tool call waits for the person's answer, or was answered. See [approvals.md](approvals.md). |
 | `usage` | `step`, `model`, `stop_reason`, `usage`, `cost_micros` | One model call ended. |
 | `title` | `chat_id`, `title` | The chat was given its automatic title. Only on a chat's first reply. |

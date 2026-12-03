@@ -103,6 +103,10 @@ func Refresh(ctx context.Context, hc *http.Client, e Endpoints, c Client, refres
 // or from another client. The person connects again.
 var ErrSignInGone = errors.New("Google no longer accepts your sign-in: connect Google again on Settings → Connectors")
 
+// ErrUnreachable is a call to Google that had no answer at all: Google, or
+// the way to it, is down. Trying again later may work.
+var ErrUnreachable = errors.New("Keystone could not reach Google: try again later")
+
 // tokenCall posts a form to the token endpoint. The client's id and secret
 // go in the form, as Google's endpoint takes them. An error names Google's
 // short error code at most, never what was sent or what came back.

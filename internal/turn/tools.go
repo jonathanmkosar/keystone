@@ -133,6 +133,7 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 
 	var proposed string // P8-08: the research card a propose_research call made (proposeresearch.go)
 	var results []seam.Block
+	var problems []ToolProblem
 	for i, c := range calls {
 		call := tools.Call{
 			Store: s, RequestID: t.requestID, Actor: t.actor, ChatID: t.ChatID,
@@ -158,12 +159,18 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 			r.logf("turns: %s turn %s: %s", t.requestID, t.ID, res.Log)
 		}
 		results = append(results, res.Block)
-		say(EventToolResult, ToolResultEvent{ID: res.Block.ID, IsError: res.Block.IsError, Content: res.Block.Content})
+		// Why it failed, where the tool could say, rides on the event and
+		// never in the block a model reads (decision 1014, toolproblems.go).
+		say(EventToolResult, ToolResultEvent{ID: res.Block.ID, IsError: res.Block.IsError, Content: res.Block.Content, Code: res.Problem.Code, Connector: res.Problem.Connector})
+		if res.Block.IsError && res.Problem.Code != "" {
+			problems = append(problems, ToolProblem{ID: res.Block.ID, Code: res.Problem.Code, Connector: res.Problem.Connector})
+		}
 	}
 	msg, err := r.store(s, t, tail, seam.RoleUser, results, meta{})
 	if err != nil {
 		return broke("storing the tool results", err)
 	}
+	msg.ToolProblems = problems
 	tail = msg.ID
 	say(EventMessage, msg)
 	if ctx.Err() != nil {

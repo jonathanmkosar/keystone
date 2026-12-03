@@ -10,6 +10,7 @@ import type { IconName } from "./Icon";
 import { sourcesOfText } from "./citations";
 import { proposalLabel } from "./proposedWords";
 import { answeredWords } from "./searchWords";
+import { failureReason, type StepProblem } from "./stepProblems";
 
 export type ToolLine = {
   icon: IconName;
@@ -288,9 +289,15 @@ export function toolTitle(name: string, input: string): string {
  * The words are in internal/tools and internal/turn/tools.go. `broke` is
  * true for a tool that failed, which is drawn in the error colour; a tool
  * Keystone chose not to run is not an error of the tool's.
+ *
+ * For a tool that failed the words say why (decision 1014): the server's
+ * own code where the tool could tell, such as "Google needs a new
+ * sign-in", then Keystone's own sentences, then "failed"
+ * (stepProblems.ts). The row then reads "Could not …" (couldNot).
  */
-export function errorLabel(result: string | undefined): { text: string; broke: boolean } {
+export function errorLabel(result: string | undefined, problem?: StepProblem): { text: string; broke: boolean } {
   const text = result ?? "";
+  if (problem) return { text: failureReason(text, problem), broke: true }; // the tool's own code said why
   const proposal = proposalLabel(text); // propose_research's own words (P8-08, proposedWords.ts)
   if (proposal !== "") return { text: proposal, broke: false };
   if (/turn was stopped/i.test(text)) return { text: "stopped", broke: false };
@@ -303,5 +310,5 @@ export function errorLabel(result: string | undefined): { text: string; broke: b
   // Browser use's own words, in internal/tools/browser and its guard (P10-03).
   if (/^Browser use is off/.test(text)) return { text: "browser use off", broke: false };
   if (/never (signs in|pays|types into|downloads|sends a file)|on the list of sites the browser does not open/.test(text)) return { text: "refused", broke: false };
-  return { text: "failed", broke: true };
+  return { text: failureReason(text), broke: true };
 }

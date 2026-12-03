@@ -151,6 +151,11 @@ type Message struct {
 	// step, the effort, the reason and any notice, for the reply's
 	// footnote (P14-04). Absent on every other message.
 	Route *TurnRoute `json:"route,omitempty"`
+	// ToolProblems says why tool results in this message failed, for
+	// those whose tool could say (decision 1014, toolproblems.go). It is
+	// for the screen: a model reads only the results' words. Absent when
+	// none could.
+	ToolProblems []ToolProblem `json:"tool_problems,omitempty"`
 }
 
 // ModelInfo is a model as a person sees it. It never holds an address or
@@ -372,6 +377,12 @@ type ToolResultEvent struct {
 	ID      string       `json:"id"`
 	IsError bool         `json:"is_error"`
 	Content []seam.Block `json:"content"`
+	// Code says why the tool failed, where its own code could say:
+	// sign_in_gone is a connector whose sign-in is refused, and Connector
+	// is that connector by the name the person knows it by (decision
+	// 1014). Both are absent otherwise, and neither is sent to a model.
+	Code      string `json:"code,omitempty"`
+	Connector string `json:"connector,omitempty"`
 }
 
 // UsageEvent is the data of a usage event: one model call's count.

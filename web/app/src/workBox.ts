@@ -7,7 +7,10 @@
 
 export type WorkEntry =
   | { kind: "thinking"; running: boolean; seconds?: number }
-  | { kind: "tool"; running: boolean; failed?: boolean; waiting?: boolean; line: { running: string; asked: string; done: string } };
+  // line.failed is what could not be done ("Could not read your calendar"),
+  // for a tool that failed outright; absent for one that was not run, was
+  // declined or was stopped, which reads as what was asked (decision 1014).
+  | { kind: "tool"; running: boolean; failed?: boolean; waiting?: boolean; line: { running: string; asked: string; done: string; failed?: string } };
 
 function seconds(n: number): string {
   const whole = Math.max(1, Math.round(n));
@@ -27,7 +30,7 @@ export function workLabel(entries: WorkEntry[], live: boolean): string {
   const timed = thoughts.filter((t) => t.seconds !== undefined);
   const thought = thoughts.length === 0 ? "" : timed.length > 0 ? `Thought for ${seconds(timed.reduce((n, t) => n + (t.seconds ?? 0), 0))}` : "Thought";
   let used = "";
-  if (tools.length === 1) used = tools[0].failed ? tools[0].line.asked : tools[0].line.done;
+  if (tools.length === 1) used = tools[0].failed ? (tools[0].line.failed ?? tools[0].line.asked) : tools[0].line.done;
   else if (tools.length > 1) used = `Used ${tools.length} tools`;
   if (thought !== "" && used !== "") used = tools.length === 1 ? used.charAt(0).toLowerCase() + used.slice(1) : `used ${tools.length} tools`;
   const parts = [thought, used].filter(Boolean);

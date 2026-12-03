@@ -66,3 +66,9 @@ test("other parts stay where they are, and a reply with no steps has no box", ()
   assert.deepEqual(gatherWork([text("Just an answer.")], 280), { at: -1, rows: [], inBox: new Set() });
   assert.equal(gatherWork([steps("only")], 280).at, 0);
 });
+
+test("a lone tool that failed outright heads the box with what could not be done (decision 1014)", () => {
+  const failed = { running: "Reading your calendar", asked: "Read your calendar", done: "Read your calendar", failed: "Could not read your calendar" };
+  assert.equal(workLabel([search({ failed: true, line: failed })], false), "Could not read your calendar");
+  assert.equal(workLabel([{ kind: "thinking", running: false, seconds: 2 }, search({ failed: true, line: failed })], false), "Thought for 2 seconds, could not read your calendar");
+});

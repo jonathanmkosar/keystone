@@ -1,7 +1,9 @@
 // The small actions beside Copy on a message (P5-04): Keep in context (the
 // message's pin, P5-02; P10-15 renamed it) on every message,
 // and Inspect on a reply, which opens the turn inspector for the turn that
-// wrote it. Built from the tokens; there is no mockup for them yet.
+// wrote it. Under a reply they are icons only, with their names as their
+// labels and hover text (decision 1014, the owner's board "Chat after a
+// failed brief"; chat.css); under a person's message they keep their words.
 
 import { useState } from "react";
 import { ApiError } from "./api";
@@ -39,7 +41,7 @@ export function PinButton({ chatId, messageId }: { chatId: string; messageId: nu
       aria-pressed={pinned}
       aria-label={label}
       disabled={busy}
-      title={pinned ? "Kept in context: sent with every reply in this chat. Click to stop keeping it." : "Keep in context: send this message with every reply in this chat, even when the turns around it are left out."}
+      title={label}
       onClick={() => void toggle()}
     >
       <Icon name="keep" size={14} />
@@ -67,7 +69,7 @@ export function SaidActions({ chatId, messageId, text, phone = false, tapped = f
 /** Opens the turn inspector for the turn that wrote a reply. */
 export function InspectButton({ chatId, turnId }: { chatId: string; turnId: string }) {
   return (
-    <button type="button" className="copy-button" aria-label="Inspect" title="What went into this reply, with tokens and cost" onClick={() => openInspector(chatId, turnId)}>
+    <button type="button" className="copy-button" aria-label="Inspect" title="Inspect" onClick={() => openInspector(chatId, turnId)}>
       <Icon name="layers" size={14} />
       <span className="action-label">Inspect</span>
     </button>

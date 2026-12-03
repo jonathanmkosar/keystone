@@ -126,9 +126,9 @@ func plain(err error) error {
 		if errors.Is(ue.Err, ErrRedirect) {
 			return ErrRedirect
 		}
-		return fmt.Errorf("the server could not be reached: %w", ue.Err)
+		return fmt.Errorf("%w: %w", ErrUnreachable, ue.Err)
 	}
-	return fmt.Errorf("the server could not be reached: %w", err)
+	return fmt.Errorf("%w: %w", ErrUnreachable, err)
 }
 
 // refusal turns a status that is not an answer into an error. The body is

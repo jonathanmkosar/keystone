@@ -333,7 +333,8 @@ func (p *Pool) tool(tenantID string, c Connector, t Tool) tools.Tool {
 				if ctx.Err() != nil {
 					return "", ctx.Err()
 				}
-				return "", fmt.Errorf("the %s connector could not take the call: %s", c.DisplayName(), err.Error())
+				// Decision 1014: a server that refused the token is said beside the words (signingone.go).
+				return "", callProblem(c, err, fmt.Errorf("the %s connector could not take the call: %s", c.DisplayName(), err.Error()))
 			}
 			text := redact(ResultText(res))
 			if res.IsError {

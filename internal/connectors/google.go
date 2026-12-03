@@ -356,7 +356,7 @@ func (p *Pool) googleTool(tenantID string, c Connector, t Tool) (tools.Tool, boo
 			}
 			r, err := p.o.reachFor(in.Store, c)
 			if err != nil {
-				return "", fmt.Errorf("the %s connector could not take the call: %s", c.DisplayName(), err.Error())
+				return "", callProblem(c, err, fmt.Errorf("the %s connector could not take the call: %s", c.DisplayName(), err.Error()))
 			}
 			text, err := def.Run(ctx, p.o.googleAPI(r), in.Args)
 			if err != nil {
@@ -364,7 +364,8 @@ func (p *Pool) googleTool(tenantID string, c Connector, t Tool) (tools.Tool, boo
 					return "", ctx.Err()
 				}
 				p.noteSignInGone(ctx, in.Store, c, err) // P10-21: the new chat screen offers Reconnect (signingone.go)
-				return "", errors.New(r.redactText(fmt.Sprintf("the %s connector's %s failed: %s", c.DisplayName(), t.Tool, err.Error())))
+				// Decision 1014: a refused sign-in is said beside the words, for the chat screen (signingone.go).
+				return "", callProblem(c, err, errors.New(r.redactText(fmt.Sprintf("the %s connector's %s failed: %s", c.DisplayName(), t.Tool, err.Error()))))
 			}
 			text = r.redactText(text)
 			if c.Outside {

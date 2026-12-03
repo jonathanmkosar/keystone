@@ -7703,6 +7703,27 @@
                           "stop_reason": {
                             "type": "string"
                           },
+                          "tool_problems": {
+                            "items": {
+                              "properties": {
+                                "code": {
+                                  "type": "string"
+                                },
+                                "connector": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "code"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
                           "turn_id": {
                             "type": "string"
                           },
@@ -8467,6 +8488,27 @@
                           },
                           "stop_reason": {
                             "type": "string"
+                          },
+                          "tool_problems": {
+                            "items": {
+                              "properties": {
+                                "code": {
+                                  "type": "string"
+                                },
+                                "connector": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "code"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
                           },
                           "turn_id": {
                             "type": "string"
@@ -9601,6 +9643,27 @@
                           },
                           "stop_reason": {
                             "type": "string"
+                          },
+                          "tool_problems": {
+                            "items": {
+                              "properties": {
+                                "code": {
+                                  "type": "string"
+                                },
+                                "connector": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "code"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
                           },
                           "turn_id": {
                             "type": "string"
@@ -11182,6 +11245,27 @@
                               },
                               "stop_reason": {
                                 "type": "string"
+                              },
+                              "tool_problems": {
+                                "items": {
+                                  "properties": {
+                                    "code": {
+                                      "type": "string"
+                                    },
+                                    "connector": {
+                                      "type": "string"
+                                    },
+                                    "id": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "code"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
                               },
                               "turn_id": {
                                 "type": "string"
@@ -16383,6 +16467,27 @@
                           "stop_reason": {
                             "type": "string"
                           },
+                          "tool_problems": {
+                            "items": {
+                              "properties": {
+                                "code": {
+                                  "type": "string"
+                                },
+                                "connector": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "code"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
                           "turn_id": {
                             "type": "string"
                           },
@@ -19618,6 +19723,27 @@
                         "stop_reason": {
                           "type": "string"
                         },
+                        "tool_problems": {
+                          "items": {
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "connector": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "code"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
                         "turn_id": {
                           "type": "string"
                         },
@@ -19759,6 +19885,12 @@
                   {
                     "data": {
                       "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "connector": {
+                          "type": "string"
+                        },
                         "content": {
                           "items": {
                             "properties": {
@@ -21301,6 +21433,27 @@
                         "stop_reason": {
                           "type": "string"
                         },
+                        "tool_problems": {
+                          "items": {
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "connector": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "code"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
                         "turn_id": {
                           "type": "string"
                         },
@@ -21442,6 +21595,12 @@
                   {
                     "data": {
                       "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "connector": {
+                          "type": "string"
+                        },
                         "content": {
                           "items": {
                             "properties": {
@@ -23958,6 +24117,27 @@
                         "stop_reason": {
                           "type": "string"
                         },
+                        "tool_problems": {
+                          "items": {
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "connector": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "code"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
                         "turn_id": {
                           "type": "string"
                         },
@@ -24099,6 +24279,12 @@
                   {
                     "data": {
                       "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "connector": {
+                          "type": "string"
+                        },
                         "content": {
                           "items": {
                             "properties": {
@@ -30166,6 +30352,27 @@
                           },
                           "stop_reason": {
                             "type": "string"
+                          },
+                          "tool_problems": {
+                            "items": {
+                              "properties": {
+                                "code": {
+                                  "type": "string"
+                                },
+                                "connector": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "code"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
                           },
                           "turn_id": {
                             "type": "string"

@@ -17,7 +17,10 @@ import { CopyButton, Markdown } from "./Markdown";
 import { InlineVisuals } from "./InlineVisuals";
 import { LocationMark } from "./LocationControl";
 import { InspectButton, PinButton, SaidActions } from "./MessageActions";
+import { openInspector } from "./Inspector";
 import { errorLabel, toolLine } from "./steps";
+import { couldNot, type AskedMessage, type FailedStep, type StepProblem } from "./stepProblems";
+import { ReplyRecovery } from "./ReplyRecovery";
 import { gatherWork, workLabel, type WorkEntry, type WorkRow } from "./workBox";
 import { CitationSources, sourcesOf } from "./citations";
 import { TaskNote } from "./Tasks";
@@ -32,7 +35,8 @@ import { withoutCardMessage } from "./proposedWords";
 
 export type Step =
   | { kind: "thinking"; text: string; running: boolean; seconds?: number }
-  | { kind: "tool"; id: string; name: string; input: string; running: boolean; result?: string; failed?: boolean };
+  // problem is why it failed, where the server could say (decision 1014, stepProblems.ts).
+  | { kind: "tool"; id: string; name: string; input: string; running: boolean; result?: string; failed?: boolean; problem?: StepProblem };
 
 export type Part =
   | { kind: "steps"; steps: Step[] }
@@ -106,24 +110,28 @@ function ToolStep({ step, spin = false }: { step: Extract<Step, { kind: "tool" }
   const input = step.input.trim();
   const sent = input !== "" && input !== "{}";
   const line = toolLine(step.name, input, step.result);
-  const error = step.failed ? errorLabel(step.result) : undefined;
+  const error = step.failed ? errorLabel(step.result, step.problem) : undefined;
   // A call that waits for the person's approval has not started (P7-02).
   const waiting = useWaitingFor(step.id) && step.running;
+  // A tool that failed outright: a cross, what could not be done, and why
+  // on the right (decision 1014). One that was not run, was declined or was
+  // stopped keeps what the model asked for and its plain tag.
+  const broke = !waiting && !step.running && error?.broke === true;
   // A step that gave no result says what the model asked for, not what was done.
-  const label = waiting ? line.asked : step.running ? line.running : error ? line.asked : line.done;
-  const className = ["step", "step-tool", step.running && !waiting ? "is-running" : ""].filter(Boolean).join(" ");
+  const label = waiting ? line.asked : step.running ? line.running : broke ? couldNot(line.asked) : error ? line.asked : line.done;
+  const className = ["step", "step-tool", step.running && !waiting ? "is-running" : "", broke ? "is-failed" : ""].filter(Boolean).join(" ");
   const end = waiting ? (
     <span className="step-meta">waiting for you</span>
   ) : step.running ? (
     <span className="step-meta">running</span>
   ) : error ? (
-    <span className={error.broke ? "step-tag step-tag-error" : "step-tag"}>{error.text}</span>
+    <span className={error.broke ? "step-why" : "step-tag"}>{error.text}</span>
   ) : line.meta !== "" ? (
     <span className="step-meta">{line.meta}</span>
   ) : null;
   const body = (
     <>
-      {spin && step.running && !waiting ? <SpinMark size={20} /> : <Icon name={line.icon} size={16} />}
+      {spin && step.running && !waiting ? <SpinMark size={20} /> : <Icon name={broke ? "close" : line.icon} size={16} />}
       <span className="step-label" title={step.name}>
         {label}
       </span>
@@ -205,17 +213,35 @@ function StepCards({ steps }: { steps: Step[] }) {
 // thinking is shown open, and on Auto the last line says which model wrote
 // the reply and why. Artifact cards and sub-agents' lanes are drawn under
 // the box, never inside it.
-function Steps({ rows, cards, route, spinLast = false, live = false }: { rows: WorkRow<Step>[]; cards: Step[]; route?: TurnRoute; spinLast?: boolean; live?: boolean }) {
+function Steps({
+  rows,
+  cards,
+  route,
+  chatId,
+  turnId,
+  spinLast = false,
+  live = false,
+}: {
+  rows: WorkRow<Step>[];
+  cards: Step[];
+  route?: TurnRoute;
+  chatId: string;
+  turnId?: string;
+  spinLast?: boolean;
+  live?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const shown = rows.filter((r) => r.kind === "said" || !isCard(r.step));
   const work = shown.flatMap((r) => (r.kind === "step" ? [r.step] : []));
   const lastTool = [...work].reverse().find((s): s is Extract<Step, { kind: "tool" }> => s.kind === "tool");
   const waiting = useWaitingFor(lastTool?.id ?? "") && lastTool?.running === true;
-  const entries: WorkEntry[] = work.map((s) =>
-    s.kind === "thinking"
-      ? { kind: "thinking", running: s.running, seconds: s.seconds }
-      : { kind: "tool", running: s.running, failed: s.failed, waiting: s === lastTool && waiting, line: toolLine(s.name, s.input.trim(), s.result) },
-  );
+  const entries: WorkEntry[] = work.map((s) => {
+    if (s.kind === "thinking") return { kind: "thinking", running: s.running, seconds: s.seconds };
+    const line = toolLine(s.name, s.input.trim(), s.result);
+    // A lone tool that failed outright heads the box with what could not be done (decision 1014).
+    const broke = s.failed === true && errorLabel(s.result, s.problem).broke;
+    return { kind: "tool", running: s.running, failed: s.failed, waiting: s === lastTool && waiting, line: broke ? { ...line, failed: couldNot(line.asked) } : line };
+  });
   const spin = spinLast && work.length > 0 && work[work.length - 1].running && !(waiting && work[work.length - 1] === lastTool);
   const label = workLabel(entries, live);
   const caret = (
@@ -245,7 +271,7 @@ function Steps({ rows, cards, route, spinLast = false, live = false }: { rows: W
                   <ToolStep key={r.step.id || i} step={r.step} />
                 ),
               )}
-              <RouteLine route={route} />
+              <RouteLine route={route} onHow={chatId !== "" && turnId ? () => openInspector(chatId, turnId, "auto") : undefined} />
             </div>
           )}
         </div>
@@ -263,7 +289,23 @@ function spinsInline(item: Extract<Item, { kind: "reply" }>): boolean {
   return step !== undefined && step.running && (step.kind === "thinking" || (!isArtifactCard(step) && !isSubagentsStep(step)));
 }
 
-function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
+/**
+ * What the recovery buttons read of a reply's tool steps (decision 1014):
+ * which failed, which of those failed outright, and why where the server
+ * could say.
+ */
+function failedSteps(parts: Part[]): FailedStep[] {
+  const out: FailedStep[] = [];
+  for (const p of parts) {
+    if (p.kind !== "steps") continue;
+    for (const s of p.steps) {
+      if (s.kind === "tool" && s.failed) out.push({ failed: true, broke: errorLabel(s.result, s.problem).broke, problem: s.problem });
+    }
+  }
+  return out;
+}
+
+function Reply({ item, asked }: { item: Extract<Item, { kind: "reply" }>; asked?: AskedMessage }) {
   const { id: chatId = "" } = useParams();
   const text = item.parts
     .filter((p) => p.kind === "text")
@@ -303,7 +345,7 @@ function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
         // The reply's one work box, at its first steps; later steps are in it, and only their cards are drawn in place.
         if (p.kind === "steps") {
           if (i !== gathered.at) return <StepCards key={i} steps={p.steps} />;
-          return <Steps key={i} rows={gathered.rows} cards={p.steps} route={item.route} spinLast={inline && stepsLast} live={item.streaming && stepsLast} />;
+          return <Steps key={i} rows={gathered.rows} cards={p.steps} route={item.route} chatId={chatId} turnId={item.turnId} spinLast={inline && stepsLast} live={item.streaming && stepsLast} />;
         }
         if (p.kind === "text") {
           if (gathered.inBox.has(i)) return null; // a short line said between steps: in the box
@@ -357,6 +399,8 @@ function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
       {item.streaming && !inline && (waits ? <WaitSpinner /> : <ReplySpinner words={empty ? "Thinking" : undefined} />)}
       {/* On Auto: a notice when the local machine was passed over (P14-04, AutoParts.tsx). The model, the effort and the reason are in the work box and the turn's inspector. */}
       <RouteNotice route={item.route} />
+      {/* Under a reply whose run failed: Reconnect where a sign-in was refused, and Run again (decision 1014, ReplyRecovery.tsx). Nothing on any other reply. */}
+      {!item.streaming && chatId !== "" && <ReplyRecovery chatId={chatId} steps={failedSteps(item.parts)} turnError={item.parts.some((p) => p.kind === "error")} asked={asked} />}
       {!item.streaming && (text !== "" || item.turnId) && (
         <div className="reply-actions">
           {text !== "" && <CopyButton text={text} />}
@@ -372,10 +416,10 @@ function Reply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
 
 // A reply, with the sources its web steps read, so each [n] in its text
 // links to one (citations.tsx).
-function CitedReply({ item }: { item: Extract<Item, { kind: "reply" }> }) {
+function CitedReply({ item, asked }: { item: Extract<Item, { kind: "reply" }>; asked?: AskedMessage }) {
   return (
     <CitationSources sources={sourcesOf(item.parts)}>
-      <Reply item={item} />
+      <Reply item={item} asked={asked} />
     </CitationSources>
   );
 }
@@ -415,16 +459,18 @@ export function Conversation({ items }: { items: Item[] }) {
   const known = useChatUploads(chatId); // the chat's uploads and the notices on its replies (P9-02)
   return (
     <div className="conversation">
-      {items.map((item) =>
-        item.kind === "user" ? (
-          <Said key={item.key} chatId={chatId} item={item} known={known} />
-        ) : (
+      {items.map((item, i) => {
+        if (item.kind === "user") return <Said key={item.key} chatId={chatId} item={item} known={known} />;
+        // The message this reply answered, for Run again (decision 1014).
+        const before = items[i - 1];
+        const asked: AskedMessage | undefined = before?.kind === "user" ? { text: before.text, files: before.files.length } : undefined;
+        return (
           <Fragment key={item.key}>
             <ReplyNotices notices={known.notices.filter((n) => item.turnId !== undefined && n.turn_id === item.turnId)} />
-            <CitedReply item={item} />
+            <CitedReply item={item} asked={asked} />
           </Fragment>
-        ),
-      )}
+        );
+      })}
     </div>
   );
 }
