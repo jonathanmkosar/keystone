@@ -193,6 +193,13 @@ export type Chat = {
   busy: boolean;
   /** The mark of a chat that was brought in from another app. Absent on a chat made here (P12-03). */
   imported?: Imported;
+  /**
+   * The chat a sub-agent's own chat was started from: the chat whose turn
+   * started it, or a research task's own chat for one of its parts. Absent
+   * on every other chat. The side menu puts such a chat under its parent
+   * (decision 1015).
+   */
+  parent_chat_id?: string;
 };
 
 /** Where an imported chat came from, and what was recorded of it there (docs/architecture/import.md). */
@@ -1314,13 +1321,18 @@ export async function followTask(chatId: string, taskId: string, lastEventId: st
 // draws it. docs/architecture/unattended-spend.md.
 // ---------------------------------------------------------------------------
 
-/** The switch, and how many background tasks and scheduled runs are working and held. */
-export type AgentsSwitchState = { paused: boolean; working: number; held: number };
+/**
+ * The switch, how many background tasks and scheduled runs are working and
+ * held, and how many sub-agents have not ended (decision 1015: the side
+ * menu's Agents row counts them with the working runs). A server from
+ * before that decision names no sub-agents, which reads as none.
+ */
+export type AgentsSwitchState = { paused: boolean; working: number; held: number; subagents: number };
 
 function agentsFrom(data: unknown): AgentsSwitchState {
   const d = data as Partial<AgentsSwitchState> | undefined;
   if (!d || typeof d.paused !== "boolean") throw new ApiError("not-ready", 200);
-  return { paused: d.paused, working: d.working ?? 0, held: d.held ?? 0 };
+  return { paused: d.paused, working: d.working ?? 0, held: d.held ?? 0, subagents: d.subagents ?? 0 };
 }
 
 /** Reads the switch that pauses every agent and schedule. */

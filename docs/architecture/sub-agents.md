@@ -69,7 +69,7 @@ A line for the call ("3 sub-agents ran: 2 done, 1 did not finish."), then a sect
 
 The supervisor reads `agents.paused` at every look, and a look comes at least every `chats.stream_poll`. Switched on, every sub-agent still working has its turn stopped through its model call's context, as the stop route stops a turn, and ends as `paused`; one still waiting for a lane ends at once. The parent turn then has every result, and goes on. A call made while the switch is on starts none and says why (decision [0484](decisions/0484-the-pause-switch-ends-sub-agents.md)). A switch that cannot be read counts as on.
 
-Sub-agents are not counted in the switch's `working` and `held`, and the pause route does not wake them: they are part of a turn the person is watching, and stop at their next look.
+Sub-agents are not counted in the switch's `working` and `held`, and the pause route does not wake them: they are part of a turn the person is watching, and stop at their next look. Since decision [1015](decisions/1015-sub-agents-chats-are-under-the-chat-that-started-them.md) the switch's reply counts them apart, as `subagents`: every sub-agent of the person's that has not ended, `queued` or `running`, in any chat (`subagents.Working`). A pause still does not wait for them.
 
 ## Stop, the parent's stop, and a restart
 
@@ -107,6 +107,13 @@ A sub-agent's steps are its chat's, read with `GET /chats/{work_chat_id}`; its a
 | `created`, `started`, `ended` | |
 
 While a sub-agent runs, `steps`, `spent_micros`, `waiting` and `progress` are read from its turn when the route is called; once it has ended, they are what was written then.
+
+### Outside these routes
+
+Two things about sub-agents are given by other parts' routes, each read from the `subagents` table in the signed-in person's store and changing nothing in it (decision [1015](decisions/1015-sub-agents-chats-are-under-the-chat-that-started-them.md)):
+
+- **A sub-agent's own chat names the chat it was started from**, as `parent_chat_id` on every `Chat` the chat routes give ([turns.md](turns.md), `internal/turn/parents.go`): `work_chat_id` to `chat_id`, while the chat it was started from is there. A research part's parent is the research task's own chat. The side menu puts the chat under its parent.
+- **How many have not ended**, as `subagents` in the reply of `GET /agents` ([unattended-spend.md](unattended-spend.md), `subagents.Working`). The side menu shows it, with the runs at work, on its Agents row.
 
 ## On the screen
 
@@ -183,6 +190,7 @@ In `settings/agents.json`. `subagents.ReadConfig` reads the install's; the budge
 ## Not here yet
 
 - **Sub-agent chats stay in the sidebar**, as task chats do. Three a call add up; an owner question.
+  - Answered by the owner's board "Side menu, sub-agents tucked under their chat" and built in decision [1015](decisions/1015-sub-agents-chats-are-under-the-chat-that-started-them.md): a sub-agent's chat is under the chat that started it, behind a count at that row's end, closed until asked. A task's chat is still a row of its own.
 - **A sub-agent is offered `start_background_task`**, which asks the person as it does everywhere.
 - **A sub-agent's chat stays when the chat it was started from is deleted**, as a task's does.
 - **A held sub-agent's result and a parent whose route is local only.** The result is kept from any parent chat that is not held, even when every model the parent's route may reach could read it; the turn's route is not known to a tool.

@@ -5156,6 +5156,9 @@
                     "paused": {
                       "type": "boolean"
                     },
+                    "subagents": {
+                      "type": "integer"
+                    },
                     "working": {
                       "type": "integer"
                     }
@@ -5163,7 +5166,8 @@
                   "required": [
                     "paused",
                     "working",
-                    "held"
+                    "held",
+                    "subagents"
                   ],
                   "type": "object"
                 }
@@ -5182,7 +5186,7 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The switch that pauses every agent and schedule of yours, and how many of your background tasks and scheduled runs are working and held."
+        "summary": "The switch that pauses every agent and schedule of yours, how many of your background tasks and scheduled runs are working and held, and how many of your sub-agents have not ended."
       }
     },
     "/api/v1/agents/pause": {
@@ -5199,6 +5203,9 @@
                     "paused": {
                       "type": "boolean"
                     },
+                    "subagents": {
+                      "type": "integer"
+                    },
                     "working": {
                       "type": "integer"
                     }
@@ -5206,7 +5213,8 @@
                   "required": [
                     "paused",
                     "working",
-                    "held"
+                    "held",
+                    "subagents"
                   ],
                   "type": "object"
                 }
@@ -5242,6 +5250,9 @@
                     "paused": {
                       "type": "boolean"
                     },
+                    "subagents": {
+                      "type": "integer"
+                    },
                     "working": {
                       "type": "integer"
                     }
@@ -5249,7 +5260,8 @@
                   "required": [
                     "paused",
                     "working",
-                    "held"
+                    "held",
+                    "subagents"
                   ],
                   "type": "object"
                 }
@@ -7334,6 +7346,9 @@
                             ],
                             "type": "object"
                           },
+                          "parent_chat_id": {
+                            "type": "string"
+                          },
                           "starred": {
                             "type": "boolean"
                           },
@@ -7462,6 +7477,9 @@
                             "models"
                           ],
                           "type": "object"
+                        },
+                        "parent_chat_id": {
+                          "type": "string"
                         },
                         "starred": {
                           "type": "boolean"
@@ -8224,6 +8242,9 @@
                             "models"
                           ],
                           "type": "object"
+                        },
+                        "parent_chat_id": {
+                          "type": "string"
                         },
                         "starred": {
                           "type": "boolean"
@@ -9356,6 +9377,9 @@
                           ],
                           "type": "object"
                         },
+                        "parent_chat_id": {
+                          "type": "string"
+                        },
                         "starred": {
                           "type": "boolean"
                         },
@@ -10059,6 +10083,9 @@
                         "models"
                       ],
                       "type": "object"
+                    },
+                    "parent_chat_id": {
+                      "type": "string"
                     },
                     "starred": {
                       "type": "boolean"
@@ -10948,6 +10975,9 @@
                                 "models"
                               ],
                               "type": "object"
+                            },
+                            "parent_chat_id": {
+                              "type": "string"
                             },
                             "starred": {
                               "type": "boolean"
@@ -16127,6 +16157,9 @@
                             "models"
                           ],
                           "type": "object"
+                        },
+                        "parent_chat_id": {
+                          "type": "string"
                         },
                         "starred": {
                           "type": "boolean"
@@ -29056,6 +29089,9 @@
                             ],
                             "type": "object"
                           },
+                          "parent_chat_id": {
+                            "type": "string"
+                          },
                           "starred": {
                             "type": "boolean"
                           },
@@ -29358,6 +29394,9 @@
                             ],
                             "type": "object"
                           },
+                          "parent_chat_id": {
+                            "type": "string"
+                          },
                           "starred": {
                             "type": "boolean"
                           },
@@ -29642,6 +29681,9 @@
                             ],
                             "type": "object"
                           },
+                          "parent_chat_id": {
+                            "type": "string"
+                          },
                           "starred": {
                             "type": "boolean"
                           },
@@ -29899,6 +29941,9 @@
                             "models"
                           ],
                           "type": "object"
+                        },
+                        "parent_chat_id": {
+                          "type": "string"
                         },
                         "starred": {
                           "type": "boolean"

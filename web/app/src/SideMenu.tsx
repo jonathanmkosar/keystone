@@ -5,10 +5,14 @@
 // person's first name, which opens Settings, and a New chat pill. Every
 // chat row has the row menu (RowMenu.tsx), a small icon for its kind, and a
 // dot while it is answering or has a reply this browser has not seen. The
-// rules are sideMenuRules.ts's; the look is side-menu.css. No mockup draws it,
-// so it is provisional.
+// rules are sideMenuRules.ts's; the look is side-menu.css.
+//
+// Since decision 1015 it follows the owner's boards "Side menu, sub-agents
+// tucked under their chat" and "Phone menu, 44 px rows": a sub-agent's chat
+// is under the chat that started it, behind a count at that row's end, and
+// the Agents row says how many agents are running.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useMatch } from "react-router";
 import { ApiError, listSettings, type Chat, type Person } from "./api";
 import { isArchived, isPinnedProject, pinProject } from "./archiveCalls";
@@ -26,7 +30,23 @@ import { SidebarProjects } from "./Projects";
 import { refreshProjects, useProjects } from "./projectStore";
 import { KindIcon, MenuLayer, MoreButton, RowDot, RowMenu, useRowMenu, type Change } from "./RowMenu";
 import { sawChat, useSeenChats } from "./seen";
-import { firstInitial, isUnread, kindOf, pinnedOf, recentsDefault, recentsLimit, recentsOf, type Kind } from "./sideMenuRules";
+import {
+  firstInitial,
+  isUnread,
+  kindOf,
+  parentIn,
+  pinnedOf,
+  recentsDefault,
+  recentsLimit,
+  recentsOf,
+  runningWords,
+  subagentsWords,
+  toggled,
+  tuckSubagents,
+  tuckedTitle,
+  withOpen,
+  type Kind,
+} from "./sideMenuRules";
 import { ChatsLoading } from "./Loading";
 import { waymarksLink } from "./waymarksLink";
 import "./side-menu.css";
@@ -87,15 +107,22 @@ function useKinds(ids: string[], pinned: string[], again: unknown): Map<string, 
   return known.current;
 }
 
-function ChatRow({ chat, info, unread, onChanged }: { chat: Chat; info?: KindInfo; unread: boolean; onChanged: (what: Change) => void }) {
+/**
+ * A chat's row. `nested` is a sub-agent's chat under the chat that started
+ * it: smaller and quieter, a sub-agent whatever the table says, and named
+ * without the "Sub-agent: " its title opens with. Its dot and its menu are
+ * any row's.
+ */
+function ChatRow({ chat, info, unread, nested = false, onChanged }: { chat: Chat; info?: KindInfo; unread: boolean; nested?: boolean; onChanged: (what: Change) => void }) {
   const menu = useRowMenu();
   const name = titleOf(chat);
-  const kind = info?.kind ?? "chat";
+  const kind = nested ? "subagent" : (info?.kind ?? "chat");
+  const row = ["side-row", nested ? "is-nested" : "", menu.open ? "is-menu" : ""].filter(Boolean).join(" ");
   return (
-    <div className={menu.open ? "side-row is-menu" : "side-row"}>
+    <div className={row}>
       <NavLink to={`/chats/${chat.id}`} className="nav side-link" title={chat.title || undefined} {...menu.press}>
-        <KindIcon kind={kind} />
-        <span className={chat.title ? "nav-text" : "nav-text nav-untitled"}>{name}</span>
+        <KindIcon kind={kind} size={nested ? 14 : 16} />
+        <span className={chat.title ? "nav-text" : "nav-text nav-untitled"}>{nested ? tuckedTitle(name) : name}</span>
         <ImportedTag chat={chat} />
         <RowDot busy={chat.busy} unread={unread} />
       </NavLink>
@@ -170,13 +197,16 @@ function ProjectRow({ id, name }: { id: string; name: string }) {
 export function SideMenu({ person, places, onClose }: { person: Person; places: Place[]; onClose: () => void }) {
   const location = useLocation();
   const openId = useMatch("/chats/:id")?.params.id;
-  const { status, chats, more, lost } = useChats();
+  const { status, chats, more, running, lost } = useChats();
   const { projects } = useProjects(lost);
   const { seen, since } = useSeenChats();
   const [waymarks, setWaymarks] = useState("");
   const [limit, setLimit] = useState(recentsDefault);
   const [pinnedOpen, setPinnedOpen] = useState(readPinnedOpen);
   const [moved, setMoved] = useState(0);
+  // The chats whose sub-agents are showing. Closed until asked, and for
+  // this page only.
+  const [subsOpen, setSubsOpen] = useState<ReadonlySet<string>>(() => new Set());
   const inSettings = location.pathname === "/settings" || location.pathname.startsWith("/settings/");
 
   // The Waymarks link and how many recents to list, read when the menu is
@@ -205,11 +235,24 @@ export function SideMenu({ person, places, onClose }: { person: Person; places: 
 
   // Archived and pinned as the contract's own tests read them (archiveCalls.ts).
   const listed = chats.map((c) => ({ ...c, archived: isArchived(c) }));
-  const pinned = pinnedOf(listed, withPins(projects));
-  const recents = recentsOf(listed, limit, more);
-  const shownIds = [...pinned.chats, ...recents.chats].map((c) => c.id);
+  // A sub-agent's chat is under the chat that started it, not a row of its
+  // own, so Pinned and Recents are made from the rest (decision 1015).
+  const { top, under } = tuckSubagents(listed);
+  const pinned = pinnedOf(top, withPins(projects));
+  const recents = recentsOf(top, limit, more);
+  const rows = [...pinned.chats, ...recents.chats];
+  // The kinds of the rows, and of the sub-agents' chats that are showing,
+  // whose menus say which project they are in.
+  const shownIds = [...rows.map((c) => c.id), ...rows.flatMap((c) => (subsOpen.has(c.id) ? (under.get(c.id) ?? []).map((s) => s.id) : []))];
   const kinds = useKinds(shownIds, pinned.chats.map((c) => c.id), `${moved}:${projects.length}:${projects.map((p) => p.chats).join(",")}`);
   const hasPinned = pinned.chats.length + pinned.projects.length > 0;
+
+  // The open chat's own parent opens itself, so the open chat is in sight
+  // when it is opened. The count button still folds it afterwards.
+  const openParent = parentIn(under, openId);
+  useLayoutEffect(() => {
+    if (openParent) setSubsOpen((open) => withOpen(open, openParent));
+  }, [openParent, openId]);
 
   const changed = useCallback((what: Change) => {
     if (what === "project") setMoved((n) => n + 1);
@@ -226,7 +269,34 @@ export function SideMenu({ person, places, onClose }: { person: Person; places: 
     });
   }
 
-  const row = (c: Chat) => <ChatRow key={c.id} chat={c} info={kinds.get(c.id)} unread={c.id !== openId && isUnread(c, seen, since)} onChanged={changed} />;
+  const unread = (c: Chat) => c.id !== openId && isUnread(c, seen, since);
+
+  // A row and, when its chat started sub-agents, the count at its end that
+  // opens their chats under it.
+  const row = (c: Chat) => {
+    const subs = under.get(c.id);
+    if (!subs) return <ChatRow key={c.id} chat={c} info={kinds.get(c.id)} unread={unread(c)} onChanged={changed} />;
+    const open = subsOpen.has(c.id);
+    const words = subagentsWords(subs.length);
+    return (
+      <div key={c.id} className="side-group">
+        <div className="side-line">
+          <ChatRow chat={c} info={kinds.get(c.id)} unread={unread(c)} onChanged={changed} />
+          <button type="button" className="side-subs" aria-label={words} title={words} aria-expanded={open} onClick={() => setSubsOpen((was) => toggled(was, c.id))}>
+            {subs.length}
+            <Icon name={open ? "chevron" : "caret"} size={14} />
+          </button>
+        </div>
+        {open && (
+          <div className="side-nested" role="group" aria-label={`Sub-agents of ${titleOf(c)}`}>
+            {subs.map((s) => (
+              <ChatRow key={s.id} chat={s} info={kinds.get(s.id)} unread={unread(s)} nested onChanged={changed} />
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -246,10 +316,14 @@ export function SideMenu({ person, places, onClose }: { person: Person; places: 
       </div>
       <div className="nav-group">
         {places.map((p) => {
+          // How many agents are running, at the end of the Agents row, and
+          // nothing there when none is (decision 1015).
+          const count = p.to === "/agents" ? runningWords(running) : "";
           const link = (
             <NavLink key={p.to} to={p.to} end className="nav">
               <Icon name={p.icon} />
               {p.label}
+              {count && <span className="nav-count">{count}</span>}
             </NavLink>
           );
           // Waymarks' own page is a quick link at the end of the Memory
