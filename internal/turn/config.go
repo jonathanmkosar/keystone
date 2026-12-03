@@ -175,6 +175,11 @@ type Options struct {
 	// tried, and may end the call instead (P8-05: unattended work at the cap
 	// or its budget, unattended.Moved). Nil tells nothing.
 	Moved Moved
+	// ReplyRoom is asked, for each turn, the most output tokens its calls
+	// may ask for (unattended.ReplyRoom: a run with a budget keeps a
+	// smaller room than a chat, so one call's worst cost fits the budget).
+	// Zero, or nil, keeps chats.turn_max_output_tokens.
+	ReplyRoom ReplyRoom
 	// SkipMemory says a chat's turns run no memory pass (P8-06: a wiki
 	// upkeep job's run, wikijobs.SkipMemory, so a job's report never comes
 	// back to the store as a source). Nil skips none.

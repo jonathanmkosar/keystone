@@ -483,6 +483,7 @@ func (c Config) turnOptions(log *api.Log) turn.Options {
 		// Unattended work at the cap or its budget: a local model with a
 		// notice, or a stop (P8-05).
 		o.Moved = unattended.Moved
+		o.ReplyRoom = unattended.ReplyRoom // a run's calls keep a room its budget can hold
 		// Wiki upkeep jobs (P8-06): a job's tools in its runs' chats, only local
 		// or trusted models for them, and no memory pass of them.
 		o.Connectors = wikijobs.Connectors(o.Connectors)

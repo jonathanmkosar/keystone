@@ -35,7 +35,13 @@ So every model call and tool call is a turn's: it streams, it is kept in the cha
 
 The task keeps the sources the report cites (`sources`), how many were read (`sources_read`) and how many citations were taken out (`dropped_citations`), and the note says all three.
 
+## What it is sent with the question
+
+A task works in a chat of its own, so it sees nothing of the chat it was started from. A question asked in the middle of a chat often names nothing by itself, so the end of that chat goes with it (decision [1006](decisions/1006-research-is-sent-the-chat-before-its-question-and-unattended-calls-keep-a-smaller-reply-room.md)): its messages as text, newest kept, up to `agents.research_chat_context_chars` characters (6,000), no one message more than half, the question's own message left out. It is taken once when the task starts and kept on its row (`chat_context`, `internal/research/context.go`), and sent under the question to the plan, each part and the report, headed as context and not as instructions. 0 sends the question alone. The chat's marks go with the task as before.
+
 ## Its budget
+
+Each call of a task asks for at most `agents.unattended_max_output_tokens` output tokens, 8,000 as shipped ([unattended-spend.md](unattended-spend.md)): the budget is asked about the most a call could cost, and with a model's own limit that sum alone was more than $3 for the largest model, which was refused before anything was spent.
 
 **One sum for the whole task**: the person's setting `agents.research_budget_usd`, $3 as shipped against a task's $1, or `budget_usd` on the start route. `GET /research` gives it, so the Research control shows it before a task starts (decision [0522](decisions/0522-a-research-tasks-budget-is-one-sum-split-between-its-runs.md)).
 

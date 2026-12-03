@@ -244,6 +244,36 @@ func Fallback(ctx context.Context, s *tenant.Store) (bool, error) {
 	return strconv.ParseBool(v)
 }
 
+// KeyReplyRoom is the setting for the longest reply one call of unattended
+// work may ask for.
+const KeyReplyRoom = "agents.unattended_max_output_tokens"
+
+// ReplyRoom is the most output tokens a call of the turn may ask for when
+// the turn is an unattended run's, and 0 when it is no run's or the
+// setting keeps the model's own limit (turn.Options.ReplyRoom).
+//
+// A run's budget is asked about the most a call could cost, which counts
+// the whole room kept for the reply (Gate). With a model's own limit that
+// room alone can cost more than a small budget, so the model is refused
+// before the run has spent anything. A smaller room makes the most a call
+// could cost a sum the budget can hold, and the budget is still never
+// passed. A setting that cannot be read keeps the model's own limit: the
+// gate still holds.
+func ReplyRoom(ctx context.Context, s *tenant.Store, turnID string) int {
+	if _, ok, err := ForTurn(ctx, s, turnID); err != nil || !ok {
+		return 0
+	}
+	v, err := setting(ctx, s, KeyReplyRoom)
+	if err != nil {
+		return 0
+	}
+	n, err := strconv.Atoi(strings.TrimSpace(v))
+	if err != nil || n < 0 {
+		return 0
+	}
+	return n
+}
+
 // Paused reports whether the person's switch that pauses every agent and
 // schedule is on. A caller that gets an error counts the switch as on:
 // unattended work does not go on when the person's wish cannot be read.

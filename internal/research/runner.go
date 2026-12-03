@@ -296,6 +296,12 @@ func (r *Runner) Start(ctx context.Context, s *tenant.Store, chatID, startedRequ
 		return drop(err)
 	}
 	c := r.o.Config
+	// What was said before the question goes with it, so the task knows what
+	// the question's words point at (decision 1006, context.go).
+	said, err := chatContext(s, chatID, question, c.ChatContextChars)
+	if err != nil {
+		return drop(err)
+	}
 	if body.extend != nil { // P8-09: a task that extends a report has its own most parts (followups.go)
 		c.Parts = body.extend.parts
 	}
@@ -307,10 +313,10 @@ func (r *Runner) Start(ctx context.Context, s *tenant.Store, chatID, startedRequ
 		card := body.card.columns() // P8-07: empty for a task the Research switch started (card.go)
 		if _, err := tx.ExecContext(ctx, `INSERT INTO research(id, chat_id, work_chat_id, title, question, status, request_id, started_request,
 			actor, model, budget_micros, max_parts, sources_per_part, report_words, call_id, progress, created_at,
-			card, card_offer, card_turn_id, verdict_id, card_probability)
-			VALUES(?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			chat_context, card, card_offer, card_turn_id, verdict_id, card_probability)
+			VALUES(?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			append([]any{id, chatID, work.ID, title, question, requestID, startedRequest, actor, model, budget,
-				c.Parts, c.SourcesPerPart, c.ReportWords, "research-" + id, "Waiting to start", stamp()}, card...)...); err != nil {
+				c.Parts, c.SourcesPerPart, c.ReportWords, "research-" + id, "Waiting to start", stamp(), said}, card...)...); err != nil {
 			return err
 		}
 		if err := body.extend.write(ctx, tx, id); err != nil { // P8-09: nothing for any other task (followups.go)

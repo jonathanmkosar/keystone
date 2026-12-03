@@ -423,7 +423,7 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 		return failure, false
 	}
 
-	maxOutput, thinking := r.number(ctx, s, KeyMaxOutputTokens), r.number(ctx, s, KeyThinkingTokens)
+	maxOutput, thinking := r.replyRoom(ctx, s, t.ID, r.number(ctx, s, KeyMaxOutputTokens), r.number(ctx, s, KeyThinkingTokens))
 	if !m.Has(models.CapThinking) {
 		thinking = 0
 	}

@@ -1105,6 +1105,15 @@
       "description": "The most one sub-agent may spend, in US dollars, on models that are not local. It is a sub-agent's budget when the call names none, and the most a call may give one."
     },
     {
+      "key": "agents.unattended_max_output_tokens",
+      "title": "Reply room for unattended work",
+      "summary": "The longest reply one call of unattended work may ask for.",
+      "type": "int",
+      "default": "8000",
+      "scope": "tenant",
+      "description": "The most tokens one model call of a research task, a background task, a scheduled run or a sub-agent of one may ask for as its reply. A budget is checked against the most a call could cost, which counts this whole room: with a model's own limit, often 128,000 tokens, one call to a large model could cost more than a 3 dollar budget, so the model was refused before anything was spent. Zero keeps the model's own limit."
+    },
+    {
       "key": "agents.unattended_fallback",
       "title": "Fall back to a local model",
       "summary": "Unattended work moves to a free local model when its budget runs out.",
@@ -1571,6 +1580,16 @@
       "restart": true,
       "scope": "install",
       "description": "What each part of a research task is given beside its own task, before the question. {sources} becomes agents.research_sources_per_part. agents.subagent_brief still opens the part's message, as it does any sub-agent's."
+    },
+    {
+      "key": "agents.research_chat_context_chars",
+      "title": "Chat sent with a research question",
+      "summary": "How much of the chat before a question research is sent with it.",
+      "type": "int",
+      "default": "6000",
+      "restart": true,
+      "scope": "install",
+      "description": "A research task works in a chat of its own. So that it knows what a question such as \"check that on their website\" points at, the end of the chat it was started from is sent with the question to its plan, each part and its report: up to this many characters, the newest messages kept, no one message more than half. From 0 to 100000; 0 sends the question alone."
     },
     {
       "key": "agents.research_report_prompt",

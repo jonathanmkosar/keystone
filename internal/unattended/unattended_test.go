@@ -342,3 +342,33 @@ func TestTheSwitchsRoutes(t *testing.T) {
 		t.Fatalf("the resume answered %+v, in the order %v", got, order)
 	}
 }
+
+func TestARunsCallsKeepASmallerReplyRoom(t *testing.T) {
+	ctx := context.Background()
+	_, s := person(t, "Room Person")
+	run := Run{Kind: KindTask, ID: "task-1", RequestID: "req-task-room", Title: "Harbour tides", BudgetMicros: 3_000_000}
+	if err := Register(ctx, s.DB(), run); err != nil {
+		t.Fatal(err)
+	}
+	turnID := turnOf(t, s, run.RequestID)
+	if n := ReplyRoom(ctx, s, turnID); n != 8000 {
+		t.Fatalf("a run's reply room as shipped is %d, want 8000", n)
+	}
+	// With it, one call to a model that writes 128,000 tokens at 25 dollars a
+	// million fits a 3 dollar budget; with the model's own limit it never did.
+	big := models.Model{Name: "paid-largest", Class: models.ClassHosted, OutputLimit: 128_000, Price: models.Price{Input: 5, Output: 25}}
+	if e := Gate(ctx, s, turnID, big, big.Price.CostMicros(8_000, big.OutputLimit, 0, 0)); e == nil {
+		t.Fatal("a call that could cost more than the whole budget was let through")
+	}
+	if e := Gate(ctx, s, turnID, big, big.Price.CostMicros(8_000, ReplyRoom(ctx, s, turnID), 0, 0)); e != nil {
+		t.Fatalf("a call with the run's reply room was refused: %v", e)
+	}
+	// A chat's own turn has no room of its own, and zero keeps the model's limit.
+	if n := ReplyRoom(ctx, s, turnOf(t, s, "req-a-chat-room")); n != 0 {
+		t.Errorf("a turn that is no run's was given a room of %d", n)
+	}
+	set(t, s, tenantsettings.Person, KeyReplyRoom, "0")
+	if n := ReplyRoom(ctx, s, turnID); n != 0 {
+		t.Errorf("a room set to zero gave %d", n)
+	}
+}

@@ -210,7 +210,7 @@ func planMessage(c Config, j row) string {
 	if j.ext != nil { // P8-09: the report it extends and the follow-up (followups.go)
 		return extendPlanMessage(j)
 	}
-	return fill(c.PlanPrompt, j) + "\n\nThe research question:\n" + j.Question
+	return fill(c.PlanPrompt, j) + "\n\nThe research question:\n" + j.Question + saidBefore(j)
 }
 
 // partContext is what each part is given beside its own task.
@@ -218,7 +218,7 @@ func partContext(c Config, j row) string {
 	if j.ext != nil { // P8-09 (followups.go)
 		return extendPartContext(c, j)
 	}
-	return fill(c.PartBrief, j) + "\n\nThe research question:\n" + j.Question
+	return fill(c.PartBrief, j) + "\n\nThe research question:\n" + j.Question + saidBefore(j)
 }
 
 // writeMessage is the message of the report step: the prompt, the
@@ -229,7 +229,7 @@ func writeMessage(c Config, j row, findings []finding, sources []cite.Source) st
 	}
 	var b strings.Builder
 	b.WriteString(fill(c.ReportPrompt, j))
-	b.WriteString("\n\nThe research question:\n" + j.Question)
+	b.WriteString("\n\nThe research question:\n" + j.Question + saidBefore(j))
 	b.WriteString("\n\nWhat the parts found:")
 	for _, f := range findings {
 		fmt.Fprintf(&b, "\n\nPart %d of %d, “%s” (%s):\n", f.position, len(findings), f.title, statusWords(f))

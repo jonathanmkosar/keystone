@@ -226,6 +226,7 @@ type Config struct {
 	PlanPrompt         string // agents.research_plan_prompt
 	PartBrief          string // agents.research_part_brief
 	ReportPrompt       string // agents.research_report_prompt
+	ChatContextChars   int    // agents.research_chat_context_chars
 }
 
 // ReadConfig builds the configuration from wherever setting values are
@@ -262,6 +263,7 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	read("agents.research_plan_prompt", &c.PlanPrompt)
 	read("agents.research_part_brief", &c.PartBrief)
 	read("agents.research_report_prompt", &c.ReportPrompt)
+	read("agents.research_chat_context_chars", &c.ChatContextChars)
 	if err != nil {
 		return Config{}, err
 	}
@@ -274,6 +276,8 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 		return Config{}, errors.New("agents.research_sources_per_part, agents.research_report_words and agents.research_summary_max_chars must each be 1 or more")
 	case c.OpenMax < 1:
 		return Config{}, errors.New("agents.research_open_max must be 1 or more")
+	case c.ChatContextChars < 0 || c.ChatContextChars > 100000:
+		return Config{}, errors.New("agents.research_chat_context_chars must be from 0 to 100000: 0 sends a task its question alone")
 	case c.MaxRounds < 2:
 		return Config{}, errors.New("agents.research_max_rounds must be 2 or more: a task takes one turn for its plan and one for its report")
 	case c.PlanPrompt == "" || c.PartBrief == "" || c.ReportPrompt == "":
