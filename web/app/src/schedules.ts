@@ -314,3 +314,12 @@ export const dayNames: { key: string; short: string }[] = [
   { key: "sat", short: "Sat" },
   { key: "sun", short: "Sun" },
 ];
+
+/**
+ * Whether a model of the registry can run a scheduled task. An embedding
+ * model and a decision model answer no chat (decision 0630), so the form
+ * does not offer them, as the chat's model picker does not.
+ */
+export function runsTasks(capabilities: readonly string[] | undefined): boolean {
+  return !(capabilities ?? []).some((c) => c === "embedding" || c === "decision");
+}

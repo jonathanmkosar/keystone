@@ -37656,6 +37656,20 @@
                         "type": "object"
                       },
                       "type": "array"
+                    },
+                    "search": {
+                      "properties": {
+                        "connected": {
+                          "type": "boolean"
+                        },
+                        "model": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "connected"
+                      ],
+                      "type": "object"
                     }
                   },
                   "required": [

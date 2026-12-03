@@ -87,7 +87,7 @@ function Row({ s, chosen, onChoose }: { s: Schedule; chosen: boolean; onChoose: 
   return (
     <button type="button" className={chosen ? "sched-row is-chosen" : "sched-row"} aria-current={chosen ? "true" : undefined} onClick={onChoose}>
       <span className="sched-row-name">{s.name}</span>
-      <span className="sched-row-says">{s.says}</span>
+      <span className="sched-row-says">{plainTimes(s.says)}</span>
       <span className="sched-row-foot">
         {!s.enabled ? <Pill label="Paused" tone="idle" /> : last ? <Pill label={last.label} tone={last.tone} /> : <Pill label="Not run yet" tone="idle" />}
         <span className="sched-mono">{next}</span>

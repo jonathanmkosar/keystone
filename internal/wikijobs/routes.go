@@ -8,9 +8,13 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/jonathanmkosar/keystone/internal/api"
+	"github.com/jonathanmkosar/keystone/internal/embedding"
+	"github.com/jonathanmkosar/keystone/internal/knowledge"
+	"github.com/jonathanmkosar/keystone/internal/knowledge/waymarks"
 	"github.com/jonathanmkosar/keystone/internal/schedules"
 	"github.com/jonathanmkosar/keystone/internal/tenant"
 	"github.com/jonathanmkosar/keystone/internal/tenantsettings"
@@ -64,6 +68,56 @@ type RunRecord struct {
 // JobsReply answers GET wiki-jobs.
 type JobsReply struct {
 	Jobs []JobState `json:"jobs"`
+	// Search says how search by meaning stands, for a person whose
+	// knowledge store is Waymarks. Absent for any other store.
+	Search *SearchState `json:"search,omitempty"`
+}
+
+// SearchState is how search by meaning stands in a person's Waymarks
+// (decision 1017): the Scheduled screen offers Connect Waymarks while it
+// is not connected and there is a model to connect.
+type SearchState struct {
+	// Connected says the vault holds the embedder's token, so pages get
+	// vectors and recall can search by meaning.
+	Connected bool `json:"connected"`
+	// Model is the name the vectors of the person's embedding model carry.
+	// Empty when the person has no embedding model Keystone may use.
+	Model string `json:"model,omitempty"`
+}
+
+// searchState reads how search by meaning stands. It makes no call to a
+// model or to Waymarks: it reads the setting, the registry and whether the
+// vault holds the token, never the token's value into the reply.
+func (r *Runner) searchState(ctx context.Context, s *tenant.Store) (*SearchState, error) {
+	adapter, err := r.setting(ctx, s, knowledge.SettingAdapter)
+	if err != nil {
+		return nil, err
+	}
+	if adapter != StoreWaymarks {
+		return nil, nil
+	}
+	out := &SearchState{}
+	if had, _, err := s.Secrets().Get(waymarks.SecretEmbedder); err == nil && strings.TrimSpace(had) != "" {
+		out.Connected = true
+	}
+	named := r.named
+	if named == nil {
+		r.mu.Lock()
+		turns := r.turns
+		r.mu.Unlock()
+		if turns == nil {
+			return out, nil
+		}
+		named = turns.EmbeddingModel
+	}
+	model, err := named(ctx, s)
+	switch {
+	case err == nil:
+		out.Model = model
+	case !errors.Is(err, embedding.ErrNoModel):
+		r.logf("reading the embedding model of tenant %s for the wiki jobs' list: %v", s.TenantID(), err)
+	}
+	return out, nil
 }
 
 // Routes returns the wiki jobs' routes.
@@ -123,6 +177,12 @@ func (r *Runner) list(w http.ResponseWriter, req *http.Request, c api.Call) {
 		}
 		out.Jobs = append(out.Jobs, st)
 	}
+	search, err := r.searchState(req.Context(), c.Store)
+	if err != nil {
+		r.failed(w, req, c, err)
+		return
+	}
+	out.Search = search
 	api.WriteJSON(w, http.StatusOK, out)
 }
 

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/jonathanmkosar/keystone/internal/embedding"
 	"github.com/jonathanmkosar/keystone/internal/tenant"
 )
 
@@ -296,5 +297,47 @@ func TestSearchByMeaningSaysWhenTheModelDoesNotAnswer(t *testing.T) {
 	f.mu.Unlock()
 	if n != 0 {
 		t.Errorf("Waymarks had %d settings changed", n)
+	}
+}
+
+// The list says how search by meaning stands for a person whose store is
+// Waymarks, so the Scheduled screen can offer the connection: the model
+// there is to connect, and whether the embedder's token is kept. It says
+// nothing for another store, and never the token.
+func TestTheListSaysHowSearchByMeaningStands(t *testing.T) {
+	g := newRig(t)
+	f := newFakeWaymarks(t)
+	g.serve()
+	g.wiki.named = func(context.Context, *tenant.Store) (string, error) { return "invented-embed", nil }
+
+	var got JobsReply
+	g.call("GET", "wiki-jobs", nil, http.StatusOK, &got)
+	if got.Search != nil {
+		t.Fatalf("search by meaning with no Waymarks store: %+v", got.Search)
+	}
+
+	g.set("knowledge.adapter", "waymarks")
+	g.set("knowledge.waymarks_address", f.server.URL)
+	g.call("GET", "wiki-jobs", nil, http.StatusOK, &got)
+	if got.Search == nil || got.Search.Connected || got.Search.Model != "invented-embed" {
+		t.Fatalf("search by meaning before the connection: %+v", got.Search)
+	}
+
+	g.secret("knowledge.waymarks.embedder", "invented-embedder-token")
+	raw := g.call("GET", "wiki-jobs", nil, http.StatusOK, &got)
+	if got.Search == nil || !got.Search.Connected {
+		t.Fatalf("search by meaning after the connection: %+v", got.Search)
+	}
+	if strings.Contains(raw, "invented-embedder-token") {
+		t.Fatalf("the embedder's token was sent back: %s", raw)
+	}
+
+	// With no embedding model there is nothing to connect, and it says so
+	// by naming none.
+	g.wiki.named = func(context.Context, *tenant.Store) (string, error) { return "", embedding.ErrNoModel }
+	got = JobsReply{}
+	g.call("GET", "wiki-jobs", nil, http.StatusOK, &got)
+	if got.Search == nil || got.Search.Model != "" {
+		t.Fatalf("search by meaning with no model: %+v", got.Search)
 	}
 }
