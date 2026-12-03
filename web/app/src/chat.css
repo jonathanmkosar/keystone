@@ -851,7 +851,36 @@
 }
 
 .start-greeting .home-greeting {
+  position: relative;
   margin: 0;
+}
+
+/* The arch behind the greeting (Mark.tsx's Arch, decision 1011). It is as
+   tall as the window has room for, the greeting stands inside it, and its
+   feet run down behind the composer, which is drawn over them. */
+
+.start {
+  --arch-h: min(350px, 38vh);
+}
+
+.start-greeting {
+  position: relative;
+  padding-top: calc(var(--arch-h) - 108px);
+}
+
+.start-arch {
+  position: absolute;
+  bottom: -62px;
+  left: 50%;
+  width: min(720px, 100%);
+  height: var(--arch-h);
+  transform: translateX(-50%);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.start .composer-column {
+  position: relative;
 }
 
 /* The list of every chat */

@@ -52,6 +52,19 @@ nav.sidebar {
   pointer-events: auto;
 }
 
+/* The double copper rule under the mark and the wordmark (the owner's
+   canvas, and his word on December 3, 2026, decision 1011). It was left out
+   on November 29, when the head became a fade with no bar; the fade stays
+   and the rule is drawn inside it. */
+.sidebar .sidebar-head::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  bottom: 10px;
+  left: 18px;
+  border-bottom: 3px double var(--c2);
+}
+
 @media (max-width: 760px) {
   .sidebar .sidebar-head {
     padding: calc(18px + env(safe-area-inset-top, 0px)) 14px 22px 20px;

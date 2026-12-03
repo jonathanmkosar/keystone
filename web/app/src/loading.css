@@ -83,6 +83,7 @@
    nothing to press, and the quick buttons' places. */
 
 .loading-greeting {
+  position: relative; /* over the arch, as the greeting is */
   display: block;
   width: 340px;
   max-width: 60%;

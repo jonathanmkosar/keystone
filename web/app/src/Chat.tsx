@@ -16,7 +16,7 @@ import { footnote, partOfDay, phoneGreeting } from "./composerSheet";
 import { useNarrow } from "./PhoneSheet";
 import { createIncognitoChat } from "./memoryCalls";
 import { layout } from "./layout";
-import { Mark } from "./Mark";
+import { Arch } from "./Mark";
 import { OperationsNotice } from "./OperationsNotice";
 import { ResearchCards, ResearchControl, ResearchHint } from "./Research";
 import { newChatKey as researchKey, sendAsResearch } from "./researchCalls";
@@ -82,7 +82,7 @@ export function Start({ person }: { person: Person }) {
   return (
     <div className={narrow ? "start is-phone" : "start"}>
       <div className="start-greeting">
-        <Mark size={narrow ? 34 : 40} />
+        <Arch />
         <h1 className="home-greeting">{narrow ? phoneGreeting(part, person.name) : `Good ${part}, ${person.name}`}</h1>
         {narrow && incognito && (
           <p className="start-incognito" role="status">
