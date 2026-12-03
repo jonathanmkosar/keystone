@@ -1487,7 +1487,7 @@
       "title": "Budget for each research task",
       "summary": "The most one research task may spend on paid models.",
       "type": "float",
-      "default": "3",
+      "default": "5",
       "scope": "tenant",
       "description": "The most one research task may spend, in US dollars, on models that are not local: its plan, every part and its report together. The Research control shows it before a task starts. At its budget a task goes on with a local model when you have one, or stops and writes its report from what it had."
     },

@@ -156,7 +156,7 @@ func TestProposeResearchShowsTheCardAndEndsTheStep(t *testing.T) {
 		t.Errorf("the offer %+v for task %s", o, task.ID)
 	}
 	task = sv.ready(g.test.ID, chatID, task.ID)
-	if task.Question != proposedQuestion || task.Card.State != CardWaiting || task.Card.Offer != turn.OfferCard || len(task.Plan) != 2 || task.BudgetMicros != 3_000_000 {
+	if task.Question != proposedQuestion || task.Card.State != CardWaiting || task.Card.Offer != turn.OfferCard || len(task.Plan) != 2 || task.BudgetMicros != 5_000_000 {
 		t.Errorf("the card's task %+v", task)
 	}
 	if !strings.Contains(task.Card.Why, "Proposed by the agent") || !strings.Contains(task.Card.Why, proposedReason) {

@@ -43,7 +43,7 @@ A task works in a chat of its own, so it sees nothing of the chat it was started
 
 Each call of a task asks for at most `agents.unattended_max_output_tokens` output tokens, 8,000 as shipped ([unattended-spend.md](unattended-spend.md)): the budget is asked about the most a call could cost, and with a model's own limit that sum alone was more than $3 for the largest model, which was refused before anything was spent.
 
-**One sum for the whole task**: the person's setting `agents.research_budget_usd`, $3 as shipped against a task's $1, or `budget_usd` on the start route. `GET /research` gives it, so the Research control shows it before a task starts (decision [0522](decisions/0522-a-research-tasks-budget-is-one-sum-split-between-its-runs.md)).
+**One sum for the whole task**: the person's setting `agents.research_budget_usd`, $5 as shipped (raised from $3 by the owner on December 2, 2026) against a task's $1, or `budget_usd` on the start route. `GET /research` gives it, so the Research control shows it before a task starts (decision [0522](decisions/0522-a-research-tasks-budget-is-one-sum-split-between-its-runs.md)).
 
 The task and each of its parts are unattended runs ([unattended-spend.md](unattended-spend.md)), each with a request id and a budget of its own, so the gate, the fallback at the cap and the notices hold for every call with nothing more. The sum is split so the runs together can never spend more than it:
 
@@ -348,7 +348,7 @@ In `settings/agents.json`. `research.ReadConfig` reads the install's, and `app.R
 
 | Key | Default | Scope | Meaning |
 | --- | --- | --- | --- |
-| `agents.research_budget_usd` | 3 | tenant | The most one task may spend on models that are not local: its plan, every part and its report together. |
+| `agents.research_budget_usd` | 5 | tenant | The most one task may spend on models that are not local: its plan, every part and its report together. |
 | `agents.research_report_share_percent` | 30 | install | The share of the budget kept for the plan and the report. The rest is split evenly between the parts. |
 | `agents.research_parts` | 4 | install | The most parts a question is split into, from 1 to 12. |
 | `agents.research_sources_per_part` | 4 | install | How many sources each part is asked to read. It is what the part is told; its step limit and its budget are what hold it. |
