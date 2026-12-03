@@ -104,7 +104,7 @@ func TestAMessageSortedAsResearchShowsTheCardFirst(t *testing.T) {
 	}
 
 	task = sv.ready(g.test.ID, chatID, task.ID)
-	if len(task.Plan) != 2 || task.Plan[0].Title != "Opening hours" || task.BudgetMicros != 3_000_000 {
+	if len(task.Plan) != 2 || task.Plan[0].Title != "Opening hours" || task.BudgetMicros != 5_000_000 {
 		t.Errorf("the card's plan %+v and budget %d", task.Plan, task.BudgetMicros)
 	}
 	if task.Card.Minutes < 1 || !strings.Contains(task.Card.Why, "86%") || task.Progress != "Waiting for your answer" {

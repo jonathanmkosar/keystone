@@ -75,12 +75,12 @@ func TestAResearchTaskProducesACitedReportWithinItsBudget(t *testing.T) {
 	// What it would run with is shown before it starts.
 	var terms Terms
 	sv.call(g.test.ID, "GET", "research", "", http.StatusOK, &terms)
-	if terms.BudgetMicros != 3_000_000 || terms.Parts != sv.config.Parts || terms.Open != 0 || terms.OpenMax != sv.config.OpenMax || terms.Paused {
+	if terms.BudgetMicros != 5_000_000 || terms.Parts != sv.config.Parts || terms.Open != 0 || terms.OpenMax != sv.config.OpenMax || terms.Paused {
 		t.Fatalf("the terms read %+v", terms)
 	}
 
 	started := sv.start(g.test.ID, chatID, StartBody{Question: museumQuestion})
-	if started.Status != StatusQueued && started.Status != StatusRunning || started.BudgetMicros != 3_000_000 || started.WorkChatID == "" || started.WorkChatID == chatID {
+	if started.Status != StatusQueued && started.Status != StatusRunning || started.BudgetMicros != 5_000_000 || started.WorkChatID == "" || started.WorkChatID == chatID {
 		t.Fatalf("the task started as %+v", started)
 	}
 	got := sv.ends(g.test.ID, chatID, started.ID)
@@ -97,7 +97,7 @@ func TestAResearchTaskProducesACitedReportWithinItsBudget(t *testing.T) {
 		t.Fatalf("the task has %d parts", len(got.Parts))
 	}
 	for i, a := range got.Parts {
-		if a.Status != subagents.StatusDone || a.Position != i+1 || a.ChatID != got.WorkChatID || a.WorkChatID == got.WorkChatID || !a.Outside || a.BudgetMicros != 1_050_000 {
+		if a.Status != subagents.StatusDone || a.Position != i+1 || a.ChatID != got.WorkChatID || a.WorkChatID == got.WorkChatID || !a.Outside || a.BudgetMicros != 1_750_000 {
 			t.Errorf("part %d reads %+v", i+1, a)
 		}
 	}
