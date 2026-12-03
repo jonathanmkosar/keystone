@@ -7,9 +7,12 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/jonathanmkosar/keystone/internal/api"
+	"github.com/jonathanmkosar/keystone/internal/embedding"
+	"github.com/jonathanmkosar/keystone/internal/knowledge/waymarks"
 	"github.com/jonathanmkosar/keystone/internal/tenant"
 )
 
@@ -53,9 +56,92 @@ type SetupJob struct {
 	Problem string `json:"problem,omitempty"`
 }
 
+// SetupSearch says what the setup did for search by meaning (decision
+// 1017): the model and size Waymarks was told to take vectors of, and the
+// embedder's own principal and token.
+type SetupSearch struct {
+	// Model is the name the vectors carry, and Size how many numbers each
+	// holds, as the person's embedding model answered just now.
+	Model string `json:"model,omitempty"`
+	Size  int    `json:"size,omitempty"`
+	// Principal is the embedder's principal in Waymarks.
+	Principal string `json:"principal,omitempty"`
+	// Stored says a token was issued for it now and is in the vault.
+	Stored bool `json:"stored"`
+	// Said is one line for a person on what happened.
+	Said string `json:"said"`
+	// Problem says why it was not set up.
+	Problem string `json:"problem,omitempty"`
+}
+
 // SetupReply answers POST wiki-jobs/setup.
 type SetupReply struct {
 	Jobs []SetupJob `json:"jobs"`
+	// Search is absent when a job's setup failed, so it was not tried.
+	Search *SetupSearch `json:"search,omitempty"`
+}
+
+// The embedder's principal in Waymarks and its grant: it lists the pages
+// that need a vector and writes one for each, in every normal space. A
+// sensitive space is never covered by "*": its owner adds it by name in
+// Waymarks, and only where the embedding model may read sensitive content.
+const (
+	embedderPrincipal = "keystone-embedder"
+	embedderGrant     = "*:read,write_pages"
+	embedderTitle     = "Search by meaning"
+)
+
+// Waymarks' two settings that say which vectors the instance takes.
+const (
+	waymarksEmbeddingModel = "search.embedding_model"
+	waymarksVectorSize     = "search.vector_size"
+)
+
+// setUpSearch connects search by meaning: it asks the person's embedding
+// model for one vector to learn its name and size, tells Waymarks to take
+// vectors of that model and size, and makes the embedder's principal and
+// token as a job's are made. With no embedding model it changes nothing.
+func (r *Runner) setUpSearch(ctx context.Context, s *tenant.Store, c *client, requestID string) *SetupSearch {
+	out := &SetupSearch{}
+	probe := r.probe
+	if probe == nil {
+		r.mu.Lock()
+		turns := r.turns
+		r.mu.Unlock()
+		if turns == nil {
+			return nil
+		}
+		probe = turns.EmbeddingProbe
+	}
+	model, size, err := probe(ctx, s, requestID)
+	switch {
+	case errors.Is(err, embedding.ErrNoModel):
+		out.Said = "You have no embedding model, so search by meaning was left as it was. Add one in Settings, then connect again."
+		return out
+	case err != nil:
+		out.Problem = "Your embedding model did not answer, so search by meaning was not set up: " + c.scrub(err.Error())
+		return out
+	}
+	out.Model, out.Size, out.Principal = model, size, embedderPrincipal
+	for _, set := range [][2]string{{waymarksEmbeddingModel, model}, {waymarksVectorSize, strconv.Itoa(size)}} {
+		if _, err := c.call(ctx, http.MethodPut, "/v1/settings/"+url.PathEscape(set[0]), nil, map[string]string{"value": set[1]}); err != nil {
+			out.Problem = "Waymarks would not take the setting " + set[0] + ": " + c.scrub(err.Error())
+			return out
+		}
+	}
+	takes := fmt.Sprintf("Waymarks takes vectors of %s, %d numbers each.", model, size)
+	if had, _, err := s.Secrets().Get(waymarks.SecretEmbedder); err == nil && strings.TrimSpace(had) != "" {
+		out.Said = takes + " The embedder already has its token."
+		return out
+	}
+	got := r.setUp(ctx, s, c, Job{Name: "embedder", Title: embedderTitle, Principal: embedderPrincipal, Grant: embedderGrant, Secret: waymarks.SecretEmbedder})
+	if got.Problem != "" {
+		out.Problem = got.Problem
+		return out
+	}
+	out.Stored = got.Stored
+	out.Said = takes + " " + got.Said + " Your pages get their vectors at the next refresh."
+	return out
 }
 
 // grantEntry is one space of a grant, as Waymarks' API takes it.
@@ -186,6 +272,7 @@ func (r *Runner) setup(w http.ResponseWriter, req *http.Request, c api.Call) {
 		return
 	}
 	out := SetupReply{Jobs: []SetupJob{}}
+	failed := false
 	for _, j := range Jobs() {
 		if j.Store != StoreWaymarks || j.Secret == "" {
 			continue
@@ -197,12 +284,16 @@ func (r *Runner) setup(w http.ResponseWriter, req *http.Request, c api.Call) {
 		got := r.setUp(ctx, c.Store, admin, j)
 		out.Jobs = append(out.Jobs, got)
 		if got.Problem != "" {
+			failed = true
 			break
 		}
 		// Its schedule follows now that it can run.
 		if _, err := r.sync(ctx, c.Store, j); err != nil {
 			r.logf("%s the schedule of the wiki job %s after its setup: %v", c.RequestID, j.Name, err)
 		}
+	}
+	if !failed {
+		out.Search = r.setUpSearch(ctx, c.Store, admin, c.RequestID)
 	}
 	r.o.Schedules.Wake()
 	api.WriteJSON(w, http.StatusOK, out)

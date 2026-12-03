@@ -61,6 +61,10 @@ type Runner struct {
 	wake    chan struct{}
 	// ticking is held while one look is made, so two never overlap.
 	ticking sync.Mutex
+	// probe asks the person's embedding model what it makes, for the
+	// setup of search by meaning (setup.go). Nil means the turn runner's
+	// own EmbeddingProbe; a test sets it.
+	probe func(ctx context.Context, s *tenant.Store, requestID string) (model string, size int, err error)
 }
 
 // New makes the jobs' runner. Start starts its goroutine.

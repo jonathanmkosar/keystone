@@ -58,7 +58,7 @@ Every path starts with `/api/v1`. `{job}` is a job's name. Each route reaches on
 | `POST /wiki-jobs/{job}/on` | No body. | `JobState`, after setting `agents.wiki_<job>_on` and putting its schedule in step. |
 | `POST /wiki-jobs/{job}/off` | No body. | `JobState`. A run under way goes on. |
 | `POST /wiki-jobs/{job}/run` | No body. | `schedules.Run`, 201: a run now, on or off, its schedule made first if it has none. |
-| `POST /wiki-jobs/setup` | `admin_token`, an administrator's Waymarks token, used for this call only. | `SetupReply`: `jobs`, each Waymarks job with `made`, `stored`, `said` and `problem`. No token is sent back. |
+| `POST /wiki-jobs/setup` | `admin_token`, an administrator's Waymarks token, used for this call only. | `SetupReply`: `jobs`, each Waymarks job with `made`, `stored`, `said` and `problem`; and `search`, what was done for search by meaning (`model`, `size`, `principal`, `stored`, `said`, `problem`), absent when a job failed. No token is sent back. |
 
 | Code | Status | Meaning |
 | --- | --- | --- |
@@ -76,6 +76,8 @@ Every path starts with `/api/v1`. `{job}` is a job's name. Each route reaches on
 One step sets every Waymarks job up (P8-11, decision 1009, `setup.go`). The person pastes an administrator's Waymarks token in the box above the jobs. Keystone asks Waymarks whose it is and wants `administer` in its grant. Then, for each Waymarks job with no token kept, it reads the job's principal, makes it as an agent with the kit's grant if Waymarks has none, issues it a token labelled `keystone`, keeps that token in the vault under the job's secret, and puts the job's schedule in step. A job that has its token is left alone, and a principal that was there keeps the grant it had. It stops at the first job that fails; running it again skips what was done.
 
 The administrator's token is used for that call's requests to the address in `knowledge.waymarks_address` and nothing else. It is not kept, logged or sent back, and it is taken out of every error text. A job's own token goes from Waymarks' answer to the vault and never to the page.
+
+The same step connects search by meaning (decision [1017](decisions/1017-one-step-connects-search-by-meaning-and-one-command-checks-it.md), `setUpSearch`). After the jobs, and only when none failed, Keystone asks the person's embedding model for one vector of an invented sentence (`turn.Runner.EmbeddingProbe`), sets Waymarks' `search.embedding_model` and `search.vector_size` to the name and size that came back, and makes the principal `keystone-embedder` with the grant `*:read,write_pages` and a token kept as `knowledge.waymarks.embedder`, as a job's is. With no embedding model it changes nothing in Waymarks and says so; a model that does not answer sets nothing up. A second run sets the two settings again and issues no second token. [embeddings.md](embeddings.md) has the rest.
 
 ## On the screen
 

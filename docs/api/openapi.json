@@ -37491,6 +37491,33 @@
                         "type": "object"
                       },
                       "type": "array"
+                    },
+                    "search": {
+                      "properties": {
+                        "model": {
+                          "type": "string"
+                        },
+                        "principal": {
+                          "type": "string"
+                        },
+                        "problem": {
+                          "type": "string"
+                        },
+                        "said": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "type": "integer"
+                        },
+                        "stored": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "stored",
+                        "said"
+                      ],
+                      "type": "object"
                     }
                   },
                   "required": [

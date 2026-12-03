@@ -140,11 +140,28 @@ In `settings/knowledge.json`, with `routing.embedding_model` in `settings/models
 
 In `verify`: the standing check `embeddings` ([tools.md](tools.md)), and `internal/embedding` as a guard in the `fixed rules` check.
 
+## Connecting a Waymarks instance, and checking the chain
+
+Decision [1017](decisions/1017-one-step-connects-search-by-meaning-and-one-command-checks-it.md).
+
+Three things must be true before a page is found by meaning in Waymarks: the person has an embedding model; Waymarks is told that model's name and size (`search.embedding_model`, `search.vector_size`); and the vault holds an embedder token. The first is a registry entry. The other two are done by the one-step setup on the Scheduled screen, `POST /wiki-jobs/setup` ([wiki-jobs.md](wiki-jobs.md)), with an administrator's Waymarks token the person pastes once: `EmbeddingProbe` asks the model for one vector to learn the name and size, Waymarks' two settings are set to them, and the principal `keystone-embedder` is made with `*:read,write_pages` and its token kept. After a change of embedding model, the same step tells Waymarks the new name and size.
+
+`go run ./tools/tenant model check <tenant-id> <name>` says where each side stands (`tools/tenant/embedcheck.go`):
+
+| Line | Says |
+| --- | --- |
+| Model | The entry, its adapter and class, and the name its vectors carry. |
+| Engine | Three invented sentences were sent: how long it took, how many vectors of what size and length, and the scores of two sentences that say one thing and of an unrelated one. The wrong way round is called out. A failure ends the check with an error. |
+| Store | The person's knowledge store: whether it takes vectors of this model and how many pages wait for one, or why it takes none. |
+| Refresh | When the background refresh last ran, and its note. |
+
+It sends nothing of the person's, stores nothing, and prints no key and no vector. On the engine's side, its own `GET /v1/embeddings/health?model=` answers for the model.
+
 ## Not proven yet
 
-- **A real embedding model.** Only the fake and a stand-in server have made vectors. The live check is a local embedding model on the home gateway, and the owner's embedder token for his Waymarks.
+- **A real embedding model, end to end.** On December 3, 2026 the owner's registry gained `bge-m3` on the home gateway, and `tenant model check` got three vectors of 1024 numbers from it in 86 ms, two like sentences scoring 0.93 and an unrelated one 0.51. No page has had a real vector yet: his Waymarks has no embedder token until he runs the one-step setup below.
 - **Thresholds on real scores.** The built-in store's 0.3 is a guess for real cosines; Waymarks gives places, so its nearest pages join every message, up to `knowledge.recall_meaning_max_results`. An owner question asks for a nearness from Waymarks.
-- **A model's fixed size.** The registry entry has no vector size. A Waymarks instance takes one size, set by its owner, and refuses another.
+- **A model's fixed size.** The registry entry has no vector size. A Waymarks instance takes one size and refuses another; the one-step setup measures the size with one call and sets it, and has not yet run against a real Waymarks.
 - **Many held pages.** A refresh lists at most `knowledge.embedding_list_max` pages. A store with more sensitive pages than that before the first normal one that needs a vector would wait behind them with a hosted model.
 
 ## Shared code changed

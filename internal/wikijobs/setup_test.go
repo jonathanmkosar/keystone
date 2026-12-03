@@ -1,6 +1,8 @@
 package wikijobs
 
 import (
+	"context"
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
@@ -183,5 +185,116 @@ func TestSetupWantsAnAdministratorsToken(t *testing.T) {
 	defer f.mu.Unlock()
 	if len(f.made) != 0 {
 		t.Errorf("principals were made: %v", f.made)
+	}
+}
+
+// The same step connects search by meaning (decision 1017): Waymarks is
+// told the model and size the person's embedding model answered with, and
+// the embedder gets a principal and a token of its own, kept in the vault
+// and never sent back.
+func TestOneStepConnectsSearchByMeaning(t *testing.T) {
+	g := newRig(t)
+	f := newFakeWaymarks(t)
+	g.set("knowledge.adapter", "waymarks")
+	g.set("knowledge.waymarks_address", f.server.URL)
+	admin := f.token("keeper")
+	g.serve()
+	asked := 0
+	g.wiki.probe = func(context.Context, *tenant.Store, string) (string, int, error) {
+		asked++
+		return "invented-embed", 8, nil
+	}
+
+	var got SetupReply
+	raw := g.call("POST", "wiki-jobs/setup", SetupBody{AdminToken: admin}, http.StatusOK, &got)
+	if strings.Contains(raw, admin) || strings.Contains(raw, "invented-issued-token") {
+		t.Fatalf("a token was sent back: %s", raw)
+	}
+	s := got.Search
+	if s == nil || s.Problem != "" || !s.Stored || s.Model != "invented-embed" || s.Size != 8 || s.Principal != "keystone-embedder" {
+		t.Fatalf("search by meaning after the setup: %+v", s)
+	}
+	f.mu.Lock()
+	model, size := f.settings["search.embedding_model"], f.settings["search.vector_size"]
+	f.mu.Unlock()
+	if model != "invented-embed" || size != "8" {
+		t.Errorf("Waymarks was told the model %q and the size %q", model, size)
+	}
+	g.with(func(st *tenant.Store) {
+		tok, _, err := st.Secrets().Get("knowledge.waymarks.embedder")
+		if err != nil || tok == "" {
+			t.Fatalf("the embedder has no token kept: %v", err)
+		}
+		f.mu.Lock()
+		p, ok := f.principals[tok]
+		f.mu.Unlock()
+		if !ok || p.name != "keystone-embedder" {
+			t.Fatalf("the embedder keeps a token of %q", p.name)
+		}
+		// Its grant lists and writes vectors and nothing more.
+		if len(p.actions) != 2 || !p.actions["read"] || !p.actions["write_pages"] {
+			t.Errorf("the embedder's principal may %v, want read and write_pages alone", p.actions)
+		}
+	})
+
+	// A second time issues no second token, and keeps Waymarks in step.
+	g.call("POST", "wiki-jobs/setup", SetupBody{AdminToken: admin}, http.StatusOK, &got)
+	if got.Search == nil || got.Search.Stored || got.Search.Problem != "" {
+		t.Errorf("the second setup of search by meaning: %+v", got.Search)
+	}
+	if asked != 2 {
+		t.Errorf("the embedding model was asked %d times, want once for each setup", asked)
+	}
+}
+
+// With no embedding model, the step changes nothing in Waymarks and says so.
+func TestSearchByMeaningWaitsForAnEmbeddingModel(t *testing.T) {
+	g := newRig(t)
+	f := newFakeWaymarks(t)
+	g.set("knowledge.adapter", "waymarks")
+	g.set("knowledge.waymarks_address", f.server.URL)
+	admin := f.token("keeper")
+	g.serve()
+
+	var got SetupReply
+	g.call("POST", "wiki-jobs/setup", SetupBody{AdminToken: admin}, http.StatusOK, &got)
+	if got.Search == nil || got.Search.Problem != "" || got.Search.Stored || !strings.Contains(got.Search.Said, "no embedding model") {
+		t.Fatalf("search by meaning with no model: %+v", got.Search)
+	}
+	f.mu.Lock()
+	n := len(f.settings)
+	f.mu.Unlock()
+	if n != 0 {
+		t.Errorf("Waymarks had %d settings changed", n)
+	}
+	g.with(func(st *tenant.Store) {
+		if tok, _, _ := st.Secrets().Get("knowledge.waymarks.embedder"); tok != "" {
+			t.Error("an embedder token was kept with no model")
+		}
+	})
+}
+
+// A model that does not answer sets nothing up, and the reason is said.
+func TestSearchByMeaningSaysWhenTheModelDoesNotAnswer(t *testing.T) {
+	g := newRig(t)
+	f := newFakeWaymarks(t)
+	g.set("knowledge.adapter", "waymarks")
+	g.set("knowledge.waymarks_address", f.server.URL)
+	admin := f.token("keeper")
+	g.serve()
+	g.wiki.probe = func(context.Context, *tenant.Store, string) (string, int, error) {
+		return "", 0, errors.New("the engine is still loading")
+	}
+
+	var got SetupReply
+	g.call("POST", "wiki-jobs/setup", SetupBody{AdminToken: admin}, http.StatusOK, &got)
+	if got.Search == nil || !strings.Contains(got.Search.Problem, "still loading") || got.Search.Stored {
+		t.Fatalf("search by meaning with a silent model: %+v", got.Search)
+	}
+	f.mu.Lock()
+	n := len(f.settings)
+	f.mu.Unlock()
+	if n != 0 {
+		t.Errorf("Waymarks had %d settings changed", n)
 	}
 }
