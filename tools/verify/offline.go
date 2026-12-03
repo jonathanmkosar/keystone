@@ -70,13 +70,16 @@ func checkOffline(root string) error {
 	if len(problems) > 0 {
 		return fmt.Errorf("%s", strings.Join(problems, "\n"))
 	}
-	cmd := exec.Command("go", "test", "./...")
+	// -count=1: the tests are really run each time, and their results are
+	// not kept. Kept, they took the place of the `tests` check's own in Go's
+	// cache, so the next quick gate ran every package again.
+	cmd := exec.Command("go", "test", "-count=1", "./...")
 	cmd.Dir = root
 	cmd.Env = offlineEnv(os.Environ())
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
 	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("go test ./... failed with no keys and no network:\n%s", strings.TrimSpace(out.String()))
+		return fmt.Errorf("go test -count=1 ./... failed with no keys and no network:\n%s", strings.TrimSpace(out.String()))
 	}
 	return nil
 }
