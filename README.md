@@ -14,7 +14,8 @@ You need [Go](https://go.dev/dl/) 1.24 or later.
 ## The project scripts
 
     go run ./tools/rebuild     build, then verify
-    go run ./tools/verify      run the standing checks
+    go run ./tools/verify      run the standing checks (-quick: the gate before a commit or a release)
+    go run ./tools/smoke       ask a running server, or a build on test data, whether it works
     go run ./tools/doctor      where the work stands, and what each lane can pick up next
     go run ./tools/snapshot    one hash for the source tree
 
@@ -34,4 +35,4 @@ You need [Go](https://go.dev/dl/) 1.24 or later.
 
 ## Working on it
 
-Read [`docs/plan/LOOP.md`](docs/plan/LOOP.md) first. The rules that matter most: invented data only, no secrets in the repo, values someone might change are settings and not constants, and nothing merges with a red `verify`.
+Read [`docs/plan/LOOP.md`](docs/plan/LOOP.md) first. The rules that matter most: invented data only, no secrets in the repo, values someone might change are settings and not constants, nothing is committed or released with a red quick gate (`go run ./tools/verify -quick`), and every check runs before an item is handed over and again after each release.

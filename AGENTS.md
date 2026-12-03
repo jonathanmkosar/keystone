@@ -24,7 +24,7 @@ This is the `reboot` branch of `jonathanmkosar/keystone`. It shares no history w
 - Put no agent or AI attribution in a commit message or author. Commits are authored as the owner.
 - The repo is public. Invented data only: no real names, addresses, accounts, emails or documents in code, fixtures, tests or the journal. No keys or tokens anywhere. `verify` scans for both.
 - A value someone might change is a setting in `settings/<lane>.json`, not a constant in code.
-- Nothing is committed with a red `go run ./tools/verify`. Never weaken a check to get to green.
+- Nothing is committed or released with a red quick gate, `go run ./tools/verify -quick`. Every check, `go run ./tools/verify`, runs once before an item is handed to the integrator and again after every release; a red run after a release comes before any other work: fix it and release the fix on a full green run, or switch back (decision 1004). Never weaken a check to get to green.
 - The four fixed rules in `PLAN.md` cannot be switched off by any setting, and no check on them may be loosened.
 - Prefer plain functions and data over class hierarchies.
 

@@ -28,7 +28,7 @@ Lanes are areas of the code, not a head count. Run as many at once as usage limi
 
 - **Contract first.** The first commit of any item with a server side and a screen is the contract: the routes, the stream events and their shapes in the OpenAPI document, plus recorded responses for the fake provider. Both halves build against it. A contract changes only in a commit that updates both halves or tells the other lane in `STATE.md`.
 - **The fake provider and the test tenant are everyone's back end.** The interface lane never needs a real model, a real key or a finished server feature to build a screen.
-- **One worktree per lane.** Each agent works in its own git worktree on a short-lived branch and rebases on `main` before merging. One session, the integrator, merges to `main`, runs `verify`, and updates `STATE.md`.
+- **One worktree per lane.** Each agent works in its own git worktree on a short-lived branch and rebases on `main` before merging. One session, the integrator, merges to `main`, runs the quick gate, updates `STATE.md`, releases, and runs every check after the release (decision 1004).
 - **Claim before building.** An agent sets an item's status to `doing (lane)` in its first commit. Nobody else picks it.
 - **Shared files that would collide:**
   - Migrations are named by date and time, not by a running number.
