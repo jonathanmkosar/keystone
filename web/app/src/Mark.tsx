@@ -69,3 +69,24 @@ export function Mark({ size = 30, tile = false }: { size?: number; tile?: boolea
     </svg>
   );
 }
+
+/**
+ * The arch, large: the mark's three arches and its keystone drawn as an
+ * open doorway, behind the new chat screen's greeting and behind the same
+ * place while the app loads (the owner's canvas, "Home, wide" and "Loading,
+ * in the real frame", December 2026; decision 1011). It wears the mark's
+ * own colours, so it follows the theme, and it is faint (chat.css).
+ */
+export function Arch() {
+  return (
+    <svg className="start-arch" viewBox="-360 -350 720 350" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <path className="mark-c3" d="M-320 0A320 320 0 0 1 -63.8 -313.6L-61.6 -302.8A309 309 0 0 0 -309 0Z" />
+      <path className="mark-c3" d="M320 0A320 320 0 0 0 63.8 -313.6L61.6 -302.8A309 309 0 0 1 309 0Z" />
+      <path className="mark-c2" d="M-296 0A296 296 0 0 1 -59 -290.1L-56.8 -279.3A285 285 0 0 0 -285 0Z" />
+      <path className="mark-c2" d="M296 0A296 296 0 0 0 59 -290.1L56.8 -279.3A285 285 0 0 1 285 0Z" />
+      <path className="mark-c1" d="M-272 0A272 272 0 0 1 -54.2 -266.5L-52 -255.8A261 261 0 0 0 -261 0Z" />
+      <path className="mark-c1" d="M272 0A272 272 0 0 0 54.2 -266.5L52 -255.8A261 261 0 0 1 261 0Z" />
+      <path className="mark-key" d="M-53.5 -337.8A342 342 0 0 1 53.5 -337.8L38.5 -243A246 246 0 0 0 -38.5 -243Z" />
+    </svg>
+  );
+}

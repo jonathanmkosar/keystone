@@ -10,7 +10,7 @@
 import { useLocation } from "react-router";
 import { partOfDay, phonePlaceholder } from "./composerSheet";
 import { Icon } from "./Icon";
-import { Mark } from "./Mark";
+import { Arch, Mark } from "./Mark";
 import { useNarrow } from "./PhoneSheet";
 import { loadingTitle, loadingView, places } from "./places";
 import "./loading.css";
@@ -49,7 +49,7 @@ function HomeLoading({ narrow }: { narrow: boolean }) {
   return (
     <div className={narrow ? "start is-phone" : "start"}>
       <div className="start-greeting">
-        <Mark size={narrow ? 34 : 40} />
+        <Arch />
         <span className="loading-greeting" role="img" aria-label="Loading" />
       </div>
       <div className="composer-column">

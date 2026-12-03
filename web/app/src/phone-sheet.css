@@ -693,6 +693,17 @@ form.composer.is-phone.is-idle .send-button {
   padding: 72px 8px 24px;
 }
 
+/* On a phone the arch fills the free space and the greeting stands in its
+   doorway (decision 1011). */
+.start.is-phone .start-arch {
+  top: 50%;
+  bottom: auto;
+  width: 100%;
+  height: auto;
+  margin-top: 84px;
+  transform: translate(-50%, -100%);
+}
+
 .start.is-phone .home-greeting {
   font: 600 26px/32px var(--font-serif);
   letter-spacing: -0.01em;
