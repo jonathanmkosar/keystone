@@ -1,7 +1,9 @@
 // The proof of P10-14, for what the side menu and the Recents screen work
 // out: the recents limit and its setting, what is in Pinned, the first-name
 // initial, the kinds, the "New · 14 minutes ago" line, unread, the opening
-// lines of a last reply, and the Recents views. Invented chats only.
+// lines of a last reply, and the Recents views; and, for decision 1015,
+// the sub-agents' chats under the chat that started them, which folds are
+// open, and the count on the Agents row. Invented chats only.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,14 +15,23 @@ import {
   kindOf,
   markSeen,
   openingLines,
+  parentIn,
   pinnedOf,
   recentsDefault,
   recentsKey,
   recentsLimit,
   recentsOf,
   rowLine,
+  runningCount,
+  runningWords,
+  subagentPrefix,
+  subagentsWords,
+  toggled,
+  tuckSubagents,
+  tuckedTitle,
   viewFilters,
   viewOf,
+  withOpen,
   type ListedChat,
 } from "../src/sideMenuRules.ts";
 
@@ -178,4 +189,120 @@ test("the Recents views: All, Pinned and Archived, as the table's filters", () =
   assert.deepEqual(viewFilters("pinned", ["starred"]), ["starred"], "never asked twice");
   assert.deepEqual(viewFilters("archived", []), ["archived"]);
   assert.deepEqual(viewFilters("all", ["archived", "task"]), ["task"], "All never shows the archived");
+});
+
+// Decision 1015: sub-agents tucked under their chat.
+
+const ids = (list: readonly { id: string }[] | undefined) => (list ?? []).map((c) => c.id);
+
+test("a sub-agent's chat is under the chat that started it, not a row of its own", () => {
+  const chats = [
+    chat("brief"),
+    chat("rebates", { parent_chat_id: "heat", created: "2026-12-03T10:00:02Z" }),
+    chat("quotes", { parent_chat_id: "heat", created: "2026-12-03T10:00:01Z" }),
+    chat("heat"),
+    chat("fuel", { parent_chat_id: "heat", created: "2026-12-03T10:00:03Z" }),
+    chat("boiler"),
+  ];
+  const { top, under } = tuckSubagents(chats);
+  assert.deepEqual(ids(top), ["brief", "heat", "boiler"], "the rows keep the list's order");
+  assert.deepEqual([...under.keys()], ["heat"]);
+  assert.deepEqual(ids(under.get("heat")), ["quotes", "rebates", "fuel"], "the one started first is at the top");
+  // Recents is made from the rows, so the limit counts rows and not what is under them.
+  const r = recentsOf(top, 2);
+  assert.deepEqual(ids(r.chats), ["brief", "heat"]);
+  assert.equal(r.more, true, "boiler is past the limit");
+  assert.equal(recentsOf(top, 3).more, false, "three rows fit in three, whatever is under them");
+});
+
+test("a pinned sub-agent's chat is under its parent too, and a pinned parent keeps its sub-agents in Pinned", () => {
+  const chats = [chat("heat", { starred: true }), chat("quotes", { parent_chat_id: "heat" }), chat("trip"), chat("hotels", { parent_chat_id: "trip", starred: true })];
+  const { top, under } = tuckSubagents(chats);
+  assert.deepEqual(ids(pinnedOf(top, []).chats), ["heat"]);
+  assert.deepEqual(ids(recentsOf(top, 10).chats), ["trip"]);
+  assert.deepEqual(ids(under.get("heat")), ["quotes"]);
+  assert.deepEqual(ids(under.get("trip")), ["hotels"], "pinned, and still under its parent");
+});
+
+test("a sub-agent's chat whose parent is not in the list stays a row of its own", () => {
+  // Deleted, or past what the server lists: the parent is not there at all.
+  const gone = tuckSubagents([chat("quotes", { parent_chat_id: "heat" }), chat("boiler")]);
+  assert.deepEqual(ids(gone.top), ["quotes", "boiler"]);
+  assert.equal(gone.under.size, 0);
+  // Archived: the page still holds it for a moment after the row menu archived it.
+  const archived = tuckSubagents([chat("heat", { archived: true }), chat("quotes", { parent_chat_id: "heat" })]);
+  assert.deepEqual(ids(archived.top), ["heat", "quotes"]);
+  assert.equal(archived.under.size, 0);
+  assert.deepEqual(ids(recentsOf(archived.top, 10).chats), ["quotes"], "the archived parent is in neither group, its sub-agent is a recent");
+  // An archived sub-agent's chat is not shown under its parent, nor anywhere.
+  const put = tuckSubagents([chat("heat"), chat("quotes", { parent_chat_id: "heat", archived: true }), chat("fuel", { parent_chat_id: "heat" })]);
+  assert.deepEqual(ids(put.under.get("heat")), ["fuel"]);
+  assert.deepEqual(ids(recentsOf(put.top, 10).chats), ["heat"]);
+});
+
+test("only one level is drawn, and a chat that names itself or goes in a ring is a row of its own", () => {
+  // deep's parent is itself under another chat: deep would be two folds down.
+  const two = tuckSubagents([chat("heat"), chat("quotes", { parent_chat_id: "heat" }), chat("deep", { parent_chat_id: "quotes" })]);
+  assert.deepEqual(ids(two.top), ["heat", "deep"]);
+  assert.deepEqual(ids(two.under.get("heat")), ["quotes"]);
+  assert.equal(two.under.has("quotes"), false);
+  const self = tuckSubagents([chat("a", { parent_chat_id: "a" })]);
+  assert.deepEqual(ids(self.top), ["a"]);
+  const ring = tuckSubagents([chat("a", { parent_chat_id: "b" }), chat("b", { parent_chat_id: "a" })]);
+  assert.deepEqual(ids(ring.top), ["a", "b"], "neither is hidden under the other");
+  assert.equal(ring.under.size, 0);
+  // Every chat is in exactly one place.
+  const chats = [chat("heat"), chat("quotes", { parent_chat_id: "heat" }), chat("deep", { parent_chat_id: "quotes" }), chat("lost", { parent_chat_id: "nowhere" })];
+  const all = tuckSubagents(chats);
+  assert.deepEqual([...ids(all.top), ...[...all.under.values()].flatMap(ids)].sort(), ids(chats).sort());
+});
+
+test("sub-agents' chats with no time of making keep the list's order", () => {
+  const { under } = tuckSubagents([chat("heat"), chat("b", { parent_chat_id: "heat" }), chat("a", { parent_chat_id: "heat", created: "not a time" })]);
+  assert.deepEqual(ids(under.get("heat")), ["b", "a"]);
+});
+
+test("the open chat's parent is found, and its fold opens and turns over", () => {
+  const { under } = tuckSubagents([chat("heat"), chat("quotes", { parent_chat_id: "heat" }), chat("boiler")]);
+  assert.equal(parentIn(under, "quotes"), "heat");
+  assert.equal(parentIn(under, "heat"), undefined, "the parent itself has none");
+  assert.equal(parentIn(under, "boiler"), undefined);
+  assert.equal(parentIn(under, undefined), undefined, "no chat is open");
+
+  const none: ReadonlySet<string> = new Set();
+  const opened = withOpen(none, "heat");
+  assert.deepEqual([...opened], ["heat"]);
+  assert.equal(none.size, 0, "the set given is not changed");
+  assert.equal(withOpen(opened, "heat"), opened, "open already: the same set, so nothing is drawn again");
+  const closed = toggled(opened, "heat");
+  assert.deepEqual([...closed], []);
+  assert.deepEqual([...opened], ["heat"], "the set given is not changed");
+  assert.deepEqual([...toggled(closed, "heat")], ["heat"]);
+  assert.deepEqual([...toggled(opened, "trip")].sort(), ["heat", "trip"], "one fold does not close another");
+});
+
+test("the count button's words, and a sub-agent's name under its parent", () => {
+  assert.equal(subagentsWords(1), "1 sub-agent in this chat");
+  assert.equal(subagentsWords(3), "3 sub-agents in this chat");
+  assert.equal(tuckedTitle("Sub-agent: Installer quotes"), "Installer quotes");
+  assert.equal(tuckedTitle("Installer quotes"), "Installer quotes", "a title the person changed is shown as it is");
+  assert.equal(tuckedTitle("Sub-agent: "), "Sub-agent: ", "never an empty name");
+  assert.equal(tuckedTitle("New chat"), "New chat");
+  // The words taken off are the ones the server puts on.
+  const tool = readFileSync(new URL("../../../internal/subagents/tool.go", import.meta.url), "utf8");
+  assert.ok(tool.includes(`const workTitlePrefix = ${JSON.stringify(subagentPrefix)}`), "internal/subagents/tool.go names a sub-agent's chat with the same words");
+});
+
+test("the Agents row counts the runs at work and the sub-agents that have not ended, and says nothing for none", () => {
+  assert.equal(runningCount({ working: 1, subagents: 0 }), 1);
+  assert.equal(runningCount({ working: 2, subagents: 3 }), 5);
+  assert.equal(runningCount({ working: 0, subagents: 0 }), 0);
+  assert.equal(runningCount({ working: 1 }), 1, "a server that names no sub-agents");
+  assert.equal(runningCount(undefined), 0);
+  assert.equal(runningCount({ working: -2, subagents: Number.NaN }), 0);
+  assert.equal(runningCount({ working: "4", subagents: 1.9 }), 1, "only a number counts, and a whole one");
+  assert.equal(runningWords(0), "");
+  assert.equal(runningWords(-1), "");
+  assert.equal(runningWords(1), "1 running");
+  assert.equal(runningWords(12), "12 running");
 });

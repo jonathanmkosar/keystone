@@ -66,7 +66,7 @@ Every path starts with `/api/v1`. Each reaches only the signed-in person's switc
 | `POST /agents/pause` | No body. | `SwitchReply`, once every run that was working has stopped, or after `agents.pause_wait`. |
 | `POST /agents/resume` | No body. | `SwitchReply`, with the switch off. |
 
-`SwitchReply` is `paused`, the switch; `working`, how many of the person's background tasks and scheduled runs have work under way (right after a pause, the ones that had not stopped within `agents.pause_wait`); and `held`, how many the switch holds.
+`SwitchReply` is `paused`, the switch; `working`, how many of the person's background tasks and scheduled runs have work under way (right after a pause, the ones that had not stopped within `agents.pause_wait`); and `held`, how many the switch holds. Since decision [1015](decisions/1015-sub-agents-chats-are-under-the-chat-that-started-them.md) it also has `subagents`, how many of the person's sub-agents have not ended, working or waiting for a lane (`subagents.Working`, given to the routes as `Options.Subagents`). They are counted beside the runs and are not runs: `working` and `held` do not count them, and a pause does not wait for them ([sub-agents.md](sub-agents.md)). The side menu adds `working` and `subagents` for the count on its Agents row.
 
 Beside these, P8-05 adds to routes that were there:
 

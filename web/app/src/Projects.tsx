@@ -51,7 +51,7 @@ export function SidebarProjects() {
   if (open.length === 0) return null;
   return (
     <div className="nav-group">
-      <div className="nav-heading">PROJECTS</div>
+      <div className="nav-heading">Projects</div>
       {open.slice(0, sidebarShown).map((p) => (
         <NavLink key={p.id} to={`/projects/${p.id}`} className="nav" title={p.name}>
           <Icon name="projects" size={16} />

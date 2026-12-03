@@ -102,6 +102,12 @@ type Chat struct {
 	// where from, when, and what that app recorded in it. Absent on a chat
 	// made here (P12-03, imported.go).
 	Imported *imported.Mark `json:"imported,omitempty"`
+	// ParentChatID is the chat a sub-agent's own chat was started from: the
+	// chat whose turn called run_subagents, or a research task's own chat
+	// for one of its parts. Absent on every other chat, and once the chat
+	// it was started from is deleted. The side menu puts such a chat under
+	// its parent (decision 1015, parents.go).
+	ParentChatID string `json:"parent_chat_id,omitempty"`
 }
 
 // Message is one message of a chat. The first seven fields are the chat
