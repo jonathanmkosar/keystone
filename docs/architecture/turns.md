@@ -381,7 +381,7 @@ In `settings/chats.json`. `turn.ReadConfig` reads the install's, and `app.ReadCo
 | --- | --- | --- | --- |
 | `chats.default_model` | empty | tenant | The model a new chat uses. Empty means the first usable one. |
 | `chats.turn_queue_max` | 5 | install | The most turns that may wait in one chat. |
-| `chats.turn_max_steps` | 8 | install | The most model calls one turn may make. |
+| `chats.turn_max_steps` | 20 | install | The most model calls one turn may make. |
 | `chats.turn_max_output_tokens` | 0 | tenant | The most tokens a reply may hold. Zero means the model's own limit. |
 | `chats.turn_thinking_tokens` | 0 | tenant | The most tokens spent on thinking. Zero asks for none. Sent only to a model with the `thinking` capability. |
 | `chats.stream_poll` | 1s | install | How often a stream looks for events when nothing wakes it. |

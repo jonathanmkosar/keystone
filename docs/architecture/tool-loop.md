@@ -132,7 +132,7 @@ In `settings/agents.json`. `turn.ReadConfig` reads the install's, and the one a 
 | `agents.step_limit_note` | see the file | install | The note a turn ends with at its step limit. The person reads it, and the model reads it in later turns. |
 | `agents.read_chat_max_messages` | 40 | install | The most messages `read_chat` returns. |
 
-`chats.turn_max_steps` (8) in `settings/chats.json` is the step limit ([turns.md](turns.md)).
+`chats.turn_max_steps` (20) in `settings/chats.json` is the step limit ([turns.md](turns.md)).
 
 ## Checked by
 
