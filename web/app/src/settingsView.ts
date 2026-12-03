@@ -96,6 +96,7 @@ const headings: [prefix: string, heading: string][] = [
   ["agents.research_", "Research"],
   ["agents.schedule", "Scheduled tasks"],
   ["agents.time_zone", "Scheduled tasks"],
+  ["interface.scheduled_", "Scheduled tasks"], // decision 1013: how long the pause notice stays on Scheduled
   ["agents.wiki_", "Wiki jobs"],
   ["agents.browser_", "Browser use"], // P10-09: with Signed-in sites above its rows
   ["agents.approval", "Approvals"], // P10-18: the Approvals section's own rows

@@ -1,5 +1,6 @@
-/* The Scheduled screen (P8-03), from design/screens/Scheduled.html with the
-   tokens: copper is the accent where the draft had moss. */
+/* The Scheduled screen (P8-03), from the owner's canvas boards Scheduled and
+   ScheduledStates (decision 1013) with the tokens: the canvas draws the
+   light theme, and every colour here is a token, so the dark one follows. */
 
 .sched {
   display: flex;
@@ -14,7 +15,7 @@
   gap: 12px;
   flex-wrap: wrap;
   padding: 14px 28px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 3px double var(--c2);
 }
 
 .sched-actions {
@@ -34,15 +35,62 @@
   color: var(--err);
 }
 
-.sched-held {
+/* Scheduled runs are paused: the toast with Undo for a while, then a quiet
+   line in the same place, which stays as long as the pause does. */
+.sched-paused {
+  display: flex;
+  flex-direction: column;
   margin: 12px 28px 0;
-  padding: 10px 14px;
-  border: 1px solid var(--accent);
-  border-radius: 8px;
-  background: var(--soft);
-  color: var(--softink);
+}
+
+.sched-toast {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 6px 8px 6px 18px;
+  border-radius: 24px;
+  background: var(--key);
+  color: var(--page);
   font-size: 14px;
-  line-height: 22px;
+  line-height: 20px;
+}
+
+.sched-toast-undo {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--page);
+  color: var(--ink);
+  font: 500 14px var(--font-sans);
+  cursor: pointer;
+}
+
+.sched-toast-undo:disabled,
+.sched-paused-resume:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sched-paused-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.sched-paused-resume {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .sched-body {
@@ -172,10 +220,26 @@
   flex-wrap: wrap;
 }
 
+.sched-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
 .sched-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   font: 600 24px/30px var(--font-serif);
   letter-spacing: -0.01em;
+}
+
+/* The keystone before a task's name. */
+.sched-stone {
+  flex: none;
+  fill: var(--c3);
 }
 
 .sched-tools {
@@ -186,24 +250,64 @@
 }
 
 .sched-next {
-  margin: -8px 0 0;
+  margin: 0;
   color: var(--muted);
-  font-size: 14px;
-}
-
-.sched-facts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
   font-size: 14px;
   line-height: 21px;
 }
 
-.sched-over {
+/* The strip under a task's head when its latest run failed. */
+.sched-failed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.sched-failed-says {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1 1 280px;
+  min-width: 0;
+  margin: 0;
+  color: var(--err);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.sched-failed-says .ico {
+  margin-top: 1px;
+}
+
+/* The same strip at the top of the screen, for another task whose latest
+   run failed: it names the task. */
+.sched-banner {
+  margin: 12px 28px 0;
+}
+
+.sched-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.sched-label {
   margin: 0 0 4px;
   color: var(--muted);
-  font: 600 11px/16px var(--font-sans);
-  letter-spacing: 0.08em;
+  font: 500 12px/16px var(--font-sans);
 }
 
 .sched-prompt {
@@ -236,10 +340,8 @@
   padding: 8px 12px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font: 600 11px/16px var(--font-sans);
-  letter-spacing: 0.08em;
+  font: 500 12px/16px var(--font-sans);
   text-align: left;
-  text-transform: uppercase;
 }
 
 .sched-table td {
@@ -380,7 +482,8 @@
     padding-right: 16px;
   }
 
-  .sched-held {
+  .sched-paused,
+  .sched-banner {
     margin-left: 16px;
     margin-right: 16px;
   }
@@ -388,10 +491,6 @@
   .sched-list {
     border-right: 0;
     border-bottom: 1px solid var(--line);
-  }
-
-  .sched-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* Steps is the column a phone can do without. */

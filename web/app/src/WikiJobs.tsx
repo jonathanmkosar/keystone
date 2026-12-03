@@ -1,38 +1,21 @@
-// The wiki upkeep jobs (P8-06), a section of the Scheduled screen: each job
-// with its state, its last and next run, what Keystone wrote for it, its
-// switch and Run now. Built from the design tokens after
-// design/screens/Scheduled.html; there is no mockup for it yet (P1-05).
+// The wiki upkeep jobs (P8-06), one folded row of the Scheduled screen,
+// closed until it is opened: how many jobs there are and how many cannot
+// run; open, a sentence and Connect Waymarks while jobs wait on a Waymarks
+// token, which shows the one-step setup (P8-11), and a row for each job:
+// its name, its schedule, and either why it cannot run or its switch.
+// Details, on each row, has what the row leaves out: where the job works
+// and as whom, its model and budget, its grant and secret, its last and
+// next run, what Keystone wrote for it, and Run now. From the owner's
+// canvas board ScheduledStates (decision 1013), in the tokens.
 // docs/architecture/wiki-jobs.md has the server's side.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { Link } from "react-router";
-import { ApiError, call, type ScheduleRun } from "./api";
-import { lastSaid, open, when, type Tone } from "./schedules";
+import { ApiError, call } from "./api";
+import { Icon } from "./Icon";
+import { lastSaid, open, plainTimes, when, whenAt } from "./schedules";
+import { connectWords, foldWords, jobFacts, jobState, needsSetup, written, type WikiJob } from "./wikiJobWords";
 import "./wiki-jobs.css";
-
-type Written = { what: string; id: string; detail: string };
-
-/** One wiki job as the server says it stands. */
-export type WikiJob = {
-  name: string;
-  title: string;
-  store: string;
-  secret?: string;
-  principal?: string;
-  grant?: string;
-  on: boolean;
-  problem?: string;
-  when: string;
-  says?: string;
-  model?: string;
-  budget_usd: number;
-  has_token: boolean;
-  schedule_id?: string;
-  held: boolean;
-  next?: string;
-  last_run?: ScheduleRun;
-  last_written?: { run_id: string; state: string; summary: string; written: Written[]; at: string };
-};
 
 const base = "/api/v1/wiki-jobs";
 
@@ -53,39 +36,12 @@ function failure(e: unknown, fallback: string): string {
   return fallback;
 }
 
-function state(j: WikiJob): { label: string; tone: Tone } {
-  if (j.problem) return { label: "Cannot run", tone: j.on ? "bad" : "idle" };
-  if (!j.on) return { label: "Off", tone: "idle" };
-  if (j.held) return { label: "Held", tone: "warn" };
-  return { label: "On", tone: "ok" };
-}
-
-function written(j: WikiJob): string {
-  const w = j.last_written;
-  if (!w) return "";
-  switch (w.state) {
-    case "applying":
-      return "Writing what its last run asked for.";
-    case "applied": {
-      const pages = w.written.filter((x) => x.what === "page").length;
-      const issues = w.written.filter((x) => x.what === "raise" || x.what === "note" || x.what === "close").length;
-      if (pages === 0 && issues === 0) return "Its last run changed nothing.";
-      return `Its last run wrote ${pages} ${pages === 1 ? "page" : "pages"}${issues ? ` and ${issues} ${issues === 1 ? "issue change" : "issue changes"}` : ""}.`;
-    }
-    case "refused":
-      return "Its last run's answer asked for more than its grant, so nothing was written.";
-    case "failed":
-      return "A write of its last run was refused; what came before it stays.";
-    case "nothing":
-      return "Its last run did not finish, so nothing was written.";
-  }
-  return "";
-}
-
 function Job({ j, onChanged }: { j: WikiJob; onChanged: () => void }) {
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
-  const s = state(j);
+  const [more, setMore] = useState(false);
+  const details = useId();
+  const s = jobState(j);
   const last = lastSaid(j.last_run);
   const underWay = j.last_run ? open(j.last_run) : false;
 
@@ -105,32 +61,71 @@ function Job({ j, onChanged }: { j: WikiJob; onChanged: () => void }) {
   if (j.problem) next = "";
   else if (!j.on) next = "Off: it runs only when you run it now.";
   else if (j.held) next = "Held, with every schedule.";
-  else if (j.next) next = `Next run ${when(j.next)}.`;
+  else if (j.next) next = `Next run ${whenAt(j.next)}.`;
+
+  // The switch stands in the row while the job can run; a job that cannot
+  // keeps it behind Details, so one that is on can still be turned off.
+  const theSwitch = (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={j.on}
+      aria-label={j.on ? `${j.title} is on` : `${j.title} is off`}
+      className={j.on ? "set-switch is-on" : "set-switch"}
+      disabled={busy !== ""}
+      onClick={() => void act("switch", j.on ? "off" : "on", "It did not change. Try again.")}
+    >
+      <span className="set-switch-knob" />
+      <span className="set-switch-text">{s.kind === "switch" ? s.says : j.on ? "On" : "Off"}</span>
+    </button>
+  );
 
   return (
     <li className="wiki-job">
-      <div className="wiki-job-head">
-        <div className="wiki-job-name">
-          <span className="wiki-job-title">{j.title}</span>
-          <span className="wiki-job-facts sched-mono">
-            {j.store === "waymarks" ? `Waymarks, as ${j.principal}` : "The built-in store"} · {j.says ?? j.when}
-            {j.model ? ` · ${j.model}` : ""} · ${j.budget_usd.toFixed(2)} a run
-          </span>
-        </div>
+      <div className="wiki-job-row">
+        <span className="wiki-job-title">{j.title}</span>
+        <span className="wiki-job-when">{plainTimes(j.says ?? j.when)}</span>
+        <span className="wiki-job-state">{s.kind === "switch" ? theSwitch : <span className="wiki-job-cannot">{s.says}</span>}</span>
+        <button type="button" className="wiki-job-more" aria-expanded={more} aria-controls={details} aria-label={`Details of ${j.title}`} onClick={() => setMore(!more)}>
+          Details
+        </button>
+      </div>
+      <div className="wiki-job-details" id={details} hidden={!more}>
+        {j.problem && (
+          <p className="wiki-job-problem">
+            It cannot run: {j.problem}.{" "}
+            {needsSetup(j) && (
+              <>
+                Connect Waymarks, above, sets it up. By hand, make its principal in Waymarks with the grant <code>{j.grant}</code> and store its token as <code>{j.secret}</code>: docs/runbooks/wiki-jobs.md.
+              </>
+            )}
+          </p>
+        )}
+        <dl className="wiki-job-facts">
+          {jobFacts(j).map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {(next || last || j.last_written) && (
+          <p className="wiki-job-line quiet">
+            {last && j.last_run && (
+              <>
+                Last run {when(j.last_run.started)}: <span className={`sched-pill is-${last.tone}`}>{last.label}</span>{" "}
+                {j.last_run.chat_id && j.last_run.status !== "gone" && (
+                  <Link to={`/chats/${j.last_run.chat_id}`} className="sched-open">
+                    Open
+                  </Link>
+                )}{" "}
+              </>
+            )}
+            {written(j)} {next}
+          </p>
+        )}
         <div className="wiki-job-tools">
-          <span className={`sched-pill is-${s.tone}`}>{s.label}</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={j.on}
-            aria-label={j.on ? `${j.title} is on` : `${j.title} is off`}
-            className={j.on ? "set-switch is-on" : "set-switch"}
-            disabled={busy !== ""}
-            onClick={() => void act("switch", j.on ? "off" : "on", "It did not change. Try again.")}
-          >
-            <span className="set-switch-knob" />
-            <span className="set-switch-text">{j.on ? "On" : "Off"}</span>
-          </button>
+          {s.kind !== "switch" && theSwitch}
           <button
             type="button"
             className="button"
@@ -142,31 +137,6 @@ function Job({ j, onChanged }: { j: WikiJob; onChanged: () => void }) {
           </button>
         </div>
       </div>
-      {j.problem && (
-        <p className="wiki-job-problem">
-          It cannot run: {j.problem}.{" "}
-          {j.secret && !j.has_token && j.problem.includes(j.secret) && (
-            <>
-              Set it up with the box above. By hand, make its principal in Waymarks with the grant <code>{j.grant}</code> and store its token as <code>{j.secret}</code>: docs/runbooks/wiki-jobs.md.
-            </>
-          )}
-        </p>
-      )}
-      {(next || last || j.last_written) && (
-        <p className="wiki-job-line quiet">
-          {last && j.last_run && (
-            <>
-              Last run {when(j.last_run.started)}: <span className={`sched-pill is-${last.tone}`}>{last.label}</span>{" "}
-              {j.last_run.chat_id && j.last_run.status !== "gone" && (
-                <Link to={`/chats/${j.last_run.chat_id}`} className="sched-open">
-                  Open
-                </Link>
-              )}{" "}
-            </>
-          )}
-          {written(j)} {next}
-        </p>
-      )}
       {problem && (
         <p className="form-error" role="alert">
           {problem}
@@ -178,16 +148,12 @@ function Job({ j, onChanged }: { j: WikiJob; onChanged: () => void }) {
 
 type SetupJob = { name: string; title: string; principal: string; made: boolean; stored: boolean; said: string; problem?: string };
 
-/** Whether a Waymarks job waits only on its own token: the setup can give it one. */
-export function needsSetup(j: WikiJob): boolean {
-  return j.store === "waymarks" && !j.has_token && Boolean(j.secret) && Boolean(j.problem?.includes(j.secret ?? ""));
-}
-
 /**
  * Setting the Waymarks jobs up in one step (P8-11): the person pastes an
  * administrator's Waymarks token once, and Keystone makes each job's agent,
  * issues its token and keeps it. The token typed here is sent with that one
- * call and is cleared from the page whatever the answer.
+ * call and is cleared from the page whatever the answer. Connect Waymarks
+ * shows it; what it sends and where is as it was built (decision 1009).
  */
 function Setup({ waiting, onDone }: { waiting: WikiJob[]; onDone: () => void }) {
   const [token, setToken] = useState("");
@@ -225,7 +191,7 @@ function Setup({ waiting, onDone }: { waiting: WikiJob[]; onDone: () => void }) 
               if (token.trim() && !busy) void run();
             }}
           >
-            <input className="input" type="password" autoComplete="off" aria-label="An administrator's Waymarks token" placeholder="An administrator's Waymarks token" value={token} onChange={(e) => setToken(e.target.value)} />
+            <input className="input" type="password" autoComplete="off" autoFocus aria-label="An administrator's Waymarks token" placeholder="An administrator's Waymarks token" value={token} onChange={(e) => setToken(e.target.value)} />
             <button type="submit" className="button button-primary" disabled={busy || token.trim() === ""}>
               {busy ? "Setting up" : "Set up the jobs"}
             </button>
@@ -251,12 +217,15 @@ function Setup({ waiting, onDone }: { waiting: WikiJob[]; onDone: () => void }) 
 }
 
 /**
- * The section. `onChange` is told after a job changed here, so the list of
+ * The fold. `onChange` is told after a job changed here, so the list of
  * schedules above it, which holds each job's schedule, is read again.
  */
 export function WikiJobs({ onChange }: { onChange?: () => void }) {
   const [jobs, setJobs] = useState<WikiJob[] | null>(null);
   const [problem, setProblem] = useState("");
+  const [shown, setShown] = useState(false); // closed until it is opened
+  const [connecting, setConnecting] = useState(false); // Connect Waymarks was pressed: the setup is shown
+  const body = useId();
 
   const refresh = useCallback(async () => {
     try {
@@ -278,40 +247,62 @@ export function WikiJobs({ onChange }: { onChange?: () => void }) {
     return () => window.clearInterval(timer);
   }, [watching, refresh]);
 
+  const waiting = jobs ? jobs.filter(needsSetup) : [];
+  const fold = jobs ? foldWords(jobs) : null;
+
   return (
     <section className="wiki-jobs" aria-label="Wiki upkeep">
-      <h2 className="wiki-jobs-title">Wiki upkeep</h2>
-      <p className="quiet wiki-jobs-words">
-        The memory pass adds what you tell Keystone to your knowledge store as sources. These jobs, from Waymarks' agent kit, file them into pages that cite them. Each runs on a local or trusted model only, with a token and a grant of its own, and writes only to your knowledge store. All are off until you switch them on; the daily round (upkeep) does the work of the other three.
-      </p>
-      {problem && (
-        <p className="form-error" role="alert">
-          {problem}
+      <h2 className="wiki-fold-head">
+        <button type="button" className="wiki-fold" aria-expanded={shown} aria-controls={body} onClick={() => setShown(!shown)}>
+          <Icon name={shown ? "chevron" : "caret"} size={18} />
+          <span className="wiki-fold-title">Wiki upkeep</span>
+          {fold && <span className="wiki-fold-says">{fold.jobs}</span>}
+          {fold && <span className={fold.bad ? "wiki-fold-state is-bad" : "wiki-fold-state"}>{fold.state}</span>}
+          {!fold && problem && <span className="wiki-fold-state is-bad">Could not be read</span>}
+        </button>
+      </h2>
+      {/* Kept while closed, so what the setup said and what is open stay. */}
+      <div className="wiki-jobs-body" id={body} hidden={!shown}>
+        {problem && (
+          <p className="form-error wiki-jobs-problem" role="alert">
+            {problem}
+          </p>
+        )}
+        {jobs && waiting.length > 0 && !connecting && (
+          <div className="wiki-connect">
+            <span className="wiki-connect-says">{connectWords(waiting.length, jobs.length)}</span>
+            <button type="button" className="button" onClick={() => setConnecting(true)}>
+              Connect Waymarks
+            </button>
+          </div>
+        )}
+        {jobs && connecting && (
+          <Setup
+            waiting={waiting}
+            onDone={() => {
+              void refresh();
+              onChange?.();
+            }}
+          />
+        )}
+        {jobs && (
+          <ul className="wiki-jobs-list">
+            {jobs.map((j) => (
+              <Job
+                key={j.name}
+                j={j}
+                onChanged={() => {
+                  void refresh();
+                  onChange?.();
+                }}
+              />
+            ))}
+          </ul>
+        )}
+        <p className="quiet wiki-jobs-words">
+          The memory pass adds what you tell Keystone to your knowledge store as sources. These jobs, from Waymarks' agent kit, file them into pages that cite them. Each runs on a local or trusted model only, with a token and a grant of its own, and writes only to your knowledge store. All are off until you switch them on; the daily round (upkeep) does the work of the other three.
         </p>
-      )}
-      {jobs && (
-        <Setup
-          waiting={jobs.filter(needsSetup)}
-          onDone={() => {
-            void refresh();
-            onChange?.();
-          }}
-        />
-      )}
-      {jobs && (
-        <ul className="wiki-jobs-list">
-          {jobs.map((j) => (
-            <Job
-              key={j.name}
-              j={j}
-              onChanged={() => {
-                void refresh();
-                onChange?.();
-              }}
-            />
-          ))}
-        </ul>
-      )}
+      </div>
     </section>
   );
 }
