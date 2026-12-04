@@ -8,11 +8,13 @@ In a shared chat the owner asked "What are all airlines flights that are made?" 
 
 ## The decision
 
-The default of `agents.ask_when_unsure_text` keeps its first two sentences ("When a step fails twice, or you truly cannot tell what the person wants ... then end your turn. Do not keep trying, and do not use a tool to ask.") and replaces the last one with two:
+The default of `agents.ask_when_unsure_text` is now:
 
-"A short or rough message right after your question is their answer: go on with the task. When the likeliest reading needs only a look that changes nothing, such as searching their mail or reading their calendar, do it and say what you took them to mean, rather than asking."
+"When a step fails twice, stop and ask them one plain question in the chat, then end your turn. Do not keep trying, and do not use a tool to ask. Otherwise, before you ask, look: if searching their mail or reading their calendar could tell you which one they mean, do that first. A short or rough message right after you asked a question or offered to do something is their answer, even if it looks cut off. It may be dictated and misheard, so read odd or doubled words by sound and by what you just said. When the likeliest reading needs only a look that changes nothing, do it and say in one line what you took them to mean. Ask only when the answer would change what you do and no look can tell you; then ask one plain question that offers your best guess, and end your turn."
 
-It is still one paragraph in one setting, sent the same way and switched off the same way (decision 0894 is otherwise unchanged).
+It is still one paragraph in one setting, sent the same way and switched off the same way (decision 0894 is otherwise unchanged). It keeps its opening words, which the research test finds it by.
+
+The first wording of this decision only took a reply to a question as the answer and tried read-only looks. A research pass on how other agent harnesses decide between asking and acting (Claude Code, OpenAI's Codex and GPT-5 guides, Cursor, Gemini, voice assistants, and 2025-2026 benchmarks on clarifying questions) found three gaps, which this wording closes: the chat that started it answered an *offer*, not a question; the old examples (which place, which dates) invited a question that a mail or calendar look could settle; and nothing said a message may be dictated and misheard. A question it does ask now offers its best guess, as the voice assistants' implicit confirmation and Claude Code's ask tool do.
 
 ## Why
 
