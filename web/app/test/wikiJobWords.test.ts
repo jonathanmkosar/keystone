@@ -112,13 +112,14 @@ test("what a job's last run wrote, in a sentence", () => {
 
 test("the fold is closed until it is opened, and the setup is called as it was built", () => {
   const screen = readFileSync(new URL("../src/WikiJobs.tsx", import.meta.url), "utf8");
-  assert.match(screen, /const \[shown, setShown\] = useState\(false\)/, "closed by default");
+  // Closed unless the home screen's notice asked for the setup (decision 1018).
+  assert.match(screen, /const asked = params\.get\("wiki"\) === "connect";\s+const \[shown, setShown\] = useState\(asked\)/, "closed by default");
   assert.match(screen, /className="wiki-fold" aria-expanded=\{shown\}/);
   assert.match(screen, /const base = "\/api\/v1\/wiki-jobs";/);
   assert.match(screen, /call\("POST", `\$\{base\}\/setup`, \{ admin_token: sent\.trim\(\) \}\)/, "the same route, with the same body");
   assert.match(screen, /const sent = token;\s+setToken\(""\);/, "the token is cleared from the page before the call is made");
   assert.match(screen, /type="password" autoComplete="off"/);
-  assert.match(screen, /onClick=\{\(\) => setConnecting\(true\)\}>\s+Connect Waymarks/, "Connect Waymarks shows the token box");
+  assert.match(screen, /onClick=\{\(\) => setConnecting\(true\)\}>\s+\{refused\.length > 0 \? "Connect Waymarks again" : "Connect Waymarks"\}/, "Connect Waymarks shows the token box");
   assert.match(screen, /\$\{base\}\/\$\{j\.name\}\/\$\{path\}/, "the switch and Run now call what they did");
 });
 

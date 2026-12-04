@@ -10,11 +10,13 @@
 // docs/architecture/wiki-jobs.md has the server's side.
 
 import { useCallback, useEffect, useId, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { ApiError, call } from "./api";
 import { Icon } from "./Icon";
 import { lastSaid, open, plainTimes, when, whenAt } from "./schedules";
 import { connectWords, foldWords, jobFacts, jobState, needsSetup, searchWaits, searchWords, written, type SearchState, type WikiJob } from "./wikiJobWords";
+import { readTokens } from "./WaymarksNotice";
+import { refusedFold, refusedSetupWords, refusedTokens, refusedWords, type TokenState, type Tokens } from "./waymarksTokens";
 import "./wiki-jobs.css";
 
 const base = "/api/v1/wiki-jobs";
@@ -151,7 +153,7 @@ function Job({ j, onChanged }: { j: WikiJob; onChanged: () => void }) {
 type SetupJob = { name: string; title: string; principal: string; made: boolean; stored: boolean; said: string; problem?: string };
 /** What the setup did for search by meaning (decision 1017). */
 type SetupSearch = { model?: string; size?: number; stored: boolean; said: string; problem?: string };
-type SetupDone = { jobs: SetupJob[]; search?: SetupSearch };
+type SetupDone = { roles: SetupJob[]; jobs: SetupJob[]; search?: SetupSearch };
 
 /**
  * Setting the Waymarks jobs up in one step (P8-11): the person pastes an
@@ -160,9 +162,11 @@ type SetupDone = { jobs: SetupJob[]; search?: SetupSearch };
  * call and is cleared from the page whatever the answer. Connect Waymarks
  * shows it; what it sends and where is as it was built (decision 1009).
  * The same step connects search by meaning (decision 1017), so it is also
- * shown when every job has its token and search by meaning has none.
+ * shown when every job has its token and search by meaning has none. And
+ * it issues a new token for each one Waymarks refuses (decision 1018), the
+ * knowledge store's reader and intake among them, so it is shown for those.
  */
-function Setup({ waiting, search, onDone }: { waiting: WikiJob[]; search: boolean; onDone: () => void }) {
+function Setup({ waiting, search, refused, onDone }: { waiting: WikiJob[]; search: boolean; refused: TokenState[]; onDone: () => void }) {
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -174,8 +178,8 @@ function Setup({ waiting, search, onDone }: { waiting: WikiJob[]; search: boolea
     const sent = token;
     setToken("");
     try {
-      const got = (await call("POST", `${base}/setup`, { admin_token: sent.trim() })) as { jobs?: SetupJob[]; search?: SetupSearch } | undefined;
-      setDone({ jobs: Array.isArray(got?.jobs) ? got.jobs : [], search: got?.search });
+      const got = (await call("POST", `${base}/setup`, { admin_token: sent.trim() })) as { roles?: SetupJob[]; jobs?: SetupJob[]; search?: SetupSearch } | undefined;
+      setDone({ roles: Array.isArray(got?.roles) ? got.roles : [], jobs: Array.isArray(got?.jobs) ? got.jobs : [], search: got?.search });
       onDone();
     } catch (e) {
       setProblem(failure(e, "Nothing was set up. Check that Waymarks is running, then try again."));
@@ -184,12 +188,14 @@ function Setup({ waiting, search, onDone }: { waiting: WikiJob[]; search: boolea
   }
 
   const jobsWait = waiting.length > 0;
+  const again = refused.length > 0;
   return (
     <div className="wiki-setup">
-      {(jobsWait || search) && (
+      {(jobsWait || search || again) && (
         <>
-          <p className="wiki-setup-title">{jobsWait ? "Set the Waymarks jobs up" : "Connect search by meaning"}</p>
+          <p className="wiki-setup-title">{again ? "Connect Waymarks again" : jobsWait ? "Set the Waymarks jobs up" : "Connect search by meaning"}</p>
           <p className="wiki-setup-words">
+            {again && <>{refusedSetupWords(refused)} </>}
             {jobsWait && (
               <>
                 {waiting.length === 1 ? "One job has" : `${waiting.length} jobs have`} no Waymarks token of {waiting.length === 1 ? "its" : "their"} own yet. Paste an administrator's Waymarks token, and Keystone makes each job's agent in Waymarks with its grant, issues its token and keeps it in your vault.{" "}
@@ -197,7 +203,7 @@ function Setup({ waiting, search, onDone }: { waiting: WikiJob[]; search: boolea
             )}
             {search && (
               <>
-                {jobsWait ? "The same step connects search by meaning:" : "Paste an administrator's Waymarks token, and"} Keystone tells Waymarks which embedding model makes your pages' vectors, makes the embedder's agent there, and keeps its token in your vault.{" "}
+                {jobsWait || again ? "The same step connects search by meaning:" : "Paste an administrator's Waymarks token, and"} Keystone tells Waymarks which embedding model makes your pages' vectors, makes the embedder's agent there, and keeps its token in your vault.{" "}
               </>
             )}
             The token you paste is used for this once and is not kept. To get one: in Waymarks, Admin, People and agents, open your own name and issue a token.
@@ -211,7 +217,7 @@ function Setup({ waiting, search, onDone }: { waiting: WikiJob[]; search: boolea
           >
             <input className="input" type="password" autoComplete="off" autoFocus aria-label="An administrator's Waymarks token" placeholder="An administrator's Waymarks token" value={token} onChange={(e) => setToken(e.target.value)} />
             <button type="submit" className="button button-primary" disabled={busy || token.trim() === ""}>
-              {busy ? "Setting up" : jobsWait ? "Set up the jobs" : "Connect"}
+              {busy ? "Setting up" : again ? "Connect again" : jobsWait ? "Set up the jobs" : "Connect"}
             </button>
           </form>
         </>
@@ -223,7 +229,7 @@ function Setup({ waiting, search, onDone }: { waiting: WikiJob[]; search: boolea
       )}
       {done && (
         <ul className="wiki-setup-done" aria-label="What the setup did">
-          {done.jobs.map((d) => (
+          {[...done.roles, ...done.jobs].map((d) => (
             <li key={d.name} className={d.problem ? "is-bad" : undefined}>
               <strong>{d.title}</strong>: {d.problem ? `it was not set up. ${d.problem}` : d.said}
             </li>
@@ -246,16 +252,23 @@ function Setup({ waiting, search, onDone }: { waiting: WikiJob[]; search: boolea
 export function WikiJobs({ onChange }: { onChange?: () => void }) {
   const [jobs, setJobs] = useState<WikiJob[] | null>(null);
   const [search, setSearch] = useState<SearchState | undefined>(undefined);
+  const [tokens, setTokens] = useState<Tokens | undefined>(undefined);
   const [problem, setProblem] = useState("");
-  const [shown, setShown] = useState(false); // closed until it is opened
-  const [connecting, setConnecting] = useState(false); // Connect Waymarks was pressed: the setup is shown
+  // The home screen's notice links here with ?wiki=connect: the fold is
+  // open and the setup shown. Otherwise it is closed until it is opened.
+  const [params] = useSearchParams();
+  const asked = params.get("wiki") === "connect";
+  const [shown, setShown] = useState(asked);
+  const [connecting, setConnecting] = useState(asked); // Connect Waymarks was pressed: the setup is shown
   const body = useId();
 
   const refresh = useCallback(async () => {
     try {
-      const got = await listJobs();
+      // Whether Waymarks knows the tokens is a second look: the fold stands without it.
+      const [got, toks] = await Promise.all([listJobs(), readTokens().catch(() => undefined)]);
       setJobs(got.jobs);
       setSearch(got.search);
+      setTokens(toks);
       setProblem("");
     } catch (e) {
       setProblem(failure(e, "The wiki upkeep jobs could not be read."));
@@ -277,6 +290,8 @@ export function WikiJobs({ onChange }: { onChange?: () => void }) {
   const fold = jobs ? foldWords(jobs) : null;
   const searchToConnect = searchWaits(search);
   const searchSays = searchWords(search);
+  const refused = refusedTokens(tokens);
+  const toConnect = waiting.length > 0 || searchToConnect || refused.length > 0;
 
   return (
     <section className="wiki-jobs" aria-label="Wiki upkeep">
@@ -285,7 +300,7 @@ export function WikiJobs({ onChange }: { onChange?: () => void }) {
           <Icon name={shown ? "chevron" : "caret"} size={18} />
           <span className="wiki-fold-title">Wiki upkeep</span>
           {fold && <span className="wiki-fold-says">{fold.jobs}</span>}
-          {fold && <span className={fold.bad ? "wiki-fold-state is-bad" : "wiki-fold-state"}>{fold.state}</span>}
+          {fold && <span className={fold.bad || refused.length > 0 ? "wiki-fold-state is-bad" : "wiki-fold-state"}>{refusedFold(refused) || fold.state}</span>}
           {!fold && problem && <span className="wiki-fold-state is-bad">Could not be read</span>}
         </button>
       </h2>
@@ -296,11 +311,13 @@ export function WikiJobs({ onChange }: { onChange?: () => void }) {
             {problem}
           </p>
         )}
-        {jobs && (waiting.length > 0 || searchToConnect) && !connecting && (
+        {jobs && toConnect && !connecting && (
           <div className="wiki-connect">
-            <span className="wiki-connect-says">{connectWords(waiting.length, jobs.length, searchToConnect)}</span>
+            <span className={refused.length > 0 ? "wiki-connect-says is-bad" : "wiki-connect-says"} role={refused.length > 0 ? "alert" : undefined}>
+              {refusedWords(refused) || connectWords(waiting.length, jobs.length, searchToConnect)}
+            </span>
             <button type="button" className="button" onClick={() => setConnecting(true)}>
-              Connect Waymarks
+              {refused.length > 0 ? "Connect Waymarks again" : "Connect Waymarks"}
             </button>
           </div>
         )}
@@ -308,6 +325,7 @@ export function WikiJobs({ onChange }: { onChange?: () => void }) {
           <Setup
             waiting={waiting}
             search={searchToConnect}
+            refused={refused}
             onDone={() => {
               void refresh();
               onChange?.();

@@ -18,6 +18,7 @@ import { createIncognitoChat } from "./memoryCalls";
 import { layout } from "./layout";
 import { Arch } from "./Mark";
 import { OperationsNotice } from "./OperationsNotice";
+import { WaymarksNotice } from "./WaymarksNotice";
 import { ResearchCards, ResearchChip, ResearchControl, ResearchHint } from "./Research";
 import { newChatKey as researchKey, sendAsResearch } from "./researchCalls";
 import { Tasks } from "./Tasks";
@@ -95,6 +96,7 @@ export function Start({ person }: { person: Person }) {
           </p>
         )}
       </div>
+      {narrow && <WaymarksNotice />}
       {narrow && <OperationsNotice />}
       <div className="composer-column">
         {narrow && quick}
@@ -119,6 +121,7 @@ export function Start({ person }: { person: Person }) {
         )}
         {!narrow && quick}
       </div>
+      {!narrow && <WaymarksNotice />}
       {!narrow && <OperationsNotice />}
     </div>
   );

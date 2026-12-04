@@ -534,6 +534,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1004 | [A quick gate before a release and every check after it, with two builds kept and one live](decisions/1004-a-quick-gate-before-a-release-and-every-check-after-it.md) |
 | 1008 | [A Waymarks search finds what holds any word](decisions/1008-a-waymarks-search-finds-what-holds-any-word.md) |
 | 1007 | [Research asks at its budget before a call is refused](decisions/1007-research-asks-at-its-budget-before-a-call-is-refused.md) |
+| 1018 | [Keystone asks Waymarks whether it knows its tokens, and the setup replaces a refused one](decisions/1018-keystone-asks-waymarks-whether-it-knows-its-tokens-and-the-setup-replaces-a-refused-one.md) |
 | 1017 | [One step connects search by meaning, and one command checks it](decisions/1017-one-step-connects-search-by-meaning-and-one-command-checks-it.md) |
 | 1016 | [A model's row in plain words, photo size as two dropdowns, and the sign-in card](decisions/1016-a-models-row-in-plain-words-photo-size-as-two-dropdowns-and-the-sign-in-card.md) |
 | 1015 | [A sub-agent's chat is under the chat that started it](decisions/1015-sub-agents-chats-are-under-the-chat-that-started-them.md) |
