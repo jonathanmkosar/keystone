@@ -258,7 +258,7 @@ A browser call that asks because the chat read outside content, or because it ac
 
 ### When it doesn't work
 
-`agents.ask_when_unsure_text` is a paragraph added to the standing instructions of every call that offers tools (after the instructions on charts, `withAsking` in `browsefree.go`; the load test's fast path adds it the same way): when a step fails twice, or the agent cannot tell what the person wants, it asks one plain question in the chat and ends its turn, rather than trying again or showing an approval card. Empty sends none. A call with no tools is unchanged, so its start stays the same.
+`agents.ask_when_unsure_text` is a paragraph added to the standing instructions of every call that offers tools (after the instructions on charts, `withAsking` in `browsefree.go`; the load test's fast path adds it the same way): when a step fails twice, or the agent cannot tell what the person wants, it asks one plain question in the chat and ends its turn, rather than trying again or showing an approval card. A short or rough message right after its question is taken as the answer, and when the likeliest reading needs only a look that changes nothing (a mail search, reading a calendar) it does that and says what it took the person to mean (decision 1019). Empty sends none. A call with no tools is unchanged, so its start stays the same.
 
 ## Settings
 
