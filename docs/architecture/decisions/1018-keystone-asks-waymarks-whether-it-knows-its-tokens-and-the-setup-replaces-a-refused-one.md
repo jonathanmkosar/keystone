@@ -45,6 +45,6 @@ How does Keystone find out, where does it say so, and what mends it?
 ## Checked by
 
 - `go test ./internal/wikijobs`: which tokens Waymarks refuses, with none sent back; the setup replacing the refused ones and leaving the known one; an answer standing for the interval, asked once for each token in three looks, and forgotten by the setup; no tokens for another store; an unreachable Waymarks told apart from a refusal; the setup making the reader and the intake with their grants.
-- `go test ./tools/tenant`: the check says the store cannot be read when the embedder is known and the reader refused.
+- `go test ./tools/tenant`: the store line says a store that takes vectors cannot be read, and adds nothing for one that reads. The test uses a stand-in store in the process, since that folder may not use the network.
 - `web/app/test/waymarksTokens.test.ts`: the notice's words, the fold's, the form's, and that the screens read the route.
 - Seen in a browser against a stand-in Waymarks that refuses every token but one: the notice on the home screen with a line for each token, and the fold open on Scheduled with "5 tokens refused" and the form headed Connect Waymarks again.
