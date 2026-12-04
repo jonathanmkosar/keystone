@@ -69,6 +69,9 @@ type Runner struct {
 	// with no call to the model, for the list (routes.go). Nil means the
 	// turn runner's own EmbeddingModel; a test sets it.
 	named func(ctx context.Context, s *tenant.Store) (string, error)
+	// tokens is each person's last answer on whether Waymarks knows the
+	// tokens Keystone keeps for it, by tenant id (tokens.go).
+	tokens map[string]TokensReply
 }
 
 // New makes the jobs' runner. Start starts its goroutine.

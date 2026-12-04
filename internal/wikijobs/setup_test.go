@@ -134,13 +134,33 @@ func TestOneStepSetsTheWaymarksJobsUp(t *testing.T) {
 			issued++
 		}
 	}
-	if made != 2 || issued != 3 {
-		t.Errorf("the administrator made %d principals and issued %d tokens, want 2 and 3", made, issued)
+	// Two jobs' principals and the store's reader and intake were made, and
+	// a token issued for each of those and for lint (decision 1018).
+	if made != 4 || issued != 5 {
+		t.Errorf("the administrator made %d principals and issued %d tokens, want 4 and 5", made, issued)
 	}
+	if len(got.Roles) != 2 || got.Roles[0].Name != TokenReader || got.Roles[1].Name != TokenIntake {
+		t.Fatalf("the roles answered: %+v", got.Roles)
+	}
+	g.with(func(s *tenant.Store) {
+		for _, k := range roles() {
+			tok, _, err := s.Secrets().Get(k.Secret)
+			if err != nil || tok == "" {
+				t.Fatalf("%s has no token kept: %v", k.Name, err)
+			}
+			f.mu.Lock()
+			p := f.principals[tok]
+			f.mu.Unlock()
+			want, _ := parseGrant(k.Grant)
+			if p.name != k.Principal || len(p.actions) != len(want[0].Actions) {
+				t.Errorf("%s keeps a token of %q with %d actions, want %s with %d", k.Name, p.name, len(p.actions), k.Principal, len(want[0].Actions))
+			}
+		}
+	})
 
 	// A second time changes nothing.
 	g.call("POST", "wiki-jobs/setup", SetupBody{AdminToken: admin}, http.StatusOK, &got)
-	for _, j := range got.Jobs {
+	for _, j := range append(got.Jobs, got.Roles...) {
 		if j.Made || j.Stored || j.Problem != "" {
 			t.Errorf("the second setup changed %s: %+v", j.Name, j)
 		}

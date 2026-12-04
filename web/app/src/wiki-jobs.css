@@ -293,3 +293,9 @@
     grid-area: more;
   }
 }
+
+/* A token Waymarks refused (decision 1018): the sentence beside Connect
+   Waymarks again is in the error colour, as a job that cannot run is. */
+.wiki-connect-says.is-bad {
+  color: var(--err);
+}

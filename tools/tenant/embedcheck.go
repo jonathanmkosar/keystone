@@ -114,12 +114,26 @@ func storeLine(ctx context.Context, s *tenant.Store, reg []settings.Setting, vec
 	}
 	switch n := len(needs); {
 	case n == 0:
-		return fmt.Sprintf("%s takes vectors of %s, and no page is waiting for one.", adapter, vectorModel)
+		return fmt.Sprintf("%s takes vectors of %s, and no page is waiting for one.", adapter, vectorModel) + readLine(ctx, ks)
 	case n >= checkNeeded:
-		return fmt.Sprintf("%s takes vectors of %s, and at least %d pages are waiting for one.", adapter, vectorModel, n)
+		return fmt.Sprintf("%s takes vectors of %s, and at least %d pages are waiting for one.", adapter, vectorModel, n) + readLine(ctx, ks)
 	default:
-		return fmt.Sprintf("%s takes vectors of %s, and %d pages are waiting for one.", adapter, vectorModel, n)
+		return fmt.Sprintf("%s takes vectors of %s, and %d pages are waiting for one.", adapter, vectorModel, n) + readLine(ctx, ks)
 	}
+}
+
+// readLine says so when a store that takes vectors cannot be read. A page
+// is read before its vector is made, in Waymarks under the reader's token
+// and not the embedder's, so a reader Waymarks refuses stops every refresh
+// while the line above still looks well (decision 1018).
+func readLine(ctx context.Context, ks knowledge.Store) string {
+	if !ks.Capabilities().CatalogMarker {
+		return ""
+	}
+	if _, err := ks.CatalogMarker(ctx); err != nil {
+		return fmt.Sprintf(" But its pages cannot be read, so no vector will be made and recall finds nothing: %v", err)
+	}
+	return ""
 }
 
 // refreshLine says when the background refresh last ran and what it said.

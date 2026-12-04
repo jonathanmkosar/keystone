@@ -76,8 +76,11 @@ type SetupSearch struct {
 
 // SetupReply answers POST wiki-jobs/setup.
 type SetupReply struct {
-	Jobs []SetupJob `json:"jobs"`
-	// Search is absent when a job's setup failed, so it was not tried.
+	// Roles are the knowledge store's own reader and intake (decision
+	// 1018), set up before the jobs.
+	Roles []SetupJob `json:"roles"`
+	Jobs  []SetupJob `json:"jobs"`
+	// Search is absent when a setup before it failed, so it was not tried.
 	Search *SetupSearch `json:"search,omitempty"`
 }
 
@@ -130,18 +133,44 @@ func (r *Runner) setUpSearch(ctx context.Context, s *tenant.Store, c *client, re
 		}
 	}
 	takes := fmt.Sprintf("Waymarks takes vectors of %s, %d numbers each.", model, size)
-	if had, _, err := s.Secrets().Get(waymarks.SecretEmbedder); err == nil && strings.TrimSpace(had) != "" {
-		out.Said = takes + " The embedder already has its token."
-		return out
-	}
-	got := r.setUp(ctx, s, c, Job{Name: "embedder", Title: embedderTitle, Principal: embedderPrincipal, Grant: embedderGrant, Secret: waymarks.SecretEmbedder})
+	got, changed := r.setUpOrKeep(ctx, s, c, Job{Name: TokenEmbedder, Title: embedderTitle, Principal: embedderPrincipal, Grant: embedderGrant, Secret: waymarks.SecretEmbedder})
 	if got.Problem != "" {
 		out.Problem = got.Problem
+		return out
+	}
+	if !changed {
+		out.Said = takes + " The embedder already has its token."
 		return out
 	}
 	out.Stored = got.Stored
 	out.Said = takes + " " + got.Said + " Your pages get their vectors at the next refresh."
 	return out
+}
+
+// setUpOrKeep sets one token up unless the vault holds one Waymarks still
+// knows (decision 1018). A token Waymarks refuses is replaced: its
+// principal is kept, or made if it is gone, and a new token is issued.
+// changed says a token was issued, or was tried.
+func (r *Runner) setUpOrKeep(ctx context.Context, s *tenant.Store, c *client, j Job) (out SetupJob, changed bool) {
+	refused := false
+	if had, _, err := s.Secrets().Get(j.Secret); err == nil && strings.TrimSpace(had) != "" {
+		switch tokenState(ctx, c, strings.TrimSpace(had)) {
+		case TokenKnown:
+			return SetupJob{Name: j.Name, Title: j.Title, Principal: j.Principal, Said: "It already has its token. Nothing was changed."}, false
+		case TokenUnreachable:
+			return SetupJob{Name: j.Name, Title: j.Title, Principal: j.Principal, Said: "It has a token, and Waymarks did not say whether it knows it. Nothing was changed."}, false
+		}
+		refused = true
+	}
+	out = r.setUp(ctx, s, c, j)
+	if refused && out.Problem == "" {
+		if out.Made {
+			out.Said = "Waymarks no longer knew its token. Its agent was made in Waymarks, and a new token is kept."
+		} else {
+			out.Said = "Waymarks no longer knew its token. A new one was issued for its agent and is kept."
+		}
+	}
+	return out, true
 }
 
 // grantEntry is one space of a grant, as Waymarks' API takes it.
@@ -271,21 +300,30 @@ func (r *Runner) setup(w http.ResponseWriter, req *http.Request, c api.Call) {
 		api.Error(w, req, http.StatusBadGateway, "waymarks", admin.scrub(err.Error()))
 		return
 	}
-	out := SetupReply{Jobs: []SetupJob{}}
+	out := SetupReply{Roles: []SetupJob{}, Jobs: []SetupJob{}}
 	failed := false
+	// The knowledge store's own reader and intake first: without the
+	// reader nothing of Waymarks is read, a job's pages included.
+	for _, k := range roles() {
+		got, _ := r.setUpOrKeep(ctx, c.Store, admin, k)
+		out.Roles = append(out.Roles, got)
+		if got.Problem != "" {
+			failed = true
+			break
+		}
+	}
 	for _, j := range Jobs() {
-		if j.Store != StoreWaymarks || j.Secret == "" {
+		if failed || j.Store != StoreWaymarks || j.Secret == "" {
 			continue
 		}
-		if had, _, err := c.Store.Secrets().Get(j.Secret); err == nil && strings.TrimSpace(had) != "" {
-			out.Jobs = append(out.Jobs, SetupJob{Name: j.Name, Title: j.Title, Principal: j.Principal, Said: "It already has its token. Nothing was changed."})
-			continue
-		}
-		got := r.setUp(ctx, c.Store, admin, j)
+		got, changed := r.setUpOrKeep(ctx, c.Store, admin, j)
 		out.Jobs = append(out.Jobs, got)
 		if got.Problem != "" {
 			failed = true
 			break
+		}
+		if !changed {
+			continue
 		}
 		// Its schedule follows now that it can run.
 		if _, err := r.sync(ctx, c.Store, j); err != nil {
@@ -295,6 +333,7 @@ func (r *Runner) setup(w http.ResponseWriter, req *http.Request, c api.Call) {
 	if !failed {
 		out.Search = r.setUpSearch(ctx, c.Store, admin, c.RequestID)
 	}
+	r.forgetTokens(c.Store.TenantID())
 	r.o.Schedules.Wake()
 	api.WriteJSON(w, http.StatusOK, out)
 }

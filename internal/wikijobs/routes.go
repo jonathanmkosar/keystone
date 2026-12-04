@@ -132,8 +132,13 @@ func Routes(r *Runner) []api.Route {
 		},
 		{
 			Method: "POST", Path: all + "/setup", Handle: r.setup,
-			Summary: "Set the Waymarks jobs up in one step. It takes an administrator's Waymarks token, used for this call only and never kept: for each job with no token of its own, Keystone makes its principal in Waymarks with the agent kit's grant if there is none, issues it a token, and keeps that token in the person's vault. No token is sent back.",
+			Summary: "Set the Waymarks jobs up in one step. It takes an administrator's Waymarks token, used for this call only and never kept: for the knowledge store's reader and intake and for each job, where the vault holds no token or holds one Waymarks refuses, Keystone makes its principal in Waymarks with its grant if there is none, issues it a token, and keeps that token in the person's vault. Search by meaning is connected the same way. No token is sent back.",
 			Body:    SetupBody{}, Reply: SetupReply{},
+		},
+		{
+			Method: "GET", Path: api.Prefix + "knowledge/waymarks/tokens", Handle: r.tokensRoute,
+			Summary: "Whether Waymarks still knows each token Keystone keeps for it: the knowledge store's reader, intake and embedder, and each wiki job's. Keystone asks Waymarks who each token is; one Waymarks refused stops what it serves until the setup issues a new one. An answer stands for knowledge.waymarks_token_check_every. No token is sent back.",
+			Reply:   TokensReply{},
 		},
 		{
 			Method: "POST", Path: one + "/on", Handle: r.switchOn,

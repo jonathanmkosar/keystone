@@ -45,7 +45,7 @@ Since P2-06 the `tenant isolation` check also walks that door, in `tools/verify/
 
 `go run ./tools/tenant test` loads the test tenant into the data folder, as `rebuild` does, or brings it back to its fixtures: the password, a chat that was deleted, a chat whose fixture changed. It prints the tenant's id. It can be run twice ([test-tenant.md](test-tenant.md)).
 
-`go run ./tools/tenant model check <tenant-id> <name>` checks an embedding model end to end: the engine with three invented sentences, the knowledge store, and the last refresh ([embeddings.md](embeddings.md), decision 1017).
+`go run ./tools/tenant model check <tenant-id> <name>` checks an embedding model end to end: the engine with three invented sentences, the knowledge store, and the last refresh ([embeddings.md](embeddings.md), decision 1017). Its store line also says when the store cannot be read, as when Waymarks knows the embedder's token and refuses the reader's (decision 1018).
 
 `go run ./tools/tenant model add | list | remove <tenant-id> [file.json or name]` adds an entry to a tenant's model registry, lists the registry and removes an entry (since P3-08). `add` reads one entry as JSON from a file, or from standard input when the file is `-`, and the registry checks it. An entry names the secret that holds its key and never holds the key, so no key is printed. `list` says when the vault does not hold a secret an entry names. The runbook is [adding-a-model.md](../runbooks/adding-a-model.md).
 

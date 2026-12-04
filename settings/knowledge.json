@@ -39,6 +39,15 @@
       "description": "How long Keystone waits for one answer from Waymarks before it carries on without it, from 100ms to 2m."
     },
     {
+      "key": "knowledge.waymarks_token_check_every",
+      "title": "Waymarks token check",
+      "summary": "How long an answer on whether Waymarks knows Keystone's tokens stands.",
+      "type": "duration",
+      "default": "5m",
+      "scope": "tenant",
+      "description": "Keystone asks Waymarks who each token it keeps is, so it can say when one was revoked. This is how long an answer stands before Waymarks is asked again, from 0s to 24h. At 0s it is asked at every look, and each look adds a line for each token to Waymarks' audit log."
+    },
+    {
       "key": "knowledge.waymarks_search_max_results",
       "title": "Waymarks search results",
       "summary": "The most results one search of Waymarks returns.",
