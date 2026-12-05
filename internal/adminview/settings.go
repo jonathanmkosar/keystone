@@ -334,6 +334,11 @@ func (v *View) ChangeInstallSetting(ctx context.Context, a Asker, key, value str
 	if err != nil {
 		return Setting{}, Change{}, err
 	}
+	// A setting that can run a program, say who signs in as whom or open
+	// another way in is changed on this computer only (decision 1021).
+	if installsettings.OnThisComputerOnly(key) {
+		return Setting{}, Change{}, installsettings.ErrOnThisComputer(key)
+	}
 	if !reset {
 		if err := installsettings.Check(key, value); err != nil {
 			return Setting{}, Change{}, err

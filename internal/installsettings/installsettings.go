@@ -286,3 +286,32 @@ func change(in *tenant.Install, key string, edit func(map[string]string)) (Chang
 	}
 	return c, apply(in)
 }
+
+// onThisComputer are the install settings a signed-in admin's browser may
+// not change (decision 1021): each one can run a program on this computer,
+// say who may sign in as whom, send a sign-in's secrets to another host or
+// open another way in. A stolen admin session must not reach them, so they
+// are set on this computer, with `tenant install set`.
+var onThisComputer = map[string]bool{
+	"agents.browser_path":             true,
+	"agents.google_auth_endpoint":     true,
+	"agents.google_token_endpoint":    true,
+	"agents.google_revoke_endpoint":   true,
+	"agents.google_gmail_endpoint":    true,
+	"agents.google_calendar_endpoint": true,
+	"signin.access":                   true,
+	"signin.access_team_domain":       true,
+	"signin.access_audience":          true,
+	"server.address":                  true,
+	"server.also_address":             true,
+	"secrets.keeper":                  true,
+}
+
+// OnThisComputerOnly reports whether a setting is changed only on this
+// computer, with the command line, and never from the admin's screen.
+func OnThisComputerOnly(key string) bool { return onThisComputer[key] }
+
+// ErrOnThisComputer is the refusal of such a change from the admin's screen.
+func ErrOnThisComputer(key string) error {
+	return fmt.Errorf("%w: %s is changed only on Keystone's own computer: go run ./tools/tenant install set %s <value>", ErrNotAllowed, key, key)
+}

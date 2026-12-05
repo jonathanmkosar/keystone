@@ -97,3 +97,7 @@ Rows are drawn from the registry by scope and name no setting, so a setting anot
 - Install-wide defaults for `tenant-admin` settings (the router's ladder for everyone, say): the spec gives defaults for a person's own settings only.
 - The admin's view of how many people follow a default.
 - The tenant list is still written from memory: until P15-02's merge, a person added from the command line while the server runs is dropped by a settings change too.
+
+## Settings set on this computer only
+
+Twelve install settings are refused from the admin's screen (`installsettings.OnThisComputerOnly`, decision 1021): the program the agent's browser runs, Google's endpoints, the three Cloudflare Access settings, the two addresses Keystone listens on, and where the master key is kept. A stolen admin session must not reach them. They are set with `go run ./tools/tenant install set <key> <value>`, taken away with `install clear <key>` and read with `install get <key>`.

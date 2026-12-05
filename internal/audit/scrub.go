@@ -31,6 +31,11 @@ var keyShapes = []*regexp.Regexp{
 	regexp.MustCompile(`kss_[a-f0-9]+_[a-f0-9]{64}`),
 	// A share link's token (internal/share, P10-04).
 	regexp.MustCompile(`ksh_[a-f0-9]+_[a-f0-9]{64}`),
+	// An admin session's token (internal/adminaccount).
+	regexp.MustCompile(`ksa_[a-f0-9]{64}`),
+	// Google's access and refresh tokens (internal/connectors).
+	regexp.MustCompile(`ya29[.][A-Za-z0-9._-]{20,}`),
+	regexp.MustCompile(`(?:^|[^A-Za-z0-9/])1//[A-Za-z0-9_-]{20,}`),
 }
 
 var (

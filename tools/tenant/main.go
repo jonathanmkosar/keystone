@@ -88,6 +88,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "       "+connectorUsage)
 		fmt.Fprintln(os.Stderr, "       "+importUsage)
 		fmt.Fprintln(os.Stderr, "       "+accessUsage)
+		fmt.Fprintln(os.Stderr, "       "+installUsage)
 		os.Exit(2)
 	}
 	dir, err := dataDir(*data)
@@ -143,6 +144,8 @@ func main() {
 		usageMain(in, args[1:])
 	case "setting":
 		settingMain(in, args[1:])
+	case "install":
+		installMain(in, args[1:])
 	case "backup":
 		backupMain(dir, *keeper, args[1:])
 	case "restore":

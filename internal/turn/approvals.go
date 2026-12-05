@@ -257,7 +257,10 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		// call that reads, and not as one that acts on a signed-in site.
 		look := browser.LookForCall(ctx, r.o.Tools, s, t.ChatID, c.ID, c.Name, inputOf(c.Input))
 		readOnly, signedIn := browsing(tool.ReadOnly, site, look)
-		d := approval.Decide(approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: readOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), SignedIn: signedIn})
+		// An address the agent wrote itself, opened after the chat read
+		// outside content, asks (decision 1021, carries.go).
+		carries := outside && r.carriesOut(ctx, s, t, c)
+		d := approval.Decide(approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: readOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), SignedIn: signedIn, Carries: carries})
 		got, kept := have[c.ID]
 		switch {
 		case kept && got.used:
@@ -274,7 +277,11 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			plans[i] = planned{verdict: approval.VerdictAsk, proposal: true}
 		case d.Verdict == approval.VerdictAsk:
 			// P10-08: get_location's own sentence (getlocation.go); P10-11: a browser call's plain one (browsefree.go).
-			a, err := r.ask(s, t, step, tail, c, tool, d.Reason, plainWhy(look, d.Reason, whyAsk(c.Name, d.Reason, why, set, polsOK)))
+			sentence := plainWhy(look, d.Reason, whyAsk(c.Name, d.Reason, why, set, polsOK))
+			if carries && readOnly && d.Reason == approval.ReasonOutside {
+				sentence = WhyCarries
+			}
+			a, err := r.ask(s, t, step, tail, c, tool, d.Reason, sentence)
 			if err != nil {
 				r.logf("turns: %s turn %s: asking about the call to %s: %v", t.requestID, t.ID, c.Name, err)
 				plans[i] = planned{verdict: approval.VerdictRefuse, refusal: textUnasked}

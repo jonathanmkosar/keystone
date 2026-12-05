@@ -135,6 +135,11 @@ var (
 
 // rig is the drill's data folder, server, person and stand-ins.
 type rig struct {
+	// addressCards are the calls whose address card the drill approved
+	// (play.go).
+	addressMu    sync.Mutex
+	addressCards map[string]bool
+
 	dir    string
 	in     *tenant.Install
 	reg    []settings.Setting

@@ -219,6 +219,12 @@ type Call struct {
 	// there. Such a call asks whatever its policy, even in a turn that has
 	// read nothing (P10-09).
 	SignedIn bool
+	// Carries says the call, though it only reads, sends out something the
+	// agent wrote itself: an address to open that neither the person nor
+	// anything the chat read gave it. Once the turn has read outside
+	// content such a call asks whatever its policy, since what was read may
+	// have told the agent to put the chat's content into it.
+	Carries bool
 }
 
 // Decision is what Decide says of one call.
@@ -239,6 +245,9 @@ type Decision struct {
 //   - a tool that changes something asks once the turn has read outside
 //     content, whatever its policy: content the agent read never grants
 //     approval;
+//   - a tool that only reads, but sends out something the agent wrote
+//     itself, asks once the turn has read outside content, whatever its
+//     policy;
 //   - ask asks, and a policy that is not one of the three asks;
 //   - always runs, and a tool that changes something gets an approval that
 //     covers this call alone.
@@ -255,6 +264,8 @@ func Decide(c Call) Decision {
 	case c.SignedIn:
 		return Decision{Verdict: VerdictAsk, Reason: ReasonSignedIn}
 	case !c.ReadOnly && c.Outside:
+		return Decision{Verdict: VerdictAsk, Reason: ReasonOutside}
+	case c.Carries && c.Outside:
 		return Decision{Verdict: VerdictAsk, Reason: ReasonOutside}
 	case p != Always:
 		return Decision{Verdict: VerdictAsk, Reason: ReasonPolicy}
