@@ -12,6 +12,16 @@
       "description": "The address and port Keystone listens on. The default is reachable from this machine only."
     },
     {
+      "key": "server.also_address",
+      "title": "Also listen on",
+      "summary": "A second address and port Keystone listens on, such as your home network's.",
+      "type": "string",
+      "default": "",
+      "restart": true,
+      "scope": "install",
+      "description": "A second address and port Keystone also listens on, beside the server address. 0.0.0.0:9080 lets other devices on your home network open it at this computer's network address and that port; Windows Firewall must let that port in on private networks (an inbound rule for its TCP port; a rule for the program would not follow a release to the other build). Empty listens on the server address only. Over plain HTTP from another device passkeys do not work and Google cannot send you back, so connect Google from your HTTPS address. Cloudflare's sign-in does not guard this address: Keystone's own sign-in does."
+    },
+    {
       "key": "admin.session_for",
       "title": "Admin session length",
       "summary": "How long an admin stays signed in.",

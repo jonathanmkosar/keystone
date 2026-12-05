@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -111,7 +112,7 @@ func TestServeListensAndStops(t *testing.T) {
 	defer cancel()
 	pr, pw := io.Pipe()
 	done := make(chan error, 1)
-	go func() { done <- serve(ctx, "127.0.0.1:0", handler(nil), pw) }()
+	go func() { done <- serve(ctx, "127.0.0.1:0", "", handler(nil), pw) }()
 
 	line, err := bufio.NewReader(pr).ReadString('\n')
 	if err != nil {
@@ -211,4 +212,77 @@ func TestThePageNamesTheStylesheetByItsVersion(t *testing.T) {
 	if old.Header().Get("Cache-Control") != "no-cache" {
 		t.Errorf("an old version: Cache-Control %q, want no-cache", old.Header().Get("Cache-Control"))
 	}
+}
+
+func TestServeAlsoListensOnASecondAddress(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	pr, pw := io.Pipe()
+	done := make(chan error, 1)
+	go func() { done <- serve(ctx, "127.0.0.1:0", "127.0.0.1:0", handler(nil), pw) }()
+
+	r := bufio.NewReader(pr)
+	for _, want := range []string{"Keystone is listening on http://", "Keystone is also listening on http://"} {
+		line, err := r.ReadString('\n')
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasPrefix(line, want) {
+			t.Fatalf("got %q, want a line that starts %q", line, want)
+		}
+		resp, err := http.Get(strings.TrimSpace(strings.TrimPrefix(line, want[:len(want)-len("http://")])) + "/")
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Errorf("%s: status %d", strings.TrimSpace(line), resp.StatusCode)
+		}
+	}
+	cancel()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Errorf("serve stopped with %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("serve did not stop when asked")
+	}
+}
+
+func TestASecondAddressThatCannotBeUsedLeavesTheFirstServing(t *testing.T) {
+	taken, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer taken.Close()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	pr, pw := io.Pipe()
+	done := make(chan error, 1)
+	go func() { done <- serve(ctx, "127.0.0.1:0", taken.Addr().String(), handler(nil), pw) }()
+
+	r := bufio.NewReader(pr)
+	first, err := r.ReadString('\n')
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := r.ReadString('\n')
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(second, "Keystone is not listening on "+taken.Addr().String()) {
+		t.Errorf("the taken address was not said: %q", second)
+	}
+	i := strings.Index(first, "http://")
+	resp, err := http.Get(strings.TrimSpace(first[i:]) + "/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("the first address answered %d", resp.StatusCode)
+	}
+	cancel()
+	<-done
 }

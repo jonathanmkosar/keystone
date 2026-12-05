@@ -212,9 +212,15 @@ func runServe(args []string, out, errw io.Writer) int {
 			return fail(err)
 		}
 	}
+	// server.also_address: a second address, such as the home network's,
+	// served beside the first (decision 1020).
+	also, err := installedSetting("server.also_address")
+	if err != nil {
+		return fail(err)
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	if err := serve(ctx, *address, handler(api), out); err != nil {
+	if err := serve(ctx, *address, also, handler(api), out); err != nil {
 		return fail(err)
 	}
 	return 0
@@ -263,8 +269,11 @@ func openAPIWith(dataDir string, k secrets.Keeper, keeper string, log io.Writer)
 
 // serve listens on address and serves h until ctx is done. It prints the
 // address it is really listening on, so a caller that asked for port 0
-// learns the port.
-func serve(ctx context.Context, address string, h http.Handler, out io.Writer) error {
+// learns the port. also, when it is not empty, is a second address served
+// the same way (server.also_address, decision 1020). A second address that
+// cannot be listened on is said in a line and left out: the first, which
+// the tunnel and the watchdog use, keeps serving.
+func serve(ctx context.Context, address, also string, h http.Handler, out io.Writer) error {
 	ln, err := net.Listen("tcp", address)
 	if err != nil {
 		return err
@@ -273,8 +282,16 @@ func serve(ctx context.Context, address string, h http.Handler, out io.Writer) e
 	srv := &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second}
 	fmt.Fprintf(out, "Keystone is listening on http://%s\n", ln.Addr())
 
-	failed := make(chan error, 1)
+	failed := make(chan error, 2)
 	go func() { failed <- srv.Serve(ln) }()
+	if also = strings.TrimSpace(also); also != "" {
+		if ln2, err := net.Listen("tcp", also); err != nil {
+			fmt.Fprintf(out, "Keystone is not listening on %s as well: %v\n", also, err)
+		} else {
+			fmt.Fprintf(out, "Keystone is also listening on http://%s\n", ln2.Addr())
+			go func() { failed <- srv.Serve(ln2) }()
+		}
+	}
 	select {
 	case err := <-failed:
 		return err
