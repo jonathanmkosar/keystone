@@ -20,6 +20,7 @@
 // built from the tokens and is provisional (P1-06). Sizes are set as SVG
 // and frame attributes, since the page's policy refuses a style attribute.
 
+import { announce } from "./announce";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { useParams } from "react-router";
 import { ApiError, call, listSettings } from "./api";
@@ -595,15 +596,18 @@ function SaveButton({ chatId, title, source }: { chatId: string; title: string; 
       const id = made.artifact?.id;
       if (typeof id !== "string") throw new ApiError("not-ready", 200);
       setSaved({ state: "saved", id });
+      announce("Saved"); // the hidden status line (announce.ts), not the button
       openArtifact(chatId, id);
     } catch (e) {
-      setSaved({ state: "failed", why: e instanceof ApiError && e.said !== "" ? e.said : "It could not be saved." });
+      const why = e instanceof ApiError && e.said !== "" ? e.said : "It could not be saved.";
+      setSaved({ state: "failed", why });
+      announce(`Not saved. ${why}`);
     }
   }
   const text = saved.state === "saved" ? "Open artifact" : saved.state === "saving" ? "Saving" : saved.state === "failed" ? "Not saved" : "Save";
   const hint = saved.state === "failed" ? saved.why : saved.state === "saved" ? "Open the saved artifact beside the chat" : "Save as an artifact of this chat";
   return (
-    <button type="button" className="copy-button" title={hint} onClick={save} aria-live="polite">
+    <button type="button" className="copy-button" title={hint} onClick={save}>
       <Icon name="artifacts" size={14} />
       <span className="visual-button-text">{text}</span>
     </button>

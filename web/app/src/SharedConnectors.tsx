@@ -118,7 +118,7 @@ export function ConnectorsWatch({ read }: { read: number }) {
   return (
     <section className="ops-section" aria-label="Connectors">
       <h2 className="ops-over">Connectors</h2>
-      <div className="ops-table-wrap">
+      <div className="set-card ops-table-wrap" tabIndex={0} role="region" aria-label="Connectors, a table">
         <table className="ops-table">
           <thead>
             <tr>
@@ -160,7 +160,7 @@ export function ConnectorsWatch({ read }: { read: number }) {
           </tbody>
         </table>
       </div>
-      <p className="ops-small">The admin's connectors are counted for everyone on this Keystone together. Change your own on Settings → Connectors.</p>
+      <p className="ops-small">The admin's connectors are counted for everyone on this Keystone together. Change your own in Settings, under Connectors.</p>
     </section>
   );
 }

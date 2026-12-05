@@ -270,6 +270,14 @@
   margin-right: 4px;
 }
 
+/* A finger's size where there is no pointer. */
+@media (hover: none), (max-width: 760px) {
+  .recents-row .row-more {
+    width: 40px;
+    height: 40px;
+  }
+}
+
 .pin-mark {
   display: inline-flex;
   flex: none;

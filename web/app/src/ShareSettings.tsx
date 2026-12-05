@@ -15,8 +15,11 @@ type Listed = { kind: "loading" } | { kind: "failed" } | { kind: "ready"; links:
 function LinkRow({ link, onChanged, onSignedOut }: { link: ShareLink; onChanged: (l: ShareLink) => void; onSignedOut: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Turning a link off cannot be undone, so it is asked once, in the row.
+  const [asking, setAsking] = useState(false);
 
   async function turnOff() {
+    setAsking(false);
     setBusy(true);
     setError("");
     try {
@@ -47,12 +50,27 @@ function LinkRow({ link, onChanged, onSignedOut }: { link: ShareLink; onChanged:
         )}
       </div>
       <div className="set-control">
-        <span className={link.state === "open" ? "set-pill is-ok" : "set-pill"}>{stateWords[link.state]}</span>
-        {link.state !== "revoked" && (
-          <button type="button" className="set-reset" disabled={busy} onClick={() => void turnOff()}>
-            Turn off
-          </button>
-        )}
+        {/* An open link says so in its line ("opens until"); a tag here read as a button. */}
+        {link.state !== "open" && <span className="set-pill">{stateWords[link.state]}</span>}
+        {link.state !== "revoked" &&
+          (asking ? (
+            <span className="share-confirm" role="group" aria-label="Turn this link off">
+              <span className="set-hint">Turn this link off? It cannot be turned on again.</span>
+              <span className="set-row">
+                <button type="button" className="button button-danger set-small" onClick={() => void turnOff()}>
+                  Turn off
+                </button>
+                {/* The focus lands on Keep, so a second press of Enter does not turn the link off. */}
+                <button type="button" className="button set-small" autoFocus onClick={() => setAsking(false)}>
+                  Keep
+                </button>
+              </span>
+            </span>
+          ) : (
+            <button type="button" className="button set-small" disabled={busy} onClick={() => setAsking(true)}>
+              Turn off
+            </button>
+          ))}
       </div>
     </div>
   );

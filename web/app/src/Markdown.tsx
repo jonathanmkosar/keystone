@@ -4,6 +4,7 @@
 // HTML from text, so nothing a model writes can become markup or script.
 // Decision 0150 says why this is written here and not taken from a package.
 
+import { announce } from "./announce";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
 import { Cite } from "./citations";
@@ -218,7 +219,9 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   async function copy() {
-    setState((await copyText(text)) ? "copied" : "failed");
+    const ok = await copyText(text);
+    setState(ok ? "copied" : "failed");
+    announce(ok ? "Copied" : "Could not copy"); // the hidden status line (announce.ts), not the button
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setState("idle"), 1600);
   }
@@ -226,7 +229,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
   // The words are a span of their own: on a phone, under a message, only the
   // icon shows and the words are for a screen reader (P10-07).
   return (
-    <button type="button" className="copy-button" onClick={copy} aria-live="polite" aria-label={said} title={said}>
+    <button type="button" className="copy-button" onClick={copy} aria-label={said} title={said}>
       <Icon name={state === "copied" ? "check" : "copy"} size={14} />
       <span className="action-label">{said}</span>
     </button>

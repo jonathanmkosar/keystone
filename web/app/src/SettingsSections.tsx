@@ -206,13 +206,16 @@ export function SearchResults({ data, onChanged, onSignedOut, query }: Common & 
   const hits = searchSettings(data.settings, query);
   const words = wordsOf(query);
   const q = query.trim();
+  const found = hits.length === 0 ? `No setting matches “${q}”` : hits.length === 1 ? `1 setting matches “${q}”` : `${hits.length} settings match “${q}”`;
   return (
     <div className="sx-section">
       <div className="sx-head">
         <div className="sx-head-text">
-          <h2 className="sx-title" role="status">
-            {hits.length === 0 ? `No setting matches “${q}”` : hits.length === 1 ? `1 setting matches “${q}”` : `${hits.length} settings match “${q}”`}
-          </h2>
+          {/* A heading with role="status" is no longer a heading: the count is said by a hidden line of its own. */}
+          <h2 className="sx-title">{found}</h2>
+          <p className="offscreen" role="status">
+            {found}
+          </p>
           <p className="set-note">
             Names, descriptions and Advanced settings are all searched.{hits.length > 0 ? " Change a setting right here, or open its section." : " Try fewer words, or other ones."}
           </p>

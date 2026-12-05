@@ -19,8 +19,8 @@ type People = { state: "loading" } | { state: "ready"; people: Person[] } | { st
 
 const themeIcons: Record<ThemeChoice, IconName> = { dark: "moon", light: "sun", system: "system" };
 
-/** The arch, the card under it with the wordmark, and the theme button under the card. */
-function Card({ theme, onTheme, children }: { theme: ThemeChoice; onTheme: (c: ThemeChoice) => void; children: React.ReactNode }) {
+/** The arch, the card under it with the wordmark, and the theme button under the card. The admin's sign-in stands in it too (AdminApp.tsx). */
+export function Card({ theme, onTheme, children }: { theme: ThemeChoice; onTheme: (c: ThemeChoice) => void; children: React.ReactNode }) {
   return (
     <div className="center-page si-page">
       <div className="si-stack">

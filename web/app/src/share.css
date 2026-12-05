@@ -273,3 +273,44 @@
     padding-left: 16px;
   }
 }
+
+/* Settings, Shared links: the question asked before a link is turned off,
+   in the row, with its two buttons under it. */
+.share-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 260px;
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  /* A new link on a phone: the address on a line of its own, and Copy link
+     under it, as wide as the box and a finger tall. */
+  .share-made {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .share-address {
+    flex: none;
+    min-height: 40px;
+  }
+
+  .share-made .copy-button {
+    justify-content: center;
+    min-height: 40px;
+    border: 1px solid var(--strong);
+    background: var(--raised);
+    color: var(--ink);
+    font-size: 14px;
+  }
+
+  .share-confirm {
+    align-items: flex-start;
+    max-width: none;
+    text-align: left;
+  }
+}

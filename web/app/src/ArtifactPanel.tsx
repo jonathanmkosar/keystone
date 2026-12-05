@@ -6,6 +6,7 @@
 // the workspace mockups (P1-06). docs/architecture/artifacts.md has the
 // server's side.
 
+import { announce } from "./announce";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "./api";
 import { ArtifactCode, ArtifactView } from "./ArtifactFrame";
@@ -280,13 +281,14 @@ function CopyContent({ text }: { text: string }) {
     try {
       await navigator.clipboard.writeText(text);
       setDone(true);
+      announce("Copied"); // the hidden status line (announce.ts), not the button
       window.setTimeout(() => setDone(false), 1500);
     } catch {
       // Nothing to do: the source is on the Source tab to select by hand.
     }
   }
   return (
-    <button type="button" className="copy-button" onClick={() => void copy()} aria-live="polite">
+    <button type="button" className="copy-button" onClick={() => void copy()}>
       <Icon name={done ? "check" : "copy"} size={16} />
       {done ? "Copied" : "Copy"}
     </button>

@@ -17,7 +17,11 @@
   font: inherit;
 }
 
+/* The row: the heading with its button, then what the jobs say. The button
+   holds only the caret and "Wiki upkeep", so the heading reads as that, and
+   its ::after covers the row, so the whole row is pressed as before. */
 .wiki-fold {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px 10px;
@@ -25,17 +29,46 @@
   width: 100%;
   min-height: 56px;
   padding: 8px 16px;
-  border: 0;
   border-radius: 12px;
-  background: none;
   color: var(--ink);
+}
+
+.wiki-fold-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.wiki-fold > .ico {
+.wiki-fold-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+
+.wiki-fold-button:focus-visible {
+  outline: none;
+}
+
+.wiki-fold-button:focus-visible::after {
+  outline: 2px solid var(--c3);
+  outline-offset: -2px;
+}
+
+.wiki-fold-button > .ico {
   color: var(--muted);
+}
+
+/* The words after the heading keep their places in the row. */
+.wiki-fold-end {
+  display: contents;
 }
 
 .wiki-fold-title {

@@ -4,7 +4,7 @@ import { ApiError, createChat, openChat, type Message, type ModelChoice, type Pe
 import { Approvals } from "./Approval";
 import { ArtifactPanel } from "./ArtifactPanel";
 import { AttachChatRow, AttachedChats } from "./AttachedChats";
-import { useChats } from "./chats";
+import { titleOf, useChats } from "./chats";
 import { Composer } from "./Composer";
 import { applyNewChatConnectors, ConnectorMenu } from "./ConnectorMenu";
 import { Conversation } from "./Conversation";
@@ -149,7 +149,9 @@ export function ChatPage({ person }: { person: Person }) {
 
 /** One chat: the conversation on its current branch, and the composer under it. */
 function OneChat({ id, name }: { id: string; name: string }) {
-  const { put, lost } = useChats();
+  const { chats, put, lost } = useChats();
+  const listed = chats.find((c) => c.id === id);
+  const chatHeading = listed ? titleOf(listed) : "Chat";
   const live = useLive(id);
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
   const shown = useShownChoice(id, loaded.state === "ready" ? loaded.model : undefined);
@@ -273,6 +275,8 @@ function OneChat({ id, name }: { id: string; name: string }) {
 
   return (
     <div className="chat">
+      {/* The page's heading, for a screen reader: the header's title is a button that opens the chat's menu. */}
+      <h1 className="offscreen">{chatHeading}</h1>
       <FindBar chatId={id} scroller={scroller} items={items} />
       <div className="chat-scroll" ref={scroller} onScroll={scrolled} onTouchStart={() => touched(true)} onTouchEnd={() => touched(false)} onTouchCancel={() => touched(false)} onWheel={wheeled}>
         <IncognitoMark chatId={id} />

@@ -259,6 +259,15 @@
   overflow-wrap: anywhere;
 }
 
+/* A finger's size where there is no pointer. */
+@media (hover: none), (max-width: 760px) {
+  .set-reset {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}
+
 .set-reset:disabled {
   opacity: 0.5;
   cursor: default;

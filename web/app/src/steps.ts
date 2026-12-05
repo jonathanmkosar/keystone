@@ -281,6 +281,30 @@ export function toolTitle(name: string, input: string): string {
   return describe ? describe(parse(input), undefined).asked : `Run ${name}`;
 }
 
+// Where a tool's words with nothing sent would mislead on a settings row.
+const labels: Record<string, string> = {
+  gmail_search: "Search your mail",
+  read_artifact: "Read this chat's artifacts",
+  load_tools: "Load a connector's tools",
+};
+
+/**
+ * A tool's plain name for a settings row (Settings, Approvals): the words
+ * the chat's work box uses for it, with nothing sent. Empty for a tool this
+ * file does not know, such as a connector's own, which keeps its name.
+ */
+export function toolLabel(name: string): string {
+  const describe = known[name];
+  return labels[name] ?? (describe ? describe({}, undefined).asked : "");
+}
+
+/** The first sentence of a tool's description, which is written for the model and runs long. */
+export function firstSentence(text: string): string {
+  const one = text.trim();
+  const m = /^[\s\S]*?[.!?](?=\s|$)/.exec(one);
+  return m ? m[0] : one;
+}
+
 /**
  * How a step that came back as an error is labelled. The record keeps only
  * the result's words, so the server's own sentences are read: a tool that

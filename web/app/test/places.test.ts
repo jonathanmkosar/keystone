@@ -13,6 +13,12 @@ test("the header names the page a path opens", () => {
   assert.equal(titleFor("/nowhere"), "Keystone");
 });
 
+test("Operations has its own name in the header, and Agents keeps its row", () => {
+  assert.equal(titleFor("/operations"), "Operations");
+  assert.equal(titleFor("/agents"), "Agents");
+  assert.equal(places.some((p) => p.to === "/agents"), true);
+});
+
 test("while the app loads, the new chat screen keeps its shape and every other page is bars", () => {
   assert.equal(loadingView("/"), "home");
   for (const path of ["/chats/abc", "/chats", "/settings", "/scheduled", "/nowhere"]) assert.equal(loadingView(path), "page");
