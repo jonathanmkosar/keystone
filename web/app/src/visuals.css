@@ -29,6 +29,14 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Room for its buttons at a finger's size (chat.css, .copy-button). */
+@media (hover: none), (max-width: 760px) {
+  .visual-head {
+    height: auto;
+    min-height: 40px;
+  }
+}
+
 .visual-kind {
   flex: none;
   color: var(--muted);

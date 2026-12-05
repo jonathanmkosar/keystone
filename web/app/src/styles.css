@@ -48,6 +48,32 @@ a {
   margin: 0;
 }
 
+
+/* A quiet fold for what only the admin needs: a command, a setting's key. */
+.for-admin {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.for-admin > summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.for-admin[open] > summary {
+  margin-bottom: 8px;
+}
+
+.for-admin > * + * {
+  margin-top: 8px;
+}
+
+.for-admin p,
+.for-admin ul {
+  margin-bottom: 0;
+}
+
 /* The mark: free-standing in both themes, in each theme's own coppers and
    keystone (the owner's pick on November 27, 2026: no dark tile on light). */
 
@@ -356,6 +382,14 @@ html:has(.frame) body {
 
 .theme-option:hover {
   color: var(--ink);
+}
+
+/* A finger needs more than a pointer does. */
+@media (hover: none), (max-width: 760px) {
+  .theme-option {
+    min-width: 40px;
+    min-height: 40px;
+  }
 }
 
 .theme-option.is-on {

@@ -367,13 +367,16 @@ export function ConnectorSettings({ onSignedOut }: { onSignedOut: () => void }) 
         <div className="set-section-head">
           <h2 className="set-heading">A program on this machine</h2>
           <p className="set-note">
-            A connector that runs a program on this machine can read everything Keystone can, so it is added from the command line by whoever runs Keystone, never from the browser. Store its token first, then
-            add it from a file that names the program:
+            A connector that runs a program on this machine can read everything Keystone can, so the admin adds it on the server, never from the browser. Ask the admin for one.
           </p>
         </div>
         <div className="set-card set-stack">
-          <code className="con-command">{"go run ./tools/tenant secret set <your-id> connector.files\ngo run ./tools/tenant connector add <your-id> files.json"}</code>
-          <p className="set-hint">Once added it is listed above, where you can switch it, check it and remove it. Its program and arguments can be changed from the command line only.</p>
+          <p className="set-hint">Once added it is listed above, where you can switch it, check it and remove it. Its program and arguments can be changed by the admin only.</p>
+          <details className="for-admin">
+            <summary>For the admin</summary>
+            <p>Store the connector's token first, then add it from a file that names the program:</p>
+            <code className="con-command">{"go run ./tools/tenant secret set <your-id> connector.files\ngo run ./tools/tenant connector add <your-id> files.json"}</code>
+          </details>
         </div>
       </section>
     </>

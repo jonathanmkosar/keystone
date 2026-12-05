@@ -295,15 +295,22 @@ export function WikiJobs({ onChange }: { onChange?: () => void }) {
 
   return (
     <section className="wiki-jobs" aria-label="Wiki upkeep">
-      <h2 className="wiki-fold-head">
-        <button type="button" className="wiki-fold" aria-expanded={shown} aria-controls={body} onClick={() => setShown(!shown)}>
-          <Icon name={shown ? "chevron" : "caret"} size={18} />
-          <span className="wiki-fold-title">Wiki upkeep</span>
+      {/* The heading is "Wiki upkeep" alone; the counts beside it are not in
+          it. The button's hit area is stretched over the whole row
+          (wiki-jobs.css), so a press anywhere on the row still folds it. */}
+      <div className="wiki-fold">
+        <h2 className="wiki-fold-head">
+          <button type="button" className="wiki-fold-button" aria-expanded={shown} aria-controls={body} aria-describedby={`${body}-says`} onClick={() => setShown(!shown)}>
+            <Icon name={shown ? "chevron" : "caret"} size={18} />
+            <span className="wiki-fold-title">Wiki upkeep</span>
+          </button>
+        </h2>
+        <span className="wiki-fold-end" id={`${body}-says`}>
           {fold && <span className="wiki-fold-says">{fold.jobs}</span>}
           {fold && <span className={fold.bad || refused.length > 0 ? "wiki-fold-state is-bad" : "wiki-fold-state"}>{refusedFold(refused) || fold.state}</span>}
           {!fold && problem && <span className="wiki-fold-state is-bad">Could not be read</span>}
-        </button>
-      </h2>
+        </span>
+      </div>
       {/* Kept while closed, so what the setup said and what is open stay. */}
       <div className="wiki-jobs-body" id={body} hidden={!shown}>
         {problem && (

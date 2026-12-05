@@ -3,7 +3,8 @@
 // This file only draws. layout.ts turns the record and a reply still
 // arriving into the items drawn here.
 
-import { Fragment, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { announce } from "./announce";
 import { useNarrow } from "./PhoneSheet";
 import { useParams } from "react-router";
 import { listSettings, type Block, type TurnRoute } from "./api";
@@ -334,6 +335,7 @@ function Reply({ item, asked }: { item: Extract<Item, { kind: "reply" }>; asked?
   if (inPlace && offer && !item.streaming && !proposed) {
     return (
       <div className="reply" data-item={item.key}>
+        <span className="offscreen">Keystone said: </span>
         <ResearchOfferReply chatId={chatId} offer={offer} />
         <RouteNotice route={item.route} />
       </div>
@@ -341,6 +343,8 @@ function Reply({ item, asked }: { item: Extract<Item, { kind: "reply" }>; asked?
   }
   return (
     <div className="reply" aria-busy={item.streaming} data-item={item.key}>
+      {/* Who is speaking, for a screen reader; the look says it by where the message sits. */}
+      <span className="offscreen">Keystone said: </span>
       {parts.map((p, i) => {
         // The reply's one work box, at its first steps; later steps are in it, and only their cards are drawn in place.
         if (p.kind === "steps") {
@@ -444,6 +448,7 @@ function Said({ chatId, item, known }: { chatId: string; item: Extract<Item, { k
   return (
     <div className={["said-wrap", narrow ? "is-phone" : "", tapped ? "is-shown" : ""].filter(Boolean).join(" ")} data-item={item.key}>
       <div className="said" role={tappable ? "button" : undefined} tabIndex={tappable ? 0 : undefined} aria-expanded={tappable ? tapped : undefined} onClick={tappable ? tap : undefined} onKeyDown={tappable ? key : undefined}>
+        <span className="offscreen">You said: </span>
         <SaidMedia chatId={chatId} blocks={item.blocks} files={item.files} known={known} />
         {item.text}
       </div>
@@ -457,6 +462,14 @@ function Said({ chatId, item, known }: { chatId: string; item: Extract<Item, { k
 export function Conversation({ items }: { items: Item[] }) {
   const { id: chatId = "" } = useParams();
   const known = useChatUploads(chatId); // the chat's uploads and the notices on its replies (P9-02)
+  // A reply is said to a screen reader once, when it is done, not as each
+  // word arrives: the hidden status line says "Keystone replied" (announce.ts).
+  const streaming = items.some((i) => i.kind === "reply" && i.streaming);
+  const was = useRef({ chatId, streaming });
+  useEffect(() => {
+    if (was.current.chatId === chatId && was.current.streaming && !streaming) announce("Keystone replied");
+    was.current = { chatId, streaming };
+  }, [chatId, streaming]);
   return (
     <div className="conversation">
       {items.map((item, i) => {

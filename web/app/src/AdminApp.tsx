@@ -18,32 +18,23 @@ import { AdminWebSearchPage, isAdminSearchPath } from "./AdminWebSearch";
 import { Icon } from "./Icon";
 import { Mark } from "./Mark";
 import { ThemeSwitch } from "./ThemeSwitch";
-import { useTheme } from "./theme";
+import { useTheme, type ThemeChoice } from "./theme";
+import { Card } from "./SignIn";
 
 /** Whether a page path is the admin account's, drawn by AdminApp in place of the person's app. */
 export function isAdminPath(path: string): boolean {
   return path === "/admin" || path.startsWith("/admin/");
 }
 
-type State = { kind: "loading" } | { kind: "signed-out" } | { kind: "signed-in"; session: AdminSession } | { kind: "not-ready"; status: number };
+// person: the server refused with a 403, which is its answer to someone
+// signed in as a person and not as an admin. They are shown the admin's
+// sign-in, with a line that says why.
+type State = { kind: "loading" } | { kind: "signed-out"; person: boolean } | { kind: "signed-in"; session: AdminSession } | { kind: "not-ready"; status: number };
 
 function go(path: string) {
   if (window.location.pathname !== path) window.history.replaceState(null, "", path);
 }
 
-function Card({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="center-page">
-      <div className="center-card">
-        <div className="brand brand-center">
-          <Mark size={40} />
-          <span className="wordmark wordmark-large">Keystone</span>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
 
 function when(iso: string): string {
   const d = new Date(iso);
@@ -61,8 +52,9 @@ export function AdminApp() {
       setState({ kind: "signed-in", session });
       if (!isAdminSettingsPath(window.location.pathname) && !isAdminConnectorsPath(window.location.pathname) && !isAdminSearchPath(window.location.pathname)) go("/admin");
     } catch (e) {
-      if (e instanceof ApiError && e.kind === "signed-out") {
-        setState({ kind: "signed-out" });
+      const person = e instanceof ApiError && e.status === 403;
+      if (person || (e instanceof ApiError && e.kind === "signed-out")) {
+        setState({ kind: "signed-out", person });
         go("/admin/sign-in");
       } else setState({ kind: "not-ready", status: e instanceof ApiError ? e.status : 0 });
     }
@@ -74,7 +66,7 @@ export function AdminApp() {
 
   if (state.kind === "loading") {
     return (
-      <Card>
+      <Card theme={theme} onTheme={setTheme}>
         <p className="quiet" aria-busy="true">
           Loading.
         </p>
@@ -83,25 +75,26 @@ export function AdminApp() {
   }
   if (state.kind === "not-ready") {
     return (
-      <Card>
-        <h1 className="card-title">The server is not ready</h1>
+      <Card theme={theme} onTheme={setTheme}>
+        <h1 className="si-title">The server is not ready</h1>
         <p className="quiet">Keystone did not answer{state.status ? ` (${state.status})` : ""}. Start it with keystone serve, then try again.</p>
-        <button type="button" className="button button-primary" onClick={() => void check()}>
+        <button type="button" className="button button-primary si-submit" onClick={() => void check()}>
           <Icon name="retry" size={16} />
           Try again
         </button>
-        <ThemeSwitch choice={theme} onChoose={setTheme} />
       </Card>
     );
   }
   if (state.kind === "signed-out") {
     return (
       <AdminSignIn
+        person={state.person}
+        theme={theme}
+        onTheme={setTheme}
         onSignedIn={(session) => {
           setState({ kind: "signed-in", session });
           go("/admin");
         }}
-        footer={<ThemeSwitch choice={theme} onChoose={setTheme} />}
       />
     );
   }
@@ -149,8 +142,8 @@ export function AdminApp() {
   );
 }
 
-/** /admin/sign-in: the admin account's name and its password. */
-function AdminSignIn({ onSignedIn, footer }: { onSignedIn: (s: AdminSession) => void; footer: React.ReactNode }) {
+/** /admin/sign-in: the admin account's name and its password, in the frame of the person's sign-in (SignIn.tsx). */
+function AdminSignIn({ person, theme, onTheme, onSignedIn }: { person: boolean; theme: ThemeChoice; onTheme: (c: ThemeChoice) => void; onSignedIn: (s: AdminSession) => void }) {
   const [account, setAccount] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -174,28 +167,35 @@ function AdminSignIn({ onSignedIn, footer }: { onSignedIn: (s: AdminSession) => 
   }
 
   return (
-    <Card>
-      <h1 className="card-title">Admin sign-in</h1>
-      <p className="quiet">The admin account is separate from your own. An account is made on the server with go run ./tools/admin.</p>
-      <form className="signin-form" onSubmit={submit}>
-        <label className="field">
-          <span className="field-label">Admin account</span>
-          <input className="input" autoComplete="username" value={account} onChange={(e) => setAccount(e.target.value)} />
+    <Card theme={theme} onTheme={onTheme}>
+      <h1 className="si-title">Admin sign-in</h1>
+      <p className="quiet">
+        {person
+          ? "You are signed in as yourself, and these pages are for the admin account. It signs in separately, here."
+          : "The admin account is separate from your own, and signs in here."}
+      </p>
+      <form className="si-form" onSubmit={submit}>
+        <label className="si-field">
+          <span className="si-label">Admin account</span>
+          <input className="input si-input" autoComplete="username" value={account} onChange={(e) => setAccount(e.target.value)} />
         </label>
-        <label className="field">
-          <span className="field-label">Password</span>
-          <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <label className="si-field">
+          <span className="si-label">Password</span>
+          <input className="input si-input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
         {message && (
           <p className="form-error" role="alert">
             {message}
           </p>
         )}
-        <button type="submit" className="button button-primary" disabled={!account.trim() || !password || busy}>
+        <button type="submit" className="button button-primary si-submit" disabled={!account.trim() || !password || busy}>
           {busy ? "Signing in" : "Sign in"}
         </button>
       </form>
-      {footer}
+      <details className="for-admin">
+        <summary>For the admin</summary>
+        <p>An admin account is made on the server, with go run ./tools/admin.</p>
+      </details>
     </Card>
   );
 }

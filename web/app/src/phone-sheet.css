@@ -419,8 +419,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(to bottom, var(--page) 45%, transparent);
-  background: linear-gradient(to bottom, var(--page) 0%, color-mix(in srgb, var(--page) 88%, transparent) 50%, transparent 100%);
+  /* Solid behind the round controls, so the page's words do not show
+     between them, and fading only under them. */
+  background: linear-gradient(to bottom, var(--page) 0%, var(--page) 70%, transparent 100%);
   pointer-events: none;
 }
 

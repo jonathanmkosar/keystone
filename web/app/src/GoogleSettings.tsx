@@ -135,15 +135,19 @@ export function GoogleSettings({ onSignedOut, onChanged }: { onSignedOut: () => 
         <div className="set-card set-stack">
           {!status.set_up && (
             <>
-              <p className="google-line">Google is not set up on this install yet. The admin adds:</p>
-              <ul className="google-missing">
-                {status.missing.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
-              <p className="set-hint">The OAuth client must have this return address registered:</p>
-              <code className="con-command">{redirect}</code>
-              <p className="set-hint">The steps are in docs/runbooks/google.md.</p>
+              <p className="google-line">Google is not set up on this install yet. The admin sets it up, and then you can connect your account here.</p>
+              <details className="for-admin">
+                <summary>For the admin</summary>
+                <p>Still to add:</p>
+                <ul className="google-missing">
+                  {status.missing.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+                <p>The OAuth client must have this return address registered:</p>
+                <code className="con-command">{redirect}</code>
+                <p>The steps are in docs/runbooks/google.md.</p>
+              </details>
             </>
           )}
           {status.set_up && status.connected && (

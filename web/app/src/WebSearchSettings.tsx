@@ -433,7 +433,7 @@ export function SearchWatch({ read }: { read: number }) {
   return (
     <section className="ops-section" aria-label="Web search">
       <h2 className="ops-over">Web search</h2>
-      <div className="ops-table-wrap">
+      <div className="set-card ops-table-wrap" tabIndex={0} role="region" aria-label="Web search, a table">
         <table className="ops-table">
           <thead>
             <tr>
@@ -470,7 +470,7 @@ export function SearchWatch({ read }: { read: number }) {
           </tbody>
         </table>
       </div>
-      <p className="ops-small">A provider out of quota or refusing its key links to where it is changed. The admin's are changed by the admin. Change your own on Settings → Web search.</p>
+      <p className="ops-small">A provider out of quota or refusing its key links to where it is changed. The admin's are changed by the admin. Change your own in Settings, under Web search.</p>
     </section>
   );
 }

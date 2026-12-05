@@ -114,7 +114,7 @@ test("the fold is closed until it is opened, and the setup is called as it was b
   const screen = readFileSync(new URL("../src/WikiJobs.tsx", import.meta.url), "utf8");
   // Closed unless the home screen's notice asked for the setup (decision 1018).
   assert.match(screen, /const asked = params\.get\("wiki"\) === "connect";\s+const \[shown, setShown\] = useState\(asked\)/, "closed by default");
-  assert.match(screen, /className="wiki-fold" aria-expanded=\{shown\}/);
+  assert.match(screen, /className="wiki-fold-button" aria-expanded=\{shown\}/);
   assert.match(screen, /const base = "\/api\/v1\/wiki-jobs";/);
   assert.match(screen, /call\("POST", `\$\{base\}\/setup`, \{ admin_token: sent\.trim\(\) \}\)/, "the same route, with the same body");
   assert.match(screen, /const sent = token;\s+setToken\(""\);/, "the token is cleared from the page before the call is made");

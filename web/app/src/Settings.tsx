@@ -124,6 +124,10 @@ export function Settings(props: Props) {
 
   return (
     <div ref={top} className="settings set-wrap">
+      {/* The page's one h1, for a screen reader. The word the list shows is
+          hidden with the list on a phone once a section is open, so it is
+          not the heading. */}
+      <h1 className="offscreen">Settings</h1>
       <div className={`set-split ${where}`}>
         <Sidebar {...props} data={data} query={query} onQuery={setQuery} searchBox={searchBox} screen={screen} />
         <div className="set-screen">
@@ -209,7 +213,9 @@ function Sidebar({ person, theme, onSignOut, data, query, onQuery, searchBox, sc
   };
   return (
     <nav className="set-home" aria-label="Settings sections">
-      <h1 className="page-title">Settings</h1>
+      <div className="page-title" aria-hidden="true">
+        Settings
+      </div>
       <div className="set-search" role="search">
         <Icon name="search" size={18} />
         <input

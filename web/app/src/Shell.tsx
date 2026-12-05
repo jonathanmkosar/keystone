@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useMatch } from "react-router";
 import { type Person } from "./api";
 import { ChatLinks } from "./ChatLinks";
@@ -32,6 +32,28 @@ export function Shell({
   // screen closes it.
   useEffect(() => setDrawer(false), [location.pathname]);
 
+  // While the drawer is open the page behind it is out of reach (inert, on
+  // <main> below), Escape closes it, the focus goes into it, and on closing
+  // the focus goes back to the button that opened it.
+  const side = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const drawerOpen = drawer && narrow;
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (!drawerOpen) {
+      if (wasOpen.current) menuButton.current?.focus();
+      wasOpen.current = false;
+      return;
+    }
+    wasOpen.current = true;
+    side.current?.querySelector<HTMLElement>("a[href], button:not(:disabled)")?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawer(false);
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [drawerOpen]);
+
   const frame = ["frame", open ? "" : "sidebar-closed", drawer ? "drawer-open" : ""].filter(Boolean).join(" ");
   // On a phone the header floats over the page (P10-07): a chat and the new
   // chat screen run beneath it, and every other page starts under it.
@@ -45,17 +67,17 @@ export function Shell({
 
   return (
     <div className={frame}>
-      <nav className="sidebar" aria-label="Keystone">
+      <nav className="sidebar" aria-label="Keystone" ref={side}>
         {/* The side menu (P10-14). The theme is chosen in Settings, not here (the owner, November 27, 2026). */}
         <SideMenu person={person} places={places} onClose={toggle} />
       </nav>
       <button type="button" className="scrim" aria-label="Close sidebar" tabIndex={-1} onClick={() => setDrawer(false)} />
-      <main className={main}>
+      <main className={main} inert={drawerOpen}>
         {narrow ? (
           // A phone (P10-07, decision 0611): no bar, but round controls
           // floating over the page, which scrolls beneath them.
           <header className="float-header">
-            <button type="button" className="float-button" aria-label="Open sidebar" title="Open sidebar" onClick={toggle}>
+            <button type="button" className="float-button" aria-label="Open sidebar" title="Open sidebar" aria-expanded={drawer} ref={menuButton} onClick={toggle}>
               <Icon name="menu" size={22} />
             </button>
             <div className="float-centre">

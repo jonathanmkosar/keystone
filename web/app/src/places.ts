@@ -12,6 +12,8 @@ export type Place = { to: string; label: string; icon: IconName };
 // Operations is not a row either: it is reached from Settings, under
 // Activity (the owner, November 29, 2026: "it's in settings, we don't need
 // it"); /operations and the notice's "See Operations" link still open it.
+// Agents stays a row though its screen is not built yet: the row carries
+// the count of agents that are running (decision 1015).
 export const places: Place[] = [
   { to: "/projects", label: "Projects", icon: "projects" },
   { to: "/artifacts", label: "Artifacts", icon: "artifacts" },
@@ -26,6 +28,7 @@ export function titleFor(path: string): string {
   if (path === "/settings" || path.startsWith("/settings/")) return "Settings";
   if (path.startsWith("/projects/")) return "Projects";
   if (path === "/chats") return "Recents";
+  if (path === "/operations") return "Operations";
   const place = places.find((p) => p.to === path);
   return place ? place.label : "Keystone";
 }

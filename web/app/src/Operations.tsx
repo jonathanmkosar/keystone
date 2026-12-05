@@ -286,11 +286,11 @@ function Report({ report, now }: { report: OpsReport; now: number }) {
       <Attention report={report} now={now} />
       <section className="ops-section" aria-label="Room to grow">
         <h2 className="ops-over">Room to grow</h2>
-        <LimitTable limits={limits} now={now} />
+        <LimitTable limits={limits} now={now} label="Room to grow, a table" />
         {runs.length > 0 && (
           <>
             <h3 className="ops-over ops-over-small">Budgets of runs under way</h3>
-            <LimitTable limits={runs} now={now} />
+            <LimitTable limits={runs} now={now} label="Budgets of runs under way, a table" />
           </>
         )}
       </section>
@@ -349,10 +349,10 @@ function Tiles({ report, now }: { report: OpsReport; now: number }) {
           pill={<Pill tone={cap.state === "ok" ? "ok" : toneOf(cap.state)}>{cap.state === "ok" ? "On track" : limitPill[cap.state]?.text}</Pill>}
           big={
             cap.state === "unknown" ? (
-              dollars(cap.used)
+              <span className="ops-figure">{dollars(cap.used)}</span>
             ) : (
               <>
-                {dollars(cap.used)} <span className="ops-big-of">of {dollars(cap.of)}</span>
+                <span className="ops-figure">{dollars(cap.used)}</span> <span className="ops-big-of">of {dollars(cap.of)}</span>
               </>
             )
           }
@@ -441,7 +441,7 @@ function Attention({ report, now }: { report: OpsReport; now: number }) {
       {rows.length === 0 ? (
         <p className="set-card set-empty">Nothing needs you. Every limit is under its watch level, and nothing failed or is stuck.</p>
       ) : (
-        <div className="set-card ops-table-wrap">
+        <div className="set-card ops-table-wrap" tabIndex={0} role="region" aria-label="Needs attention, a table">
           <table className="ops-table">
             <thead>
               <tr>
@@ -474,9 +474,9 @@ function Attention({ report, now }: { report: OpsReport; now: number }) {
   );
 }
 
-function LimitTable({ limits, now }: { limits: OpsLimit[]; now: number }) {
+function LimitTable({ limits, now, label }: { limits: OpsLimit[]; now: number; label: string }) {
   return (
-    <div className="set-card ops-table-wrap">
+    <div className="set-card ops-table-wrap" tabIndex={0} role="region" aria-label={label}>
       <table className="ops-table">
         <thead>
           <tr>
@@ -539,7 +539,7 @@ function Models({ report, now }: { report: OpsReport; now: number }) {
           No models are in your registry, and none took a call. Add one on <Link to="/settings/models">Models and keys</Link>.
         </p>
       ) : (
-        <div className="set-card ops-table-wrap">
+        <div className="set-card ops-table-wrap" tabIndex={0} role="region" aria-label="Models, a table">
           <table className="ops-table">
             <thead>
               <tr>
@@ -603,7 +603,7 @@ function Tasks({ report, now }: { report: OpsReport; now: number }) {
       <h2 className="ops-over">Background tasks and runs</h2>
       <p className="ops-small">{words.length > 0 ? sentence(words.join(", ")) : "None yet."}</p>
       {j.newest.length > 0 && (
-        <div className="set-card ops-table-wrap">
+        <div className="set-card ops-table-wrap" tabIndex={0} role="region" aria-label="Background tasks, a table">
           <table className="ops-table">
             <thead>
               <tr>
@@ -661,7 +661,7 @@ function Schedules({ report }: { report: OpsReport }) {
           <p className="ops-small">
             {plural(s.enabled, "schedule is", "schedules are")} on, in {s.zone}.{s.paused && " Every schedule is held by your switch."}
           </p>
-          <div className="set-card ops-table-wrap">
+          <div className="set-card ops-table-wrap" tabIndex={0} role="region" aria-label="Schedules, a table">
             <table className="ops-table">
               <thead>
                 <tr>
@@ -716,7 +716,7 @@ function Traces({ traces, now }: { traces: OpsTrace[]; now: number }) {
       {traces.length === 0 ? (
         <p className="set-card set-empty">No turns yet.</p>
       ) : (
-        <div className="set-card ops-table-wrap">
+        <div className="set-card ops-table-wrap" tabIndex={0} role="region" aria-label="Recent traces, a table">
           <table className="ops-table">
             <thead>
               <tr>

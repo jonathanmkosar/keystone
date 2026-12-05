@@ -14,6 +14,8 @@ import { useEffect, useState } from "react";
 import { Icon, type IconName } from "./Icon";
 import { Mark } from "./Mark";
 import { CopyButton, Markdown } from "./Markdown";
+import { couldNot } from "./stepProblems";
+import { toolLine } from "./steps";
 import "./share.css";
 
 const sharedPath = /^\/share\/([^/]+)\/?$/;
@@ -230,13 +232,13 @@ function Reply({ parts }: { parts: Part[] }) {
             <div key={i} className="steps">
               {g.map((t, j) => {
                 const [icon, words] = toolWords[t.name] ?? ["tool", `Used ${t.name}`];
+                // A step that failed reads as it does in the chat (decision 1014): "Could not use …", with no tag.
                 return (
-                  <div key={j} className="step step-tool">
-                    <Icon name={icon} size={16} />
+                  <div key={j} className={t.failed ? "step step-tool is-failed" : "step step-tool"}>
+                    <Icon name={t.failed ? "close" : icon} size={16} />
                     <span className="step-label" title={t.name}>
-                      {words}
+                      {t.failed ? couldNot(toolLine(t.name, "", undefined).asked) : words}
                     </span>
-                    {t.failed && <span className="step-tag">failed</span>}
                   </div>
                 );
               })}

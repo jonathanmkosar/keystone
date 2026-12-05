@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { ApiError, listToolPolicies, resetToolPolicy, setToolPolicy, type ToolPolicy } from "./api";
 import { Icon } from "./Icon";
 import { artifactTools } from "./artifacts";
+import { firstSentence, toolLabel } from "./steps";
 import "./approval.css";
 
 const policyWords: Record<string, string> = {
@@ -28,6 +29,9 @@ function ToolRow({ tool, policies, onChanged, onSignedOut }: { tool: ToolPolicy;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const id = `policy-${tool.name}`;
+  // The chat's own words for the tool (steps.ts), with its name as a quiet
+  // line under them; a tool they do not cover, such as a connector's, is its name.
+  const label = toolLabel(tool.name);
 
   async function run(change: () => Promise<ToolPolicy>) {
     setBusy(true);
@@ -46,10 +50,11 @@ function ToolRow({ tool, policies, onChanged, onSignedOut }: { tool: ToolPolicy;
     <div className="set-item" data-tool={tool.name}>
       <div className="set-item-main">
         <label className="set-item-title" htmlFor={id}>
-          <span className="set-mono">{tool.name}</span>
+          {label || <span className="set-mono">{tool.name}</span>}
         </label>
+        {label && <span className="set-hint set-mono">{tool.name}</span>}
         <span className="set-hint">
-          {kind(tool)} {tool.description}
+          {kind(tool)} {firstSentence(tool.description)}
         </span>
         {tool.reaches_others && (
           <span className="set-pills">
@@ -108,7 +113,7 @@ export function ApprovalSettings({ onSignedOut }: { onSignedOut: () => void }) {
         <h2 className="set-heading">Each tool</h2>
         <p className="set-note">
           What Keystone may do without asking you. Always runs a tool without asking, Ask shows you a card first, and Never keeps the tool from the model. Whatever is set here, a tool that changes something asks
-          once the chat has read outside content, such as a web page, an email or a source in your knowledge store.
+          once the chat has read outside content, such as a web page, an email or a source in your knowledge store. So does opening a web address the agent wrote itself, which neither you nor anything it read gave it.
         </p>
       </div>
       {state.kind === "loading" && (
