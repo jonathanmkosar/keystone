@@ -143,7 +143,7 @@ func MemoryScreenRoutes(r *Runner) []api.Route {
 func storeNote(adapter string, caps knowledge.Capabilities) string {
 	switch {
 	case adapter == "" || adapter == knowledge.None:
-		return "You have no knowledge store, so nothing is remembered between chats. Choose one in Settings, under knowledge.adapter."
+		return "You have no knowledge store, so nothing is remembered between chats. Choose one in Settings, under Knowledge store."
 	case caps.RemoveSource:
 		return "Forgetting a fact takes it out of your knowledge store for good. The other facts from the same reply are kept, as a new source."
 	case caps.AddSource:

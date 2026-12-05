@@ -29,7 +29,7 @@
       "default": "8h",
       "restart": true,
       "scope": "install",
-      "description": "How long an admin account's session lasts after it signs in at /admin/sign-in. After it, the admin signs in again (P15-01, decision 0652)."
+      "description": "How long an admin account's session lasts after it signs in at /admin/sign-in. After it, the admin signs in again."
     },
     {
       "key": "admin.idle_for",
@@ -39,7 +39,7 @@
       "default": "30m",
       "restart": true,
       "scope": "install",
-      "description": "How long an admin account's session may go without a call before it ends, however long it had left (P15-01, decision 0652)."
+      "description": "How long an admin account's session may go without a call before it ends, however long it had left."
     },
     {
       "key": "admin.setup_code_for",
@@ -49,7 +49,7 @@
       "default": "24h",
       "restart": true,
       "scope": "install",
-      "description": "How long a one-time setup code an admin makes works, for a new person or one who needs a new password, before it expires. It works once either way (P15-02, decision 0703)."
+      "description": "How long a one-time setup code an admin makes works, for a new person or one who needs a new password, before it expires. It works once either way."
     },
     {
       "key": "server.secure_cookie",
@@ -199,7 +199,7 @@
       "default": "false",
       "restart": true,
       "scope": "install",
-      "description": "Whether a person who has passed Cloudflare Access is signed in to Keystone without the sign-in card. Keystone checks Access's signed token itself and finds the person by the email it carries, so each person needs an email (tenant email). On, anyone who can pass Access as a person's email is that person here: the password is no longer a second step. It needs the team domain and the audience tag, and does nothing without them. The sign-in card stays for requests that do not come through Access (P2-06, decision 1001)."
+      "description": "Whether a person who has passed Cloudflare Access is signed in to Keystone without the sign-in card. Keystone checks Access's signed token itself and finds the person by the email it carries, so each person needs an email (tenant email). On, anyone who can pass Access as a person's email is that person here: the password is no longer a second step. It needs the team domain and the audience tag, and does nothing without them. The sign-in card stays for requests that do not come through Access."
     },
     {
       "key": "signin.access_team_domain",
@@ -269,7 +269,7 @@
       "default": "/cdn-cgi/access/logout",
       "restart": true,
       "scope": "install",
-      "description": "The path on Keystone's own address that ends Cloudflare Access's session. After a person who came through Access signs out of Keystone, the page goes there, so the next person at that browser must pass Cloudflare again; Cloudflare ends that person's session for every application of the team. Empty, the page stays, and is signed straight back in while Cloudflare's session lasts (decision 1001)."
+      "description": "The path on Keystone's own address that ends Cloudflare Access's session. After a person who came through Access signs out of Keystone, the page goes there, so the next person at that browser must pass Cloudflare again; Cloudflare ends that person's session for every application of the team. Empty, the page stays, and is signed straight back in while Cloudflare's session lasts."
     },
     {
       "key": "test_tenant.load",
@@ -306,7 +306,7 @@
       "default": "true",
       "restart": true,
       "scope": "install",
-      "description": "Whether each person's database, uploads, files and artifacts are encrypted on disk with their own data key, under the install master key the operating system holds (P15-06, decisions 0660 to 0664). When on, every new person is made encrypted, and the server encrypts every person who is not yet, one at a time, each after a backup, when it starts. Switching it off stops that and nothing more: a person already encrypted stays encrypted and opens as before."
+      "description": "Whether each person's database, uploads, files and artifacts are encrypted on disk with their own data key, under the install master key the operating system holds. When on, every new person is made encrypted, and the server encrypts every person who is not yet, one at a time, each after a backup, when it starts. Switching it off stops that and nothing more: a person already encrypted stays encrypted and opens as before."
     },
     {
       "key": "encryption.lock_wait",
@@ -316,7 +316,7 @@
       "default": "30s",
       "restart": true,
       "scope": "install",
-      "description": "How long opening a person's encrypted database waits while another Keystone process, the server or a command, has it open, before it is refused. Only one process at a time opens an encrypted database (decision 0660)."
+      "description": "How long opening a person's encrypted database waits while another Keystone process, the server or a command, has it open, before it is refused. Only one process at a time opens an encrypted database."
     },
     {
       "key": "encryption.backup_folder",

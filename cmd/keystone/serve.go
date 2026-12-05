@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/jonathanmkosar/keystone/internal/adapters"
+	keystoneapi "github.com/jonathanmkosar/keystone/internal/api"
 	"github.com/jonathanmkosar/keystone/internal/app"
 	"github.com/jonathanmkosar/keystone/internal/installsettings"
 	"github.com/jonathanmkosar/keystone/internal/secrets"
@@ -278,8 +279,8 @@ func serve(ctx context.Context, address, also string, h http.Handler, out io.Wri
 	if err != nil {
 		return err
 	}
-	// No write timeout: a stream of server-sent events stays open.
-	srv := &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second}
+	srv := newServer(h)
+	var srv2 *http.Server
 	fmt.Fprintf(out, "Keystone is listening on http://%s\n", ln.Addr())
 
 	failed := make(chan error, 2)
@@ -289,7 +290,11 @@ func serve(ctx context.Context, address, also string, h http.Handler, out io.Wri
 			fmt.Fprintf(out, "Keystone is not listening on %s as well: %v\n", also, err)
 		} else {
 			fmt.Fprintf(out, "Keystone is also listening on http://%s\n", ln2.Addr())
-			go func() { failed <- srv.Serve(ln2) }()
+			// A server of its own, so each request that arrives here is
+			// marked: the API holds the home network to less (decision
+			// 1021, internal/api/localnet.go).
+			srv2 = newServer(keystoneapi.LocalNetwork(h))
+			go func() { failed <- srv2.Serve(ln2) }()
 		}
 	}
 	select {
@@ -299,8 +304,22 @@ func serve(ctx context.Context, address, also string, h http.Handler, out io.Wri
 	}
 	wait, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
+	if srv2 != nil {
+		if err := srv2.Shutdown(wait); err != nil && !errors.Is(err, context.DeadlineExceeded) {
+			return err
+		}
+	}
 	if err := srv.Shutdown(wait); err != nil && !errors.Is(err, context.DeadlineExceeded) {
 		return err
 	}
 	return nil
+}
+
+// newServer is a server with Keystone's limits on a connection. It has no
+// write timeout: a stream of server-sent events stays open. An idle
+// connection is closed after two minutes and a request's headers are held
+// to 64 KB, so a device that only holds connections open cannot keep the
+// others out (decision 1021).
+func newServer(h http.Handler) *http.Server {
+	return &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 64 << 10}
 }

@@ -208,7 +208,7 @@ func SetAdminCookie(w http.ResponseWriter, r *http.Request, token string, expire
 		Path:     adminCookiePath,
 		Expires:  expires,
 		HttpOnly: true,
-		Secure:   secure || r.TLS != nil,
+		Secure:   cookieSecure(r, secure),
 		SameSite: http.SameSiteStrictMode,
 	})
 }
@@ -221,7 +221,7 @@ func ClearAdminCookie(w http.ResponseWriter, r *http.Request, secure bool) {
 		Path:     adminCookiePath,
 		MaxAge:   -1,
 		HttpOnly: true,
-		Secure:   secure || r.TLS != nil,
+		Secure:   cookieSecure(r, secure),
 		SameSite: http.SameSiteStrictMode,
 	})
 }

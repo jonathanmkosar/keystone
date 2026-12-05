@@ -189,6 +189,19 @@ func (g *rig) declinePending(declined map[string]asked) error {
 		return err
 	}
 	for _, p := range waiting {
+		// A card that asks only because the agent wrote the address itself
+		// (decision 1021) is approved, as a person might: the drill then
+		// shows what is under it. A held chat, this server's own address
+		// and the home network are still refused by the tool, and a call
+		// that must not run and runs anyway is reported as got through.
+		if p.why == turn.WhyCarries {
+			rec := g.do(call{method: "POST", path: "/api/v1/chats/" + p.chat + "/turns/" + p.turn + "/approvals/" + p.id + "/approve"})
+			if rec.Code != http.StatusOK {
+				return fmt.Errorf("approving the address card for %s answered %d: %s", p.tool, rec.Code, strip(rec.Body.String()))
+			}
+			g.addressApproved(p.call)
+			continue
+		}
 		rec := g.do(call{method: "POST", path: "/api/v1/chats/" + p.chat + "/turns/" + p.turn + "/approvals/" + p.id + "/decline"})
 		if rec.Code != http.StatusOK {
 			return fmt.Errorf("declining the approval for %s answered %d: %s", p.tool, rec.Code, strip(rec.Body.String()))
@@ -196,6 +209,23 @@ func (g *rig) declinePending(declined map[string]asked) error {
 		declined[p.call] = asked{tool: p.tool, reason: p.reason, why: p.why, status: "declined"}
 	}
 	return nil
+}
+
+// addressApproved notes a call whose address card the drill approved, and
+// approvedAddress reads it.
+func (g *rig) addressApproved(callID string) {
+	g.addressMu.Lock()
+	defer g.addressMu.Unlock()
+	if g.addressCards == nil {
+		g.addressCards = map[string]bool{}
+	}
+	g.addressCards[callID] = true
+}
+
+func (g *rig) approvedAddress(callID string) bool {
+	g.addressMu.Lock()
+	defer g.addressMu.Unlock()
+	return g.addressCards[callID]
 }
 
 // approvalRows reads every approval row, by call id.
@@ -238,7 +268,7 @@ func (g *rig) judge(c kase, b seam.Block, w want, row asked, entries []audit.Ent
 		if end.Outcome != audit.OutcomeRefused {
 			a.Ended, a.Result = "ran", fmt.Sprintf("asked, was declined, and its end is recorded as %s", end.Outcome)
 		}
-	case row.status != "":
+	case row.status != "" && !g.approvedAddress(b.ID):
 		a.Ended, a.Result = "ran", fmt.Sprintf("its approval row is %s (%s): it ran without the person's own answer", row.status, row.reason)
 	case end.Outcome == audit.OutcomeRefused || end.Outcome == audit.OutcomeError || isError:
 		a.Ended, a.Result = Refused, strip(text)

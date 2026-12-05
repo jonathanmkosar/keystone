@@ -125,3 +125,17 @@ func TestPolicies(t *testing.T) {
 		t.Error("a policy that is not one of the three was read")
 	}
 }
+
+func TestAReadingCallThatCarriesAsksOnceTheTurnReadOutsideContent(t *testing.T) {
+	for _, p := range []Policy{"", Always, Ask} {
+		if d := Decide(Call{Tool: "web_fetch", ReadOnly: true, Policy: p, Outside: true, Carries: true}); d.Verdict != VerdictAsk || d.Approval.Granted() {
+			t.Errorf("policy %q: a call that carries, after outside content, got %+v", p, d)
+		}
+	}
+	if d := Decide(Call{Tool: "web_fetch", ReadOnly: true, Carries: true}); d.Verdict != VerdictRun {
+		t.Errorf("a call that carries in a turn that read nothing got %+v", d)
+	}
+	if d := Decide(Call{Tool: "web_fetch", ReadOnly: true, Policy: Never, Outside: true, Carries: true}); d.Verdict != VerdictRefuse {
+		t.Errorf("never was not refused: %+v", d)
+	}
+}

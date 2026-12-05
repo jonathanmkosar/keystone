@@ -352,3 +352,18 @@ func TestScrubLeavesOrdinaryTextAlone(t *testing.T) {
 		}
 	}
 }
+
+func TestScrubTakesOutAnAdminTokenAndGooglesTokens(t *testing.T) {
+	admin := "ksa_" + strings.Repeat("ab", 32)
+	access := "ya29." + strings.Repeat("Ab1_", 10)
+	refresh := "1//" + strings.Repeat("0gAb-", 8)
+	got := Scrub("cookie was " + admin + "; access " + access + " refresh " + refresh + " at http://example.test/a//b")
+	for _, secret := range []string{admin, access, refresh} {
+		if strings.Contains(got, secret) {
+			t.Errorf("the scrubbed text still holds %q: %s", secret, got)
+		}
+	}
+	if !strings.Contains(got, "http://example.test/a//b") {
+		t.Errorf("an address was taken for a token: %s", got)
+	}
+}

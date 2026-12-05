@@ -310,6 +310,12 @@ func Handler(o Options, routes []Route) (http.Handler, error) {
 			Error(rec, r, http.StatusForbidden, "cross_origin", "a page on another site may not make this call")
 			return
 		}
+		// The second address serves no admin route and sets no password
+		// with a setup code, doors included (decision 1021, localnet.go).
+		if OnLocalNetwork(r) && refusedOnLocalNetwork(r.URL.Path) {
+			Error(rec, r, http.StatusForbidden, "not_on_this_address", "This is not served on the home network address. Open Keystone on its own computer or at its HTTPS address.")
+			return
+		}
 		if _, pattern := door.Handler(r); pattern != "" {
 			door.ServeHTTP(rec, r)
 			return
@@ -358,7 +364,7 @@ func SetSessionCookie(w http.ResponseWriter, r *http.Request, token string, expi
 		Path:     cookiePath,
 		Expires:  expires,
 		HttpOnly: true,
-		Secure:   secure || r.TLS != nil,
+		Secure:   cookieSecure(r, secure),
 		SameSite: http.SameSiteStrictMode,
 	})
 }
@@ -371,7 +377,7 @@ func ClearSessionCookie(w http.ResponseWriter, r *http.Request, secure bool) {
 		Path:     cookiePath,
 		MaxAge:   -1,
 		HttpOnly: true,
-		Secure:   secure || r.TLS != nil,
+		Secure:   cookieSecure(r, secure),
 		SameSite: http.SameSiteStrictMode,
 	})
 }

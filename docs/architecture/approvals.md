@@ -167,3 +167,7 @@ In `settings/agents.json`.
 - A tool that marks its own result as outside or not from what it returned. Only the knowledge search does, in the turn.
 - `read_chat` returning another chat's words that came from outside content. A chat is Keystone's own, and the words a model wrote about a web page in one chat are inside when another chat reads them.
 - A chat edited back to before the turn that read outside content stays marked, as a held chat does.
+
+## An address the agent wrote itself
+
+A tool that opens an address only reads, but the address is sent out, and content the chat read can tell the model to put the chat's words into one. So once a chat has read outside content, `web_fetch` and `browser_open` ask before opening an address that does not stand word for word in what the person wrote or in what a tool returned in the chat (`approval.Call.Carries`, set in `internal/turn/carries.go`; decision 1021). A link from a search result, a page or an email runs as before, as does an address the person typed. The card's sentence is `turn.WhyCarries`. `web_search` and a connector's read-only tools are not held this way.
