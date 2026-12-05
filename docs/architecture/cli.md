@@ -8,7 +8,7 @@ Folder: `cmd/keystone`
 
 | Command | What it does |
 | --- | --- |
-| `keystone serve` | Serves the API and the web interface that is compiled into the binary. It listens on the `server.address` setting, `127.0.0.1:7900` unless changed, or on `--address host:port`. It prints the address it is listening on, and stops on Ctrl+C. |
+| `keystone serve` | Serves the API and the web interface that is compiled into the binary. It listens on the `server.address` setting, `127.0.0.1:7900` unless changed, or on `--address host:port`. It prints the address it is listening on, and stops on Ctrl+C. When `server.also_address` is set, such as `0.0.0.0:9080`, it listens there as well and says so in a second line; a second address it cannot listen on is said in a line and left out, and the first keeps serving (decision 1020). |
 | `keystone settings` | Prints every setting: key, lane, type, who may change it, default and description. `--json` prints the same as JSON. `--lane core` prints one lane. |
 | `keystone openapi` | Prints the API's OpenAPI document. `--out <file>` writes it to a file, which is how `docs/api/openapi.json` is brought up to date. |
 | `keystone version` | Prints the version. A plain build says `dev`. |

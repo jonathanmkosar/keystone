@@ -32,7 +32,7 @@ The fixed rules are not settings and are refused everywhere, for every role. `da
 
 `internal/installsettings` says what they mean:
 
-- `Load(in)`: at start, before any setting is read, every stored value goes to the registry's overlay (`settings.UseInstalled`). `keystone serve` calls it in `openAPIWith`, and takes `server.address` from it when `--address` is not given.
+- `Load(in)`: at start, before any setting is read, every stored value goes to the registry's overlay (`settings.UseInstalled`). `keystone serve` calls it in `openAPIWith`, and takes `server.address` from it when `--address` is not given, and `server.also_address`, a second address served beside it (decision 1020).
 - `List`, `Get`: each setting the install may set, with its shipped default, the stored value, what the install has chosen (`Set`), what Keystone runs with now (`InForce`) and whether a restart is waited for (`Pending`).
 - `Set`, `Clear`, `Check`: one change, checked by type and options, written to the file, then handed to the overlay, except a `restart` setting, which keeps its start value until the next `Load`.
 

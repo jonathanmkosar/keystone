@@ -534,6 +534,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1004 | [A quick gate before a release and every check after it, with two builds kept and one live](decisions/1004-a-quick-gate-before-a-release-and-every-check-after-it.md) |
 | 1008 | [A Waymarks search finds what holds any word](decisions/1008-a-waymarks-search-finds-what-holds-any-word.md) |
 | 1007 | [Research asks at its budget before a call is refused](decisions/1007-research-asks-at-its-budget-before-a-call-is-refused.md) |
+| 1020 | [Keystone can listen on a second address, for the home network](decisions/1020-keystone-can-listen-on-a-second-address-for-the-home-network.md) |
 | 1019 | [A short reply answers the agent's question, and a look that changes nothing is tried before asking](decisions/1019-a-short-reply-answers-the-agents-question-and-a-look-is-tried-before-asking.md) |
 | 1018 | [Keystone asks Waymarks whether it knows its tokens, and the setup replaces a refused one](decisions/1018-keystone-asks-waymarks-whether-it-knows-its-tokens-and-the-setup-replaces-a-refused-one.md) |
 | 1017 | [One step connects search by meaning, and one command checks it](decisions/1017-one-step-connects-search-by-meaning-and-one-command-checks-it.md) |
