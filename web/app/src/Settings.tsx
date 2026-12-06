@@ -27,6 +27,7 @@ import { LocationAccess } from "./LocationAccess"; // P10-08: Location, the answ
 import { said, Section, sentence, useLoaded, Waiting, type Loaded } from "./SettingsParts";
 import { ChangedScreen, SearchResults, SectionScreen, type SettingsData } from "./SettingsSections";
 import { SignedInSites } from "./SignedInSites"; // P10-09: Browser use, Signed-in sites
+import { SavedCards } from "./SavedCards"; // decision 1022: Browser use, Saved cards
 import { StyleSettings } from "./StyleSettings";
 import type { ThemeChoice } from "./theme";
 import { keyWarning, modelDetails, priceSentence, whereSentence, whereTag } from "./modelWords"; // a model's row in plain words (decision 1016)
@@ -347,6 +348,7 @@ function BrowserSites({ data, onSignedOut }: { data: SettingsData | null; onSign
       <h3 className="sx-group-name">Browser use</h3>
       <div className="set-card">
         <SignedInSites browserUse={browserUse.value} onSignedOut={onSignedOut} />
+        <SavedCards onSignedOut={onSignedOut} />
       </div>
     </section>
   );

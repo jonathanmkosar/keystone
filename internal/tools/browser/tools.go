@@ -55,7 +55,7 @@ func IsTool(name string) bool {
 			return true
 		}
 	}
-	return name == SignInName // P10-10
+	return name == SignInName || name == PayName // P10-10, decision 1022
 }
 
 // What the tools say when they do not run.
@@ -162,6 +162,7 @@ func (p *Pool) Tools() []tools.Tool {
 			Run:         p.run(guard.Back, p.back),
 		},
 		p.signInTool(), // P10-10: signing in from the chat (signinchat.go)
+		p.payTool(),    // paying with a saved card (decision 1022, pay.go)
 	}
 }
 

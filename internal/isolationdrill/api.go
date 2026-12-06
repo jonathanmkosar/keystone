@@ -110,6 +110,8 @@ func (g *rig) pathValue(path, name string) string {
 		return f.browserShot
 	case "site": // P10-09
 		return f.browserSite
+	case "card": // decision 1022
+		return f.browserCard
 	case "request": // P10-10: a sign-in card's id; the first person's turn is what the second must not reach
 		return "0123456789abcdef0123456789abcdef"
 	}
