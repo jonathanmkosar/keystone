@@ -29,8 +29,30 @@ $logs = Join-Path $home_ 'logs'
 New-Item -ItemType Directory -Force $logs | Out-Null
 
 $port = [int]($Address.Split(':')[-1])
-if (Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue) {
-    exit 0 # already running, or the port is taken: either way, start nothing
+$wanted = $Address.Substring(0, $Address.LastIndexOf(':')).Trim('[', ']')
+$listening = @(Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue)
+if ($listening | Where-Object { $_.LocalAddress -in @($wanted, '0.0.0.0', '::') }) {
+    exit 0 # already running on this address, or the port is taken there: start nothing
+}
+if ($listening) {
+    # Something listens on this port on another address only. On December 5,
+    # 2026 a Keystone started by hand on the home network's address held 9080,
+    # so the tunnel, which uses 127.0.0.1, could not reach it, and a check of
+    # the port alone took it for running. A Keystone of this checkout is
+    # stopped and started again on the right address; anything else is left.
+    if ($Watch -and (Test-Path (Join-Path $repo 'bin\keystone.hold'))) { exit 0 }
+    $ours = @($listening | ForEach-Object { Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue } |
+        Where-Object { $_.Path -and $_.Path.StartsWith((Join-Path $repo 'bin'), [StringComparison]::OrdinalIgnoreCase) } |
+        Sort-Object Id -Unique)
+    if (-not $ours) { exit 0 }
+    $ours | Stop-Process -Force
+    for ($i = 0; $i -lt 20 -and (Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue); $i++) {
+        Start-Sleep -Milliseconds 250
+    }
+    if ($Watch) {
+        Add-Content -Path (Join-Path $logs 'restarts.log') -Encoding ascii `
+            -Value "$(Get-Date -Format 's') keystone listened on port $port but not on $wanted; stopped it"
+    }
 }
 
 if ($Watch) {

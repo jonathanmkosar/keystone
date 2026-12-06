@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/jonathanmkosar/keystone/internal/tools/browser"
 	"math"
 	"regexp"
 	"sort"
@@ -426,6 +427,9 @@ func (r *Runner) deliverLocation(key, id string, a LocationAnswer) bool {
 // get_location under its default, which says why a tool that only reads
 // asks.
 func whyAsk(tool string, reason approval.Reason, outside string, set, policiesRead bool) string {
+	if tool == browser.PayName && reason == approval.ReasonOthers {
+		return WhyPay // decision 1022
+	}
 	if tool == ToolGetLocation && reason == approval.ReasonPolicy && policiesRead && !set {
 		return "Asking because an agent reads your location only once you allow it."
 	}

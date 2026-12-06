@@ -1,6 +1,6 @@
 # Starting Keystone at sign-in on Windows, and again when it stops
 
-`tools/windows/start-keystone.ps1` starts Keystone in the background with no window, unless something already listens on its address. It runs this checkout's live build, the slot `bin\live.txt` names (`bin\a\keystone.exe` or `bin\b\keystone.exe`; `bin\keystone.exe` in a checkout that has never been released), with the checkout as its folder, so the data folder is the checkout's `data\`, and writes the server's output to `%LOCALAPPDATA%\Keystone\logs`, keeping the newest ten runs.
+`tools/windows/start-keystone.ps1` starts Keystone in the background with no window, unless something already listens on its address. A Keystone of this checkout listening on the same port at another address only, as one started by hand on the home network's address did on December 5, 2026, is stopped and started again on the right one (written to `logsestarts.log`); anything else on the port is left. It runs this checkout's live build, the slot `bin\live.txt` names (`bin\a\keystone.exe` or `bin\b\keystone.exe`; `bin\keystone.exe` in a checkout that has never been released), with the checkout as its folder, so the data folder is the checkout's `data\`, and writes the server's output to `%LOCALAPPDATA%\Keystone\logs`, keeping the newest ten runs.
 
 ## Set it up
 

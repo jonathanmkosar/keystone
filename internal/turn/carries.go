@@ -110,3 +110,7 @@ func holds(v any, forms []string) bool {
 	}
 	return false
 }
+
+// WhyPay is the sentence an approval card gives for browser_pay (decision
+// 1022): a payment always asks, and the person's yes covers this one alone.
+const WhyPay = "Asking because this pays with your saved card, so it always asks, whatever you have set. Keystone types the card only if the page shows this total, and pays once."

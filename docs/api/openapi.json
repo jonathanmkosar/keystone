@@ -6285,6 +6285,252 @@
         "summary": "The entries of the signed-in person's own audit log that admin accounts' calls left: who read or changed what of theirs, through which route, and when. Oldest first, a page at a time."
       }
     },
+    "/api/v1/browser/cards": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "cards": {
+                      "items": {
+                        "properties": {
+                          "added": {
+                            "type": "string"
+                          },
+                          "brand": {
+                            "type": "string"
+                          },
+                          "expires": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "last4": {
+                            "type": "string"
+                          },
+                          "nickname": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "brand",
+                          "last4",
+                          "expires",
+                          "label",
+                          "added"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "cards"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The person's saved cards (decision 1022), each by its nickname, brand, last four digits and expiry. No route gives a number or a security code back."
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "cvc": {
+                    "type": "string"
+                  },
+                  "exp_month": {
+                    "type": "string"
+                  },
+                  "exp_year": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "nickname": {
+                    "type": "string"
+                  },
+                  "number": {
+                    "type": "string"
+                  },
+                  "postal": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nickname",
+                  "number",
+                  "exp_month",
+                  "exp_year",
+                  "cvc",
+                  "name",
+                  "postal"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "added": {
+                      "type": "string"
+                    },
+                    "brand": {
+                      "type": "string"
+                    },
+                    "expires": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "last4": {
+                      "type": "string"
+                    },
+                    "nickname": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "brand",
+                    "last4",
+                    "expires",
+                    "label",
+                    "added"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Saves a card in the person's vault, sealed (decision 1022). Keystone types it only into a site's card form, after the person approves that one payment in the chat."
+      }
+    },
+    "/api/v1/browser/cards/{card}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "cards": {
+                      "items": {
+                        "properties": {
+                          "added": {
+                            "type": "string"
+                          },
+                          "brand": {
+                            "type": "string"
+                          },
+                          "expires": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "last4": {
+                            "type": "string"
+                          },
+                          "nickname": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "brand",
+                          "last4",
+                          "expires",
+                          "label",
+                          "added"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "cards"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Removes a saved card from the person's vault (decision 1022)."
+      }
+    },
     "/api/v1/browser/shots/{shot}": {
       "get": {
         "parameters": [

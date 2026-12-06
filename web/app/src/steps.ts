@@ -235,6 +235,13 @@ const known: Record<string, (args: Args, result: string | undefined) => ToolLine
     const site = typeof args.site === "string" ? args.site.slice(0, 80) : "a site";
     return { icon: "web", running: `Signing in to ${site}`, asked: `Sign in to ${site} in the agent's browser`, done: `Signed in to ${site}`, meta: "" };
   },
+  // Decision 1022: a payment with a saved card; the step names the total and the site, never the card's number.
+  browser_pay: (args) => {
+    const site = typeof args.site === "string" ? args.site.slice(0, 80) : "a site";
+    const total = typeof args.total === "string" ? args.total.slice(0, 30) : "";
+    const what = total ? `${total} on ${site}` : `on ${site}`;
+    return { icon: "web", running: `Paying ${what}`, asked: `Pay ${what} with your saved card`, done: `Paid ${what}`, meta: "" };
+  },
 };
 
 /** The title of the page a browser step's result names, from the server's own first line, or "". */
@@ -286,6 +293,7 @@ const labels: Record<string, string> = {
   gmail_search: "Search your mail",
   read_artifact: "Read this chat's artifacts",
   load_tools: "Load a connector's tools",
+  browser_pay: "Pay with a saved card",
 };
 
 /**

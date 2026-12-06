@@ -483,3 +483,8 @@ func (b *fakeBrowser) Close() error {
 }
 
 func upperErr(err error) error { return errors.New(upperFirst(err.Error())) }
+
+func isCardNumber(e guard.Element) bool {
+	f, ok := guard.CardFieldOf(e)
+	return ok && f == guard.CardNumber
+}

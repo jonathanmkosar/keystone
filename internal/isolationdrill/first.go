@@ -23,6 +23,7 @@ import (
 	"github.com/jonathanmkosar/keystone/internal/shareapi"
 	"github.com/jonathanmkosar/keystone/internal/styles"
 	"github.com/jonathanmkosar/keystone/internal/tenant"
+	"github.com/jonathanmkosar/keystone/internal/tools/browser"
 	"github.com/jonathanmkosar/keystone/internal/turn"
 	"github.com/jonathanmkosar/keystone/internal/uploads"
 )
@@ -60,6 +61,9 @@ type first struct {
 	// browserSite is a signed-in site of the first person's (P10-09), put
 	// in their record.
 	browserSite string
+	// browserCard is a saved card of the first person's (decision 1022),
+	// the published test number, put in their vault.
+	browserCard string
 	// googleAuth are the credentials the stand-in Google saw with the
 	// first person's calls.
 	googleAuth []string
@@ -341,6 +345,16 @@ func (g *rig) fillFirst() error {
 	if err != nil {
 		return err
 	}
+	// A saved card of the first person's (decision 1022): the second person
+	// asks to remove it by its id.
+	err = g.with(one.id, func(s *tenant.Store) error {
+		c, err := browser.SaveCard(ctx, s, browser.CardBody{Number: "4242424242424242", ExpMonth: "12", ExpYear: "2039", CVC: "317"})
+		f.browserCard = c.ID
+		return err
+	})
+	if err != nil {
+		return err
+	}
 	// The memory pass of chat A's turn, into the built-in store.
 	err = waitFor("the first person's memory pass", 20*time.Second, func() (bool, error) {
 		var p memory.Pass
@@ -561,6 +575,9 @@ func (g *rig) idText(s string) string {
 	if f.browserSite != "" { // P10-09
 		s = strings.ReplaceAll(s, f.browserSite, "<one's signed-in site>")
 	}
+	if f.browserCard != "" { // decision 1022
+		s = strings.ReplaceAll(s, f.browserCard, "<one's saved card>")
+	}
 	return s
 }
 
@@ -583,6 +600,9 @@ func (g *rig) longIDs() []string {
 	}
 	if len(f.browserSite) >= 12 { // P10-09
 		out = append(out, f.browserSite)
+	}
+	if len(f.browserCard) >= 12 { // decision 1022
+		out = append(out, f.browserCard)
 	}
 	return out
 }

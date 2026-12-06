@@ -43,7 +43,7 @@ func Routes() []api.Route {
 	return append([]api.Route{
 		{Method: "GET", Path: api.Prefix + "browser/shots/{shot}", Handle: serveShot,
 			Summary: "One screenshot the agent's browser took (P10-03), as a JPEG. Only the person whose chat it is in can read it."},
-	}, append(signInRoutes(), passwordRoutes()...)...) // and a site's saved password (P10-10, signinchatroutes.go)
+	}, append(append(signInRoutes(), passwordRoutes()...), cardRoutes()...)...) // a site's saved password (P10-10, signinchatroutes.go) and saved cards (decision 1022, cardroutes.go)
 }
 
 func serveShot(w http.ResponseWriter, r *http.Request, c api.Call) {
