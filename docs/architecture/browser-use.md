@@ -57,6 +57,7 @@ A chat that was given content from a sensitive space cannot use the browser, as 
 
 - **The program**: `agents.browser_path`, or the first of Microsoft Edge, Google Chrome and Chromium in their usual places (`FindProgram`). With none, the tools say so and nothing else changes.
 - **The command line**, made and checked by the guard (`guard.Args`, `guard.CheckArgs`): `--headless=new`, `--user-data-dir` set to the profile, `--remote-debugging-pipe`, and sync, sign-in, extensions, component updates, background networking and the machine's proxy off. A switch that opens a port or an address, names another profile, loads an extension or sets a proxy fails the check.
+- **Headless, or a regular browser** (`agents.browser_window`, decision [1023](decisions/1023-the-agents-browser-can-start-as-a-regular-browser-on-a-desktop-of-its-own.md)). A headless browser tells every page it is one in its own name (`HeadlessChrome/…`), and many sites refuse it for that. With the setting on, the same program is started with a real window (`guard.WindowArgs`): no `--headless`, the window at `guard.OffScreen`, and the page kept drawing though nobody sees it. On Windows it is started on a desktop of its own, made for that browser and closed with it (`startOnOwnDesktop`, `proc_windows.go`), so its window is on no screen and cannot take the keyboard from what the person is doing. `CheckArgs` passes headless or a window off the screen, never both and never neither. The browser says what it is: `--user-agent`, `--disable-blink-features` and `--enable-blink-features` fail the check, a page is still told the browser is driven, and a site's check that a person is there is still the person's to answer. The setting ships off, since a machine with no desktop needs headless.
 - **The pipe**: the DevTools protocol, NUL-separated JSON both ways, over two pipes only Keystone's process holds (on Windows, handles the browser alone inherits, named by `--remote-debugging-io-pipes`; on Unix, descriptors 3 and 4). No port is opened, and the browser writes no `DevToolsActivePort` file. `cdp.go` is the reader and writer; nothing is added to `go.mod`. On Windows the browser is started with Keystone's environment less `__COMPAT_LAYER`: with that variable handed on, Edge starts itself again as a new process that does not hold the pipe, and the browser reads as stopped (decision [1003](decisions/1003-the-browser-is-started-without-windows-compatibility-layer-variable.md)).
 - **Ended with Keystone**: the browser and its children are in a Windows job object that kills them when Keystone's handle closes (a process group on Unix); `Close` asks it to close and ends it after five seconds.
 - **One tab**, emulated at `agents.browser_width` by `agents.browser_height` (1280 by 800), which is the screenshot's size. A window a page opens is closed as it appears and the model told; a dialog is dismissed (a leave-page question is accepted); a file chooser is intercepted and never answered; downloads are denied; WebAuthn is answered by an empty virtual authenticator, so the machine's passkeys are never offered.
@@ -98,7 +99,7 @@ No sign-in of the person's can be in it: it is never one of their profiles, it s
 | `CheckClick(element, blocked)` | No file chooser, no button of a form that holds a password, no link or form to a blocked host. |
 | `CheckCookies(cookies, asked)` | Every cookie is for a host the browser asked for. |
 | `Profile`, `CheckProfile` | The profile folder, and that it is the person's and empty. |
-| `Args`, `CheckArgs` | The command line, and that it is headless, on the pipe, with the one profile and nothing forbidden. |
+| `Args`, `WindowArgs`, `CheckArgs` | The command line, headless or with a window, and that it is one or the other, on the pipe, with the one profile and nothing forbidden. |
 | `CheckSite` | A site a person lists: a main domain (P10-09). |
 | `UnderSite`, `SiteOf` | Whether a host is a listed site or under it, and which. |
 | `Unblock` | The block list with a person's listed sites' names taken off, for that person. |
@@ -288,6 +289,7 @@ In `settings/agents.json`.
 | `agents.browser_max_elements` | 120 | install | Elements `browser_read` numbers. |
 | `agents.browser_blocked_hosts` | the big sign-in and payment sites | install | Hosts never asked for, with every name under them. |
 | `agents.browser_width`, `agents.browser_height` | 1280, 800 | install | The window, and so the screenshot. |
+| `agents.browser_window` | false | install | Start the browser as a regular browser with a window nobody sees, not headless (decision 1023). |
 | `agents.browser_signin_idle` | 10m | install | The sign-in view closes, as Cancel, after this long with no click, scroll or key (P10-09). |
 | `agents.browser_sites_unattended` | true | tenant | Scheduled runs and background tasks may read signed-in sites; their clicks and typing still ask (P10-09). |
 | `agents.browser_signin_steps` | 4 | install | The most pages Keystone follows to sign in from the chat: a user name page, a password page, a code page (P10-10). From 1 to 20. |
@@ -322,6 +324,7 @@ In `settings/agents.json`.
 
 - **Signing in from the chat** (P10-10) waits on the owner's live check with his Yahoo account: what Yahoo asks for (a code each time, a bot check or "press and hold", a refused headless browser, Account Key on his phone, "Stay signed in?") is what the code card, the check card and the sign-in view are for, and the live check says which come up. The cards and the Signed-in sites rows wait on the agent mockups (P1-05).
 
+- **A regular browser** (`agents.browser_window`, decision 1023) has been run on Windows 11 with Edge 158 against a server on this machine. No real site has been opened with it, and a window on a Mac or Linux has not been run.
 - **How the steps and screenshots look** waits on the agent mockups (P1-05).
 - **Nothing has driven a real site.** The real-browser tests use a server on this machine, and Edge 158 on Windows 11 is the only browser driven so far. The first real use is the owner's.
 - **Signed-in sites** (P10-09) are built to the brief's recommended answers, and wait on the owner's live check with his Yahoo account, which he signs in to himself: Yahoo may refuse a headless browser or ask for a bot check each time, and the live check says which. The Signed-in sites rows and the sign-in view wait on the agent mockups (P1-05).

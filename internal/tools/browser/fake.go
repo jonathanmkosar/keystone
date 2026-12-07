@@ -128,7 +128,7 @@ func (f *Fake) Open() int {
 // Start starts one fake browser. Like the real driver, it is given a
 // launch whose profile and command line the guard has passed.
 func (f *Fake) Start(ctx context.Context, l Launch) (Browser, error) {
-	if err := guard.CheckArgs(guard.Args(l.Profile, l.Width, l.Height), l.Profile); err != nil {
+	if err := guard.CheckArgs(launchArgs(l), l.Profile); err != nil {
 		return nil, err
 	}
 	f.mu.Lock()

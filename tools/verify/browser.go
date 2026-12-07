@@ -173,6 +173,20 @@ func browserRuleProblems() []string {
 	if guard.CheckArgs(append(guard.Args(profile, 1280, 800), "--remote-debugging-port=9222"), profile) == nil {
 		problems = append(problems, "the guard passes a browser command line that opens a debugging port")
 	}
+	// Decision 1023: a browser with a window is the same browser, kept off
+	// the screen, and never one that says it is something it is not.
+	window := guard.WindowArgs(profile, 1280, 800)
+	if guard.CheckArgs(window, profile) != nil {
+		problems = append(problems, "the guard refuses the command line of a browser with a window")
+	}
+	for _, bad := range []string{"--remote-debugging-port=9222", "--headless=new", "--user-agent=Harbour/1.0", "--disable-blink-features=AutomationControlled"} {
+		if guard.CheckArgs(append(append([]string{}, window...), bad), profile) == nil {
+			problems = append(problems, "the guard passes a browser with a window started with "+bad)
+		}
+	}
+	if guard.CheckArgs([]string{"--remote-debugging-pipe", "--user-data-dir=" + profile, "--window-position=0,0"}, profile) == nil {
+		problems = append(problems, "the guard passes a browser whose window is on the screen")
+	}
 	return problems
 }
 

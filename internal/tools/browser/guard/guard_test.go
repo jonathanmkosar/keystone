@@ -2,6 +2,7 @@ package guard
 
 import (
 	"errors"
+	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -203,15 +204,46 @@ func TestTheBrowserStartsHeadlessOverItsPipeWithItsOwnProfile(t *testing.T) {
 			t.Errorf("the command line holds %s", a)
 		}
 	}
+	// Decision 1023: the same browser with a window passes, kept off the
+	// screen, with everything else Args sets.
+	window := WindowArgs(profile, 1280, 800, "--remote-debugging-io-pipes=1,2")
+	if err := CheckArgs(window, profile); err != nil {
+		t.Fatalf("the command line of a browser with a window was refused: %v", err)
+	}
+	headless := Args(profile, 1280, 800, "--remote-debugging-io-pipes=1,2")
+	has := func(args []string, want string) bool {
+		for _, a := range args {
+			if a == want || strings.HasPrefix(a, want+"=") {
+				return true
+			}
+		}
+		return false
+	}
+	if has(window, "--headless") || !has(window, fmt.Sprintf("--window-position=%d,%d", OffScreen, OffScreen)) {
+		t.Errorf("a browser with a window starts with %v", window)
+	}
+	for _, a := range headless {
+		name, _, _ := strings.Cut(a, "=")
+		if name != "--headless" && name != "--disable-features" && !has(window, name) {
+			t.Errorf("a browser with a window starts without %s, which the headless one has", a)
+		}
+	}
 	bad := map[string][]string{
 		"a port":          append(Args(profile, 1, 1), "--remote-debugging-port=9222"),
 		"an address":      append(Args(profile, 1, 1), "--remote-debugging-address=0.0.0.0"),
 		"another profile": append(Args(profile, 1, 1), "--profile-directory=Default"),
 		"a second dir":    append(Args(profile, 1, 1), "--user-data-dir="+filepath.Join(t.TempDir(), "User Data")),
 		"not headless":    {"--remote-debugging-pipe", "--user-data-dir=" + profile},
-		"no pipe":         {"--headless=new", "--user-data-dir=" + profile},
-		"no profile":      {"--headless=new", "--remote-debugging-pipe"},
-		"a proxy":         append(Args(profile, 1, 1), "--proxy-server=127.0.0.1:9"),
+		// Decision 1023: a browser with a window keeps it off the screen, is
+		// not headless as well, and never says it is something it is not.
+		"a window on the screen":   {"--remote-debugging-pipe", "--user-data-dir=" + profile, "--window-position=0,0"},
+		"headless with a window":   append(WindowArgs(profile, 1, 1), "--headless=new"),
+		"a name of its own":        append(WindowArgs(profile, 1, 1), "--user-agent=Harbour/1.0"),
+		"hiding that it is driven": append(WindowArgs(profile, 1, 1), "--disable-blink-features=AutomationControlled"),
+		"a port, with a window":    append(WindowArgs(profile, 1, 1), "--remote-debugging-port=9222"),
+		"no pipe":                  {"--headless=new", "--user-data-dir=" + profile},
+		"no profile":               {"--headless=new", "--remote-debugging-pipe"},
+		"a proxy":                  append(Args(profile, 1, 1), "--proxy-server=127.0.0.1:9"),
 	}
 	for name, a := range bad {
 		if err := CheckArgs(a, profile); err == nil {

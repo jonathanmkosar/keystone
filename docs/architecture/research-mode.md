@@ -39,6 +39,8 @@ The task keeps the sources the report cites (`sources`), how many were read (`so
 
 A task works in a chat of its own, so it sees nothing of the chat it was started from. A question asked in the middle of a chat often names nothing by itself, so the end of that chat goes with it (decision [1006](decisions/1006-research-is-sent-the-chat-before-its-question-and-unattended-calls-keep-a-smaller-reply-room.md)): its messages as text, newest kept, up to `agents.research_chat_context_chars` characters (6,000), no one message more than half, the question's own message left out. It is taken once when the task starts and kept on its row (`chat_context`, `internal/research/context.go`), and sent under the question to the plan, each part and the report, headed as context and not as instructions. 0 sends the question alone. The chat's marks go with the task as before.
 
+A question may name no subject of its own: "research this" after two turns about one thing. The heading above the chat says whose subject it has then (decision [1023](decisions/1023-the-agents-browser-can-start-as-a-regular-browser-on-a-desktop-of-its-own.md)): what the chat was about, and never the words of the question. The person can read what a task was sent in the first message of its own chat, "Research: …".
+
 ## Its budget
 
 Each call of a task asks for at most `agents.unattended_max_output_tokens` output tokens, 8,000 as shipped ([unattended-spend.md](unattended-spend.md)): the budget is asked about the most a call could cost, and with a model's own limit that sum alone was more than $3 for the largest model, which was refused before anything was spent.

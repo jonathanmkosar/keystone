@@ -462,12 +462,43 @@ func CheckProfile(profile, tenantDir string, entries int) error {
 // operating system passes them), with sync, sign-in, extensions,
 // background networking and the machine's proxy off, at width by height.
 func Args(profile string, width, height int, pipeArgs ...string) []string {
-	args := []string{
-		"--headless=new",
-		"--user-data-dir=" + profile,
-		"--remote-debugging-pipe",
+	return commandLine(false, profile, width, height, pipeArgs)
+}
+
+// OffScreen is where a browser started with a window keeps it, left and
+// top: far outside any screen, so the window is never seen and nothing on
+// the person's screen is covered by it.
+const OffScreen = -32000
+
+// WindowArgs is Args for a browser started as a regular browser, with a
+// window (decision 1023): everything Args sets but headless, the window
+// kept at OffScreen, and the page kept drawing though nobody sees it. It
+// is the same program with the same empty profile, driven over the same
+// pipe. It says what it is: nothing here changes the browser's name, hides
+// that it is driven, or answers a site's check.
+func WindowArgs(profile string, width, height int, pipeArgs ...string) []string {
+	return commandLine(true, profile, width, height, pipeArgs)
+}
+
+func commandLine(window bool, profile string, width, height int, pipeArgs []string) []string {
+	var args []string
+	if !window {
+		args = append(args, "--headless=new")
 	}
+	args = append(args, "--user-data-dir="+profile, "--remote-debugging-pipe")
 	args = append(args, pipeArgs...)
+	features := "msImplicitSignin,msEdgeSignin,AutofillServerCommunication,MediaRouter"
+	if window {
+		// A window nobody sees is otherwise counted as covered, and its
+		// page stops drawing, so a screenshot would wait for ever.
+		features += ",CalculateNativeWinOcclusion"
+		args = append(args,
+			fmt.Sprintf("--window-position=%d,%d", OffScreen, OffScreen),
+			"--disable-backgrounding-occluded-windows",
+			"--disable-renderer-backgrounding",
+			"--disable-background-timer-throttling",
+		)
+	}
 	return append(args,
 		"--no-first-run",
 		"--no-default-browser-check",
@@ -476,7 +507,7 @@ func Args(profile string, width, height int, pipeArgs ...string) []string {
 		"--disable-component-update",
 		"--disable-default-apps",
 		"--disable-extensions",
-		"--disable-features=msImplicitSignin,msEdgeSignin,AutofillServerCommunication,MediaRouter",
+		"--disable-features="+features,
 		"--no-proxy-server",
 		"--password-store=basic",
 		"--use-mock-keychain",
@@ -490,13 +521,16 @@ func Args(profile string, width, height int, pipeArgs ...string) []string {
 // forbiddenArgs are the switches that would open the browser to anything
 // but this process, use another profile, or load something of the
 // machine's.
-var forbiddenArgs = []string{"--remote-debugging-port", "--remote-debugging-address", "--remote-allow-origins", "--profile-directory", "--load-extension", "--proxy-server", "--proxy-pac-url", "--user-agent"}
+var forbiddenArgs = []string{"--remote-debugging-port", "--remote-debugging-address", "--remote-allow-origins", "--profile-directory", "--load-extension", "--proxy-server", "--proxy-pac-url", "--user-agent", "--disable-blink-features", "--enable-blink-features"}
 
 // CheckArgs proves a command line is one the agent's browser may start
-// with: headless, the DevTools pipe and no port or address, the profile
-// folder given (and no other), and nothing on the forbidden list.
+// with: headless, or with a window kept off the screen and never both;
+// the DevTools pipe and no port or address; the profile folder given (and
+// no other); and nothing on the forbidden list. That list holds the
+// switches that would make the browser say it is something it is not: a
+// name of its own choosing, or that it is not driven.
 func CheckArgs(args []string, profile string) error {
-	var headless, pipe bool
+	var headless, window, pipe bool
 	profiles := 0
 	for _, a := range args {
 		name, value, _ := strings.Cut(a, "=")
@@ -508,6 +542,11 @@ func CheckArgs(args []string, profile string) error {
 		switch strings.ToLower(name) {
 		case "--headless":
 			headless = value == "new" || value == ""
+		case "--window-position":
+			window = value == fmt.Sprintf("%d,%d", OffScreen, OffScreen)
+			if !window {
+				return errors.New("a browser with a window keeps it off the screen")
+			}
 		case "--remote-debugging-pipe":
 			pipe = true
 		case "--user-data-dir":
@@ -518,8 +557,8 @@ func CheckArgs(args []string, profile string) error {
 		}
 	}
 	switch {
-	case !headless:
-		return errors.New("the browser starts headless")
+	case headless == window:
+		return errors.New("the browser starts headless, or with a window kept off the screen, and never both")
 	case !pipe:
 		return errors.New("the browser is driven over its DevTools pipe only")
 	case profiles != 1:

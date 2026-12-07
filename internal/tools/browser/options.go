@@ -16,6 +16,11 @@ import (
 // on, and it ships off.
 const KeyEnabled = "agents.browser_use"
 
+// KeyWindow is the install's choice of how the agent's browser is started:
+// as a regular browser with a window nobody sees, or headless (decision
+// 1023).
+const KeyWindow = "agents.browser_window"
+
 // Options are the values the browser and its tools run with, read from the
 // settings by ReadOptions and passed in by the caller.
 type Options struct {
@@ -29,6 +34,7 @@ type Options struct {
 	Blocked      []string      // agents.browser_blocked_hosts
 	Width        int           // agents.browser_width
 	Height       int           // agents.browser_height
+	Window       bool          // agents.browser_window (decision 1023): a regular browser with a window, not headless
 	SignInIdle   time.Duration // agents.browser_signin_idle (P10-09); zero is its shipped value
 	SignInSteps  int           // agents.browser_signin_steps (P10-10); zero is its shipped value
 	SignInWait   time.Duration // agents.browser_signin_wait (P10-10); zero is its shipped value
@@ -78,6 +84,7 @@ var Keys = []string{
 	"agents.browser_path", "agents.browser_idle_timeout", "agents.browser_page_timeout", "agents.browser_max_pages",
 	"agents.browser_max_steps", "agents.browser_text_max_chars", "agents.browser_max_elements", "agents.browser_blocked_hosts",
 	"agents.browser_width", "agents.browser_height",
+	KeyWindow,                    // decision 1023
 	"agents.browser_signin_idle", // P10-09
 
 	KeySignInSteps, KeySignInWait, // P10-10
@@ -124,6 +131,11 @@ func ReadOptions(get func(key string) (string, bool)) (Options, error) {
 	num("agents.browser_max_elements", &o.MaxElements)
 	num("agents.browser_width", &o.Width)
 	num("agents.browser_height", &o.Height)
+	if err == nil {
+		if o.Window, err = strconv.ParseBool(v[KeyWindow]); err != nil {
+			err = fmt.Errorf("%s must be true or false, not %q", KeyWindow, v[KeyWindow])
+		}
+	}
 	if err != nil {
 		return Options{}, err
 	}
