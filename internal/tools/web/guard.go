@@ -37,3 +37,14 @@ func Dial(timeout time.Duration, allow func(netip.Addr) bool) func(ctx context.C
 	}
 	return fetcher{timeout: timeout, allow: allow}.dial
 }
+
+// DialSome is Dial for a name that may have addresses of both kinds: it
+// connects to the addresses allow allows and leaves the others out, where
+// Dial refuses the name. Each is still checked as it connects. It is for a
+// server the person marked as their own on the home network, whose name
+// may also carry an IPv6 address from the internet provider; never for an
+// address the agent was given, where a name that also points home is
+// refused (decision 1025).
+func DialSome(timeout time.Duration, allow func(netip.Addr) bool) func(ctx context.Context, network, address string) (net.Conn, error) {
+	return fetcher{timeout: timeout, allow: allow, some: true}.dial
+}

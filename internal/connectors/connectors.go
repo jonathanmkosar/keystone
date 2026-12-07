@@ -24,7 +24,9 @@ package connectors
 
 import (
 	"context"
+	"crypto/x509"
 	"database/sql"
+	"encoding/pem"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -82,6 +84,11 @@ type Connector struct {
 	// then be plain http, and must not be a public address.
 	URL   string `json:"url,omitempty"`
 	Local bool   `json:"local,omitempty"`
+	// CA is the PEM text of the certificate authorities an https
+	// connector's server is checked against, in place of the computer's
+	// own list: for a server of the person's own with a certificate of its
+	// own making. Empty means the computer's own list (decision 1025).
+	CA string `json:"ca,omitempty"`
 
 	// Secret names the vault entry that holds its token, such as
 	// connector.notes. Empty means it takes none. An http connector sends
@@ -196,6 +203,8 @@ func checkStdio(c Connector) error {
 		return bad("a stdio connector may have at most 32 environment variables")
 	case c.URL != "" || c.Local:
 		return bad("a stdio connector has no address")
+	case c.CA != "":
+		return bad("a stdio connector has no certificate authority")
 	case c.TokenEnv != "" && !envNameShape.MatchString(c.TokenEnv):
 		return bad("the variable its token is passed in must be a variable's name")
 	case c.TokenEnv != "" && c.Secret == "":
@@ -218,6 +227,9 @@ func checkStdio(c Connector) error {
 }
 
 func checkHTTP(c Connector) error {
+	if err := checkCA(c); err != nil {
+		return err
+	}
 	switch {
 	case c.Command != "" || len(c.Args) > 0 || len(c.Env) > 0 || c.TokenEnv != "":
 		return bad("an http connector has no command")
@@ -259,6 +271,7 @@ func normal(c Connector) Connector {
 	c.Label = strings.TrimSpace(c.Label)
 	c.Command = strings.TrimSpace(c.Command)
 	c.URL = strings.TrimSpace(c.URL)
+	c.CA = strings.TrimSpace(c.CA)
 	if c.Args == nil {
 		c.Args = []string{}
 	}
@@ -272,12 +285,12 @@ const timeLayout = "2006-01-02T15:04:05.000Z"
 
 func stamp() string { return time.Now().UTC().Format(timeLayout) }
 
-const columns = `name, label, transport, command, args, env, url, local, secret, token_env, enabled, outside, added_by, listed_at, problem, created_at, updated_at`
+const columns = `name, label, transport, command, args, env, url, local, ca, secret, token_env, enabled, outside, added_by, listed_at, problem, created_at, updated_at`
 
 func scan(sc interface{ Scan(...any) error }) (Kept, error) {
 	var k Kept
 	var args, env, listed, created, updated string
-	err := sc.Scan(&k.Name, &k.Label, &k.Transport, &k.Command, &args, &env, &k.URL, &k.Local, &k.Secret, &k.TokenEnv,
+	err := sc.Scan(&k.Name, &k.Label, &k.Transport, &k.Command, &args, &env, &k.URL, &k.Local, &k.CA, &k.Secret, &k.TokenEnv,
 		&k.Enabled, &k.Outside, &k.AddedBy, &listed, &k.Problem, &created, &updated)
 	if err != nil {
 		return Kept{}, err
@@ -393,8 +406,8 @@ func Add(ctx context.Context, s *tenant.Store, c Connector, by string, max int) 
 			return ErrFull
 		}
 		now := stamp()
-		_, err := tx.ExecContext(ctx, "INSERT INTO connectors("+columns+") VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', ?, ?)",
-			c.Name, c.Label, c.Transport, c.Command, string(args), string(env), c.URL, c.Local, c.Secret, c.TokenEnv, c.Enabled, c.Outside, by, now, now)
+		_, err := tx.ExecContext(ctx, "INSERT INTO connectors("+columns+") VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', ?, ?)",
+			c.Name, c.Label, c.Transport, c.Command, string(args), string(env), c.URL, c.Local, c.CA, c.Secret, c.TokenEnv, c.Enabled, c.Outside, by, now, now)
 		return err
 	})
 	if err != nil {
@@ -418,11 +431,11 @@ func Replace(ctx context.Context, s *tenant.Store, c Connector) (Kept, error) {
 	}
 	args, _ := json.Marshal(c.Args)
 	env, _ := json.Marshal(c.Env)
-	moved := old.Transport != c.Transport || old.URL != c.URL || old.Local != c.Local || old.Command != c.Command || !slices.Equal(old.Args, c.Args)
+	moved := old.Transport != c.Transport || old.URL != c.URL || old.Local != c.Local || old.CA != c.CA || old.Command != c.Command || !slices.Equal(old.Args, c.Args)
 	err = inTx(ctx, s, func(tx *sql.Tx) error {
-		if _, err := tx.ExecContext(ctx, `UPDATE connectors SET label = ?, transport = ?, command = ?, args = ?, env = ?, url = ?, local = ?, secret = ?, token_env = ?,
+		if _, err := tx.ExecContext(ctx, `UPDATE connectors SET label = ?, transport = ?, command = ?, args = ?, env = ?, url = ?, local = ?, ca = ?, secret = ?, token_env = ?,
 			enabled = ?, outside = ?, updated_at = ? WHERE name = ?`,
-			c.Label, c.Transport, c.Command, string(args), string(env), c.URL, c.Local, c.Secret, c.TokenEnv, c.Enabled, c.Outside, stamp(), c.Name); err != nil {
+			c.Label, c.Transport, c.Command, string(args), string(env), c.URL, c.Local, c.CA, c.Secret, c.TokenEnv, c.Enabled, c.Outside, stamp(), c.Name); err != nil {
 			return err
 		}
 		if !moved {
@@ -578,4 +591,58 @@ func clip(s string, most int) string {
 		return s
 	}
 	return string(r[:most-1]) + "…"
+}
+
+// maxCA is the most PEM text a connector's certificate authority may be.
+const maxCA = 64 << 10
+
+// checkCA checks a connector's certificate authority: PEM text of one or
+// more certificates, each a certificate authority's, for an https address
+// only (decision 1025).
+func checkCA(c Connector) error {
+	if c.CA == "" {
+		return nil
+	}
+	if len(c.CA) > maxCA {
+		return bad("its certificate authority is longer than 64 KB")
+	}
+	if u, err := url.Parse(c.URL); err != nil || u.Scheme != "https" {
+		return bad("a certificate authority is for an address that starts with https://")
+	}
+	if _, err := caPool(c.CA); err != nil {
+		return bad("%s", err.Error())
+	}
+	return nil
+}
+
+// caPool reads PEM text into a pool of certificate authorities. Text that
+// is not PEM, a block that is not a certificate, or a certificate that is
+// not a certificate authority's is refused.
+func caPool(text string) (*x509.CertPool, error) {
+	pool := x509.NewCertPool()
+	rest := []byte(text)
+	n := 0
+	for {
+		var b *pem.Block
+		b, rest = pem.Decode(rest)
+		if b == nil {
+			break
+		}
+		if b.Type != "CERTIFICATE" {
+			return nil, errors.New("its certificate authority holds something other than certificates: paste the certificate only, never a private key")
+		}
+		cert, err := x509.ParseCertificate(b.Bytes)
+		if err != nil {
+			return nil, errors.New("its certificate authority holds a certificate that does not read")
+		}
+		if !cert.IsCA {
+			return nil, errors.New("its certificate authority holds a certificate that is not a certificate authority's")
+		}
+		pool.AddCert(cert)
+		n++
+	}
+	if n == 0 || strings.TrimSpace(string(rest)) != "" {
+		return nil, errors.New("its certificate authority must be PEM text, starting with -----BEGIN CERTIFICATE-----")
+	}
+	return pool, nil
 }

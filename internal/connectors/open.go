@@ -3,6 +3,7 @@ package connectors
 import (
 	"context"
 	"crypto/sha256"
+	"crypto/tls"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -100,7 +101,11 @@ func (o Options) reachWith(c Connector, token string) (reach, error) {
 		if token != "" {
 			header.Set("Authorization", "Bearer "+token)
 		}
-		r.transport = mcp.HTTP{URL: c.URL, Header: header, Client: o.client(c.Local)}
+		client, err := o.clientFor(c)
+		if err != nil {
+			return reach{}, err
+		}
+		r.transport = mcp.HTTP{URL: c.URL, Header: header, Client: client}
 	default:
 		return reach{}, errors.New("its transport is not one Keystone has")
 	}
@@ -135,23 +140,43 @@ func environment(c Connector, token string) []string {
 // local only to addresses that are not, each checked as it connects, as
 // web_fetch checks them. Neither uses a proxy or follows a redirect.
 func (o Options) client(local bool) *http.Client {
-	allow := web.IsPublic
-	if local {
-		allow = func(a netip.Addr) bool {
+	c, _ := o.clientFor(Connector{Local: local})
+	return c
+}
+
+// clientFor is the HTTP client for one remote connector: client's rules,
+// with the connector's own certificate authority in place of the
+// computer's list when it has one (decision 1025). A local connector
+// whose name also has a public address, as a computer at home with an
+// IPv6 address from the internet provider has, connects to its home
+// addresses only, and never to the public one.
+func (o Options) clientFor(c Connector) (*http.Client, error) {
+	dial := web.Dial(o.ConnectTimeout, web.IsPublic)
+	if c.Local {
+		dial = web.DialSome(o.ConnectTimeout, func(a netip.Addr) bool {
 			return !web.IsPublic(a) && a.IsValid() && !a.Unmap().IsUnspecified() && !a.Unmap().IsMulticast()
+		})
+	}
+	var tlsConfig *tls.Config
+	if c.CA != "" {
+		pool, err := caPool(c.CA)
+		if err != nil {
+			return nil, err
 		}
+		tlsConfig = &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12}
 	}
 	return &http.Client{
 		Transport: &http.Transport{
 			Proxy:               nil,
-			DialContext:         web.Dial(o.ConnectTimeout, allow),
+			TLSClientConfig:     tlsConfig,
+			DialContext:         dial,
 			TLSHandshakeTimeout: o.ConnectTimeout,
 			ForceAttemptHTTP2:   true,
 			MaxIdleConnsPerHost: 2,
 			IdleConnTimeout:     90 * time.Second,
 		},
 		CheckRedirect: mcp.NoRedirects,
-	}
+	}, nil
 }
 
 // redactor returns a function that takes a token out of a text.

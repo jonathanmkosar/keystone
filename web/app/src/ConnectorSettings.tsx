@@ -209,6 +209,7 @@ function AddForm({ onAdded, onSignedOut }: { onAdded: (c: Connector) => void; on
   const [label, setLabel] = useState("");
   const [url, setUrl] = useState("");
   const [local, setLocal] = useState(false);
+  const [ca, setCa] = useState("");
   const [outside, setOutside] = useState(true);
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
@@ -225,7 +226,7 @@ function AddForm({ onAdded, onSignedOut }: { onAdded: (c: Connector) => void; on
       // no token behind, and one that takes a token is reached with it.
       const n = name.trim();
       const secret = value !== "" ? `connector.${n}` : "";
-      const added = await addConnector({ name: n, label: label.trim(), url: url.trim(), local, secret, outside, check: false });
+      const added = await addConnector({ name: n, label: label.trim(), url: url.trim(), local, ca: local ? ca.trim() : "", secret, outside, check: false });
       let shown = added;
       try {
         if (secret !== "") await setSecret(secret, value);
@@ -237,6 +238,7 @@ function AddForm({ onAdded, onSignedOut }: { onAdded: (c: Connector) => void; on
       setLabel("");
       setUrl("");
       setLocal(false);
+      setCa("");
       setOutside(true);
     } catch (err) {
       if (err instanceof ApiError && err.kind === "signed-out") onSignedOut();
@@ -268,6 +270,13 @@ function AddForm({ onAdded, onSignedOut }: { onAdded: (c: Connector) => void; on
           <input type="checkbox" checked={local} disabled={busy} onChange={(e) => setLocal(e.target.checked)} />
           This is my own server, on this machine or my home network
         </label>
+        {local && (
+          <label className="field set-wide">
+            <span className="field-label">Certificate authority</span>
+            <textarea className="input set-mono" rows={4} value={ca} disabled={busy} placeholder="-----BEGIN CERTIFICATE-----" autoComplete="off" spellCheck={false} onChange={(e) => setCa(e.target.value)} />
+            <span className="set-hint">If your server has a certificate of its own making, paste the certificate of the authority that signed it. Keystone then trusts that authority for this server only. Never paste a private key.</span>
+          </label>
+        )}
         <label className="field">
           <span className="field-label">Token</span>
           <input className="input" type="password" value={token} disabled={busy} autoComplete="off" spellCheck={false} onChange={(e) => setToken(e.target.value)} />
