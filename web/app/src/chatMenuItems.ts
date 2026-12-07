@@ -18,7 +18,7 @@ export type ChatMenuState = {
   busy: boolean;
 };
 
-export type ChatMenuId = "new" | "pin" | "find" | "outline" | "share" | "rename" | "handoff" | "project" | "archive" | "delete";
+export type ChatMenuId = "new" | "pin" | "find" | "outline" | "share" | "rename" | "handoff" | "project" | "archive" | "debug" | "delete";
 
 export type ChatMenuItem = {
   id: ChatMenuId;
@@ -50,6 +50,8 @@ export function chatMenuItems(s: ChatMenuState): ChatMenuItem[] {
     },
     keeps && { id: "project", label: s.inProject ? "Move" : "Add to project", icon: "projects" },
     keeps && { id: "archive", label: s.archived ? "Unarchive" : "Archive", icon: "archive", title: s.archived ? "Bring this chat back to Recents" : "Take this chat out of Recents; a new message brings it back" },
+    // An incognito chat keeps no record, so it has no file of one either (decision 1024).
+    keeps && { id: "debug", label: "Debug file", icon: "download", title: "Save a file with everything Keystone holds about this chat, to find out why something went wrong" },
     { id: "delete", label: "Delete", icon: "trash", danger: true },
   ];
   return rows.filter((r): r is ChatMenuItem => r !== false);
@@ -57,3 +59,12 @@ export function chatMenuItems(s: ChatMenuState): ChatMenuItem[] {
 
 /** The question Delete asks before it acts. */
 export const deleteQuestion = "Delete this chat, with its messages and its files? It cannot be brought back.";
+
+/** What Debug file says before it saves: what the file holds, so it is given only to someone trusted. */
+export const debugFileQuestion =
+  "Save this chat's debug file? It holds everything in the chat: every message, what tools read for it, such as mail and web pages, and what each model was sent and answered. Keys and tokens are taken out. Give it only to someone you trust to help.";
+
+/** Where a chat's debug file is served, as a file to save (GET /chats/{id}/debug). */
+export function debugFileURL(chatId: string): string {
+  return `/api/v1/chats/${encodeURIComponent(chatId)}/debug`;
+}

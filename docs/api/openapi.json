@@ -11193,6 +11193,36 @@
         "summary": "Switch one connector on or off in one chat. A connector that is off in Settings stays off."
       }
     },
+    "/api/v1/chats/{id}/debug": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The chat's debug file, as a JSON file to save: every row Keystone holds about the chat and the chats its research tasks, sub-agents and background tasks worked in, as stored. It has the messages of every branch, each turn with what it was sent with and how it ended, what each model call was built from, and the audit log's entries with what each model call and tool call was sent and returned. Keys and tokens are taken out, a file's bytes and the person's location are left out, and the long records are kept from the newest back up to chats.debug_file_max_mb megabytes. An incognito chat has none."
+      }
+    },
     "/api/v1/chats/{id}/handoff": {
       "post": {
         "parameters": [

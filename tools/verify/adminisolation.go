@@ -64,6 +64,7 @@ var adminMayNotReach = []string{
 	"internal/projects",
 	"internal/recap",
 	"internal/inspector",
+	"internal/debugfile",
 	"internal/share",
 	"internal/shareapi",
 

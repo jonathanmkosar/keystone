@@ -1,7 +1,8 @@
 // The chat's menu (P10-15, the spec's section 4): one menu, the same rows on
 // desktop and on a phone. New chat, Pin, Find in chat, Conversation
-// outline, Share, Rename, Hand off, Add to project or Move, Archive, and
-// Delete in the error colour, which asks first. chatMenuItems.ts says which
+// outline, Share, Rename, Hand off, Add to project or Move, Archive, Debug
+// file, which says what the file holds before it saves it (decision 1024),
+// and Delete in the error colour, which asks first. chatMenuItems.ts says which
 // rows a chat has. On desktop it is a panel under the title, or under the …
 // at the header's right; on a phone a sheet (PhoneSheet.tsx), with the
 // links to the chat this one continues from and the newest it continues in
@@ -15,7 +16,7 @@ import { Link, useNavigate } from "react-router";
 import { ApiError, deleteChat, handOff, starChat } from "./api";
 import { archiveChat, isArchived } from "./archiveCalls";
 import { useAttached } from "./attached";
-import { chatMenuItems, deleteQuestion, type ChatMenuItem } from "./chatMenuItems";
+import { chatMenuItems, debugFileQuestion, debugFileURL, deleteQuestion, type ChatMenuItem } from "./chatMenuItems";
 import { useChats } from "./chats";
 import { openFind, setChatTools, useChatTools } from "./chatTools";
 import { rowLabel } from "./composerSheet";
@@ -67,7 +68,7 @@ function MenuRows({ id, phone }: { id: string; phone: boolean }) {
   const live = useLive(id);
   const project = useChatProject(id, lost);
   const { busy: handing, problem: handProblem, handoff } = useHandoff(id);
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<"" | "delete" | "debug">("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const close = useCallback(() => setChatTools(id, { menu: "" }), [id]);
@@ -121,9 +122,13 @@ function MenuRows({ id, phone }: { id: string; phone: boolean }) {
         void act(async () => put(await archiveChat(id, !archived)), archived ? "The chat was not brought back" : "The chat was not archived");
         return;
       }
+      case "debug":
+        setProblem("");
+        setAsking("debug");
+        return;
       case "delete":
         setProblem("");
-        setAsking(true);
+        setAsking("delete");
         return;
     }
   }
@@ -137,7 +142,25 @@ function MenuRows({ id, phone }: { id: string; phone: boolean }) {
     }, "The chat was not deleted");
   }
 
-  if (asking) {
+  if (asking === "debug") {
+    // The file is the browser's to save: a link to the route, which answers
+    // with a file and never a page (decision 1024).
+    return (
+      <div className="chat-menu-ask" role="alertdialog" aria-label="Save this chat's debug file">
+        <p className="chat-menu-question">{debugFileQuestion}</p>
+        <div className="chat-menu-answers">
+          <a className="button" href={debugFileURL(id)} download onClick={close}>
+            Save the file
+          </a>
+          <button type="button" className="button" onClick={() => setAsking("")}>
+            Cancel
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (asking === "delete") {
     return (
       <div className="chat-menu-ask" role="alertdialog" aria-label="Delete this chat">
         <p className="chat-menu-question">{deleteQuestion}</p>
@@ -150,7 +173,7 @@ function MenuRows({ id, phone }: { id: string; phone: boolean }) {
           <button type="button" className="button button-danger" disabled={busy} onClick={remove}>
             Delete
           </button>
-          <button type="button" className="button" disabled={busy} onClick={() => setAsking(false)}>
+          <button type="button" className="button" disabled={busy} onClick={() => setAsking("")}>
             Keep
           </button>
         </div>
@@ -292,7 +315,7 @@ export function ChatMoreButton({ id, phone }: { id: string; phone: boolean }) {
         type="button"
         className="icon-button chat-menu-button"
         aria-label="This chat's menu"
-        title="New chat, pin, find, outline, share, rename, hand off, project, archive, delete"
+        title="New chat, pin, find, outline, share, rename, hand off, project, archive, debug file, delete"
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setChatTools(id, { menu: open ? "" : "more" })}
