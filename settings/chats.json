@@ -611,6 +611,16 @@
       "default": "A message from earlier in this chat that the person pinned, so it is always shown to you.",
       "scope": "tenant",
       "description": "The line a call is given before a pinned message whose turn is not sent."
+    },
+    {
+      "key": "chats.debug_file_max_mb",
+      "title": "Debug file size",
+      "summary": "About the most megabytes a chat's debug file holds.",
+      "type": "int",
+      "default": "64",
+      "restart": true,
+      "scope": "install",
+      "description": "About the most megabytes a chat's debug file holds, from 1 to 2048. The chat's own rows are always whole. The long records, such as what each model call was sent and returned, are kept from the newest back until the file is full, and the file says what it left out."
     }
   ]
 }

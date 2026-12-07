@@ -22,6 +22,7 @@ import (
 	"github.com/jonathanmkosar/keystone/internal/api"
 	"github.com/jonathanmkosar/keystone/internal/artifacts"
 	"github.com/jonathanmkosar/keystone/internal/connectors"
+	"github.com/jonathanmkosar/keystone/internal/debugfile"
 	"github.com/jonathanmkosar/keystone/internal/jobs"
 	"github.com/jonathanmkosar/keystone/internal/operations"
 	"github.com/jonathanmkosar/keystone/internal/research"
@@ -115,6 +116,9 @@ type Config struct {
 	// Artifacts is what artifacts are kept and shown with (P9-03), in
 	// settings/artifacts.json.
 	Artifacts artifacts.Options
+	// DebugFile is what a chat's debug file is made with (decision 1024),
+	// in settings/chats.json.
+	DebugFile debugfile.Options
 	// WikiJobs is what the wiki upkeep jobs run with (P8-06), in
 	// settings/agents.json.
 	WikiJobs wikijobs.Config
@@ -200,6 +204,10 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	}
 	// Artifacts' settings (P9-03), in settings/artifacts.json.
 	if c.Artifacts, err = artifacts.ReadOptions(get); err != nil {
+		return Config{}, err
+	}
+	// The debug file's setting (decision 1024), in settings/chats.json.
+	if c.DebugFile, err = debugfile.ReadOptions(get); err != nil {
 		return Config{}, err
 	}
 	// The wiki upkeep jobs' settings (P8-06), in settings/agents.json.
@@ -340,6 +348,9 @@ func routes(c Config, log *api.Log) []api.Route {
 	// Artifacts (P9-03): a chat's, one with its versions, compare, restore,
 	// download and the sandboxed page.
 	all = append(all, artifacts.Routes(c.Artifacts)...)
+	// A chat's debug file (decision 1024): everything held about one chat,
+	// as a file for its own person to save.
+	all = append(all, debugfile.Routes(c.DebugFile)...)
 	// The wiki upkeep jobs (P8-06), after the scheduler.
 	if c.wiki == nil {
 		c.wiki = c.newWiki(log)

@@ -53,6 +53,7 @@ One folder per part. Each lane owns its own folders, listed in `docs/plan/PARALL
 | `knowledge/memory` (`forget.go`, `incognito.go`) | knowledge | The memory screens (P6-07): what the memory pass added, correcting and forgetting a fact by replacing its source, the profile line that follows, and when a person left an incognito chat |
 | `embedding` | knowledge | Embeddings (P6-08): which embedding model makes a person's vectors, which pages and queries may reach it (a guard of fixed rule 3), the refresh of missing and stale page vectors, the embedding reserve and the refresh's state |
 | `inspector` | chats | The turn inspector's calls and totals from a turn's records, and what a person takes out of a chat's next turn |
+| `debugfile` | chats | A chat's debug file: the rows of every table that belongs to the chat and to the chats its tasks worked in, scrubbed of keys, as one JSON file for its own person to save, and the route that serves it |
 | `jobs` | agents | Background tasks: rounds of turns in a chat of their own, resumed after a restart, with a budget, the task routes, `start_background_task`, and the note of the result |
 | `recap` | chats | Each chat's recap (a summary, its topics and decisions): the request and the answer, when a chat is due, keeping and searching recaps, and fixed rule 3's answer for past chats |
 | `schedules` | agents | Scheduled tasks: schedules in the person's time zone, the scheduler that starts each run as a background task in a chat of its own, a missed run once, the pause switch, and the schedule routes |
