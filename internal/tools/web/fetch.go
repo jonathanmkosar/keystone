@@ -115,6 +115,9 @@ type fetcher struct {
 	// lookup resolves a host name. Nil means the system's resolver. The
 	// tests give names their own addresses.
 	lookup func(ctx context.Context, host string) ([]netip.Addr, error)
+	// some says a name with an address that is not allowed is connected
+	// to by its allowed addresses only, and not refused (DialSome).
+	some bool
 }
 
 // dial connects to a checked address. Every address the name resolves to
@@ -142,6 +145,18 @@ func (f fetcher) dial(ctx context.Context, network, address string) (net.Conn, e
 	}
 	if len(addrs) == 0 {
 		return nil, fmt.Errorf("%s has no address", host)
+	}
+	if f.some {
+		var kept []netip.Addr
+		for _, a := range addrs {
+			if f.allow(a) {
+				kept = append(kept, a)
+			}
+		}
+		if len(kept) == 0 {
+			return nil, errNotPublic{host}
+		}
+		addrs = kept
 	}
 	for _, a := range addrs {
 		if !f.allow(a) {

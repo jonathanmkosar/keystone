@@ -25721,6 +25721,9 @@
                             },
                             "type": "array"
                           },
+                          "ca": {
+                            "type": "string"
+                          },
                           "command": {
                             "type": "string"
                           },
@@ -25951,6 +25954,9 @@
                     },
                     "type": "array"
                   },
+                  "ca": {
+                    "type": "string"
+                  },
                   "check": {
                     "type": "boolean"
                   },
@@ -25997,6 +26003,7 @@
                   "transport",
                   "url",
                   "local",
+                  "ca",
                   "secret",
                   "enabled",
                   "outside",
@@ -26026,6 +26033,9 @@
                         "type": "string"
                       },
                       "type": "array"
+                    },
+                    "ca": {
+                      "type": "string"
                     },
                     "command": {
                       "type": "string"
@@ -26215,6 +26225,9 @@
                     },
                     "type": "array"
                   },
+                  "ca": {
+                    "type": "string"
+                  },
                   "check": {
                     "type": "boolean"
                   },
@@ -26261,6 +26274,7 @@
                   "transport",
                   "url",
                   "local",
+                  "ca",
                   "secret",
                   "enabled",
                   "outside",
@@ -26290,6 +26304,9 @@
                         "type": "string"
                       },
                       "type": "array"
+                    },
+                    "ca": {
+                      "type": "string"
                     },
                     "command": {
                       "type": "string"
@@ -26439,6 +26456,9 @@
                         "type": "string"
                       },
                       "type": "array"
+                    },
+                    "ca": {
+                      "type": "string"
                     },
                     "command": {
                       "type": "string"

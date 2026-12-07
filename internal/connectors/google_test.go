@@ -175,6 +175,13 @@ func TestTheGoogleMigrationKeepsWhatWasThere(t *testing.T) {
 	// The part that makes the connector tables again: the new tables after it
 	// are there already.
 	rebuild := string(raw)[:strings.Index(string(raw), "CREATE TABLE google_accounts")]
+	// And the later migrations that change the connectors table, so it has
+	// the columns it has today.
+	later, err := os.ReadFile("../tenant/migrations/20261207T120000_connector_ca.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rebuild += string(later)
 	if _, err := tx.Exec(rebuild); err != nil {
 		tx.Rollback()
 		t.Fatal(err)

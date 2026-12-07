@@ -850,6 +850,8 @@ export type Connector = {
   token_env?: string;
   url?: string;
   local: boolean;
+  /** The PEM text of its own certificate authority, when it has one. */
+  ca?: string;
   secret: string;
   token_present: boolean;
   enabled: boolean;
@@ -862,7 +864,7 @@ export type Connector = {
 };
 
 /** What adds or changes a connector. Left out, enabled and outside are true on an add and unchanged on a change. */
-export type ConnectorBody = { name?: string; label: string; url?: string; local?: boolean; secret?: string; enabled?: boolean; outside?: boolean; check?: boolean };
+export type ConnectorBody = { name?: string; label: string; url?: string; local?: boolean; ca?: string; secret?: string; enabled?: boolean; outside?: boolean; check?: boolean };
 
 /** One connector in a chat's tools menu. */
 export type ChatConnector = { name: string; label: string; enabled: boolean; on: boolean; switched: boolean; tools: number; problem?: string };

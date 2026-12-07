@@ -29,6 +29,9 @@ type Row struct {
 	TokenEnv  string   `json:"token_env,omitempty"`
 	URL       string   `json:"url,omitempty"`
 	Local     bool     `json:"local"`
+	// CA is the PEM text of its own certificate authority, when it has one
+	// (decision 1025). It is a public certificate, so it is shown.
+	CA string `json:"ca,omitempty"`
 	// Secret is the name the token is stored under. Empty means it takes
 	// none.
 	Secret string `json:"secret"`
@@ -68,6 +71,10 @@ type Body struct {
 	Transport string            `json:"transport"`
 	URL       string            `json:"url"`
 	Local     bool              `json:"local"`
+	// CA is the PEM text of the certificate authority its https server is
+	// checked against, in place of the computer's list (decision 1025).
+	// Left out of a change, it is unchanged; empty takes it away.
+	CA *string `json:"ca"`
 	Secret    string            `json:"secret"`
 	Enabled   *bool             `json:"enabled"`
 	Outside   *bool             `json:"outside"`
@@ -179,7 +186,7 @@ func row(k Kept, stored map[string]bool) Row {
 	}
 	return Row{
 		Name: k.Name, Label: k.Label, Transport: k.Transport, Command: k.Command, Args: args, EnvNames: env, TokenEnv: k.TokenEnv,
-		URL: k.URL, Local: k.Local, Secret: k.Secret, TokenPresent: k.Secret != "" && stored[k.Secret],
+		URL: k.URL, Local: k.Local, CA: k.CA, Secret: k.Secret, TokenPresent: k.Secret != "" && stored[k.Secret],
 		Enabled: k.Enabled, Outside: k.Outside, AddedBy: k.AddedBy, Created: k.Created, Updated: k.Updated, Listed: k.Listed,
 		Problem: k.Problem, Tools: tools,
 	}
@@ -230,7 +237,7 @@ func (h handlers) add(w http.ResponseWriter, r *http.Request, c api.Call) {
 		return
 	}
 	k, err := Add(r.Context(), c.Store, Connector{
-		Name: b.Name, Label: b.Label, Transport: TransportHTTP, URL: b.URL, Local: b.Local, Secret: b.Secret,
+		Name: b.Name, Label: b.Label, Transport: TransportHTTP, URL: b.URL, Local: b.Local, CA: deref(b.CA), Secret: b.Secret,
 		Enabled: orTrue(b.Enabled), Outside: orTrue(b.Outside),
 	}, ByPerson, h.o.Max)
 	if err != nil {
@@ -272,7 +279,7 @@ func (h handlers) replace(w http.ResponseWriter, r *http.Request, c api.Call) {
 	switch {
 	case old.Transport == TransportStdio:
 		// Only what cannot run a program may change.
-		if (b.Transport != "" && b.Transport != TransportStdio) || b.Command != "" || len(b.Args) > 0 || len(b.Env) > 0 || b.TokenEnv != "" || b.URL != "" || b.Local {
+		if (b.Transport != "" && b.Transport != TransportStdio) || b.Command != "" || len(b.Args) > 0 || len(b.Env) > 0 || b.TokenEnv != "" || b.URL != "" || b.Local || deref(b.CA) != "" {
 			api.Error(w, r, http.StatusForbidden, "command_line_only", commandLineOnly)
 			return
 		}
@@ -281,6 +288,9 @@ func (h handlers) replace(w http.ResponseWriter, r *http.Request, c api.Call) {
 		return
 	default:
 		next.URL, next.Local = b.URL, b.Local
+		if b.CA != nil {
+			next.CA = *b.CA
+		}
 	}
 	k, err := Replace(r.Context(), c.Store, next)
 	if err != nil {
@@ -381,4 +391,12 @@ func (h handlers) chatSet(w http.ResponseWriter, r *http.Request, c api.Call) {
 		return
 	}
 	h.menu(w, r, c.Store, id)
+}
+
+// deref is the text p points to, or empty.
+func deref(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return *p
 }
