@@ -26,6 +26,10 @@ type Launch struct {
 	Profile string
 	// Width and Height are the window's size, and so a screenshot's.
 	Width, Height int
+	// Window starts the browser as a regular browser, with a window kept
+	// off the screen, in place of headless: agents.browser_window
+	// (decision 1023).
+	Window bool
 	// Policy decides each request the browser is about to make. sending
 	// says a click or a typing the person approved is under way.
 	Policy func(ctx context.Context, url, method string, sending bool) error
@@ -97,3 +101,14 @@ var ErrNoBrowser = errors.New("no Chromium-family browser was found on this mach
 
 // ErrNoElement says a page has no element of the number asked for.
 var ErrNoElement = errors.New("the page has no element of that number now: it may have changed. Read it again with browser_read")
+
+// launchArgs is the command line a launch starts its browser with, made by
+// the guard: headless, or with a window kept off the screen when the launch
+// asks for one. pipeArgs names the pipe's two ends where the operating
+// system needs them named.
+func launchArgs(l Launch, pipeArgs ...string) []string {
+	if l.Window {
+		return guard.WindowArgs(l.Profile, l.Width, l.Height, pipeArgs...)
+	}
+	return guard.Args(l.Profile, l.Width, l.Height, pipeArgs...)
+}

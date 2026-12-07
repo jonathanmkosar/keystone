@@ -318,7 +318,7 @@ func (p *Pool) start(ctx context.Context, s *tenant.Store, sess *person, m mode)
 		}
 		return p.policyWith(ctx, address, method, sending, blocked)
 	}
-	b, err := driver.Start(ctx, Launch{Program: program, Profile: profile, Width: p.o.Width, Height: p.o.Height, Policy: policy})
+	b, err := driver.Start(ctx, Launch{Program: program, Profile: profile, Width: p.o.Width, Height: p.o.Height, Window: p.o.Window, Policy: policy})
 	if err != nil {
 		removeProfile(profile)
 		return err

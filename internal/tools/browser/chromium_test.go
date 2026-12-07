@@ -85,6 +85,13 @@ setTimeout(() => document.getElementById('f').submit(), 50);
 // server on this machine.
 func realRig(t *testing.T) (*rig, *harbour, string) {
 	t.Helper()
+	return realRigWith(t, false)
+}
+
+// realRigWith is realRig with the browser headless, or started as a
+// regular browser with a window (decision 1023).
+func realRigWith(t *testing.T, window bool) (*rig, *harbour, string) {
+	t.Helper()
 	program, err := FindProgram("")
 	if errors.Is(err, ErrNoBrowser) {
 		t.Skip("no Chromium-family browser is installed on this machine, so the real browser is not driven here; browser_test.go proves the rules with the fake driver")
@@ -97,6 +104,7 @@ func realRig(t *testing.T) (*rig, *harbour, string) {
 	t.Cleanup(srv.Close)
 	g := newRig(t, func(o *Options) {
 		o.Driver = nil // the real browser
+		o.Window = window
 		o.HostAllowed = func(_ context.Context, host string) error {
 			if host == "127.0.0.1" {
 				return nil
@@ -109,8 +117,15 @@ func realRig(t *testing.T) (*rig, *harbour, string) {
 	return g, h, srv.URL
 }
 
-func TestARealBrowserKeepsTheRules(t *testing.T) {
-	g, h, base := realRig(t)
+func TestARealBrowserKeepsTheRules(t *testing.T) { aRealBrowserKeepsTheRules(t, false) }
+
+// The same rules hold for the browser started with a window: how it is
+// started changes what a page is told the browser is, and nothing of what
+// the browser may do (decision 1023).
+func TestARealBrowserWithAWindowKeepsTheRules(t *testing.T) { aRealBrowserKeepsTheRules(t, true) }
+
+func aRealBrowserKeepsTheRules(t *testing.T, window bool) {
+	g, h, base := realRigWith(t, window)
 	folder, err := tenantFolder(g.store)
 	if err != nil {
 		t.Fatal(err)

@@ -1,4 +1,4 @@
-// Package browser is browser use (P10-03): a headless browser of the
+// Package browser is browser use (P10-03): a browser of the
 // agent's own, with an empty profile in the person's own folder and none of
 // their sign-ins, and the six tools a model drives it with.
 //
@@ -115,7 +115,7 @@ func (p *Pool) Tools() []tools.Tool {
 	return []tools.Tool{
 		{
 			Name: OpenName,
-			Description: "Open a web page in the agent's own browser: a headless browser with none of the person's sign-ins, that runs the page's scripts. " +
+			Description: "Open a web page in the agent's own browser: a separate browser with none of the person's sign-ins, that runs the page's scripts. " +
 				"Use it for pages web_fetch cannot read, or to click and type on a page. Only public addresses can be opened. Returns the page's title and a screenshot; read its text with browser_read." + outside,
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string","description":"The page's address, starting with https:// or http://."}},"required":["url"],"additionalProperties":false}`),
 			ReadOnly:    true,

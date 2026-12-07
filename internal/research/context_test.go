@@ -36,6 +36,18 @@ func TestAQuestionCarriesWhatWasSaidBeforeIt(t *testing.T) {
 			t.Errorf("%s's message does not carry the context under the question:\n%s", name, msg)
 		}
 	}
+	// A question that names no subject is told whose subject it has: the
+	// chat's (decision 1023).
+	bare := row{Research: Research{Question: "research this"}, chatContext: got}
+	for name, msg := range map[string]string{
+		"the plan":   planMessage(Config{PlanPrompt: "Plan."}, bare),
+		"a part":     partContext(Config{PartBrief: "Read."}, bare),
+		"the report": writeMessage(Config{ReportPrompt: "Write."}, bare, nil, nil),
+	} {
+		if !strings.Contains(msg, "names no subject of its own") || !strings.Contains(msg, "its subject is what this chat was about") {
+			t.Errorf("%s's message does not say whose subject a bare question has:\n%s", name, msg)
+		}
+	}
 	// A task with none says nothing of it.
 	if msg := planMessage(Config{PlanPrompt: "Plan."}, row{Research: Research{Question: question}}); strings.Contains(msg, "said in the chat") {
 		t.Errorf("a task with no context was sent\n%s", msg)

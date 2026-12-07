@@ -34,7 +34,7 @@ func startProcess(program string, l Launch) (*process, error) {
 		keystoneOut.Close()
 		return nil, err
 	}
-	args := guard.Args(l.Profile, l.Width, l.Height)
+	args := launchArgs(l)
 	if err := guard.CheckArgs(args, l.Profile); err != nil {
 		for _, f := range []*os.File{browserIn, keystoneOut, keystoneIn, browserOut} {
 			f.Close()

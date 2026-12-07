@@ -911,6 +911,16 @@
       "description": "The height, in pixels, of the agent's browser window, and so of each screenshot. From 240 to 2160."
     },
     {
+      "key": "agents.browser_window",
+      "title": "A regular browser",
+      "summary": "Start the agent's browser with a window nobody sees, not headless.",
+      "type": "bool",
+      "default": "false",
+      "restart": true,
+      "scope": "install",
+      "description": "A headless browser tells every page it is one, in its own name, and many sites refuse it as a bot. On, the agent's browser is started as the regular browser it is, with a real window: on Windows on a desktop of its own that is never shown, so the window is on no screen and cannot take the keyboard from what you are doing; on a Mac or Linux the window is kept off the screen, and that has not been run there yet. It is the same program, with the same empty profile and the same rules. Keystone does not hide that the browser is driven or change its name, and a site's check that it is you is still yours to answer, in the sign-in view. Off, the browser is headless, which a machine with no desktop needs."
+    },
+    {
       "key": "agents.browser_signin_idle",
       "title": "Sign-in view idle time",
       "summary": "How long the sign-in view waits with nothing done before it closes.",
