@@ -17,7 +17,9 @@ It prints the state, whether the build is healthy, the next item each lane can p
 
 ## The branch
 
-This is the `reboot` branch of `owner/keystone`. It shares no history with `main`, which holds the earlier Python Keystone. Where the plan and the loop say `main`, read `reboot`, until the owner says otherwise. Do not merge into `main` and do not open a pull request unless he asks.
+Work happens on the `reboot` branch of `owner/keystone`. Where the plan and the loop say `main`, read `reboot`, until the owner says otherwise. Do not merge into `main` and do not open a pull request unless he asks.
+
+On December 15, 2026 the owner asked for `reboot` to be merged into `main`, so that the repo's front page shows this Keystone. `main` now holds what `reboot` held that day. The earlier Python Keystone is no longer in `main`'s files; it is in `main`'s history, at commit `f080883` and before.
 
 ## Rules that are easy to break
 

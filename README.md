@@ -1,38 +1,41 @@
+<p align="center">
+  <img src="design/readme/keystone-loop.svg" alt="Keystone: a ring of six steps (watch, orient, decide, gate, act, learn) around the Keystone mark" width="800">
+</p>
+
 # Keystone
 
-Your own agent workspace: a chat modeled on Claude.ai that runs on your own machines, uses any model, local or hosted, and shows the work its agents do. It keeps what matters in a knowledge store you choose. [Waymarks](https://github.com/owner/waymarks) is the first.
+**An assistant of your own, on your own machines.**
 
-Keystone is being built. The plan is in [`docs/plan/PLAN.md`](docs/plan/PLAN.md), and where the work stands is in [`docs/plan/STATE.md`](docs/plan/STATE.md).
+Keystone is a private workspace for an AI assistant that works for one person: you. It runs on your computer, uses any model you choose, keeps your data in your own files, and shows every step of the work it does.
 
-## Run what exists
+## What it does
 
-You need [Go](https://go.dev/dl/) 1.24 or later.
+- **Shows its work.** Every model call and every tool call is recorded, and you can read it.
+- **Acts for you, inside limits.** It can browse, read your mail and calendar, research and run tasks in the background. Code checks every action before it happens, not a model.
+- **Keeps your secrets.** Passwords live in a vault. No model ever sees one.
+- **Uses any model.** Local or hosted. Sensitive content can be kept to a model on your own machine.
+- **Serves a household.** Each person has their own data, and nothing crosses.
 
-    go run ./tools/rebuild     build and run every standing check
-    bin/keystone settings      print every setting, its default and who may change it
+## Get started
 
-## The project scripts
+You need [Go](https://go.dev/dl/) 1.26 or later.
 
-    go run ./tools/rebuild     build, then verify
-    go run ./tools/verify      run the standing checks (-quick: the gate before a commit or a release)
-    go run ./tools/smoke       ask a running server, or a build on test data, whether it works
-    go run ./tools/doctor      where the work stands, and what each lane can pick up next
-    go run ./tools/snapshot    one hash for the source tree
+    git clone <this repo's address>
+    cd keystone
+    go run ./tools/rebuild
+    go run ./tools/tenant add "Your Name"
+    go run ./tools/tenant password <the id it printed>
+    bin/keystone serve
 
-## Where things are
+Open the address it prints and sign in. To talk to a real model, add one: [adding a model](docs/runbooks/adding-a-model.md).
 
-    cmd/keystone/          the binary: the server and the command line
-    internal/              the code behind it, one folder per part
-    settings/              every setting, one file per lane
-    web/                   the web interface
-    tools/                 the project scripts above
-    fixtures/test-tenant/  invented data for the standing checks
-    design/                the mark, the colours and the mockups
-    docs/architecture/     overview, one file per part, decisions/
-    docs/plan/             PLAN.md, PARALLEL.md, LOOP.md, STATE.md, items/
-    docs/journal/          one entry per loop, never edited afterwards
-    docs/runbooks/         how to back up, restore, add a person, add a model
+## Status
 
-## Working on it
+Keystone is being built in the open. The workspace runs today. The part that watches and brings you what matters without being asked is next.
 
-Read [`docs/plan/LOOP.md`](docs/plan/LOOP.md) first. The rules that matter most: invented data only, no secrets in the repo, values someone might change are settings and not constants, nothing is committed or released with a red quick gate (`go run ./tools/verify -quick`), and every check runs before an item is handed over and again after each release.
+## Learn more
+
+- [How it fits together](docs/architecture/overview.md)
+- [The plan](docs/plan/PLAN.md) and [where the work stands](docs/plan/STATE.md)
+- [Runbooks](docs/runbooks/README.md): back up, restore, add a person, add a model
+- [Working on Keystone](CONTRIBUTING.md)
