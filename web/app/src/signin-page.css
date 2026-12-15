@@ -1,0 +1,215 @@
+/* Keystone's own sign-in page, shown only when Cloudflare is not in front
+   (the owner's canvas, "Keystone's own sign-in", decision 1016): the large
+   arch standing on the card, the wordmark inside it with a double copper
+   rule under it, the people as rows with a round of initials, and one quiet
+   theme button under it. Every colour is a token. signin.css is another
+   thing: the agent's browser signing in to a site. */
+
+.si-page {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.si-stack {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 400px;
+}
+
+/* Arch (Mark.tsx) is placed and faded by chat.css for the new chat screen.
+   Here it stands in the page at full strength, as wide as the card, with its
+   feet on the card's rule. */
+.si-arch {
+  line-height: 0;
+}
+
+.si-arch .start-arch {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: none;
+  opacity: 1;
+}
+
+.si-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 32px 28px;
+  border: 1px solid var(--line);
+  border-radius: 0 0 16px 16px;
+  background: var(--raised);
+}
+
+/* The 3 pixel double copper rule under the wordmark, the middle copper, as
+   under the side menu's wordmark (decision 1011). */
+.si-wordmark {
+  padding-bottom: 14px;
+  border-bottom: 3px double var(--c2);
+  font: 600 32px/1 var(--font-serif);
+  letter-spacing: -0.015em;
+  text-align: center;
+}
+
+.si-title {
+  margin: 0;
+  font: 600 20px/26px var(--font-serif);
+}
+
+.si-card > .quiet {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.si-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.si-who-part {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.si-people {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.si-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: 500 15px/20px var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.si-who:hover {
+  background: var(--page);
+}
+
+.si-who.is-on {
+  border-color: var(--strong);
+  background: var(--page);
+}
+
+.si-who:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A round in the keystone's colour with the person's initials in the serif:
+   dark stone on the light page, ivory on the dark one. */
+.si-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--key);
+  color: var(--page);
+  font: 600 13px/1 var(--font-serif);
+  letter-spacing: 0.02em;
+}
+
+.si-who-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The copper tick on the chosen person. */
+.si-tick {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.si-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.si-label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+/* 16px, so a phone's browser does not zoom the page in when it takes the focus. */
+.si-card .si-input {
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 16px;
+  caret-color: var(--accent);
+}
+
+/* The copper border and the soft ring are the focus mark; the clear outline
+   is what a forced-colours page draws in their place. */
+.si-card .si-input:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 3px var(--soft);
+}
+
+.si-card .si-submit {
+  min-height: 48px;
+  font-size: 15px;
+}
+
+/* Not ready to send: a sunk grey button, not a faded copper one. */
+.si-card .si-submit:disabled {
+  border-color: var(--line);
+  background: var(--sunk);
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* One quiet button under the card: it says the theme that is on, and a
+   press wears the next of the three. */
+.si-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: 500 13px var(--font-sans);
+  cursor: pointer;
+}
+
+.si-theme:hover {
+  color: var(--ink);
+}
+
+.si-theme:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A narrow phone: less room at the card's sides, so a long name still fits. */
+@media (max-width: 760px) {
+  .si-card {
+    padding: 20px 20px 24px;
+  }
+}

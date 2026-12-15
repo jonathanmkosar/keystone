@@ -1,0 +1,90 @@
+/* The quick buttons under the new chat's composer (P10-21). Every colour is
+   a token from design/tokens-draft.json, so both themes are drawn from one
+   sheet. There is no mockup file for the row yet: it follows the owner's
+   canvas, pills with a small copper icon, the one that needs the person in
+   the soft accent. */
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions li {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 16px 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--ink);
+  font: 500 14px/20px var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.suggestion .ico {
+  color: var(--accent);
+}
+
+.suggestion-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggestion:hover {
+  border-color: var(--strong);
+}
+
+.suggestion:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Something that needs the person: the soft copper accent. */
+.suggestion.is-needed {
+  border-color: var(--accent);
+  background: var(--soft);
+  color: var(--softink);
+}
+
+.suggestion.is-needed .ico {
+  color: var(--softink);
+}
+
+.suggestion.is-needed:hover {
+  border-color: var(--softink);
+}
+
+.suggestion:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* A phone: the composer is at the foot, and the quick buttons stand over
+   it, wrapped from the left (the owner's canvas, decision 1012). While the
+   message is being written the keyboard has the room, and they wait. */
+.start.is-phone .suggestions {
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0 2px;
+}
+
+.start.is-phone .composer-column:has(.composer:focus-within) .suggestions {
+  display: none;
+}

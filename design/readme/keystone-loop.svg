@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" width="800" height="440" role="img" aria-labelledby="t d">
+  <title id="t">Keystone</title>
+  <desc id="d">The Keystone mark inside a ring of six steps: watch, orient, decide, gate, act, learn. A light travels round the ring and each step lights as it passes.</desc>
+  <style>
+    .ground { fill: #15191a; }
+    .ring { fill: none; stroke: #2e3637; stroke-width: 2; }
+    .word { font: 700 58px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #f1ece0; letter-spacing: -1px; }
+    .tag { font: 400 23px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #a8aba3; }
+    .rule { stroke: #b0683a; stroke-width: 3; stroke-linecap: round; }
+    .lab { font: 600 21px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #a8aba3; animation: lab 9s linear infinite; }
+    .node { fill: #b0683a; transform-box: fill-box; transform-origin: center; animation: node 9s linear infinite; }
+    .orbit { transform-origin: 600px 225px; animation: spin 9s linear infinite; }
+    .s2 { animation-delay: 1.5s; }
+    .s3 { animation-delay: 3s; }
+    .s4 { animation-delay: 4.5s; }
+    .s5 { animation-delay: 6s; }
+    .s6 { animation-delay: 7.5s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes node {
+      0% { fill: #f1ece0; transform: scale(1.7); }
+      14% { fill: #e8a878; transform: scale(1); }
+      30%, 96% { fill: #b0683a; transform: scale(1); }
+      100% { fill: #f1ece0; transform: scale(1.7); }
+    }
+    @keyframes lab {
+      0% { fill: #f1ece0; }
+      30%, 94% { fill: #a8aba3; }
+      100% { fill: #f1ece0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lab, .node, .orbit { animation: none; }
+    }
+  </style>
+
+  <rect class="ground" width="800" height="440" rx="20"/>
+
+  <text class="word" x="48" y="200">Keystone</text>
+  <line class="rule" x1="50" y1="222" x2="118" y2="222"/>
+  <text class="tag" x="48" y="264">An assistant of your own,</text>
+  <text class="tag" x="48" y="294">on your own machines.</text>
+
+  <circle class="ring" cx="600" cy="225" r="120"/>
+
+  <g class="orbit">
+    <circle cx="600" cy="105" r="5" fill="#f1ece0"/>
+    <circle cx="587.5" cy="105.7" r="4" fill="#e8a878" opacity="0.7"/>
+    <circle cx="575.1" cy="107.6" r="3.2" fill="#e8a878" opacity="0.45"/>
+    <circle cx="562.9" cy="110.9" r="2.5" fill="#e8a878" opacity="0.25"/>
+  </g>
+
+  <circle class="node" cx="600" cy="105" r="7"/>
+  <circle class="node s2" cx="703.9" cy="165" r="7"/>
+  <circle class="node s3" cx="703.9" cy="285" r="7"/>
+  <circle class="node s4" cx="600" cy="345" r="7"/>
+  <circle class="node s5" cx="496.1" cy="285" r="7"/>
+  <circle class="node s6" cx="496.1" cy="165" r="7"/>
+
+  <text class="lab" x="600" y="82" text-anchor="middle">Watch</text>
+  <text class="lab s2" x="722" y="165" dominant-baseline="middle">Orient</text>
+  <text class="lab s3" x="722" y="285" dominant-baseline="middle">Decide</text>
+  <text class="lab s4" x="600" y="382" text-anchor="middle">Gate</text>
+  <text class="lab s5" x="478" y="285" text-anchor="end" dominant-baseline="middle">Act</text>
+  <text class="lab s6" x="478" y="165" text-anchor="end" dominant-baseline="middle">Learn</text>
+
+  <g transform="translate(529.6 145.8) scale(2.2)">
+    <mask id="k">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M26.8 13.5A27 27 0 0 1 37.2 13.5L33.3 33.5A6.6 6.6 0 0 0 30.7 33.5Z" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+    <g mask="url(#k)">
+      <path d="M20.2 40A11.8 11.8 0 0 1 43.8 40L41 40A9 9 0 0 0 23 40Z" fill="#6b3a1c"/>
+      <rect x="20.2" y="39.9" width="2.8" height="14.3" fill="#6b3a1c"/>
+      <rect x="41" y="39.9" width="2.8" height="14.3" fill="#6b3a1c"/>
+      <path d="M15.8 40A16.2 16.2 0 0 1 48.2 40L45.4 40A13.4 13.4 0 0 0 18.6 40Z" fill="#b0683a"/>
+      <rect x="15.8" y="39.9" width="2.8" height="14.3" fill="#b0683a"/>
+      <rect x="45.4" y="39.9" width="2.8" height="14.3" fill="#b0683a"/>
+      <path d="M11.4 40A20.6 20.6 0 0 1 52.6 40L49.8 40A17.8 17.8 0 0 0 14.2 40Z" fill="#e8a878"/>
+      <rect x="11.4" y="39.9" width="2.8" height="14.3" fill="#e8a878"/>
+      <rect x="49.8" y="39.9" width="2.8" height="14.3" fill="#e8a878"/>
+      <rect x="9.8" y="55" width="44.4" height="2.2" fill="#e8a878"/>
+      <rect x="8" y="58" width="48" height="2.2" fill="#e8a878"/>
+    </g>
+    <path d="M26.8 13.5A27 27 0 0 1 37.2 13.5L33.3 33.5A6.6 6.6 0 0 0 30.7 33.5Z" fill="#f1ece0"/>
+    <path d="M32 13A27 27 0 0 1 37.2 13.5L33.3 33.5A6.6 6.6 0 0 0 32 33.4Z" fill="#000000" opacity="0.18"/>
+  </g>
+</svg>

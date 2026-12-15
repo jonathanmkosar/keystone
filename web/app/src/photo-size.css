@@ -1,0 +1,95 @@
+/* Settings, Photo size (P9-06), from the owner's canvas, "Settings: models
+   and photo size in words" (decision 1016): one card with a row for the
+   model at home and a row for cloud models, each a dropdown with what the
+   chosen size costs under it. Every colour is a token. */
+
+.ps-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ps-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 60px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ps-row:last-child {
+  border-bottom: 0;
+}
+
+/* The name sits level with the dropdown, which is 40 pixels tall. */
+.ps-name {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0;
+  color: var(--ink);
+  font: 500 15px/22px var(--font-sans);
+}
+
+.ps-pick {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  max-width: 60%;
+}
+
+.ps-select {
+  max-width: 100%;
+  background: var(--raised);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.ps-select:disabled {
+  cursor: default;
+}
+
+.ps-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ps-note {
+  text-align: right;
+}
+
+.ps-note:empty,
+.ps-saved:empty {
+  display: none;
+}
+
+/* On a phone the dropdown is under its name, as wide as the card, and 16px
+   so the browser does not zoom the page in when it takes the focus. */
+@media (max-width: 760px) {
+  .ps-row {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 16px;
+  }
+
+  .ps-name {
+    padding: 0;
+  }
+
+  .ps-pick {
+    align-items: stretch;
+    max-width: none;
+  }
+
+  .ps-select {
+    width: 100%;
+    font-size: 16px;
+  }
+
+  .ps-note {
+    text-align: left;
+  }
+}

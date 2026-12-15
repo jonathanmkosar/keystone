@@ -1,0 +1,200 @@
+{
+  "lane": "interface",
+  "settings": [
+    {
+      "key": "appearance.theme",
+      "title": "Theme",
+      "summary": "Dark, light, or the same as your device.",
+      "type": "string",
+      "default": "dark",
+      "options": ["dark", "light", "system"],
+      "scope": "tenant",
+      "description": "The colour theme. Dark is copper and ivory on basalt, light is copper on limestone, and system follows the device."
+    },
+    {
+      "key": "interface.wait_style",
+      "title": "While a reply has no words yet",
+      "summary": "Rotating words, a song, or songs only in the holiday season.",
+      "type": "string",
+      "default": "seasonal",
+      "options": ["words", "songs", "seasonal"],
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "What the line beside the turning mark shows while a reply has no words yet. Words rotates through the waiting words. Songs sings a public-domain song a line at a time, each word lit as it is sung. Seasonal sings between the season's first and last day and shows the words the rest of the year. It is all drawn in your browser; nothing about it is sent to the server."
+    },
+    {
+      "key": "interface.wait_season_start",
+      "title": "Song season starts",
+      "summary": "The first day of the song season each year, as month and day.",
+      "type": "string",
+      "default": "11-25",
+      "scope": "tenant",
+      "description": "The first day of the song season, as the month and the day with a dash between them, such as 11-25 for November 25. Used when the waiting style is seasonal. A season may run across New Year. A value that does not read as a month and a day turns the season off, so the words are shown."
+    },
+    {
+      "key": "interface.wait_season_end",
+      "title": "Song season ends",
+      "summary": "The last day of the song season each year, as month and day.",
+      "type": "string",
+      "default": "01-06",
+      "scope": "tenant",
+      "description": "The last day of the song season, as the month and the day with a dash between them, such as 01-06 for January 6. The season includes this day."
+    },
+    {
+      "key": "interface.wait_words",
+      "title": "Waiting words",
+      "summary": "The words shown in turn while a reply has none yet.",
+      "type": "string",
+      "default": "Thinking, Pondering, Working it out, Looking into it, Mulling it over, Gathering thoughts, Putting it together, Weighing it up",
+      "scope": "tenant",
+      "description": "The waiting words, separated by commas, shown one after another beside the turning mark while a reply has no words yet. Empty shows Thinking alone."
+    },
+    {
+      "key": "interface.wait_words_seconds",
+      "title": "Seconds for each waiting word",
+      "summary": "How long each waiting word stays before the next.",
+      "type": "float",
+      "default": "2.5",
+      "scope": "tenant",
+      "description": "How many seconds each waiting word stays before the next one fades in. Half a second is the least."
+    },
+    {
+      "key": "interface.wait_songs",
+      "title": "Songs to sing",
+      "summary": "Which public-domain songs Keystone sings while it works.",
+      "type": "string",
+      "default": "jingle_bells, deck_the_halls, up_on_the_housetop, joy_to_the_world, jolly_old_saint_nicholas, silent_night",
+      "scope": "tenant",
+      "description": "The songs to sing, by id, separated by commas, in the order they are sung: jingle_bells (1857), deck_the_halls (1862), up_on_the_housetop (1864), joy_to_the_world (1719, tune 1839), jolly_old_saint_nicholas (1865, tune 1874) and silent_night (1818, English words 1859). Every one is in the public domain, words and tune. An id Keystone does not know is left out, and a list with none it knows sings them all."
+    },
+    {
+      "key": "interface.wait_sound",
+      "title": "Play the tune",
+      "summary": "Plays the song's tune softly while Keystone works.",
+      "type": "bool",
+      "default": "false",
+      "scope": "tenant",
+      "description": "Whether the browser plays the song's tune while it is sung. The speaker button beside the singing line changes it too. The tune starts only from something you did, such as sending a message, stops when the page is hidden, and stops when the reply's first words arrive or the turn ends. On an iPhone it plays even with the ring switch on silent. The notes are made in your browser; nothing is fetched."
+    },
+    {
+      "key": "interface.wait_volume",
+      "title": "Tune volume",
+      "summary": "How loud the tune plays, from 0 for silent to 1.",
+      "type": "float",
+      "default": "0.5",
+      "scope": "tenant",
+      "description": "How loud the tune plays, from 0, silent, to 1, the loudest. Half by default: clearly heard on a phone's speaker, and still gentle. On an iPhone the tune plays even with the ring switch on silent, since you turned it on yourself."
+    },
+    {
+      "key": "interface.wait_tempo",
+      "title": "Song tempo",
+      "summary": "Speeds the songs up or slows them down; 1 is as written.",
+      "type": "float",
+      "default": "1",
+      "scope": "tenant",
+      "description": "A multiplier on each song's own tempo: 1 sings it as written, 1.5 half as fast again, 0.75 slower. Read between 0.5 and 2."
+    },
+    {
+      "key": "interface.wait_songs_allowed",
+      "title": "Songs while Keystone works",
+      "summary": "Lets people choose songs while they wait; off, words only.",
+      "type": "bool",
+      "default": "true",
+      "scope": "install",
+      "description": "Whether anyone on this install may have songs while a reply has no words yet. Off, everyone sees the waiting words, whatever their own waiting style says, and no tune plays."
+    },
+    {
+      "key": "interface.sidebar_recents",
+      "title": "Recent chats in the side menu",
+      "summary": "How many recent chats the side menu lists before View all.",
+      "type": "int",
+      "default": "10",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "How many recent chats the side menu lists under Recents, newest first, before View all, which opens the Recents screen with every chat. Pinned and archived chats are not counted. A whole number from 0 to 50; 0 lists none, and a number outside that range is read as the nearer end."
+    },
+    {
+      "key": "interface.find_shortcut",
+      "title": "Ctrl+F finds in the chat",
+      "summary": "Ctrl+F or Cmd+F opens Find in chat while a chat is open.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "Whether Ctrl+F, or Cmd+F on a Mac, opens Keystone's own Find in chat while a chat is open, instead of the browser's find. A second press while the find box has the focus is left to the browser, so its own find is one more press away. Off, the keys are the browser's, and Find in chat is in the chat's menu."
+    },
+    {
+      "key": "interface.work_box_said_chars",
+      "title": "Lines said while working",
+      "summary": "The longest line said between steps that sits in the work box.",
+      "type": "int",
+      "default": "280",
+      "scope": "install",
+      "description": "A reply's thinking and tool calls are one box, closed until it is opened. A line the model says between two steps, such as that it will check the weather, is drawn inside that box when it is one paragraph of at most this many characters; anything longer is part of the answer and stays under the box. 0 keeps every line under the box."
+    },
+    {
+      "key": "interface.suggestions",
+      "title": "Suggestions on the new chat screen",
+      "summary": "Lets Keystone offer quick buttons under the new chat's composer.",
+      "type": "bool",
+      "default": "true",
+      "scope": "install",
+      "description": "Whether the new chat screen offers quick buttons under the composer for anyone on this install: something that needs the person, a scheduled task to run now, the chat to carry on, and what is set up, such as the wiki and research. They are picked by rules over what Keystone already keeps, with no model call. Off, nobody is shown any, whatever their own switch says."
+    },
+    {
+      "key": "interface.suggestions_max",
+      "title": "Most suggestions",
+      "summary": "The most quick buttons the new chat screen shows at once.",
+      "type": "int",
+      "default": "4",
+      "scope": "install",
+      "description": "The most quick buttons the new chat screen shows at once. They are kept in order: what needs the person first, then a task to run, then the chat to carry on, then the standing ones. A whole number from 0 to 8; 0 shows none, and a number outside that range is read as the nearer end."
+    },
+    {
+      "key": "interface.suggestions_continue_within",
+      "title": "How recent a chat to carry on",
+      "summary": "How long after its last message a chat is still offered as Continue.",
+      "type": "duration",
+      "default": "24h",
+      "scope": "install",
+      "description": "How long after its last message a chat is still offered as Continue on the new chat screen. A chat with a reply, a task or research still under way is offered however old it is. Nothing or less offers only those."
+    },
+    {
+      "key": "interface.suggestions_label_chars",
+      "title": "Suggestion label length",
+      "summary": "The most characters of a name or title a quick button shows.",
+      "type": "int",
+      "default": "28",
+      "scope": "install",
+      "description": "The most characters of a schedule's name, a chat's title or a connector's label a quick button shows, so the button stays one pill. A longer one is cut at a word where it can be and ends with an ellipsis; the whole of it is in the button's tooltip. A whole number from 8 to 80; a number outside that range is read as the nearer end."
+    },
+    {
+      "key": "interface.suggestions_show",
+      "title": "Suggest what to do next",
+      "summary": "Shows quick buttons under the new chat's composer.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "Whether your new chat screen shows quick buttons under the composer: something that needs you, a scheduled task to run now, the chat to carry on, and what you have set up. Off, the screen is the greeting and the composer alone. An incognito new chat never shows them."
+    },
+    {
+      "key": "interface.suggestions_wiki_starter",
+      "title": "Ask my wiki starter",
+      "summary": "The words Ask my wiki puts in the composer for you to finish.",
+      "type": "string",
+      "default": "Look in my wiki and tell me what it says about ",
+      "scope": "tenant",
+      "description": "The words the Ask my wiki button puts in the new chat's composer, for you to finish and send. Nothing is sent until you send it. Empty takes the button away."
+    },
+    {
+      "key": "interface.scheduled_pause_toast",
+      "title": "Pause notice on Scheduled",
+      "summary": "How long the notice with Undo stays after you pause scheduled runs.",
+      "type": "duration",
+      "default": "8s",
+      "scope": "tenant",
+      "description": "How long the notice that says scheduled runs are paused, with its Undo button, stays on the Scheduled screen after you pause them. When it goes, a quiet line in its place says the same and has Resume scheduled runs, for as long as they are paused. 0 shows no notice, only the line."
+    }
+  ]
+}

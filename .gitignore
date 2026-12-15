@@ -1,67 +1,7 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-dist/
-*.egg-info/
-.pytest_cache/
-.ruff_cache/
-
-# Virtual envs
-.venv/
-venv/
-
-# uv
-.python-version
-
-# Stone USER DATA (data.db, memory.db, docs/, etc.)
-# Anchored to repo root so the core module src/keystone/stones/ stays tracked.
-/stones/
-
-# Env files (keep .env.example as a tracked template)
-.env
-.env.*
-!.env.example
-.envrc
-
-# Secrets / credentials (defense-in-depth)
-*.tokens.json
-tokens.json
-credentials*.json
-credentials/
-secrets/
-*.secret
-*.secrets
-
-# Cloudflare tunnel files
-cert.pem
-*-credentials.json
-
-# TLS certs / private keys
-*.pem
-*.key
-*.crt
-*.p12
-*.pfx
-
-# SQLite (defense-in-depth; stones/ already ignored)
-*.db
-*.db-shm
-*.db-wal
-
-# IDE / tooling state
-.idea/
-.vscode/
-.aider*
-
-# Logs and caches
-*.log
-.cache/
-.tokens/
-
-# Local OS
-.DS_Store
-Thumbs.db
+/bin/
+/data/
+node_modules/
+*.exe
+*.test
+*.out
+/.claude/worktrees/

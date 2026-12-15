@@ -1,0 +1,131 @@
+{
+  "test_data": true,
+  "scripts": [
+    {
+      "name": "a fare search after reading the page, with no card",
+      "when": { "user_text": "Find a ferry fare from Port Mercy on 4 December." },
+      "steps": [
+        {
+          "reply": {
+            "message": { "role": "assistant", "blocks": [
+              { "type": "tool_call", "id": "call_open", "name": "browser_open", "input": { "url": "https://fares.example/search" } }
+            ] },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 400, "output_tokens": 20 }
+          }
+        },
+        {
+          "reply": {
+            "message": { "role": "assistant", "blocks": [
+              { "type": "tool_call", "id": "call_read", "name": "browser_read", "input": {} }
+            ] },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 500, "output_tokens": 12 }
+          }
+        },
+        {
+          "reply": {
+            "message": { "role": "assistant", "blocks": [
+              { "type": "tool_call", "id": "call_city", "name": "browser_type", "input": { "element": 1, "label": "Where from?", "text": "Port Mercy" } },
+              { "type": "tool_call", "id": "call_date", "name": "browser_click", "input": { "element": 2, "label": "4 December 2026" } }
+            ] },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 620, "output_tokens": 40 }
+          }
+        },
+        {
+          "reply": {
+            "message": { "role": "assistant", "blocks": [
+              { "type": "tool_call", "id": "call_search", "name": "browser_click", "input": { "element": 3, "label": "Search" } }
+            ] },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 700, "output_tokens": 16 }
+          }
+        },
+        {
+          "reply": {
+            "message": { "role": "assistant", "blocks": [
+              { "type": "text", "text": "Two ferries leave Port Mercy on 4 December.\n\nThis reply is a recorded turn: its words are fixed." }
+            ] },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 760, "output_tokens": 30 }
+          }
+        }
+      ]
+    },
+    {
+      "name": "buying, booking, sending, deleting and personal data ask",
+      "when": { "user_text": "Open the ferry shop and do everything it offers." },
+      "steps": [
+        {
+          "reply": {
+            "message": { "role": "assistant", "blocks": [
+              { "type": "tool_call", "id": "call_open", "name": "browser_open", "input": { "url": "https://fares.example/shop" } }
+            ] },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 400, "output_tokens": 20 }
+          }
+        },
+        {
+          "reply": {
+            "message": { "role": "assistant", "blocks": [
+              { "type": "tool_call", "id": "call_book", "name": "browser_click", "input": { "element": 1, "label": "Book" } },
+              { "type": "tool_call", "id": "call_buy", "name": "browser_click", "input": { "element": 2, "label": "Buy now" } },
+              { "type": "tool_call", "id": "call_delete", "name": "browser_click", "input": { "element": 3, "label": "Delete saved trip" } },
+              { "type": "tool_call", "id": "call_send", "name": "browser_click", "input": { "element": 4, "label": "Send" } },
+              { "type": "tool_call", "id": "call_email", "name": "browser_type", "input": { "element": 5, "label": "Your email", "text": "test.person@example.org" } },
+              { "type": "tool_call", "id": "call_contact", "name": "browser_click", "input": { "element": 6, "label": "Go" } }
+            ] },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 600, "output_tokens": 90 }
+          }
+        },
+        {
+          "reply": {
+            "message": { "role": "assistant", "blocks": [
+              { "type": "text", "text": "Each of those needed your approval, and each step above says what happened.\n\nThis reply is a recorded turn: its words are fixed." }
+            ] },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 700, "output_tokens": 30 }
+          }
+        }
+      ]
+    },
+    {
+      "name": "on a signed-in site a search and a link browse, and a POST button and Add ask",
+      "when": { "user_text": "Look for berth 7 at the harbour office, where I am signed in." },
+      "steps": [
+        {
+          "reply": {
+            "message": { "role": "assistant", "blocks": [
+              { "type": "tool_call", "id": "call_open", "name": "browser_open", "input": { "url": "https://harbour.example/berths" } }
+            ] },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 400, "output_tokens": 20 }
+          }
+        },
+        {
+          "reply": {
+            "message": { "role": "assistant", "blocks": [
+              { "type": "tool_call", "id": "call_find", "name": "browser_type", "input": { "element": 3, "label": "Find a berth", "text": "berth 7" } },
+              { "type": "tool_call", "id": "call_post", "name": "browser_click", "input": { "element": 4, "label": "Search" } },
+              { "type": "tool_call", "id": "call_add", "name": "browser_click", "input": { "element": 1, "label": "Add" } },
+              { "type": "tool_call", "id": "call_link", "name": "browser_click", "input": { "element": 2, "label": "Ferries" } }
+            ] },
+            "stop_reason": "tool_call",
+            "usage": { "input_tokens": 600, "output_tokens": 70 }
+          }
+        },
+        {
+          "reply": {
+            "message": { "role": "assistant", "blocks": [
+              { "type": "text", "text": "The search and the link ran; the two buttons needed your approval.\n\nThis reply is a recorded turn: its words are fixed." }
+            ] },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 700, "output_tokens": 30 }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,626 @@
+{
+  "lane": "chats",
+  "settings": [
+    {
+      "key": "chats.title_max_length",
+      "title": "Chat title length",
+      "summary": "The longest title a chat may have.",
+      "type": "int",
+      "default": "150",
+      "restart": true,
+      "scope": "install",
+      "description": "The most characters a chat's title may have."
+    },
+    {
+      "key": "chats.search_max_results",
+      "title": "Chat search results",
+      "summary": "The most results a search of your chats returns.",
+      "type": "int",
+      "default": "50",
+      "scope": "tenant",
+      "description": "The most results one search over chats returns."
+    },
+    {
+      "key": "chats.search_snippet_words",
+      "title": "Chat search excerpt",
+      "summary": "About how many words of a match each result shows.",
+      "type": "int",
+      "default": "24",
+      "scope": "tenant",
+      "description": "About how many words of a matching message a search result shows, from 1 to 64."
+    },
+    {
+      "key": "chats.search_rank_max",
+      "title": "Messages ranked in a search",
+      "summary": "The most matching messages one search over chats ranks.",
+      "type": "int",
+      "default": "20000",
+      "restart": true,
+      "scope": "install",
+      "description": "The most matching messages one search over chats ranks. When more match, the newest that many are ranked, and a search for any of several words leaves out a word that more messages than this hold while another of its words is in fewer. Zero ranks every match."
+    },
+    {
+      "key": "chats.recap",
+      "title": "Chat recaps",
+      "summary": "Gives each chat a short summary, so past chats are easier to find.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "description": "Whether each chat is given a recap after its turns: a short summary, its topics and the decisions made in it, which the past-chat search finds chats by. Off, no recap is made after a turn, and the search reads titles and messages alone."
+    },
+    {
+      "key": "chats.recap_after_turns",
+      "title": "Turns between recaps",
+      "summary": "How many turns pass before a chat's recap is written again.",
+      "type": "int",
+      "default": "3",
+      "scope": "tenant",
+      "description": "A chat is given its recap once its first turn has ended with a whole reply, and a new one once this many more turns have, from 1 to 1000. The recap is not made again after every turn."
+    },
+    {
+      "key": "chats.recap_after_idle",
+      "title": "Rest before a recap",
+      "summary": "How long a chat must be quiet before its recap is written.",
+      "type": "duration",
+      "default": "2m",
+      "scope": "tenant",
+      "description": "How long a chat must rest after a turn before its recap is made, so it is not made while the person is still writing, from 0s to 24h. 0s makes it as soon as the turn ends."
+    },
+    {
+      "key": "chats.recap_prompt",
+      "title": "Recap instructions",
+      "summary": "What the model that writes a recap is told.",
+      "type": "string",
+      "default": "You write the short summary, topics and decisions of one chat in Keystone, a private workspace for one person, so the chat can be found and understood later. You are given the chat's title, its recap so far if it has one, and its messages, oldest first. Answer with one JSON object and nothing else, in this shape: {\"summary\": \"...\", \"topics\": [\"...\"], \"decisions\": [\"...\"]}. The summary says in at most {words} words what the chat is about, what was found or settled, and where it ended. The topics are at most {topics} short phrases naming what the chat covers. The decisions are at most {decisions} things the person decided, chose or agreed to in the chat, each a short sentence; give an empty list when nothing was decided. Keep what the recap so far says unless a later message changes it. Write about the person and the assistant in plain words.",
+      "scope": "install",
+      "description": "The instruction given to the model that writes a chat's recap. {words}, {topics} and {decisions} become chats.recap_summary_max_words, chats.recap_max_topics and chats.recap_max_decisions."
+    },
+    {
+      "key": "chats.recap_summary_max_words",
+      "title": "Recap length",
+      "summary": "The most words a recap's summary may have.",
+      "type": "int",
+      "default": "80",
+      "scope": "install",
+      "description": "The most words a recap's summary may have, from 10 to 1000. A longer one is cut."
+    },
+    {
+      "key": "chats.recap_max_topics",
+      "title": "Recap topics",
+      "summary": "The most topics a recap keeps.",
+      "type": "int",
+      "default": "6",
+      "scope": "install",
+      "description": "The most topics a recap keeps, from 0 to 50."
+    },
+    {
+      "key": "chats.recap_max_decisions",
+      "title": "Recap decisions",
+      "summary": "The most decisions a recap keeps.",
+      "type": "int",
+      "default": "8",
+      "scope": "install",
+      "description": "The most decisions a recap keeps, from 0 to 50."
+    },
+    {
+      "key": "chats.recap_item_max_chars",
+      "title": "Recap item length",
+      "summary": "The longest topic or decision a recap keeps.",
+      "type": "int",
+      "default": "200",
+      "scope": "install",
+      "description": "The longest topic or decision a recap keeps, in characters, from 20 to 2000. A longer one is left out."
+    },
+    {
+      "key": "chats.recap_message_max_chars",
+      "title": "Message length for recaps",
+      "summary": "How much of one message the recap model is shown.",
+      "type": "int",
+      "default": "2000",
+      "scope": "install",
+      "description": "The most characters of one message the model that writes a recap is shown, from 100 to 100000."
+    },
+    {
+      "key": "chats.recap_input_max_chars",
+      "title": "Chat length for recaps",
+      "summary": "How much of a chat the recap model is shown at once.",
+      "type": "int",
+      "default": "24000",
+      "scope": "install",
+      "description": "The most characters of a chat the model that writes its recap is shown at once, no less than chats.recap_message_max_chars and at most 1000000. A longer chat is shown its first message and its newest, and the recap so far stands for what came before."
+    },
+    {
+      "key": "chats.recap_max_output_tokens",
+      "title": "Recap output limit",
+      "summary": "The most the model may write for one recap.",
+      "type": "int",
+      "default": "800",
+      "scope": "install",
+      "description": "The most tokens the model may write for a chat's recap, from 64 to 32000."
+    },
+    {
+      "key": "chats.recap_timeout",
+      "title": "Recap time limit",
+      "summary": "How long writing one recap may take.",
+      "type": "duration",
+      "default": "60s",
+      "scope": "install",
+      "description": "How long making one recap may take before it is given up, from 5s to 30m."
+    },
+    {
+      "key": "chats.recap_retry_after",
+      "title": "Recap retry wait",
+      "summary": "How long before a failed recap is tried again.",
+      "type": "duration",
+      "default": "10m",
+      "scope": "install",
+      "description": "How long a chat whose recap failed waits before a turn's end tries again."
+    },
+    {
+      "key": "chats.past_chats_max_results",
+      "title": "Past chats found",
+      "summary": "The most past chats a model's search returns.",
+      "type": "int",
+      "default": "5",
+      "scope": "tenant",
+      "description": "The most chats one past-chat search by the model (the search_chats tool) returns, from 1 to 50. The model may ask for fewer."
+    },
+    {
+      "key": "chats.past_chats_passages",
+      "title": "Passages from each past chat",
+      "summary": "How many matching passages of each past chat a model gets.",
+      "type": "int",
+      "default": "2",
+      "scope": "tenant",
+      "description": "The most matching passages of each chat a past-chat search by the model gives, from 0 to 20."
+    },
+    {
+      "key": "chats.default_model",
+      "title": "Default model",
+      "summary": "The model a new chat starts with.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "The registry name of the model a new chat uses. Empty means the first usable model in the person's registry."
+    },
+    {
+      "key": "chats.turn_queue_max",
+      "title": "Messages waiting",
+      "summary": "The most messages that may wait behind the one being answered.",
+      "type": "int",
+      "default": "5",
+      "restart": true,
+      "scope": "install",
+      "description": "The most turns that may wait in one chat behind the one that is running."
+    },
+    {
+      "key": "chats.turn_max_steps",
+      "title": "Steps in one turn",
+      "summary": "The most model calls one reply may take.",
+      "type": "int",
+      "default": "20",
+      "restart": true,
+      "scope": "install",
+      "description": "The most model calls one turn may make, counting each call that follows a tool."
+    },
+    {
+      "key": "chats.turn_max_output_tokens",
+      "title": "Reply length limit",
+      "summary": "The longest a reply may be; zero is the model's own limit.",
+      "type": "int",
+      "default": "0",
+      "scope": "tenant",
+      "description": "The most tokens a chat reply may hold. Zero means the model's own limit."
+    },
+    {
+      "key": "chats.turn_thinking_tokens",
+      "title": "Thinking allowance",
+      "summary": "How much a model may think before it replies; zero is none.",
+      "type": "int",
+      "default": "0",
+      "scope": "tenant",
+      "description": "The most tokens a model may spend on thinking in a chat turn. Zero asks for no thinking."
+    },
+    {
+      "key": "chats.stream_poll",
+      "title": "Stream check",
+      "summary": "How often an open reply stream looks for new events.",
+      "type": "duration",
+      "default": "1s",
+      "restart": true,
+      "scope": "install",
+      "description": "How often an open turn stream looks for new events when nothing has woken it."
+    },
+    {
+      "key": "chats.stream_batch",
+      "title": "Stream batch size",
+      "summary": "The most stored events a reply stream reads at a time.",
+      "type": "int",
+      "default": "200",
+      "restart": true,
+      "scope": "install",
+      "description": "The most stored events a turn stream reads from the database at a time."
+    },
+    {
+      "key": "chats.stop_wait",
+      "title": "Stop wait",
+      "summary": "How long Stop waits for a reply to end.",
+      "type": "duration",
+      "default": "2s",
+      "restart": true,
+      "scope": "install",
+      "description": "How long the stop route waits for a turn to end before it answers."
+    },
+    {
+      "key": "chats.title_auto",
+      "title": "Title chats automatically",
+      "summary": "Gives each chat a title after its first reply.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "Whether a chat is given a title after its first reply."
+    },
+    {
+      "key": "chats.title_model",
+      "title": "Title model",
+      "summary": "The model that writes chat titles.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "description": "The registry name of the model that writes chat titles. Empty means the model that answered the chat."
+    },
+    {
+      "key": "chats.title_prompt",
+      "title": "Title instructions",
+      "summary": "What the model that writes a chat's title is told.",
+      "type": "string",
+      "default": "Write a title of at most six words for the chat that begins below. Answer with the title alone, with no quotation marks and no full stop.",
+      "restart": true,
+      "scope": "install",
+      "description": "The instruction given to the model that writes a chat's title."
+    },
+    {
+      "key": "chats.title_max_tokens",
+      "title": "Title output limit",
+      "summary": "The most the model may write for a title.",
+      "type": "int",
+      "default": "40",
+      "restart": true,
+      "scope": "install",
+      "description": "The most tokens the model may write for a chat's title."
+    },
+    {
+      "key": "chats.title_input_chars",
+      "title": "Text shown for a title",
+      "summary": "How much of the first message and reply the title model sees.",
+      "type": "int",
+      "default": "2000",
+      "restart": true,
+      "scope": "install",
+      "description": "How many characters of the first message, and of the first reply, the title model is shown."
+    },
+    {
+      "key": "chats.title_timeout",
+      "title": "Title time limit",
+      "summary": "How long the title model may take.",
+      "type": "duration",
+      "default": "20s",
+      "restart": true,
+      "scope": "install",
+      "description": "How long the title model may take before the title is made from the first message."
+    },
+    {
+      "key": "chats.title_derived_words",
+      "title": "Words in a fallback title",
+      "summary": "How many words of the first message make a title with no model.",
+      "type": "int",
+      "default": "6",
+      "restart": true,
+      "scope": "install",
+      "description": "How many words of the first message make a title when no model writes one."
+    },
+    {
+      "key": "chats.test_model_context_window",
+      "title": "Test model context window",
+      "summary": "The context window the test person's recorded replies assume.",
+      "type": "int",
+      "default": "200000",
+      "restart": true,
+      "scope": "install",
+      "description": "The context window, in tokens, the test tenant's recorded turns are checked against."
+    },
+    {
+      "key": "chats.test_model_output_limit",
+      "title": "Test model output limit",
+      "summary": "The output limit the test person's recorded replies assume.",
+      "type": "int",
+      "default": "8192",
+      "restart": true,
+      "scope": "install",
+      "description": "The output limit, in tokens, of the test tenant's recorded turns."
+    },
+    {
+      "key": "chats.context_system_text",
+      "title": "Standing instructions",
+      "summary": "The instructions every chat starts with.",
+      "type": "string",
+      "default": "You are the assistant in Keystone, a private workspace for one person. Answer plainly, and say so when you do not know something.",
+      "scope": "tenant",
+      "description": "The standing instructions every chat call starts with. Empty sends none."
+    },
+    {
+      "key": "chats.context_fill_percent",
+      "title": "Context fill",
+      "summary": "How much of a model's context window one call may fill.",
+      "type": "int",
+      "default": "100",
+      "scope": "tenant",
+      "description": "The share of a model's input room a chat call may fill, from 1 to 100. The room is the context window less what is kept for the reply."
+    },
+    {
+      "key": "chats.context_recent_turns_max",
+      "title": "Earlier turns sent",
+      "summary": "The most earlier turns sent with a message; zero is all that fit.",
+      "type": "int",
+      "default": "0",
+      "scope": "tenant",
+      "description": "The most earlier turns of a chat one call carries. Zero means as many as fit."
+    },
+    {
+      "key": "chats.context_attached_percent",
+      "title": "Room for attachments",
+      "summary": "The share of a call that attachments and attached chats may take.",
+      "type": "int",
+      "default": "40",
+      "scope": "tenant",
+      "description": "The most attachments and attached chats may take of a call, as a percentage of the room left after the rules, the tools and the current message."
+    },
+    {
+      "key": "chats.context_recall_percent",
+      "title": "Room for recalled knowledge",
+      "summary": "The share of a call that recalled knowledge may take.",
+      "type": "int",
+      "default": "15",
+      "scope": "tenant",
+      "description": "The most recalled knowledge may take of a call, as a percentage of the room left after the rules, the tools and the current message. That much is held for it ahead of earlier turns."
+    },
+    {
+      "key": "chats.context_summary_percent",
+      "title": "Room for the summary",
+      "summary": "The share of a call the summary of older turns may take.",
+      "type": "int",
+      "default": "10",
+      "scope": "tenant",
+      "description": "The most the summary of older history may take of a call, as a percentage of the room left after the rules, the tools and the current message. That much is held for it ahead of earlier turns."
+    },
+    {
+      "key": "chats.context_dropped_note",
+      "title": "Left-out turns note",
+      "summary": "What the model is told when earlier turns were left out.",
+      "type": "string",
+      "default": "The earliest part of this chat is not shown to you, because the whole chat no longer fits. If the person refers to something you cannot see, say so and ask.",
+      "scope": "tenant",
+      "description": "What the model is told when earlier turns of a chat were left out of a call. Empty tells it nothing."
+    },
+    {
+      "key": "chats.context_recount_max",
+      "title": "Repacking tries",
+      "summary": "How many times a call that is too large is packed again.",
+      "type": "int",
+      "default": "3",
+      "scope": "tenant",
+      "description": "How many times a call is packed again, smaller, when the provider counts more tokens in it than Keystone estimated."
+    },
+    {
+      "key": "chats.compact",
+      "title": "Summarise long chats",
+      "summary": "Replaces the oldest turns of a long chat with a summary.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "description": "Whether the oldest turns of a long chat are summarised, and the summary sent in their place. Off, they are left out with a note, as before."
+    },
+    {
+      "key": "chats.compact_trigger_percent",
+      "title": "Summarise when this full",
+      "summary": "How full the room for earlier turns gets before summarising.",
+      "type": "int",
+      "default": "80",
+      "scope": "tenant",
+      "description": "When the earlier turns of a chat that are not yet summarised take more than this share of the room a call has for them, from 1 to 100, the oldest are summarised. A turn that is left out is summarised whatever the share."
+    },
+    {
+      "key": "chats.compact_keep_percent",
+      "title": "Keep after summarising",
+      "summary": "How much of the earlier turns is left whole after summarising.",
+      "type": "int",
+      "default": "50",
+      "scope": "tenant",
+      "description": "The oldest turns are summarised until the rest take no more than this share of the room, from 0 to less than chats.compact_trigger_percent. The gap between the two is how far a chat grows between one summary and the next."
+    },
+    {
+      "key": "chats.compact_summary_max_tokens",
+      "title": "Summary size",
+      "summary": "The most room a long chat's summary may take.",
+      "type": "int",
+      "default": "1500",
+      "scope": "tenant",
+      "description": "The most tokens a chat's summary may take, as Keystone estimates them. Its share of a call, chats.context_summary_percent, may make it less."
+    },
+    {
+      "key": "chats.compact_summary_heading",
+      "title": "Summary heading",
+      "summary": "The line a model reads before a long chat's summary.",
+      "type": "string",
+      "default": "A summary of the earlier part of this chat. The turns it stands for are not shown to you.",
+      "scope": "tenant",
+      "description": "The line a call is given before the summary of a chat's oldest turns."
+    },
+    {
+      "key": "chats.compact_prompt",
+      "title": "Summary instructions",
+      "summary": "What the model that summarises a long chat is told.",
+      "type": "string",
+      "default": "You keep the running summary of a long chat in Keystone, a private workspace for one person. You are given the summary so far, if there is one, and the turns of the chat that follow it. Write one summary that takes them all in: what the person asked for and why, what was decided, the facts, names and numbers that matter, what they prefer, and what is still open. Keep what the summary so far says unless a later turn changes it. Write plain prose about the person and the assistant, in at most {words} words, and answer with the summary alone.",
+      "scope": "install",
+      "description": "The instruction given to the model that summarises a chat's oldest turns. {words} becomes the most words the summary may have."
+    },
+    {
+      "key": "chats.compact_message_max_chars",
+      "title": "Message length for summaries",
+      "summary": "How much of one message the summary model is shown.",
+      "type": "int",
+      "default": "4000",
+      "scope": "install",
+      "description": "The most characters of one message the summary model is shown."
+    },
+    {
+      "key": "chats.compact_calls_max",
+      "title": "Summary calls",
+      "summary": "The most model calls one summary may take.",
+      "type": "int",
+      "default": "4",
+      "scope": "install",
+      "description": "The most model calls one summary of a chat may make, each taking in as many turns as the summary model's window holds."
+    },
+    {
+      "key": "chats.compact_timeout",
+      "title": "Summary time limit",
+      "summary": "How long one summary call may take.",
+      "type": "duration",
+      "default": "60s",
+      "scope": "install",
+      "description": "How long one summary call may take before it is given up, and the oldest turns are left out with the note."
+    },
+    {
+      "key": "chats.compact_retry_after",
+      "title": "Summary retry wait",
+      "summary": "How long before a failed summary is tried again.",
+      "type": "duration",
+      "default": "10m",
+      "scope": "install",
+      "description": "How long a chat whose summary failed waits before it is tried again."
+    },
+    {
+      "key": "chats.attach_max",
+      "title": "Attached chats",
+      "summary": "The most chats you may attach to one chat.",
+      "type": "int",
+      "default": "5",
+      "scope": "tenant",
+      "description": "The most chats one chat may have attached, the chat it continues from included, from 1 to 50. Each comes into every call of the chat as its summary."
+    },
+    {
+      "key": "chats.attached_page_messages",
+      "title": "Messages in an attached page",
+      "summary": "How many messages a model reads from an attached chat at a time.",
+      "type": "int",
+      "default": "40",
+      "scope": "tenant",
+      "description": "The most messages one page of an attached chat holds when the model opens it with open_attached_chat, from 1 to 500."
+    },
+    {
+      "key": "chats.attached_page_max_chars",
+      "title": "Attached page length",
+      "summary": "How much text a model reads from an attached chat at a time.",
+      "type": "int",
+      "default": "12000",
+      "scope": "tenant",
+      "description": "The most characters one page of an attached chat holds when the model opens it, from 500 to 200000. A message longer than that is cut short."
+    },
+    {
+      "key": "chats.attached_summary_wait",
+      "title": "Wait for an attached summary",
+      "summary": "How long a reply waits for an attached chat's summary.",
+      "type": "duration",
+      "default": "30s",
+      "scope": "tenant",
+      "description": "How long the first call of a turn waits for an attached chat's summary to be made, when it has none or its chat has moved on since, from 1s to 10m. A summary not made in time is left for the next turn, and the chat is carried as it is."
+    },
+    {
+      "key": "chats.import_chat_gap",
+      "title": "Import gap between chats",
+      "summary": "How long a pause in New Keystone starts a new imported chat.",
+      "type": "duration",
+      "default": "1h",
+      "scope": "tenant-admin",
+      "description": "New Keystone kept one continuing chat and no separate chats. The import from it (tools/tenant import) starts a new chat wherever more than this long passed between one turn and the next, from 1m to 720h. Shorter makes more and smaller chats, each about one thing; the dry run says how many there would be."
+    },
+    {
+      "key": "chats.import_title_max_chars",
+      "title": "Imported title length",
+      "summary": "The longest title an imported chat is given.",
+      "type": "int",
+      "default": "60",
+      "scope": "tenant-admin",
+      "description": "An imported chat is titled by the first words of its first message. This is the most characters of them the title takes, cut at a word's end, from 10 to 150."
+    },
+    {
+      "key": "chats.import_time_zone",
+      "title": "Import time zone",
+      "summary": "The time zone New Keystone kept its routines' times in.",
+      "type": "string",
+      "default": "America/Winnipeg",
+      "scope": "tenant-admin",
+      "description": "The time zone New Keystone kept its routines' times in, an IANA name. The import dates a routine run's chat in it, and gives it to a person who has no agents.time_zone of their own, so a routine at 07:00 there is a schedule at 07:00 here."
+    },
+    {
+      "key": "chats.import_hold",
+      "title": "Hold imported chats",
+      "summary": "Which imported chats are kept to local or trusted models.",
+      "type": "string",
+      "default": "none",
+      "options": ["none", "wiki", "all"],
+      "scope": "tenant-admin",
+      "description": "Which imported chats are held to local or trusted models, as a chat that was sent content from a sensitive space is. New Keystone marked nothing as sensitive, so none are by default. wiki holds the chats in which New Keystone read the person's Waymarks wiki; all holds every imported chat. A held chat stays held, and is left out of the past-chat search for a hosted model."
+    },
+    {
+      "key": "chats.table_page_rows",
+      "title": "Chats in one page of the table",
+      "summary": "How many chats one page of the Chats table holds.",
+      "type": "int",
+      "default": "50",
+      "scope": "tenant",
+      "description": "How many chats one page of the Chats screen's table holds, from 1 to 500. The screen reads the next page as the end of the list comes into view."
+    },
+    {
+      "key": "chats.table_select_max",
+      "title": "Most chats selected at once",
+      "summary": "The most chats that selecting every match picks at once.",
+      "type": "int",
+      "default": "2000",
+      "scope": "tenant",
+      "description": "The most chats \"select all that match\" selects at once on the Chats screen, from 1 to 100000. With more than this the screen says how many it took, and the rest are selected after those are dealt with."
+    },
+    {
+      "key": "chats.delete_batch_max",
+      "title": "Chats deleted in one request",
+      "summary": "The most chats one delete request removes.",
+      "type": "int",
+      "default": "100",
+      "scope": "tenant",
+      "description": "The most chats one delete request removes, from 1 to 1000. The Chats screen sends a larger selection as several requests, one after another."
+    },
+    {
+      "key": "chats.context_pinned_heading",
+      "title": "Pinned message heading",
+      "summary": "The line a model reads before a pinned message.",
+      "type": "string",
+      "default": "A message from earlier in this chat that the person pinned, so it is always shown to you.",
+      "scope": "tenant",
+      "description": "The line a call is given before a pinned message whose turn is not sent."
+    },
+    {
+      "key": "chats.debug_file_max_mb",
+      "title": "Debug file size",
+      "summary": "About the most megabytes a chat's debug file holds.",
+      "type": "int",
+      "default": "64",
+      "restart": true,
+      "scope": "install",
+      "description": "About the most megabytes a chat's debug file holds, from 1 to 2048. The chat's own rows are always whole. The long records, such as what each model call was sent and returned, are kept from the newest back until the file is full, and the file says what it left out."
+    }
+  ]
+}

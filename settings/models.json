@@ -1,0 +1,695 @@
+{
+  "lane": "models",
+  "settings": [
+    {
+      "key": "anthropic.version",
+      "title": "Anthropic API version",
+      "summary": "The version the Anthropic adapter says it speaks.",
+      "type": "string",
+      "default": "2023-06-01",
+      "restart": true,
+      "scope": "install",
+      "description": "The value the Anthropic adapter sends in the anthropic-version header. Gateways that speak the Messages API, such as Ollama and LiteLLM, expect this one."
+    },
+    {
+      "key": "anthropic.max_retries",
+      "title": "Anthropic retries",
+      "summary": "How many times a failed Anthropic call is sent again.",
+      "type": "int",
+      "default": "2",
+      "restart": true,
+      "scope": "install",
+      "description": "How many times the Anthropic adapter sends a call again when it failed before any of the reply arrived and the failure may pass: a rate limit, a busy provider, or an endpoint that could not be reached. Zero means never."
+    },
+    {
+      "key": "anthropic.retry_base_delay",
+      "title": "Anthropic first retry wait",
+      "summary": "How long the Anthropic adapter waits before its first retry.",
+      "type": "duration",
+      "default": "500ms",
+      "restart": true,
+      "scope": "install",
+      "description": "How long the Anthropic adapter waits before its first retry. Each later wait is twice the one before."
+    },
+    {
+      "key": "anthropic.retry_max_delay",
+      "title": "Anthropic longest retry wait",
+      "summary": "The longest the Anthropic adapter waits before a retry.",
+      "type": "duration",
+      "default": "20s",
+      "restart": true,
+      "scope": "install",
+      "description": "The longest the Anthropic adapter waits before a retry. When the provider asks for a longer wait, the call fails at once so another model can be tried."
+    },
+    {
+      "key": "anthropic.header_timeout",
+      "title": "Anthropic start time limit",
+      "summary": "How long an Anthropic endpoint may take to begin its answer.",
+      "type": "duration",
+      "default": "5m",
+      "restart": true,
+      "scope": "install",
+      "description": "How long an endpoint that speaks the Anthropic Messages API may take to begin its answer. A local model that has to be loaded first needs the time. Zero means no limit."
+    },
+    {
+      "key": "anthropic.idle_timeout",
+      "title": "Anthropic quiet time limit",
+      "summary": "How long an Anthropic reply may go quiet before it is given up.",
+      "type": "duration",
+      "default": "5m",
+      "restart": true,
+      "scope": "install",
+      "description": "How long a reply from the Anthropic adapter's endpoint may send nothing before the call is given up. Zero means no limit."
+    },
+    {
+      "key": "anthropic.cache_control",
+      "title": "Anthropic prompt caching",
+      "summary": "Marks calls so the provider can cache what repeats.",
+      "type": "bool",
+      "default": "true",
+      "restart": true,
+      "scope": "install",
+      "description": "Whether the Anthropic adapter marks the end of the system blocks and of the last message so the provider can cache what comes before."
+    },
+    {
+      "key": "anthropic.budget_thinking_models",
+      "title": "Models with a thinking budget",
+      "summary": "The models asked to think within a fixed budget.",
+      "type": "string",
+      "default": "claude-3-*,claude-sonnet-4-2*,claude-opus-4-2*,claude-opus-4-1*,claude-sonnet-4-5*,claude-opus-4-5*,claude-haiku-4-5*",
+      "restart": true,
+      "scope": "install",
+      "description": "The provider model names, separated by commas, that are asked for thinking as a token budget. A name ending in * matches by its start. Every other model is asked for adaptive thinking, where the model decides how much to think."
+    },
+    {
+      "key": "anthropic.effort_models",
+      "title": "Models that take an effort",
+      "summary": "The models sent a request's effort as the API's own effort setting.",
+      "type": "string",
+      "default": "claude-opus-4-5*,claude-opus-4-6*,claude-sonnet-4-6*,claude-opus-4-7*,claude-opus-4-8*,claude-opus-5*,claude-sonnet-5*,claude-haiku-5*,claude-fable-5*,claude-mythos-5*",
+      "restart": true,
+      "scope": "install",
+      "description": "The provider model names, separated by commas, that are sent a request's effort as output_config.effort. A name ending in * matches by its start. Another model with the thinking capability is asked to think within the budget the effort stands for instead, and a model with neither is sent nothing about effort."
+    },
+    {
+      "key": "anthropic.effort_budget_low",
+      "title": "Thinking budget for low effort",
+      "summary": "The thinking budget low effort stands for in the Anthropic adapter.",
+      "type": "int",
+      "default": "2048",
+      "restart": true,
+      "scope": "install",
+      "description": "The thinking tokens a request at low effort may use, for a model with the thinking capability. A model that takes a thinking budget is sent it, kept under the output limit; under 1024 no thinking is asked for. Another model is asked for adaptive thinking."
+    },
+    {
+      "key": "anthropic.effort_budget_medium",
+      "title": "Thinking budget for medium effort",
+      "summary": "The thinking budget medium effort stands for in the Anthropic adapter.",
+      "type": "int",
+      "default": "8192",
+      "restart": true,
+      "scope": "install",
+      "description": "The thinking tokens a request at medium effort may use, for a model with the thinking capability. A model that takes a thinking budget is sent it, kept under the output limit."
+    },
+    {
+      "key": "anthropic.effort_budget_high",
+      "title": "Thinking budget for high effort",
+      "summary": "The thinking budget high and higher effort stand for in the Anthropic adapter.",
+      "type": "int",
+      "default": "24576",
+      "restart": true,
+      "scope": "install",
+      "description": "The thinking tokens a request at high effort may use, for a model with the thinking capability. Requests at xhigh and max effort use it too. A model that takes a thinking budget is sent it, kept under the output limit."
+    },
+    {
+      "key": "models.thinking_levels_anthropic",
+      "title": "Thinking levels of Anthropic models",
+      "summary": "The thinking levels offered for an Anthropic model that takes a budget.",
+      "type": "string",
+      "default": "off,low,medium,high",
+      "scope": "install",
+      "description": "The thinking levels a person may pick in a chat for an Anthropic model with the thinking capability whose entry lists none of its own and whose provider name is not in anthropic.effort_models. Levels from off, low, medium, high, xhigh and max, separated by commas. Such a model is asked to think within the budget each level stands for (anthropic.effort_budget_low, _medium and _high), so xhigh and max add nothing over high."
+    },
+    {
+      "key": "models.thinking_levels_anthropic_effort",
+      "title": "Thinking levels of effort models",
+      "summary": "The thinking levels offered for an Anthropic model that takes an effort.",
+      "type": "string",
+      "default": "off,low,medium,high,xhigh,max",
+      "scope": "install",
+      "description": "The thinking levels a person may pick in a chat for an Anthropic model with the thinking capability whose entry lists none of its own and whose provider name is in anthropic.effort_models. Levels from off, low, medium, high, xhigh and max, separated by commas. A model that refuses a level here lists its own levels on its registry entry instead."
+    },
+    {
+      "key": "models.thinking_levels_responses",
+      "title": "Thinking levels of Responses models",
+      "summary": "The thinking levels offered for an OpenAI Responses model that reasons.",
+      "type": "string",
+      "default": "low,medium,high",
+      "scope": "install",
+      "description": "The thinking levels a person may pick in a chat for a Responses model with the thinking capability whose entry lists none of its own. Levels from low, medium, high, xhigh and max, separated by commas; xhigh and max are sent as high. Off is not offered here: such a model reasons unless it is sent the effort none, which only some models take, so an entry whose model takes it lists its own levels with off among them. A Chat Completions model has no default levels: its entry lists its own."
+    },
+    {
+      "key": "fake.delta_size",
+      "title": "Fake reply piece size",
+      "summary": "How many characters the fake model sends at a time.",
+      "type": "int",
+      "default": "12",
+      "restart": true,
+      "scope": "install",
+      "description": "How many characters the fake provider sends in each piece of a streamed reply. Zero sends each block in one piece."
+    },
+    {
+      "key": "fake.delta_delay",
+      "title": "Fake reply pace",
+      "summary": "How long the fake model waits between pieces of a reply.",
+      "type": "duration",
+      "default": "20ms",
+      "restart": true,
+      "scope": "install",
+      "description": "How long the fake provider waits before each piece of a streamed reply, so a chat in the test tenant streams at a speed a person can watch. Tests use no wait."
+    },
+    {
+      "key": "fake.embedding_size",
+      "title": "Fake vector size",
+      "summary": "How many numbers each vector from the fake model holds.",
+      "type": "int",
+      "default": "1024",
+      "restart": true,
+      "scope": "install",
+      "description": "How many numbers each vector the fake provider makes holds, when a registry entry on the fake adapter is an embedding model, from 1 to 65536. Zero makes the fake make no vectors."
+    },
+    {
+      "key": "models.max_per_tenant",
+      "title": "Models for each person",
+      "summary": "The most models one person may set up.",
+      "type": "int",
+      "default": "50",
+      "restart": true,
+      "scope": "install",
+      "description": "The most models one person's registry may hold. Adding one more is refused."
+    },
+    {
+      "key": "budget.chars_per_token",
+      "title": "Characters for each token",
+      "summary": "How many characters count as one token in an estimate.",
+      "type": "float",
+      "default": "3",
+      "restart": true,
+      "scope": "install",
+      "description": "How many characters of text count as one token when Keystone estimates a call's size because the provider offers no count. Lower counts more tokens, which is the safe side."
+    },
+    {
+      "key": "budget.margin_percent",
+      "title": "Estimate margin",
+      "summary": "The safety margin added to an estimated size.",
+      "type": "int",
+      "default": "15",
+      "restart": true,
+      "scope": "install",
+      "description": "The safety margin added to an estimated token count, as a percentage of it. A provider's own count gets no margin."
+    },
+    {
+      "key": "budget.message_tokens",
+      "title": "Tokens for each message",
+      "summary": "Extra tokens counted for every message in an estimate.",
+      "type": "int",
+      "default": "4",
+      "restart": true,
+      "scope": "install",
+      "description": "Tokens counted for each message in an estimate, for its role and framing, on top of its content."
+    },
+    {
+      "key": "budget.tool_tokens",
+      "title": "Tokens for each tool",
+      "summary": "Extra tokens counted for every tool in an estimate.",
+      "type": "int",
+      "default": "12",
+      "restart": true,
+      "scope": "install",
+      "description": "Tokens counted for each tool offered in an estimate, on top of its name, description and schema."
+    },
+    {
+      "key": "budget.image_tokens",
+      "title": "Tokens for each image",
+      "summary": "Tokens counted for every image in an estimate.",
+      "type": "int",
+      "default": "1600",
+      "restart": true,
+      "scope": "install",
+      "description": "Tokens counted for each image in an estimate, whatever its size."
+    },
+    {
+      "key": "budget.ref_file_tokens",
+      "title": "Tokens for each named file",
+      "summary": "Tokens counted for a file whose size cannot be seen.",
+      "type": "int",
+      "default": "4000",
+      "restart": true,
+      "scope": "install",
+      "description": "Tokens counted in an estimate for a file that is named by reference, whose size the estimate cannot see."
+    },
+    {
+      "key": "responses.max_retries",
+      "title": "Responses retries",
+      "summary": "How many times a failed Responses call is sent again.",
+      "type": "int",
+      "default": "2",
+      "restart": true,
+      "scope": "install",
+      "description": "How many times the Responses adapter sends a call again when it failed before any of the reply arrived and the failure is one that may pass. Zero sends each call once."
+    },
+    {
+      "key": "responses.retry_base_delay",
+      "title": "Responses first retry wait",
+      "summary": "How long the Responses adapter waits before its first retry.",
+      "type": "duration",
+      "default": "500ms",
+      "restart": true,
+      "scope": "install",
+      "description": "How long the Responses adapter waits before its first retry. The wait doubles with each retry."
+    },
+    {
+      "key": "responses.retry_max_delay",
+      "title": "Responses longest retry wait",
+      "summary": "The longest the Responses adapter waits before a retry.",
+      "type": "duration",
+      "default": "8s",
+      "restart": true,
+      "scope": "install",
+      "description": "The longest the Responses adapter waits before a retry. When the provider asks for a longer wait, the call fails at once so another model can be tried."
+    },
+    {
+      "key": "responses.header_timeout",
+      "title": "Responses start time limit",
+      "summary": "How long the Responses adapter waits for a reply to begin.",
+      "type": "duration",
+      "default": "60s",
+      "restart": true,
+      "scope": "install",
+      "description": "How long the Responses adapter waits for a reply to begin before it gives up on the call."
+    },
+    {
+      "key": "responses.idle_timeout",
+      "title": "Responses quiet time limit",
+      "summary": "How long a Responses reply may go quiet before it is given up.",
+      "type": "duration",
+      "default": "120s",
+      "restart": true,
+      "scope": "install",
+      "description": "How long a streamed reply through the Responses adapter may send nothing before it is given up on."
+    },
+    {
+      "key": "responses.effort_medium_from",
+      "title": "Medium effort from",
+      "summary": "The thinking budget at which medium effort is asked for.",
+      "type": "int",
+      "default": "4096",
+      "restart": true,
+      "scope": "install",
+      "description": "The thinking budget, in tokens, from which the Responses adapter asks for medium reasoning effort. A smaller budget asks for low."
+    },
+    {
+      "key": "responses.effort_high_from",
+      "title": "High effort from",
+      "summary": "The thinking budget at which high effort is asked for.",
+      "type": "int",
+      "default": "16384",
+      "restart": true,
+      "scope": "install",
+      "description": "The thinking budget, in tokens, from which the Responses adapter asks for high reasoning effort."
+    },
+    {
+      "key": "chat_completions.connect_timeout",
+      "title": "Chat Completions connect time limit",
+      "summary": "How long the Chat Completions adapter waits to connect.",
+      "type": "duration",
+      "default": "10s",
+      "restart": true,
+      "scope": "install",
+      "description": "How long the Chat Completions adapter waits to connect to an endpoint, and again to finish the TLS handshake."
+    },
+    {
+      "key": "chat_completions.response_timeout",
+      "title": "Chat Completions start time limit",
+      "summary": "How long a Chat Completions endpoint may take to begin its answer.",
+      "type": "duration",
+      "default": "2m",
+      "restart": true,
+      "scope": "install",
+      "description": "How long the Chat Completions adapter waits for an endpoint to start its answer. A local model that is still loading needs the time."
+    },
+    {
+      "key": "chat_completions.idle_timeout",
+      "title": "Chat Completions quiet time limit",
+      "summary": "How long a Chat Completions reply may go quiet before it ends.",
+      "type": "duration",
+      "default": "2m",
+      "restart": true,
+      "scope": "install",
+      "description": "How long the Chat Completions adapter waits between two pieces of a streamed reply before it ends the call."
+    },
+    {
+      "key": "chat_completions.max_attempts",
+      "title": "Chat Completions attempts",
+      "summary": "How many times one Chat Completions call is sent at most.",
+      "type": "int",
+      "default": "3",
+      "restart": true,
+      "scope": "install",
+      "description": "How many times the Chat Completions adapter sends one call at most, when the endpoint is busy or cannot be reached. One means no retry."
+    },
+    {
+      "key": "chat_completions.retry_wait",
+      "title": "Chat Completions first retry wait",
+      "summary": "How long the Chat Completions adapter waits before it retries.",
+      "type": "duration",
+      "default": "500ms",
+      "restart": true,
+      "scope": "install",
+      "description": "How long the Chat Completions adapter waits before it sends a call again. The wait doubles with each attempt."
+    },
+    {
+      "key": "chat_completions.send_reasoning_effort",
+      "title": "Chat Completions sends effort",
+      "summary": "Sends a request's effort to Chat Completions models that can think.",
+      "type": "bool",
+      "default": "false",
+      "restart": true,
+      "scope": "install",
+      "description": "Whether the Chat Completions adapter sends a request's effort as reasoning_effort, for an entry with the thinking capability. Off, nothing about effort is sent, because an endpoint that does not know the field may refuse the call."
+    },
+    {
+      "key": "routing.summary_model",
+      "title": "Summary model",
+      "summary": "The model that writes summaries of your chats.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "description": "The registry name of the model that writes summaries of a chat. Empty, or a name that is not in the registry, uses the chat's own model."
+    },
+    {
+      "key": "routing.memory_model",
+      "title": "Memory model",
+      "summary": "The model that picks out facts to remember.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "description": "The registry name of the model that runs the memory pass after a turn. Empty, or a name that is not in the registry, uses the chat's own model."
+    },
+    {
+      "key": "routing.embedding_model",
+      "title": "Embedding model",
+      "summary": "The model that turns text into vectors for meaning search.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "description": "The registry name of the model that turns text into vectors. It must have the embedding capability."
+    },
+    {
+      "key": "routing.fallback_models",
+      "title": "Fallback models",
+      "summary": "The models to try, in order, when a call fails.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "description": "Registry names, separated by commas, of the models to try in order when the model a call was meant for fails before any of its reply arrived. Empty means a failed call is not sent to another model."
+    },
+    {
+      "key": "routing.max_fallbacks",
+      "title": "Fallbacks for one call",
+      "summary": "The most other models one failed call is sent to.",
+      "type": "int",
+      "default": "2",
+      "scope": "install",
+      "description": "The most other models one call is sent to after the first one failed. Zero means none."
+    },
+    {
+      "key": "systemone.timeout",
+      "title": "Decision call timeout",
+      "summary": "The longest one decision call may take before it is given up.",
+      "type": "duration",
+      "default": "5s",
+      "restart": true,
+      "scope": "install",
+      "description": "The longest the systemone adapter waits for one decision call, from connecting to the whole answer. A call is sent once: a late decision is given up, and its caller decides without it."
+    },
+    {
+      "key": "systemone.max_request_bytes",
+      "title": "Largest decision request",
+      "summary": "The largest decision request sent, in bytes; larger ones are refused.",
+      "type": "int",
+      "default": "65536",
+      "restart": true,
+      "scope": "install",
+      "description": "The largest request body the systemone adapter sends for one decision call, in bytes. A larger request is refused before anything is sent. Ollama itself takes at most 64 KiB of text and questions."
+    },
+    {
+      "key": "systemone.max_questions",
+      "title": "Most questions in one decision",
+      "summary": "The most questions one decision call may ask.",
+      "type": "int",
+      "default": "64",
+      "restart": true,
+      "scope": "install",
+      "description": "The most questions the systemone adapter sends in one decision call. A request with more is refused before anything is sent. Ollama itself takes at most 64."
+    },
+    {
+      "key": "router.ladder",
+      "title": "Auto's ladder",
+      "summary": "The models Auto may choose for this person, smallest first.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant-admin",
+      "description": "Registry names, separated by commas, smallest first, of the models a chat on Auto may be answered by. A name may carry a size limit, as small-hosted<=100000: that step is passed over when a call's estimated size in tokens is over the limit. A name that is not a usable model in the person's registry is passed over. Empty means Auto is not offered and every chat uses the model picked."
+    },
+    {
+      "key": "router.decision_model",
+      "title": "Auto's decision model",
+      "summary": "The model that gives Auto's verdict on each message.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant-admin",
+      "description": "The registry name of the decision model that chooses a step of the ladder and an effort for each message on Auto. It must have the decision capability. A held chat's verdict goes to it only when it is local or trusted. Empty means the rules alone decide: the lowest step that may take the call, at the default effort."
+    },
+    {
+      "key": "router.step_notes",
+      "title": "Auto's step notes",
+      "summary": "Optional words describing each step to the decision model.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant-admin",
+      "description": "Descriptions of steps of the ladder for the decision model, as name=words, separated by semicolons. A step with no note is described by its label and its place on the ladder."
+    },
+    {
+      "key": "router.auto_default",
+      "title": "New chats start on Auto",
+      "summary": "A new chat lets the router choose the model for each message.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant-admin",
+      "description": "Whether a chat made from now on starts on Auto, where the router chooses the model and the effort for each message from the ladder. It has no effect while the ladder is empty: a chat then uses the model picked. Chats that already exist keep what they are on."
+    },
+    {
+      "key": "router.may_switch_off",
+      "title": "May take a chat off Auto",
+      "summary": "The person may pick a model by hand in place of Auto.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant-admin",
+      "description": "Whether the person may take a chat off Auto by picking a model. When false, and the ladder has a step the person can use, every chat is on Auto, a chat made starts on it whatever New chats start on Auto says, and a message that names a model is refused with auto_required. With an empty ladder there is no Auto to stay on, and this has no effect."
+    },
+    {
+      "key": "router.allowed_models",
+      "title": "Models picked by hand",
+      "summary": "The models the person may pick by hand. Empty means every one.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant-admin",
+      "description": "Registry names, separated by commas, of the models the person may pick by hand. Empty means every model in their registry. A message that names another is refused with model_not_allowed, the picker shows it greyed, and the person's default model is passed over when it is not in the list. Auto uses the ladder whatever this says."
+    },
+    {
+      "key": "router.min_confidence",
+      "title": "Auto's confidence level",
+      "summary": "A verdict less sure than this moves up one step.",
+      "type": "float",
+      "default": "0.6",
+      "scope": "install",
+      "description": "The probability, from 0 to 1, under which the step a verdict chose moves one step up the ladder, to the next step that may take the call. It is used only when Auto's verdict question is steps: with tiers, the default, the measured rule and Auto's tier quantile take its place."
+    },
+    {
+      "key": "router.verdict_timeout",
+      "title": "Auto's verdict timeout",
+      "summary": "The longest Auto waits for a verdict before the rules decide.",
+      "type": "duration",
+      "default": "2s",
+      "scope": "install",
+      "description": "The longest the router waits for the decision model's verdict on one message. With no answer by then, the rules alone decide: the lowest step that may take the call, at the default effort."
+    },
+    {
+      "key": "router.verdict_max_chars",
+      "title": "Message shown to the verdict",
+      "summary": "How many characters of the newest message the verdict sees.",
+      "type": "int",
+      "default": "8000",
+      "scope": "install",
+      "description": "How many characters of the newest message the decision model is shown, with the call's facts, when Auto's verdict question is steps. With tiers, the default, the message's start and end are shown instead, as the two settings for them say. It is never shown the rest of the chat."
+    },
+    {
+      "key": "router.default_effort",
+      "title": "Auto's default effort",
+      "summary": "The effort used when the rules alone decide.",
+      "type": "string",
+      "default": "medium",
+      "options": ["low", "medium", "high"],
+      "scope": "install",
+      "description": "The effort a message on Auto is sent with when the rules alone decide, as when there is no verdict in time."
+    },
+    {
+      "key": "router.max_effort",
+      "title": "Auto's highest effort",
+      "summary": "The most effort Auto ever asks of a model.",
+      "type": "string",
+      "default": "high",
+      "options": ["low", "medium", "high", "xhigh", "max"],
+      "scope": "install",
+      "description": "The most effort the router asks for, whatever the verdict or the default says. A higher effort is lowered to this one."
+    },
+    {
+      "key": "router.local_down_for",
+      "title": "Local machine passed over for",
+      "summary": "How long Auto passes over local models after one stops answering.",
+      "type": "duration",
+      "default": "2m",
+      "scope": "install",
+      "description": "How long after a call to a local endpoint, the decision call included, failed as unavailable that Auto passes over local steps and says so on the reply. A held chat with only local steps then fails and says to try again when the machine is back."
+    },
+    {
+      "key": "router.verdict_question",
+      "title": "Auto's verdict question",
+      "summary": "Which question Auto asks the decision model about each message.",
+      "type": "string",
+      "default": "tiers",
+      "options": ["tiers", "steps"],
+      "scope": "install",
+      "description": "The question the decision model is asked about each message on Auto. tiers asks the question measured on a small local decision model: which of four tiers of model can do the task, on the message's text alone, and turns the answer into a step with the tier quantile and the tier steps. steps asks it to choose among the steps that may take the call, with the call's facts, and moves up under Auto's confidence level. The effort is asked in the same call either way."
+    },
+    {
+      "key": "router.tier_instructions",
+      "title": "Tier question's instructions",
+      "summary": "The words of Auto's tier question to the decision model.",
+      "type": "string",
+      "default": "The state is a task that an agent harness wants an AI model to carry out. Which is the weakest tier of model that can complete this task correctly and reliably? Judge how hard the task is, not how long its text is.",
+      "scope": "install",
+      "description": "The instructions of the tier question, used when Auto's verdict question is tiers. The default is the wording that was measured: 85% of 120 tasks got the right tier, and no task that needed a cloud model was kept local. Changing the wording leaves that measurement behind, so measure again before relying on it."
+    },
+    {
+      "key": "router.tier_level_0",
+      "title": "Tier 0 described",
+      "summary": "What the smallest tier of Auto's tier question means.",
+      "type": "string",
+      "default": "Tier 0, small local model: a simple lookup, extraction, classification, reformatting, short rewrite, basic arithmetic or a trivial code snippet. Little reasoning and low stakes, even when the input text is long.",
+      "scope": "install",
+      "description": "The description of tier 0 in the tier question, the smallest. The default is the wording that was measured. Changing the wording leaves that measurement behind, so measure again before relying on it."
+    },
+    {
+      "key": "router.tier_level_1",
+      "title": "Tier 1 described",
+      "summary": "What the second tier of Auto's tier question means.",
+      "type": "string",
+      "default": "Tier 1, fast cloud model: routine work with a few reasoning steps, such as a single-file code change or a small function with edge cases, a multi-step calculation, or a summary that needs some judgement.",
+      "scope": "install",
+      "description": "The description of tier 1 in the tier question. The default is the wording that was measured. Changing the wording leaves that measurement behind, so measure again before relying on it."
+    },
+    {
+      "key": "router.tier_level_2",
+      "title": "Tier 2 described",
+      "summary": "What the third tier of Auto's tier question means.",
+      "type": "string",
+      "default": "Tier 2, strong cloud model: demanding work, such as designing or changing code across several files, finding a root cause from logs, a non-trivial algorithm, or analysis that has to weigh several constraints.",
+      "scope": "install",
+      "description": "The description of tier 2 in the tier question. The default is the wording that was measured. Changing the wording leaves that measurement behind, so measure again before relying on it."
+    },
+    {
+      "key": "router.tier_level_3",
+      "title": "Tier 3 described",
+      "summary": "What the largest tier of Auto's tier question means.",
+      "type": "string",
+      "default": "Tier 3, most capable cloud model: long-horizon planning, open-ended architecture or research, or high-stakes legal, medical, financial or security analysis where a subtle mistake is costly, even when the request is short.",
+      "scope": "install",
+      "description": "The description of tier 3 in the tier question, the largest. The default is the wording that was measured. Changing the wording leaves that measurement behind, so measure again before relying on it."
+    },
+    {
+      "key": "router.tier_quantile",
+      "title": "Auto's tier quantile",
+      "summary": "How much of the decision Auto climbs through before it picks a tier.",
+      "type": "float",
+      "default": "0.7",
+      "scope": "install",
+      "description": "The share of probability, above 0 and at most 1, of the measured rule that turns the tier question's answer into a tier. When tier 0 is the most probable, the tier is 0. Otherwise the tiers' probabilities are added from tier 0 upward, and the tier is the first whose sum reaches this share, never tier 0. A higher share sends more messages to larger steps. The default is the value that was measured; another leaves that measurement behind."
+    },
+    {
+      "key": "router.tier_steps",
+      "title": "Auto's tier steps",
+      "summary": "Which step of the ladder each tier of Auto's tier question goes to.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant-admin",
+      "description": "The step of the ladder for each of the four tiers, as tier=name separated by commas, such as 0=local-chat,1=small-hosted,2=mid-hosted,3=large-hosted. Each name must be on the ladder, and a higher tier may not go to a lower step. Empty spreads the tiers over the ladder: tier i goes to step round(i*(n-1)/3) of its n steps, smallest first. A tier whose step cannot take the call goes to the next step above that can, or to the highest that can when none above can."
+    },
+    {
+      "key": "router.verdict_head_chars",
+      "title": "Start of a long message shown",
+      "summary": "How much of a long message's start the tier question sees.",
+      "type": "int",
+      "default": "2800",
+      "scope": "install",
+      "description": "How many characters of the start of the newest message the tier question is shown when the message is longer than this and the end shown together. The two are joined by a short marker line. Measured: the same accuracy as the whole text, and the slowest decision went from 15 seconds to 1.2. Used only when Auto's verdict question is tiers."
+    },
+    {
+      "key": "router.verdict_tail_chars",
+      "title": "End of a long message shown",
+      "summary": "How much of a long message's end the tier question sees.",
+      "type": "int",
+      "default": "1200",
+      "scope": "install",
+      "description": "How many characters of the end of the newest message the tier question is shown when the message is longer than this and the start shown together. Zero shows the start alone. Used only when Auto's verdict question is tiers."
+    },
+    {
+      "key": "research.local_slots",
+      "title": "Research on the local machine",
+      "summary": "How many research steps may use the local machine at once.",
+      "type": "int",
+      "default": "1",
+      "scope": "install",
+      "description": "How many calls to local models one person's research may have at once, across all their research tasks, so live chat on the local model is never stuck behind research. A research step past the limit goes to the next step of the ladder at once, as when the local machine is not answering, and never waits. Live chat is never counted. Zero keeps research off the local machine. Only research on Auto is counted."
+    },
+    {
+      "key": "usage.monthly_cap_usd",
+      "title": "Monthly cap",
+      "summary": "The most one person may spend in a month on paid models.",
+      "type": "float",
+      "default": "100",
+      "scope": "tenant-admin",
+      "description": "The most one person may spend in a calendar month, in US dollars, on models that are not local. A call that could take the month past it is not sent. Zero stops every call that costs anything."
+    },
+    {
+      "key": "usage.cap_warn_percent",
+      "title": "Cap warning",
+      "summary": "How much of the monthly cap is spent before Keystone warns.",
+      "type": "int",
+      "default": "80",
+      "scope": "tenant-admin",
+      "description": "The share of the monthly cap, in percent, at which Keystone starts to warn that the cap is near."
+    },
+    {
+      "key": "chat_completions.retry_wait_max",
+      "title": "Chat Completions longest retry wait",
+      "summary": "The longest the Chat Completions adapter waits between attempts.",
+      "type": "duration",
+      "default": "8s",
+      "restart": true,
+      "scope": "install",
+      "description": "The longest the Chat Completions adapter waits between two attempts, whatever the endpoint asks for."
+    }
+  ]
+}

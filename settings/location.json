@@ -1,0 +1,71 @@
+{
+  "lane": "location",
+  "settings": [
+    {
+      "key": "location.share",
+      "title": "Use my location",
+      "summary": "The composer can send your approximate location with one message.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "Whether the composer has a Use my location control. A tap asks the browser for the phone's or computer's position, once, and the position, rounded, goes with that one message only, to whichever model answers it, hosted models included. Nothing is read without the tap. Off, the control is not drawn and a message that carries a location is refused."
+    },
+    {
+      "key": "location.decimals",
+      "title": "Location precision",
+      "summary": "How many decimals a shared position is rounded to.",
+      "type": "string",
+      "default": "2",
+      "options": ["1", "2", "3", "4"],
+      "scope": "tenant",
+      "description": "How many decimal places of latitude and longitude a shared position keeps: 1 is about 11 km, 2 about 1 km, 3 about 110 m and 4 about 11 m. The page rounds before the position leaves the browser, and the server rounds again, so nothing more exact is kept or sent."
+    },
+    {
+      "key": "location.timeout",
+      "title": "Location wait",
+      "summary": "How long the composer waits for the browser to find the position.",
+      "type": "duration",
+      "default": "10s",
+      "scope": "tenant",
+      "description": "How long the composer waits for the browser to answer with a position before it says it could not find one, such as 10s; 0s waits as long as the browser does. The browser's own question, the first time it asks for permission, does not count against it."
+    },
+    {
+      "key": "location.line",
+      "title": "Location line for the model",
+      "summary": "The sentence put before your words when a message carries a location.",
+      "type": "string",
+      "default": "The person's approximate location: {latitude}, {longitude} (rounded to about {distance}), shared with this message.",
+      "scope": "tenant",
+      "description": "The sentence a model is given at the start of a message sent with a location, before the person's words. {latitude} and {longitude} are the rounded position in decimal degrees and {distance} how far it was rounded, such as 1 km. It is written once, when the message is placed, and the same words go with that message in every later call. Empty uses the default."
+    },
+    {
+      "key": "location.keep_for",
+      "title": "Keep the last position",
+      "summary": "How long Keystone keeps your last position, for work with no page open.",
+      "type": "duration",
+      "default": "6h",
+      "scope": "tenant",
+      "description": "How long Keystone keeps the last position it read, rounded, such as 6h. A run with no page open, such as a scheduled run, a background task or a sub-agent, uses it when an agent asks for your location and it is younger than this, then your home place. Each new reading replaces it, and it is removed once it is older than this. 0s keeps none. At most 720h."
+    },
+    {
+      "key": "location.composer_control",
+      "title": "Location button in the composer",
+      "summary": "Shows the button that sends your location with one message.",
+      "type": "bool",
+      "default": "false",
+      "scope": "tenant",
+      "description": "Whether the composer draws its Use my location button, which sends your approximate position with one message on a tap. Since agents read the position themselves when they need it, once you allow it, the button is hidden unless you switch this on. It also needs Use my location on."
+    },
+    {
+      "key": "location.sweep_every",
+      "title": "Old positions removed every",
+      "summary": "How often Keystone removes last positions kept longer than allowed.",
+      "type": "duration",
+      "default": "10m",
+      "restart": true,
+      "scope": "install",
+      "description": "How often Keystone looks through every person's data for a last known position older than their own Keep the last position, and removes it, such as 10m. A position is also passed over and removed whenever an agent asks for one. From 1m to 24h. Read once, when Keystone starts."
+    }
+  ]
+}
