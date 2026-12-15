@@ -3,7 +3,7 @@
 Status: done
 Lane: design
 Depends on: nothing
-Owner gate: the owner's approval.
+Owner gate: The owner's approval.
 Built without the gate: The draft tokens on the Keystone UI canvas are exported now, so the interface builds on token names and approval changes values only.
 Scope: Tokens for colour, type scale, spacing, radius, elevation and motion; light and dark plus themes; component specs; one family with Waymarks.
 Proof: A tokens file and a rendered specimen page exist, and the owner approves them.

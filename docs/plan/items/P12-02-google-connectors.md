@@ -3,7 +3,7 @@
 Status: provisional
 Lane: agents
 Depends on: P7-04
-Owner gate: the owner signs in to Google for the connectors.
+Owner gate: The owner signs in to Google for the connectors.
 Built without the gate: Built and tested against a stand-in Gmail and Calendar server.
 Scope: Gmail and Google Calendar as connectors, with sends and guest-notifying changes behind approval cards.
 Proof: Drafting and sending an email needs approval; personal calendar changes follow the policy.

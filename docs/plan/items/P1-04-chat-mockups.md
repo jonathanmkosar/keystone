@@ -3,10 +3,10 @@
 Status: done
 Lane: design
 Depends on: nothing
-Owner gate: the owner's approval of each screen.
+Owner gate: The owner's approval of each screen.
 Built without the gate: Drafts are on the canvas; interface items build from them and are marked provisional.
 Scope: Sidebar with recents, starred and search; new chat; composer; model picker; streaming; thinking; markdown and code; edit and retry with branches; stop; feedback; sign-in.
-Proof: the owner approves each screen, light and dark.
+Proof: The owner approves each screen, light and dark.
 
 See `docs/plan/PLAN.md` for the design this item delivers, and `docs/plan/PARALLEL.md` for lanes and gates.
 

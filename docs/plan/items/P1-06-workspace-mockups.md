@@ -3,10 +3,10 @@
 Status: todo
 Lane: design
 Depends on: nothing
-Owner gate: the owner's approval of each screen.
+Owner gate: The owner's approval of each screen.
 Built without the gate: Drafts are drawn; interface items build from them and are marked provisional.
 Scope: Projects, uploads, attach a chat, handoff, artifacts panel, inline visuals, styles, memory screens, turn inspector, incognito.
-Proof: the owner approves each screen.
+Proof: The owner approves each screen.
 
 See `docs/plan/PLAN.md` for the design this item delivers, and `docs/plan/PARALLEL.md` for lanes and gates.
 

@@ -3,10 +3,10 @@
 Status: done
 Lane: design
 Depends on: nothing
-Owner gate: the owner picks a mark.
+Owner gate: The owner picks a mark.
 Built without the gate: The wedge stands in as one swappable asset.
 Scope: Mark directions building on the existing Keystone logo studies; favicon and app icon from the chosen one.
-Proof: the owner picks a mark; the favicon and app icon are exported.
+Proof: The owner picks a mark; the favicon and app icon are exported.
 
 See `docs/plan/PLAN.md` for the design this item delivers, and `docs/plan/PARALLEL.md` for lanes and gates.
 

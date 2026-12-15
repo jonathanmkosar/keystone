@@ -10,7 +10,7 @@ Each pass through the loop finishes one work item, or as much of it as can be bu
 6. **Verify.** The quick gate, `go run ./tools/verify -quick`, must be green before each commit, and every check, `go run ./tools/verify`, once before the item is handed over; both offline, with no keys. Add a standing check when the item creates a rule worth keeping.
 7. **Document.** Update the component doc and your lane's settings file. Record any decision in `docs/architecture/decisions/`.
 8. **Journal.** Add one entry in `docs/journal/`, named by date, lane and number: what was done, what was learned, what was verified, what is provisional and why, what is next. Never edit an old entry.
-9. **Status and merge.** Mark the item `done`, or `provisional` with the gate it waits on. Rebase on `main` and hand the branch to the integrator, who merges, runs the quick gate and `snapshot`, updates `STATE.md`, releases, and runs every check after the release.
+9. **Status and merge.** Mark the item `done`, or `provisional` with the gate it waits on. Rebase on `main` and hand the branch to the integrator, who merges, runs the quick gate and `snapshot`, updates `STATE.md`, releases, runs every check after the release, and deletes the branch and its worktree.
 
 ## Item statuses
 
@@ -22,6 +22,7 @@ Each pass through the loop finishes one work item, or as much of it as can be bu
 ## Rules
 
 - Invented data only. No secrets in the repo.
+- `main` is the only branch that lasts. An item's branch lives for that item: the day it is merged the integrator deletes it, here and on `origin`, and removes its worktree. No other branch is made.
 - The integrator commits to `main`. Put no agent or AI attribution in a commit message or author. Open a pull request only when the owner asks.
 - `docs/plan/PLAN.md` is the intent. When code and the plan disagree, the plan wins until a decision record changes it, and the plan is updated in the same commit.
 - Never wait. When a question comes up, follow "When a question or a blocker comes up" in `PARALLEL.md`: write it down with a recommended answer, build what does not rest on it, and move on.
@@ -46,7 +47,7 @@ A session can stop at any moment: a usage limit, a closed window, a restart. Wor
    - **Only the branch exists** (another machine, or the worktree was removed): `git fetch origin`, then `git worktree add .claude/worktrees/<branch with / as -> <branch>` and work there.
    - **No branch yet**: start the item fresh in a new worktree on a branch of that shape.
 3. Start the work with the lane brief in `docs/plan/LANE-BRIEF.md`, filled in for the item, and add: "A previous session started this and stopped. Read the item's Plan and the branch's commits and uncommitted files first, then finish."
-4. When a lane finishes, the integrator merges its branch into `main`, runs the quick gate (`go run ./tools/verify -quick`), updates `STATE.md` (moving it out of "In flight"), pushes `main`, and releases it: `release-keystone.ps1` builds beside the live server, smoke-tests the build on test data, switches to it and smoke-tests the live server ("Release a new build" in `docs/runbooks/start-at-sign-in.md`). Then every check runs, `go run ./tools/verify`; if it is red, that is the next thing done: a fix released on a full green run, or a switch back to the build before. What is built is pushed and released at once; the owner tries it as he goes.
+4. When a lane finishes, the integrator merges its branch into `main`, runs the quick gate (`go run ./tools/verify -quick`), updates `STATE.md` (moving it out of "In flight"), pushes `main`, deletes the lane branch here and on `origin` (`git branch -d <branch>`, `git push origin --delete <branch>`), removes its worktree (`git worktree remove <path>`), and releases it: `release-keystone.ps1` builds beside the live server, smoke-tests the build on test data, switches to it and smoke-tests the live server ("Release a new build" in `docs/runbooks/start-at-sign-in.md`). Then every check runs, `go run ./tools/verify`; if it is red, that is the next thing done: a fix released on a full green run, or a switch back to the build before. What is built is pushed and released at once; the owner tries it as he goes.
 
 A stopped agent in the same session can instead be sent a message to carry on: it keeps its own context.
 
@@ -56,4 +57,4 @@ A stopped agent in the same session can instead be sent a message to carry on: i
 
 For the integrator, who runs the lanes and merges them, including in a new session after a stop:
 
-> /loop Work the Keystone build loop from AGENTS.md and docs/plan/LOOP.md: run doctor, finish anything in flight first ("Resuming after a stop"), then take the next ready item in each lane, each in its own worktree with the brief in docs/plan/LANE-BRIEF.md; merge each lane as it reports, with verify, docs, journal, status and STATE.md, commit as the owner with no agent attribution, and push to main. Goal: every item in docs/plan/items is done or provisional on its owner gate.
+> /loop Work the Keystone build loop from AGENTS.md and docs/plan/LOOP.md: run doctor, finish anything in flight first ("Resuming after a stop"), then take the next ready item in each lane, each in its own worktree with the brief in docs/plan/LANE-BRIEF.md; merge each lane as it reports, with verify, docs, journal, status and STATE.md, commit as the owner with no agent attribution, push to main, and delete each merged branch and its worktree. Goal: every item in docs/plan/items is done or provisional on its owner gate.

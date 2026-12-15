@@ -1,7 +1,5 @@
 # The lane brief
 
-Not in use until the owner answers the branch question in `STATE.md` (`AGENTS.md`, "The branch"): he said on December 15, 2026 to work on `main` with no other branches.
-
 The brief an integrator gives an agent working one item in its own worktree. Fill in the parts in angle brackets. It stands alone: the agent knows only what is here and in the files it points to. `LOOP.md` says when to use it, including after a stop.
 
 ---
