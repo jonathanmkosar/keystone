@@ -17,9 +17,11 @@ It prints the state, whether the build is healthy, the next item each lane can p
 
 ## The branch
 
-Work happens on the `reboot` branch of `owner/keystone`. Where the plan and the loop say `main`, read `reboot`, until the owner says otherwise. Do not merge into `main` and do not open a pull request unless he asks.
+Work happens on the `main` branch of `owner/keystone`. On December 15, 2026 the owner had `reboot` merged into `main`, and then said to work on `main` with no other branches. `reboot` is no longer used: nothing is committed to it and nothing is cut from it. Open a pull request only when he asks.
 
-On December 15, 2026 the owner asked for `reboot` to be merged into `main`, so that the repo's front page shows this Keystone. `main` now holds what `reboot` held that day. The earlier Python Keystone is no longer in `main`'s files; it is in `main`'s history, at commit `f080883` and before.
+Whether an item may still have a short-lived branch of its own is a question for the owner (`docs/plan/STATE.md`, "Waiting on the owner"). Until he answers, no new branch is made: one session works at a time and commits straight to `main`, each commit on a green quick gate and pushed at once. The parts of `docs/plan/LOOP.md`, `PARALLEL.md` and `LANE-BRIEF.md` about lane branches and worktrees wait on his answer.
+
+The earlier Python Keystone is no longer in `main`'s files; it is in `main`'s history, at commit `f080883` and before.
 
 ## Rules that are easy to break
 

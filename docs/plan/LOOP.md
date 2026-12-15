@@ -35,7 +35,7 @@ A session can stop at any moment: a usage limit, a closed window, a restart. Wor
 
 - **Claim with a branch name.** When an item is claimed, `STATE.md` records it under "In flight" with its lane branch, named `<lane>/<item id in lower case>-<words>`, such as `agents/p7-02-approvals`. `doctor` finds branches by that shape.
 - **Plan first.** The item's Plan section says what will be built and what is left, in a few lines, before any code. It is the brief a second session finishes from.
-- **Commit small, push the branch.** Commit each time the quick gate is green, not only at the end, and push the lane branch to `origin` after every commit (`git push -u origin <branch>`). Only the integrator pushes `reboot`. If the session refuses a lane agent's push, the agent does not retry it or work around it and says so in its report: the commits stay in its worktree, which `doctor` shows, and reach `origin` when the branch is merged.
+- **Commit small, push the branch.** Commit each time the quick gate is green, not only at the end, and push the lane branch to `origin` after every commit (`git push -u origin <branch>`). Only the integrator pushes `main`. If the session refuses a lane agent's push, the agent does not retry it or work around it and says so in its report: the commits stay in its worktree, which `doctor` shows, and reach `origin` when the branch is merged.
 - **Write up at once.** Docs, journal and status follow the build commit straight away, so a stop never leaves built code with no record.
 
 ## Resuming after a stop
@@ -46,7 +46,7 @@ A session can stop at any moment: a usage limit, a closed window, a restart. Wor
    - **Only the branch exists** (another machine, or the worktree was removed): `git fetch origin`, then `git worktree add .claude/worktrees/<branch with / as -> <branch>` and work there.
    - **No branch yet**: start the item fresh in a new worktree on a branch of that shape.
 3. Start the work with the lane brief in `docs/plan/LANE-BRIEF.md`, filled in for the item, and add: "A previous session started this and stopped. Read the item's Plan and the branch's commits and uncommitted files first, then finish."
-4. When a lane finishes, the integrator merges its branch into `reboot`, runs the quick gate (`go run ./tools/verify -quick`), updates `STATE.md` (moving it out of "In flight"), pushes `reboot`, and releases it: `release-keystone.ps1` builds beside the live server, smoke-tests the build on test data, switches to it and smoke-tests the live server ("Release a new build" in `docs/runbooks/start-at-sign-in.md`). Then every check runs, `go run ./tools/verify`; if it is red, that is the next thing done: a fix released on a full green run, or a switch back to the build before. What is built is pushed and released at once; the owner tries it as he goes.
+4. When a lane finishes, the integrator merges its branch into `main`, runs the quick gate (`go run ./tools/verify -quick`), updates `STATE.md` (moving it out of "In flight"), pushes `main`, and releases it: `release-keystone.ps1` builds beside the live server, smoke-tests the build on test data, switches to it and smoke-tests the live server ("Release a new build" in `docs/runbooks/start-at-sign-in.md`). Then every check runs, `go run ./tools/verify`; if it is red, that is the next thing done: a fix released on a full green run, or a switch back to the build before. What is built is pushed and released at once; the owner tries it as he goes.
 
 A stopped agent in the same session can instead be sent a message to carry on: it keeps its own context.
 
@@ -56,4 +56,4 @@ A stopped agent in the same session can instead be sent a message to carry on: i
 
 For the integrator, who runs the lanes and merges them, including in a new session after a stop:
 
-> /loop Work the Keystone build loop from AGENTS.md and docs/plan/LOOP.md: run doctor, finish anything in flight first ("Resuming after a stop"), then take the next ready item in each lane, each in its own worktree with the brief in docs/plan/LANE-BRIEF.md; merge each lane as it reports, with verify, docs, journal, status and STATE.md, commit as the owner with no agent attribution, and push to reboot. Goal: every item in docs/plan/items is done or provisional on its owner gate.
+> /loop Work the Keystone build loop from AGENTS.md and docs/plan/LOOP.md: run doctor, finish anything in flight first ("Resuming after a stop"), then take the next ready item in each lane, each in its own worktree with the brief in docs/plan/LANE-BRIEF.md; merge each lane as it reports, with verify, docs, journal, status and STATE.md, commit as the owner with no agent attribution, and push to main. Goal: every item in docs/plan/items is done or provisional on its owner gate.
