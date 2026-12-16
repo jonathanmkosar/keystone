@@ -279,6 +279,8 @@ The owner, December 11, 2026: one install must serve several people ("I log in a
 
 ## 9. One product, few programs
 
+**Changed on December 15, 2026.** The owner decided memory is a plug-in: the harness talks to memory only through its store interface, Waymarks stays its own program and is set up by an onboarding script, and more than one memory system can be plugged in. The proposal below to build Waymarks into Keystone is kept as the record and is not the plan.
+
 The owner wants it simple. Today the family is six repos and five running programs, and much of the planned sign-in and pairing work exists only because those programs are separate. The rule proposed here: **one product for the person; a separate program only where something forces it.**
 
 | Today | Proposed | Why |
@@ -456,11 +458,11 @@ Sources for sections 10 to 13: Anthropic on automatic approvals, https://www.ant
 | --- | --- |
 | Memory is five kinds; Knowledge stays Waymarks; State is new tables in Keystone; no graph database for now | Yes |
 | The fifth version stays in Go and is built on `main` of the Keystone repo, with every reboot package given a written verdict | Go: decided by the owner, December 13, 2026. `main`, with no other branches: December 15, 2026, replacing the new branch from `reboot` he chose on December 13. |
-| The night watch: "keep working while I am away" for the watcher, or the deep pass waits for you | Keep working while away, for you only, with the screen saying what it gives up. A watcher that sleeps when you do is not standing guard. |
+| The night watch: "keep working while I am away" for the watcher, or the deep pass waits for you | Decided by the owner, December 15, 2026: possible only with the person's explicit approval, a switch that is off until they approve it on a screen saying what it gives up. |
 | Scripts: research the sandbox now, since skills that last depend on it | Yes, as an early step |
 | Where the loop runs | The Mac mini, always on, next to the Engine and Pippin |
 | Several people on one install, with no crossing, from the start | Decided by the owner, December 11, 2026. The reboot's tenants, fixed rule 1 and the isolation drill carry over whole, and every new piece is per person (section 8). |
-| Waymarks built into Keystone as its Knowledge module, and still released on its own | Yes: it removes most of the sign-in and pairing work (section 9) |
+| Waymarks built into Keystone as its Knowledge module | No. Decided by the owner, December 15, 2026: memory is a plug-in behind the store interface, and Waymarks is set up by a script (section 9). |
 | Allowed by default: a request is its own approval, and only money always asks | Decided by the owner, December 13, 2026 (section 10) |
 | Something outside the mandate that cannot be undone (a person, site or deletion you did not name) | Always asks. Decided by the owner, December 14, 2026. It is the one place a tricked agent shows up. |
 | Steering: a message sent mid-run is slipped in at the next step | Yes, as the default, with queue and interrupt as choices (section 12) |

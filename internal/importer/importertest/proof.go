@@ -187,7 +187,7 @@ func Proof(dir string) ([]string, error) {
 
 	// 3. The real server, with a clock the proof sets.
 	clock := &proofClock{}
-	clock.set("2026-11-26T15:00:00Z") // 09:00 in Chicago
+	clock.set("2026-11-26T15:00:00Z") // 09:00 in Winnipeg
 	c, err := app.Defaults()
 	if err != nil {
 		return nil, err
@@ -392,7 +392,7 @@ func Proof(dir string) ([]string, error) {
 		return got.Runs, err
 	}
 	// A morning passes while it is paused: nothing runs.
-	clock.set("2026-11-27T13:30:00Z") // 07:30 in Chicago
+	clock.set("2026-11-27T13:30:00Z") // 07:30 in Winnipeg
 	time.Sleep(300 * time.Millisecond)
 	if runs, err := runsOf(); err != nil || len(runs) != 0 {
 		say("the paused brief ran %d times (%v)", len(runs), err)
@@ -403,7 +403,7 @@ func Proof(dir string) ([]string, error) {
 		return nil, err
 	}
 	if !on.Enabled || on.Next == nil || on.Next.UTC().Format(time.RFC3339) != "2026-11-28T13:00:00Z" {
-		say("switched on at 07:30, the brief is next due at %v, and must be due at 07:00 the next morning in Chicago", on.Next)
+		say("switched on at 07:30, the brief is next due at %v, and must be due at 07:00 the next morning in Winnipeg", on.Next)
 	}
 	clock.set("2026-11-28T13:00:30Z")
 	var run schedules.Run

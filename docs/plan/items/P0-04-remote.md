@@ -12,4 +12,4 @@ See `docs/plan/PLAN.md` for the design this item delivers, and `docs/plan/PARALL
 
 ## Plan and result
 
-Result, November 24, 2026: the owner chose a branch of his existing public repo over a new private one. The work is on the `reboot` branch of keystone, which shares no history with `main`. Proof: the branch is on the remote. A fresh clone passing `rebuild` on Windows is still to be shown, under P0-03.
+Result, November 24, 2026: the owner chose a branch of his existing public repo over a new private one. The work is on the `reboot` branch of that repo, which shares no history with `main`. Proof: the branch is on the remote. A fresh clone passing `rebuild` on Windows is still to be shown, under P0-03.

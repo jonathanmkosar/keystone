@@ -95,9 +95,9 @@ Carried from New Keystone (beyond Claude):
 - Budget: hosted model spend defaults to a $100 monthly cap per tenant, a warning as it nears the cap and a stop at it; the cap is a setting.
 
 ## What already exists
-- **New Keystone** (New Keystone, Python): chat with streaming, Qwen 3.8 27B on Mac mini, Claude Haiku option, Tavily search with approvals, context budgets, turn inspector, Operations page, Google sign-in, Gmail send cards, Calendar, routines, morning brief, Factory (Codex worker, previews, publish approvals), voice dictation, text attachments, Waymarks link (search_wiki, read_wiki_page, read_wiki_source, save_to_wiki), draft core constitution, large test suite, Keystone logo and palette studies in docs/design. Source to borrow from.
-- **Waymarks** (Waymarks\waymarks, Go + React/Vite): private wiki kept by agents; sources kept unchanged; pages cite sources; spaces; grants per agent token; sensitive spaces; MCP server; catalog and change log; batches and undo; git markdown mirror; bring-your-own embeddings; agent kit jobs; design system in design/. One owner per instance.
-- **Old Keystone** (Go, SQLite + sqlite-vec, stones plugins, example.info): superseded.
+- **New Keystone** (Python): chat with streaming, Qwen 3.8 27B on Mac mini, Claude Haiku option, Tavily search with approvals, context budgets, turn inspector, Operations page, Google sign-in, Gmail send cards, Calendar, routines, morning brief, Factory (Codex worker, previews, publish approvals), voice dictation, text attachments, Waymarks link (search_wiki, read_wiki_page, read_wiki_source, save_to_wiki), draft core constitution, large test suite, Keystone logo and palette studies in docs/design. Source to borrow from.
+- **Waymarks** (Go + React/Vite): private wiki kept by agents; sources kept unchanged; pages cite sources; spaces; grants per agent token; sensitive spaces; MCP server; catalog and change log; batches and undo; git markdown mirror; bring-your-own embeddings; agent kit jobs; design system in design/. One owner per instance.
+- **Old Keystone** (Go, SQLite + sqlite-vec, stones plugins, on a domain of the owner's): superseded.
 
 ## Terms
 - **Chat**: one conversation with a clear start. Not a single endless thread.

@@ -77,8 +77,8 @@ func hour(h int) *int { return &h }
 // With the shipped gap of one hour that is five chats: beans, pintle, the
 // brief's run, the build, and the two unanswered turns together.
 func Standard() Fixture {
-	day := time.Date(2026, 11, 10, 15, 0, 0, 0, time.UTC)  // 09:00 in Chicago
-	next := time.Date(2026, 11, 11, 13, 0, 0, 0, time.UTC) // 07:00 in Chicago
+	day := time.Date(2026, 11, 10, 15, 0, 0, 0, time.UTC)  // 09:00 in Winnipeg
+	next := time.Date(2026, 11, 11, 13, 0, 0, 0, time.UTC) // 07:00 in Winnipeg
 	named := func(model string) []Event {
 		return []Event{{"model.started", "Model: " + model + "."}, {"model.completed", "Model: " + model + "; duration_ms: 900."}}
 	}

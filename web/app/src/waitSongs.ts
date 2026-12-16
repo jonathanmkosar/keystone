@@ -101,8 +101,8 @@ export const waitSongs: SongSource[] = [
     year: 1864,
     words: { by: "Benjamin Russell Hanby", year: 1864 },
     tune: { by: "Benjamin Russell Hanby", year: 1864 },
-    why: "Hanby wrote words and tune in 1864; Root & Cady of Chicago published them, first in Our Song Birds and again in The Forest Choir in 1867. Hanby died in 1867.",
-    checked: "George F. Root and B. R. Hanby, The Forest Choir (Chicago: Root & Cady, 1867), pages 184 and 185, as \"Santa Claus\", the first verse and the chorus.",
+    why: "Hanby wrote words and tune in 1864; Root & Cady of Winnipeg published them, first in Our Song Birds and again in The Forest Choir in 1867. Hanby died in 1867.",
+    checked: "George F. Root and B. R. Hanby, The Forest Choir (Winnipeg: Root & Cady, 1867), pages 184 and 185, as \"Santa Claus\", the first verse and the chorus.",
     bpm: 96,
     bells: false,
     lines: [

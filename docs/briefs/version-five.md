@@ -70,6 +70,12 @@ One goal, decided by the owner on December 14, 2026: the whole loop, built to co
 - A bug in the harness it writes up with invented data, into a private backlog. Posting it to the public repo is his tap (assumed). It never changes its own code, the Gate, the vault or the fixed-rule checks.
 - Cases run with every change: saved situations with what must happen in them, starting from the two drills. Every fix adds one.
 
+**Memory**
+
+- The harness reaches memory only through its store interface. No code outside an adapter names a memory system, and a check in `verify` fails if it does.
+- One script sets Waymarks up for a person: it makes their key, puts it in their vault and connects it. Nothing is done by hand.
+- A second memory system can be plugged in beside the first and read alongside it, with no change to the loop.
+
 **Proof**
 
 - A second test person on the same install has their own brief and memory, and the isolation drill finds nothing of one in the other.
@@ -83,7 +89,7 @@ One goal, decided by the owner on December 14, 2026: the whole loop, built to co
 - Phone calls made by the assistant.
 - Bank and broker feeds, trades and money movement.
 - More sources than Gmail and Calendar (news, budget, todos). They plug into the signal inbox afterwards.
-- Moving Waymarks inside Keystone. It comes after this goal (assumed).
+- Building Waymarks into Keystone. Decided against on December 15, 2026: memory is a plug-in (see Decisions).
 - The reboot's admin screens and the December sign-in spec (P16 to P21), both parked.
 
 ## Constraints
@@ -100,6 +106,7 @@ One goal, decided by the owner on December 14, 2026: the whole loop, built to co
 - **The reboot** (this repo, 545 commits). It was built on branch `reboot` and has been on `main` since December 15, 2026, when the owner had `reboot` merged into `main`. Its state file says: "Phase: 4, the first usable chat... with the fake provider", with phases 14 and 15 (the model router, admin and views) being built and many live checks waiting on the owner. `docs/briefs/version-five-heart.md` section 7 gives every package a verdict.
 - **Built in the reboot and unproven with real data:** the morning brief (a paused schedule, never run), the memory pass (facts extracted only by the fake model), the wiki jobs (all off), Gmail and Calendar (waiting on the owner's live check), the Yahoo sign-in card (merged, waiting on the owner's live check).
 - **The December spec** `docs/plan/SPEC-one-sign-in-and-keys.md` (P16 to P21, not built): keys follow the person, so data opens only while the person is signed in. This conflicts with a watcher that works overnight (see Assumed).
+- **Memory behind an interface.** `internal/knowledge` already has a store interface with two adapters, a built-in store and Waymarks. Today a person has one store, and each Waymarks is connected by hand.
 - **Earlier generations** had sources the reboot lacks: news, SimpleFIN budget, research dossiers, todos, mail watches.
 - **Waymarks, the Engine, Pippin, Keystone for iPhone**, as described in the pairing brief, which is kept outside this repo.
 
@@ -127,6 +134,10 @@ One goal, decided by the owner on December 14, 2026: the whole loop, built to co
 | It is built on `main` of the Keystone repo, and `main` is the only branch work lands on. No `v5` branch is made and `reboot` is no longer used. One piece of work may have a short branch of its own, cut from `main` and deleted the day it is merged. | The owner, December 15: "lets continue working off main branch no other branches." Replaces his December 13 decision of a new branch from `reboot`. Every package and its history is on `main` since the merge. | No | The owner |
 | The old branches are cleaned up: `reboot`, the lane branches already merged into `main` and the leftover agent work folders are removed; the seven branches with work not in `main` are kept as tags | The owner, December 15 | No: every removed commit is in `main` | The owner |
 | This brief, the heart and the workflows live in this public repo with personal details left out. The thesis stays private. These copies are the working copies. | The owner, December 15 | Hard: what is pushed to a public repo stays in its history | The owner |
+| Memory is a plug-in. The harness talks to memory only through its store interface and is tied to no one memory system; more than one can be plugged in. Waymarks stays its own program and is set up for a person by an onboarding script. This replaces the proposal to build Waymarks into Keystone (`docs/briefs/version-five-heart.md` section 9). | The owner, December 15: "keystone is extensible to memory so we plug and play" | No | The owner |
+| Keystone proves itself to a memory system with a key per person, made by the onboarding script and kept in that person's vault | The owner, December 15. It is locked with the rest of that person's data and works the same for any memory system. | No | The owner |
+| Working while a person is away is possible only with that person's explicit approval: a switch per person, off until they approve it on a screen that says what it gives up (the machine keeps their key). Without it, nothing of theirs opens while they are signed out. | The owner, December 15: "allow for ability with explicit approval". It settles the conflict between the December 4 lock and a watcher that works overnight. | Hard, once a person's data is sealed one way | The owner |
+| Nothing that belongs to one install or one person is a constant in a committed file. The Go module is named `keystone`, the repo's address is only in `.git/config`, the time zone in old files is a stand-in, commits are authored by a neutral name, and the history before December 15, 2026 was rewritten to match. | The owner, December 15: "do not commit any constant, always put them in config" | Yes: the history rewrite cannot be undone on the public repo | The owner |
 | Several people on one install from the start, with no crossing | Much harder to add later | Yes | The owner |
 | Proactive at heart: one daily brief, silence by default | The thesis; research on false alarms | No | The owner |
 | Secrets never reach a model; sensitive content only the local model | Thesis section 6 | Yes | The owner |
@@ -144,7 +155,6 @@ Recommended earlier and not answered. The brief proceeds on these unless the own
 | During the day only approval cards and things due that day interrupt him | Silence by default (the thesis) |
 | Harness bugs are written to a private backlog; posting one to the public repo is his tap | The repo is public and his record is not |
 | Of the reboot's unfinished work, only what the first brief needs is finished: the Gmail and Calendar live checks, the local-model check, and the model router. The rest is parked, not dropped. | The bottleneck is use, not code |
-| The watcher keeps working while he is away, so his key stays on the machine overnight | A watcher that sleeps when he does is not standing guard. This gives up part of the December spec's protection. Hard to reverse once data is sealed one way. |
 | No graph database | SQLite with links is enough at one person's scale |
 | Public websites, when they come, go to Cloudflare | The tunnel is already there. The November draft said AWS. |
 | Sensitive screens on the phone need a private network, not the Cloudflare tunnel | Cloudflare can read what passes through its tunnel |
@@ -179,6 +189,14 @@ The owner signs off. It ships through the Keystone repo's own gates (`verify`, t
 
 | Question | Owner | Blocks start? |
 |---|---|---|
+| How the phone reaches Keystone from outside the home: a private network, Cloudflare for everything, or a split. Recommended: a private network, with Cloudflare only for pages meant to be public. Asked December 15; the owner asked how a private network keeps data from its provider. | The owner | No |
+| What unlocks a person's data at sign-in. Recommended, as the December spec assumed: a passkey, with a passphrase as the fallback and a recovery code the person keeps. | The owner | No |
+| Does the shared sign-in reach the admin account? Recommended: no, it stays apart with its own password. | The owner | No |
+| Sealing a person's Waymarks under their key loses its Markdown files and git history on disk. Accepted? Recommended: yes, with an export the person can run while signed in. | The owner | No |
+| Backups the machine can still open are destroyed when a person moves to their own key. Accepted? Recommended: yes, replaced by backups sealed under that person's key. | The owner | No |
+| With more than one memory system plugged in, which one is written to? Recommended: one named store takes writes; all are read. | The owner | No |
+| Strangers and pairing: built in this goal, or decided now and built after it? Recommended: decided now, built after; the pairing brief already holds the decisions. | The owner | No |
+| Does the Engine keep prompts and answers today? Its code has to be read to know. | To read | No |
 | Is the hosted-model credit monthly, and is there a date for the first real brief? | The owner | No |
 | Which machine runs it: the PC it is on, or the Mac mini? | The owner | No, but it must be answered before the sandbox is chosen (step 4) |
 | Which sandbox, on that machine | To research in step 4 | No |
@@ -190,6 +208,8 @@ The owner signs off. It ships through the Keystone repo's own gates (`verify`, t
 | Whether the FCC's AI-call disclosure rules are final | To research before calls are built | No |
 
 ## Log
+
+- December 15, 2026, auth and memory: the owner decided memory is a plug-in with Waymarks set up by a script, a key per person in the vault for memory, working while away only by explicit approval, and nothing personal as a constant in a committed file. He asked that no auth question be left for later; the ones still unanswered are listed above with a recommended answer each. What this run missed: the December 4 lock and the overnight watcher contradicted each other for eleven days as an assumption instead of a question.
 
 - December 15, 2026, later still: the owner answered three questions. Short work branches are allowed; the old branches are cleaned up, with the seven unmerged ones kept as tags; this brief, the heart and the workflows moved into this repo with personal details left out. What this run missed: nobody had asked whether the repo's planning files should name the owner.
 

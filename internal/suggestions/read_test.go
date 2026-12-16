@@ -257,9 +257,9 @@ func TestTheFactsAreReadFromWhatIsKept(t *testing.T) {
 	exec(t, s, `INSERT INTO wiki_jobs(job, schedule_id, changed_at) VALUES('lint', 'upkeep', ?)`, stamp(now))
 
 	listed := func(_ context.Context, _ *tenant.Store) (schedules.SchedulesReply, error) {
-		// 23:50 the evening before in Chicago is today in UTC: the zone decides.
-		late := time.Date(2026, 12, 1, 23, 50, 0, 0, chicago)
-		return schedules.SchedulesReply{Zone: schedules.Zone{Name: "America/Winnipeg", Label: "Chicago"}, Schedules: []schedules.Schedule{
+		// 23:50 the evening before in Winnipeg is today in UTC: the zone decides.
+		late := time.Date(2026, 12, 1, 23, 50, 0, 0, winnipeg)
+		return schedules.SchedulesReply{Zone: schedules.Zone{Name: "America/Winnipeg", Label: "Winnipeg"}, Schedules: []schedules.Schedule{
 			{ID: "upkeep", Name: "Wiki lint", Recurrence: schedules.Recurrence{Kind: "daily"}},
 			{ID: "remind", Name: "Renew the passport", Recurrence: schedules.Recurrence{Kind: "once"}},
 			{ID: "tidy", Name: "Evening tidy", Recurrence: schedules.Recurrence{Kind: "daily"},

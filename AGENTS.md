@@ -17,7 +17,7 @@ It prints the state, whether the build is healthy, the next item each lane can p
 
 ## The branch
 
-Work happens on the `main` branch of `owner/keystone`. On December 15, 2026 the owner had `reboot` merged into `main`, and then said to work on `main` with no other branches. `reboot` is no longer used: nothing is committed to it and nothing is cut from it. Open a pull request only when he asks.
+Work happens on the `main` branch of this repo. On December 15, 2026 the owner had `reboot` merged into `main`, and then said to work on `main` with no other branches. `reboot` is no longer used: nothing is committed to it and nothing is cut from it. Open a pull request only when he asks.
 
 `main` is the only branch that lasts. An item may have a short branch of its own, cut from `main` in its own worktree and named as `docs/plan/LOOP.md` says. The integrator deletes that branch, here and on `origin`, and removes its worktree on the day it is merged. No other branch is made: no `reboot`, no version branch.
 
@@ -26,7 +26,7 @@ The earlier Python Keystone is no longer in `main`'s files; it is in `main`'s hi
 ## Rules that are easy to break
 
 - Put no agent or AI attribution in a commit message or author. Commits are authored as the owner.
-- The repo is public. Invented data only: no real names, addresses, accounts, emails or documents in code, fixtures, tests or the journal. The owner's name and other personal details stay out of every file, the plan and the briefs included: write "the owner". No keys or tokens anywhere. `verify` scans for both.
+- The repo is public. Invented data only: no real names, addresses, accounts, emails or documents in code, fixtures, tests or the journal. The owner's name and other personal details stay out of every file, the plan and the briefs included: write "the owner". A value that belongs to one install or one person (an account name, an address, a time zone, a key) is never a constant in a committed file: it is a setting whose committed default is neutral, and the real value lives in that install's own data folder, which git ignores. The repo's address is in `.git/config`, not in any file. Older files had personal details replaced by stand-ins on December 15, 2026: "the owner" for a name, and `America/Winnipeg` for a time zone. No keys or tokens anywhere. `verify` scans for both.
 - A value someone might change is a setting in `settings/<lane>.json`, not a constant in code.
 - Nothing is committed or released with a red quick gate, `go run ./tools/verify -quick`. Every check, `go run ./tools/verify`, runs once before an item is handed to the integrator and again after every release; a red run after a release comes before any other work: fix it and release the fix on a full green run, or switch back (decision 1004). Never weaken a check to get to green.
 - The four fixed rules in `PLAN.md` cannot be switched off by any setting, and no check on them may be loosened.

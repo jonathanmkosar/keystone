@@ -19,7 +19,7 @@ A New Keystone routine is a saved prompt with a cadence, in one fixed time zone,
 
 - Paused is the only safe arrival. A routine that runs here and still runs in New Keystone would send two briefs, and a schedule's run is a model call with the person's tools, which New Keystone's run was not. He should read the prompt and try it once first.
 - A model writes the brief here, from Gmail and Calendar through the connectors, where New Keystone's own code assembled it. The prompt New Keystone kept, one line asking for the day's mail and calendar brief, is still what the person asked for, so it is kept, and the runbook says to read it and add what the brief should hold before switching it on.
-- Converting 07:00 in Chicago to another zone's clock would be right only if the person had moved and wanted the brief at Chicago's morning. A person who set a zone here meant their schedules to run in it.
+- Converting 07:00 in Winnipeg to another zone's clock would be right only if the person had moved and wanted the brief at Chicago's morning. A person who set a zone here meant their schedules to run in it.
 - Setting an empty zone, and not leaving the computer's, keeps the schedule right if Keystone later runs on a machine set to another zone. It is the owner's recommended answer to the open question on `agents.time_zone`, applied when it first matters.
 - `manual` has no schedule to become: a schedule is due at some time. Making it a paused schedule at an invented time would work only until someone switched it on. It is one prompt the person can paste into a new schedule and use Run now.
 - A routine New Keystone only proposed was never the person's choice, and a deleted one was their choice to remove.

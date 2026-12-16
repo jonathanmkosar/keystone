@@ -10,10 +10,10 @@ import (
 // Every name and title here is invented.
 
 var (
-	// A Wednesday morning in Chicago.
-	chicago = mustZone("America/Winnipeg")
-	now     = time.Date(2026, 12, 2, 9, 30, 0, 0, chicago)
-	shipped = Limits{Max: 4, ContinueWithin: 24 * time.Hour, LabelChars: 28}
+	// A Wednesday morning in Winnipeg.
+	winnipeg = mustZone("America/Winnipeg")
+	now      = time.Date(2026, 12, 2, 9, 30, 0, 0, winnipeg)
+	shipped  = Limits{Max: 4, ContinueWithin: 24 * time.Hour, LabelChars: 28}
 )
 
 func mustZone(name string) *time.Location {
@@ -35,13 +35,13 @@ func labels(list []Suggestion) string {
 // With nothing kept and nothing set up there is nothing to offer, and the
 // list is empty, never nil, so it is written as [].
 func TestNothingToOfferIsAnEmptyList(t *testing.T) {
-	got := Pick(Facts{Now: now, Zone: chicago}, shipped)
+	got := Pick(Facts{Now: now, Zone: winnipeg}, shipped)
 	if got == nil || len(got) != 0 {
 		t.Errorf("no facts gave %#v", got)
 	}
 	// What is there and needs nothing offers nothing either.
 	quiet := Facts{
-		Now: now, Zone: chicago,
+		Now: now, Zone: winnipeg,
 		Connectors: []Connector{{Label: "Notes"}, {Label: "Gmail", Google: true}},
 		Schedules:  []Schedule{{ID: "s1", Name: "Morning brief", LastStatus: "done", LastStarted: now.Add(-2 * time.Hour)}},
 		Chats:      []Chat{{ID: "c1", Title: "Lighthouse rota", Active: now.Add(-72 * time.Hour)}},
@@ -55,7 +55,7 @@ func TestNothingToOfferIsAnEmptyList(t *testing.T) {
 // goes to Settings, Connectors. Gmail and Calendar share one sign-in, so
 // they are one button, named Google.
 func TestAConnectorWhoseSignInIsGoneNeedsThePerson(t *testing.T) {
-	f := Facts{Now: now, Zone: chicago, Connectors: []Connector{
+	f := Facts{Now: now, Zone: winnipeg, Connectors: []Connector{
 		{Label: "Gmail", Google: true, SignInGone: true},
 		{Label: "Google Calendar", Google: true, SignInGone: true},
 		{Label: "Harbour notes", SignInGone: true},
@@ -75,10 +75,10 @@ func TestAConnectorWhoseSignInIsGoneNeedsThePerson(t *testing.T) {
 // Rule 1: a scheduled run that failed today needs the person, and goes to
 // Scheduled, not to a chat. One that failed yesterday does not.
 func TestARunThatFailedTodayNeedsThePerson(t *testing.T) {
-	f := Facts{Now: now, Zone: chicago, Schedules: []Schedule{
+	f := Facts{Now: now, Zone: winnipeg, Schedules: []Schedule{
 		{ID: "s1", Name: "Morning brief", LastStatus: "failed", LastStarted: now.Add(-2 * time.Hour), LastChatID: "run-chat"},
-		// 23:50 the evening before, in Chicago: less than a day ago, and not today.
-		{ID: "s2", Name: "Evening tidy", LastStatus: "failed", LastStarted: time.Date(2026, 12, 1, 23, 50, 0, 0, chicago)},
+		// 23:50 the evening before, in Winnipeg: less than a day ago, and not today.
+		{ID: "s2", Name: "Evening tidy", LastStatus: "failed", LastStarted: time.Date(2026, 12, 1, 23, 50, 0, 0, winnipeg)},
 	}}
 	got := Pick(f, shipped)
 	if len(got) < 1 || got[0].Label != "Morning brief failed" || got[0].Kind != KindNeedsYou || got[0].Source != SourceSchedule ||
@@ -90,12 +90,12 @@ func TestARunThatFailedTodayNeedsThePerson(t *testing.T) {
 			t.Error("a run that failed yesterday is offered as needing the person")
 		}
 	}
-	// What today is follows the person's zone: at 23:50 in Chicago it is
+	// What today is follows the person's zone: at 23:50 in Winnipeg it is
 	// already the next day in UTC.
-	if sameDay(time.Date(2026, 12, 1, 23, 50, 0, 0, chicago), time.Date(2026, 12, 2, 0, 10, 0, 0, chicago), chicago) {
+	if sameDay(time.Date(2026, 12, 1, 23, 50, 0, 0, winnipeg), time.Date(2026, 12, 2, 0, 10, 0, 0, winnipeg), winnipeg) {
 		t.Error("ten to midnight and ten past are one day")
 	}
-	if sameDay(time.Time{}, now, chicago) {
+	if sameDay(time.Time{}, now, winnipeg) {
 		t.Error("a run that never started is today's")
 	}
 }
@@ -103,7 +103,7 @@ func TestARunThatFailedTodayNeedsThePerson(t *testing.T) {
 // Rule 1: a run that waits for the person's answer goes to its chat, where
 // the card is.
 func TestARunThatWaitsForAnAnswerNeedsThePerson(t *testing.T) {
-	f := Facts{Now: now, Zone: chicago, Schedules: []Schedule{
+	f := Facts{Now: now, Zone: winnipeg, Schedules: []Schedule{
 		{ID: "s1", Name: "Morning brief", LastStatus: "running", LastStarted: now.Add(-time.Minute), LastChatID: "run-chat", LastWaiting: true},
 		{ID: "s2", Name: "Weekly review", LastStatus: "done", LastStarted: now.Add(-time.Hour), LastChatID: "old-chat", LastWaiting: true},
 	}}
@@ -141,7 +141,7 @@ func TestTheFirstScheduleThatHasNotRunTodayIsOfferedToRun(t *testing.T) {
 		"the oldest of those that do": {[]Schedule{never, yesterday}, "Run my NOAA tides", "never"},
 	} {
 		var run []Suggestion
-		for _, s := range Pick(Facts{Now: now, Zone: chicago, Schedules: c.schedules}, shipped) {
+		for _, s := range Pick(Facts{Now: now, Zone: winnipeg, Schedules: c.schedules}, shipped) {
 			if s.Kind == KindRun {
 				run = append(run, s)
 			}
@@ -185,7 +185,7 @@ func TestTheChatToCarryOn(t *testing.T) {
 	} {
 		lim := shipped
 		lim.ContinueWithin = c.within
-		got := Pick(Facts{Now: now, Zone: chicago, Chats: c.chats}, lim)
+		got := Pick(Facts{Now: now, Zone: winnipeg, Chats: c.chats}, lim)
 		switch {
 		case c.want == "" && len(got) != 0:
 			t.Errorf("%s: offered %s", name, labels(got))
@@ -211,7 +211,7 @@ func TestTheStandingOnesFollowWhatIsSetUp(t *testing.T) {
 		"a store and research":  {Facts{Wiki: true, WikiStarter: starter, Research: true}, "Ask my wiki | Start a research report"},
 		"a starter and no wiki": {Facts{WikiStarter: starter, Research: true}, "Start a research report"},
 	} {
-		c.f.Now, c.f.Zone = now, chicago
+		c.f.Now, c.f.Zone = now, winnipeg
 		got := Pick(c.f, shipped)
 		if labels(got) != c.want {
 			t.Errorf("%s: offered %s, want %s", name, labels(got), c.want)
@@ -230,7 +230,7 @@ func TestTheStandingOnesFollowWhatIsSetUp(t *testing.T) {
 // needs the person is never the one left out.
 func TestTheOrderAndTheMost(t *testing.T) {
 	f := Facts{
-		Now: now, Zone: chicago,
+		Now: now, Zone: winnipeg,
 		Connectors: []Connector{{Label: "Gmail", Google: true, SignInGone: true}},
 		Schedules: []Schedule{
 			{ID: "brief", Name: "Morning brief", LastStatus: "failed", LastStarted: now.Add(-2 * time.Hour)},
@@ -291,7 +291,7 @@ func TestLabelsAreCutToFitOnePill(t *testing.T) {
 		}
 	}
 	long := "Notes on the harbour master's revised winter mooring allocations for visiting boats"
-	f := Facts{Now: now, Zone: chicago,
+	f := Facts{Now: now, Zone: winnipeg,
 		Schedules: []Schedule{{ID: "s", Name: long}},
 		Chats:     []Chat{{ID: "c", Title: long, Active: now.Add(-time.Hour)}}}
 	for _, s := range Pick(f, shipped) {

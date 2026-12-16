@@ -598,7 +598,7 @@ func TestThePlan(t *testing.T) {
 		t.Fatal(err)
 	}
 	o := importer.Options{Gap: time.Hour, TitleChars: 20, TitleLength: 150, Zone: zone, Hold: importer.HoldNone, PromptMaxChars: 8000, Now: now}
-	at := time.Date(2026, 11, 12, 3, 30, 0, 0, time.UTC) // 21:30 on the 11th in Chicago
+	at := time.Date(2026, 11, 12, 3, 30, 0, 0, time.UTC) // 21:30 on the 11th in Winnipeg
 	h, wd := 9, 2
 	d := &importer.Data{
 		Turns: []importer.Turn{

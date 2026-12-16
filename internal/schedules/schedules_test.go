@@ -355,7 +355,7 @@ func TestAChangeOfTimeZoneMovesTheNextDueTime(t *testing.T) {
 		t.Fatalf("after a change of zone the schedule is next due at %v in %+v", got.Schedule.Next, got.Zone)
 	}
 	if got.Schedule.Next.Format("15:04") != "07:00" {
-		t.Fatalf("the next due time is sent as %s on Chicago's clock", got.Schedule.Next.Format("15:04"))
+		t.Fatalf("the next due time is sent as %s on Winnipeg's clock", got.Schedule.Next.Format("15:04"))
 	}
 	sv.ticks(3)
 	g.with(g.test.ID, func(s *tenant.Store) {
