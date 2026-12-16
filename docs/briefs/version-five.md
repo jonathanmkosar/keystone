@@ -107,6 +107,8 @@ One goal, decided by the owner on December 14, 2026: the whole loop, built to co
 - **Built in the reboot and unproven with real data:** the morning brief (a paused schedule, never run), the memory pass (facts extracted only by the fake model), the wiki jobs (all off), Gmail and Calendar (waiting on the owner's live check), the Yahoo sign-in card (merged, waiting on the owner's live check).
 - **The December spec** `docs/plan/SPEC-one-sign-in-and-keys.md` (P16 to P21, not built): keys follow the person, so data opens only while the person is signed in. This conflicts with a watcher that works overnight (see Assumed).
 - **Memory behind an interface.** `internal/knowledge` already has a store interface with two adapters, a built-in store and Waymarks. Today a person has one store, and each Waymarks is connected by hand.
+- **Keys behind a seam.** `internal/secrets` already has a `Keeper` interface (wrap and unwrap a key) with a keeper for each operating system's key store and one for a key file, chosen by the `secrets.keeper` setting. Today the install holds one keeper for everyone. The December spec adds slots: several wraps of one person's data key, one for each way that person can open it.
+- **Passkeys.** The server side exists (`internal/signin/passkey.go`, the `signin.passkeys` settings). The web app has no passkey screens, and no passkey has been used in a real browser.
 - **Earlier generations** had sources the reboot lacks: news, SimpleFIN budget, research dossiers, todos, mail watches.
 - **Waymarks, the Engine, Pippin, Keystone for iPhone**, as described in the pairing brief, which is kept outside this repo.
 
@@ -138,6 +140,8 @@ One goal, decided by the owner on December 14, 2026: the whole loop, built to co
 | Keystone proves itself to a memory system with a key per person, made by the onboarding script and kept in that person's vault | The owner, December 15. It is locked with the rest of that person's data and works the same for any memory system. | No | The owner |
 | Working while a person is away is possible only with that person's explicit approval: a switch per person, off until they approve it on a screen that says what it gives up (the machine keeps their key). Without it, nothing of theirs opens while they are signed out. | The owner, December 15: "allow for ability with explicit approval". It settles the conflict between the December 4 lock and a watcher that works overnight. | Hard, once a person's data is sealed one way | The owner |
 | Nothing that belongs to one install or one person is a constant in a committed file. The Go module is named `keystone`, the repo's address is only in `.git/config`, the time zone in old files is a stand-in, commits are authored by a neutral name, and the history before December 15, 2026 was rewritten to match. | The owner, December 15: "do not commit any constant, always put them in config" | Yes: the history rewrite cannot be undone on the public repo | The owner |
+| Passkeys are set up in the app: a person adds, names and removes their own, and may have several (a phone, a laptop, a hardware key). They are proven in real browsers before anyone relies on them. | The owner, December 15: "we should have passkey setups as well" | No | The owner |
+| Bring your own key. Where and how a person's key is kept is that person's choice, through one seam: each way of holding the key is a kind that plugs in (a passkey, a passphrase, a recovery code, a key file at a place they choose, an outside key program), and a new kind is added without touching the rest. A person may hold several, any one of them opens their data, and the screen says where each one lives. | The owner, December 15: "we should be able to store a key where and how, so you can bring your own key". Read here as the key that locks a person's data, not a model provider's key. | Hard, per person: data sealed under a key only they hold is lost if every copy of it is lost | The owner |
 | Several people on one install from the start, with no crossing | Much harder to add later | Yes | The owner |
 | Proactive at heart: one daily brief, silence by default | The thesis; research on false alarms | No | The owner |
 | Secrets never reach a model; sensitive content only the local model | Thesis section 6 | Yes | The owner |
@@ -155,6 +159,12 @@ Recommended earlier and not answered. The brief proceeds on these unless the own
 | During the day only approval cards and things due that day interrupt him | Silence by default (the thesis) |
 | Harness bugs are written to a private backlog; posting one to the public repo is his tap | The repo is public and his record is not |
 | Of the reboot's unfinished work, only what the first brief needs is finished: the Gmail and Calendar live checks, the local-model check, and the model router. The rest is parked, not dropped. | The bottleneck is use, not code |
+| The phone reaches Keystone from outside over a private network; Cloudflare is only for pages meant to be public | Recommended December 15 and not answered. Cloudflare can read what passes through its tunnel. |
+| The shared sign-in does not reach the admin account, which keeps its own password | Recommended December 15 and not answered |
+| Sealing a person's Waymarks under their key gives up its Markdown files and git history on disk; an export the person runs while signed in replaces them | Recommended December 15 and not answered |
+| Backups the machine can open are destroyed when a person moves to their own key, and replaced by backups sealed under that key | Recommended December 15 and not answered |
+| With several memory systems plugged in, one named store takes writes and all are read | Recommended December 15 and not answered |
+| Strangers and pairing are decided now (the pairing brief holds the decisions) and built after this goal | Recommended December 15 and not answered |
 | No graph database | SQLite with links is enough at one person's scale |
 | Public websites, when they come, go to Cloudflare | The tunnel is already there. The November draft said AWS. |
 | Sensitive screens on the phone need a private network, not the Cloudflare tunnel | Cloudflare can read what passes through its tunnel |
@@ -189,13 +199,8 @@ The owner signs off. It ships through the Keystone repo's own gates (`verify`, t
 
 | Question | Owner | Blocks start? |
 |---|---|---|
-| How the phone reaches Keystone from outside the home: a private network, Cloudflare for everything, or a split. Recommended: a private network, with Cloudflare only for pages meant to be public. Asked December 15; the owner asked how a private network keeps data from its provider. | The owner | No |
-| What unlocks a person's data at sign-in. Recommended, as the December spec assumed: a passkey, with a passphrase as the fallback and a recovery code the person keeps. | The owner | No |
-| Does the shared sign-in reach the admin account? Recommended: no, it stays apart with its own password. | The owner | No |
-| Sealing a person's Waymarks under their key loses its Markdown files and git history on disk. Accepted? Recommended: yes, with an export the person can run while signed in. | The owner | No |
-| Backups the machine can still open are destroyed when a person moves to their own key. Accepted? Recommended: yes, replaced by backups sealed under that person's key. | The owner | No |
-| With more than one memory system plugged in, which one is written to? Recommended: one named store takes writes; all are read. | The owner | No |
-| Strangers and pairing: built in this goal, or decided now and built after it? Recommended: decided now, built after; the pairing brief already holds the decisions. | The owner | No |
+| Is the lock itself (a person's data closed while they are signed out, with passkey setup and bring-your-own-key) built inside this goal, or straight after it? Recommended: inside, as its own step once the first brief is in daily use, so the brief is not delayed and the new stores are sealed before there are many of them. | The owner | No: step 1 does not rest on it |
+| Which key kinds are built first. Recommended: passkey, passphrase, recovery code and key file; the outside key program after them, and set up only by whoever runs the install, since it runs a program on the machine. | The owner | No |
 | Does the Engine keep prompts and answers today? Its code has to be read to know. | To read | No |
 | Is the hosted-model credit monthly, and is there a date for the first real brief? | The owner | No |
 | Which machine runs it: the PC it is on, or the Mac mini? | The owner | No, but it must be answered before the sandbox is chosen (step 4) |
@@ -208,6 +213,8 @@ The owner signs off. It ships through the Keystone repo's own gates (`verify`, t
 | Whether the FCC's AI-call disclosure rules are final | To research before calls are built | No |
 
 ## Log
+
+- December 15, 2026, keys: the owner decided passkeys are set up in the app and that a person can bring their own key, choosing where and how it is kept. Six auth recommendations he did not answer are recorded under Assumed instead of being asked again. One question is left that changes the build: whether the lock is built inside this goal.
 
 - December 15, 2026, auth and memory: the owner decided memory is a plug-in with Waymarks set up by a script, a key per person in the vault for memory, working while away only by explicit approval, and nothing personal as a constant in a committed file. He asked that no auth question be left for later; the ones still unanswered are listed above with a recommended answer each. What this run missed: the December 4 lock and the overnight watcher contradicted each other for eleven days as an assumption instead of a question.
 
