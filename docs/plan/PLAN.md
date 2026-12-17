@@ -4,6 +4,10 @@
 
 Nov 24, 2026 · the owner
 
+## The goal now: version five
+
+Since December 17, 2026 the work is the loop: Keystone watches, keeps track of what is open, brings the person what matters, and acts inside what they asked for. The brief is `docs/briefs/version-five.md` and the plan is `docs/plan/SPEC-version-five.md`, phases 22 to 29 below. Everything after this section describes the workspace the loop is added to, and stands unless that spec changes it. Three of its sentences will change when phase 23 is built: what asks after outside content, and what asks when a call reaches other people or changes a signed-in account. Until then they hold as written.
+
 ## What Keystone is
 
 Keystone is the owner's own agent workspace: a chat interface modeled on Claude.ai, run on his own machines, that can use any model, local or hosted. You talk to it, and you watch the work it does: its tool steps, its sub-agents and its background tasks. It remembers what matters in a knowledge store you choose. Waymarks is the first one.
@@ -196,6 +200,15 @@ Phases group the work; they are not a queue. Several lanes build at once, an ite
 | 13. Hardening | Tricked-agent drill, tenant isolation drill, load test, backup and restore, rebuild drill, final screen comparison. | Every drill passes and the results are in the journal. |
 | 14. Model router | Effort on the seam, decision calls, the router, Auto in the turn, the admin's router policy, Auto for unattended work, Auto in usage, the live check. `docs/plan/SPEC-router-and-admin.md`, Part 1. | A held chat on Auto never reaches a hosted model, each step answers in the live check, and Usage shows Auto against the top step. |
 | 15. Admin and views | The admin account, people and monitoring, disabling a person, admin settings from the browser, views and view sets, encryption at rest, the admin isolation drill. `docs/plan/SPEC-router-and-admin.md`, Part 2. | An admin manages people, settings and views from the browser, sees no one's content, and a view that is off is refused by the server. |
+| 16 to 21. One sign-in, and keys that follow the person | Parked. Designed on December 4, 2026; phase 29 takes up 16 to 18, changed by the decisions of December 15. | See phase 29. |
+| 22. The signal inbox and the morning brief | Step 1 of version five: new mail and calendar changes, sorted by a local model with no tools; goals and promises; facts that know when they were true; a brief and a notice on the phone. `docs/plan/SPEC-version-five.md`, Step 1. | Fourteen days of briefs have been read, and the drills pass with two people and a tricked email. |
+| 23. The mandate | A request is its own approval; money, and what cannot be undone outside the request, always ask; undo; breakers. | The Yahoo errand runs end to end on the local model and on Claude, with no card and no secret in a model call. |
+| 24. Steering | A message sent while it works joins, waits or stops. | A message changes what a run does at its next step. |
+| 25. The sandbox | Code the assistant wrote runs with only what its grant names. | Code in it reaches nothing else, on the machine that runs Keystone. |
+| 26. Skills and hooks | Skills it proposes, approved once and on every change; the person's own checks around a tool call. | A repeated errand runs as an approved skill, and no hook can allow what the Gate refused. |
+| 27. The repair loop | Problems sorted by cause and fixed at the right level; every fix adds a case. | A planted fault of each cause ends where it should. |
+| 28. Memory as a plug-in | Waymarks set up by one script, its name out of the harness, several stores at once, export and import. | The `verify` check finds no store named outside an adapter, and an export loses nothing. |
+| 29. The lock | Passkeys set up in the app, bring your own key, and working while away only with the person's yes. Planned after phase 22 is in daily use; the owner has not said whether it is inside this goal. | The locked drill passes. |
 
 The owner has a chat he can use at the end of phase 4, with memory at the end of phase 6, and agents at the end of phase 8.
 
