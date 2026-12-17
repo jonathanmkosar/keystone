@@ -4,7 +4,7 @@ Type: new (built on the reboot)
 Requester: the owner
 Owner: the owner
 Status: clear, with answers assumed (marked below). Nothing open blocks a plan.
-Last updated: December 15, 2026
+Last updated: December 17, 2026
 
 The thinking behind this brief is in the owner's thesis (what and why; his private notes, kept outside this repo) and `docs/briefs/version-five-heart.md` (how the middle works). The workflows are drawn in `docs/briefs/version-five-workflows.md`. This brief turns them into one piece of work that can be planned.
 
@@ -75,6 +75,9 @@ One goal, decided by the owner on December 14, 2026: the whole loop, built to co
 - The harness reaches memory only through its store interface. No code outside an adapter names a memory system, and a check in `verify` fails if it does.
 - One script sets Waymarks up for a person: it makes their key, puts it in their vault and connects it. Nothing is done by hand.
 - A second memory system can be plugged in beside the first and read alongside it, with no change to the loop.
+- Each fact says when it became true, when it stopped, what replaced it, who said it, and whether it was stated or worked out. A fact that has been replaced is kept and marked, and is erased only when the person asks for it to be forgotten. This is in place before the first morning brief is written, so a brief is never built on a fact that is no longer true.
+- A person can export their memory and import it into another store.
+- Two tests run on every store: export from one store and import into another with nothing lost; and change a fact, then show that the old one is never given as current.
 
 **Proof**
 
@@ -106,7 +109,7 @@ One goal, decided by the owner on December 14, 2026: the whole loop, built to co
 - **The reboot** (this repo, 545 commits). It was built on branch `reboot` and has been on `main` since December 15, 2026, when the owner had `reboot` merged into `main`. Its state file says: "Phase: 4, the first usable chat... with the fake provider", with phases 14 and 15 (the model router, admin and views) being built and many live checks waiting on the owner. `docs/briefs/version-five-heart.md` section 7 gives every package a verdict.
 - **Built in the reboot and unproven with real data:** the morning brief (a paused schedule, never run), the memory pass (facts extracted only by the fake model), the wiki jobs (all off), Gmail and Calendar (waiting on the owner's live check), the Yahoo sign-in card (merged, waiting on the owner's live check).
 - **The December spec** `docs/plan/SPEC-one-sign-in-and-keys.md` (P16 to P21, not built): keys follow the person, so data opens only while the person is signed in. This conflicts with a watcher that works overnight (see Assumed).
-- **Memory behind an interface.** `internal/knowledge` already has a store interface with two adapters, a built-in store and Waymarks. Today a person has one store, and each Waymarks is connected by hand.
+- **Memory behind an interface.** `internal/knowledge` already has a store interface with two adapters, a built-in store and Waymarks. Today a person has one store, and each Waymarks is connected by hand. A fact is only text (`knowledge.Fact`); a source has a date and an origin. Neither store has an export. One test suite (`internal/knowledge/knowledgetest`) already runs against every adapter, and the two new tests belong there.
 - **Keys behind a seam.** `internal/secrets` already has a `Keeper` interface (wrap and unwrap a key) with a keeper for each operating system's key store and one for a key file, chosen by the `secrets.keeper` setting. Today the install holds one keeper for everyone. The December spec adds slots: several wraps of one person's data key, one for each way that person can open it.
 - **Passkeys.** The server side exists (`internal/signin/passkey.go`, the `signin.passkeys` settings). The web app has no passkey screens, and no passkey has been used in a real browser.
 - **Earlier generations** had sources the reboot lacks: news, SimpleFIN budget, research dossiers, todos, mail watches.
@@ -138,6 +141,8 @@ One goal, decided by the owner on December 14, 2026: the whole loop, built to co
 | This brief, the heart and the workflows live in this public repo with personal details left out. The thesis stays private. These copies are the working copies. | The owner, December 15 | Hard: what is pushed to a public repo stays in its history | The owner |
 | Memory is a plug-in. The harness talks to memory only through its store interface and is tied to no one memory system; more than one can be plugged in. Waymarks stays its own program and is set up for a person by an onboarding script. This replaces the proposal to build Waymarks into Keystone (`docs/briefs/version-five-heart.md` section 9). | The owner, December 15: "keystone is extensible to memory so we plug and play" | No | The owner |
 | Keystone proves itself to a memory system with a key per person, made by the onboarding script and kept in that person's vault | The owner, December 15. It is locked with the rest of that person's data and works the same for any memory system. | No | The owner |
+| Each fact carries its own validity: true from, true until, replaced by, who said it, and whether it was stated or worked out. Old facts are marked as replaced, not erased, unless the person asks to forget them. It goes in before the morning brief. | The owner, December 17: yes to the recommendation. A brief built on old facts is one he would stop trusting. | Hard once there are many facts: one stored without this cannot be given it later with certainty | The owner |
+| Memory is proven two ways, on every store: an export and import that loses nothing, and a changed fact whose old value is never given as current | The owner, December 17: yes to the recommendation | No | The owner |
 | Working while a person is away is possible only with that person's explicit approval: a switch per person, off until they approve it on a screen that says what it gives up (the machine keeps their key). Without it, nothing of theirs opens while they are signed out. | The owner, December 15: "allow for ability with explicit approval". It settles the conflict between the December 4 lock and a watcher that works overnight. | Hard, once a person's data is sealed one way | The owner |
 | Nothing that belongs to one install or one person is a constant in a committed file. The Go module is named `keystone`, the repo's address is only in `.git/config`, the time zone in old files is a stand-in, commits are authored by a neutral name, and the history before December 15, 2026 was rewritten to match. | The owner, December 15: "do not commit any constant, always put them in config" | Yes: the history rewrite cannot be undone on the public repo | The owner |
 | Passkeys are set up in the app: a person adds, names and removes their own, and may have several (a phone, a laptop, a hardware key). They are proven in real browsers before anyone relies on them. | The owner, December 15: "we should have passkey setups as well" | No | The owner |
@@ -164,6 +169,7 @@ Recommended earlier and not answered. The brief proceeds on these unless the own
 | Sealing a person's Waymarks under their key gives up its Markdown files and git history on disk; an export the person runs while signed in replaces them | Recommended December 15 and not answered |
 | Backups the machine can open are destroyed when a person moves to their own key, and replaced by backups sealed under that key | Recommended December 15 and not answered |
 | With several memory systems plugged in, one named store takes writes and all are read | Recommended December 15 and not answered |
+| The export file uses MacPaw's Portable Memory format (MIT, version 1.2), as a plug-in that can be swapped, read and written by Keystone's own Go code, and sealed with the person's key because the format itself is not encrypted | Recommended December 17; he asked whether it works on Windows. It is plain files and its spec allows any language, but its own tests run only on Linux and macOS, so ours must run on Windows. There is no agreed standard for memory yet, only drafts. |
 | Strangers and pairing are decided now (the pairing brief holds the decisions) and built after this goal | Recommended December 15 and not answered |
 | No graph database | SQLite with links is enough at one person's scale |
 | Public websites, when they come, go to Cloudflare | The tunnel is already there. The November draft said AWS. |
@@ -213,6 +219,8 @@ The owner signs off. It ships through the Keystone repo's own gates (`verify`, t
 | Whether the FCC's AI-call disclosure rules are final | To research before calls are built | No |
 
 ## Log
+
+- December 17, 2026, validity and portability: looked for a standard for memory and found none agreed, only early drafts. The owner said yes to facts that carry their own validity and to the two tests. The export format is recorded under Assumed. What this run missed: the brief named five kinds of memory and never asked how a fact stops being true.
 
 - December 15, 2026, keys: the owner decided passkeys are set up in the app and that a person can bring their own key, choosing where and how it is kept. Six auth recommendations he did not answer are recorded under Assumed instead of being asked again. One question is left that changes the build: whether the lock is built inside this goal.
 
