@@ -26,7 +26,7 @@ A schedule recurs in one of five ways:
 | `weekly` | `days`, `time` | On each of `days` (`mon` … `sun`) at `time`. |
 | `once` | `date`, `time` | On `date` (YYYY-MM-DD) at `time`, and never again. |
 
-Times are **wall-clock times in the person's time zone**: the tenant setting `agents.time_zone`, an IANA name such as `Europe/Lisbon`, empty for the zone of the computer Keystone runs on. A name that is no zone Keystone knows is said on the screen, and the computer's zone is used. The zone database is compiled into the binary (`time/tzdata`), so Windows, which has none, knows every name. Across a change of the clocks (decision [0342](decisions/0342-times-are-wall-clock-times-in-the-persons-zone.md)):
+Times are **wall-clock times in the person's time zone**: the tenant setting `agents.time_zone`, an IANA name such as `Europe/Lisbon`, empty for the zone of the computer Keystone runs on. A name that is no zone Keystone knows is said on the screen, and the computer's zone is used. The zone database is compiled into the binary (`time/tzdata`), so Windows, which has none, knows every name; a machine that has its own, as macOS does, is read first, so the same zone can have newer rules on one machine than on another (decision [1027](decisions/1027-a-test-reads-a-zones-clock-and-does-not-write-its-offset-down.md)). Across a change of the clocks (decision [0342](decisions/0342-times-are-wall-clock-times-in-the-persons-zone.md)):
 
 - A daily run at 07:00 stays at 07:00: the hours between two runs that day are 23 or 25.
 - A time the clock skips runs as long after the change as it was after the start of the gap: 02:30 runs at 03:30 when 02:00 becomes 03:00.

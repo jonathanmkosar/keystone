@@ -350,8 +350,13 @@ func TestAChangeOfTimeZoneMovesTheNextDueTime(t *testing.T) {
 	sv := g.serve(harbourScripts(t))
 	made := sv.make(g.test.ID, daily("Harbour note", harbourPrompt, "07:00"))
 	g.set(g.test.ID, KeyTimeZone, "America/Winnipeg")
+	// 07:00 on Winnipeg's clock that day, as this machine's zone database
+	// has it. The instant is not written down here: Winnipeg's rules changed
+	// on November 1, 2026 in the databases that know of it, and a machine
+	// reads its own (decision 1027).
+	due := inZone(t, "America/Winnipeg", "2026-11-25T07:00")
 	got := sv.read(g.test.ID, made.ID)
-	if got.Zone.Name != "America/Winnipeg" || got.Schedule.Next == nil || !got.Schedule.Next.Equal(utc(t, "2026-11-25T13:00:00Z")) {
+	if got.Zone.Name != "America/Winnipeg" || got.Schedule.Next == nil || !got.Schedule.Next.Equal(due) {
 		t.Fatalf("after a change of zone the schedule is next due at %v in %+v", got.Schedule.Next, got.Zone)
 	}
 	if got.Schedule.Next.Format("15:04") != "07:00" {
@@ -363,7 +368,7 @@ func TestAChangeOfTimeZoneMovesTheNextDueTime(t *testing.T) {
 		if err := s.DB().QueryRow("SELECT next_at, zone FROM schedules WHERE id = ?", made.ID).Scan(&next, &z); err != nil {
 			t.Fatal(err)
 		}
-		if next != "2026-11-25T13:00:00.000Z" || z != "America/Winnipeg" {
+		if next != due.UTC().Format("2006-01-02T15:04:05.000Z") || z != "America/Winnipeg" {
 			t.Fatalf("the stored next due time is %s in %q", next, z)
 		}
 	})

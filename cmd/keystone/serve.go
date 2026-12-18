@@ -16,6 +16,7 @@ import (
 	"path"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"keystone/internal/adapters"
@@ -219,7 +220,9 @@ func runServe(args []string, out, errw io.Writer) int {
 	if err != nil {
 		return fail(err)
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	// Ctrl+C, and the request to end that macOS and Linux send a program at
+	// sign-out, at shutdown and from kill: both close the connections first.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := serve(ctx, *address, also, handler(api), out); err != nil {
 		return fail(err)

@@ -1,6 +1,6 @@
 # P22-17. Keystone on the Mac mini
 
-Status: todo
+Status: doing (core)
 Lane: core
 Depends on: nothing
 Owner gate: Moving his own data: he makes the backup on the PC and types its passphrase, restores it on the Mac, moves the tunnel, and sets the Mac never to sleep.
@@ -47,4 +47,16 @@ This item is worked **on the Mac**, in a checkout of `main` there. The other ite
 - Moving Waymarks or the model service.
 
 ## Plan and result
+
+Worked on the Mac mini itself, in a checkout of `main`, on December 18, 2026: macOS 27.2 on Apple silicon, Go 1.27.5 from Homebrew. No lane branch: the owner said to work on `main`, and one session works the item.
+
+Plan, in the order of the work above:
+
+1. Run doctor, the quick gate and every check, and fix what fails because this is macOS. Each fix is in the code or in a test that held an assumption of the Windows machine; no check's limit is changed.
+2. Store and read back an invented secret through the keychain keeper, in a data folder made for it, and write down what is seen.
+3. `tools/macos/`: `slots.sh`, `start-keystone.sh`, `install-watchdog.sh` (a launchd agent in the person's own `~/Library/LaunchAgents`) and `release-keystone.sh`, each the counterpart of its PowerShell script, with the address as a parameter. Proven by running them here on the test tenant: start, a stop the watchdog mends, a release, a switch back, the hold.
+4. Read what an install keeps outside a person's folder, from the code, and list it with how each part reaches a new machine.
+5. `docs/runbooks/start-on-macos.md` and "Moving to another machine" in `docs/runbooks/backup-and-restore.md`.
+6. The proof with an invented person: backed up here, restored into a second data folder, signed in, chats and a stored secret read.
+7. Docs, decision records, the journal entry, this item's status and `STATE.md`.
 

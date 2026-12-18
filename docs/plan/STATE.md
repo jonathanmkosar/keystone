@@ -9,7 +9,7 @@ Branch: `main` of this repo, which is public. `reboot` was merged into `main` on
 
 | Lane | In progress | Next |
 | --- | --- | --- |
-| core | nothing | P22-17 Keystone on the Mac mini, ready now, worked on the Mac; P15-04 views, ready now (provisional on A3 to A5) and P15-05 admin isolation last; P13-05 rebuild drill, after the tricked-agent drill and the week of daily use; scheduled backups once the owner answers |
+| core | P22-17 Keystone on the Mac mini, worked on the Mac, on `main` | P15-04 views, ready now (provisional on A3 to A5) and P15-05 admin isolation last; P13-05 rebuild drill, after the tricked-agent drill and the week of daily use; scheduled backups once the owner answers |
 | models | nothing | The live checks of the adapters and embeddings, with the owner's keys and models |
 | chats | nothing | P10-02 voice mode with interface; streamed events removed a week after a turn ends, if the owner agrees |
 | knowledge | nothing | P12-01 Waymarks cutover (needs the owner and P8-06) |
@@ -25,6 +25,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 | Item | Lane | Branch |
 | --- | --- | --- |
+| P22-17 Keystone on the Mac mini | core | `main`, on the Mac mini: one session works it there, with no lane branch |
 
 ## Waiting on the owner
 

@@ -378,8 +378,9 @@ func (p *pageFile) Truncate(to int64) error {
 	return p.f.Truncate(slotAt(j) + slotHead + rem + gcmTag)
 }
 
-// Sync makes what was written durable.
-func (p *pageFile) Sync(vfs.SyncFlag) error { return p.f.Sync() }
+// Sync makes what was written durable, as far as SQLite asked: syncFile
+// has each system's way.
+func (p *pageFile) Sync(flag vfs.SyncFlag) error { return syncFile(p.f, flag) }
 
 // Size is the size as of a plain file.
 func (p *pageFile) Size() (int64, error) {

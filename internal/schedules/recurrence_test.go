@@ -32,6 +32,21 @@ func utc(t *testing.T, text string) time.Time {
 	return got
 }
 
+// inZone returns the instant at which a clock in the zone reads the time
+// written, such as "2026-11-25T07:00", by this machine's zone database.
+func inZone(t *testing.T, zone, clock string) time.Time {
+	t.Helper()
+	loc, err := time.LoadLocation(zone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := time.ParseInLocation("2006-01-02T15:04", clock, loc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
 // The next due time is right across a change of the clocks: the run stays at
 // its time of day, so the hours between two runs are 23 or 25.
 func TestTheNextDueTimeIsRightAcrossADaylightSavingChange(t *testing.T) {

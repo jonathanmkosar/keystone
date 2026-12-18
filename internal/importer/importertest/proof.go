@@ -52,6 +52,10 @@ func (c *proofClock) set(text string) {
 	if err != nil {
 		panic(err)
 	}
+	c.setTo(at)
+}
+
+func (c *proofClock) setTo(at time.Time) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.at = at
@@ -391,8 +395,16 @@ func Proof(dir string) ([]string, error) {
 		err := call(token, "GET", "schedules/"+brief.ID, http.StatusOK, &got)
 		return got.Runs, err
 	}
-	// A morning passes while it is paused: nothing runs.
-	clock.set("2026-11-27T13:30:00Z") // 07:30 in Winnipeg
+	// A morning passes while it is paused: nothing runs. The mornings are
+	// read from Winnipeg's own clock, by this machine's zone database, and
+	// not written down as instants: Winnipeg's rules changed on November 1,
+	// 2026 in the databases that know of it (decision 1027).
+	winnipeg, err := time.LoadLocation("America/Winnipeg")
+	if err != nil {
+		return nil, err
+	}
+	morning := time.Date(2026, 11, 28, 7, 0, 0, 0, winnipeg) // the next morning's 07:00
+	clock.setTo(time.Date(2026, 11, 27, 7, 30, 0, 0, winnipeg))
 	time.Sleep(300 * time.Millisecond)
 	if runs, err := runsOf(); err != nil || len(runs) != 0 {
 		say("the paused brief ran %d times (%v)", len(runs), err)
@@ -402,10 +414,10 @@ func Proof(dir string) ([]string, error) {
 	if err := call(token, "POST", "schedules/"+brief.ID+"/resume", http.StatusOK, &on); err != nil {
 		return nil, err
 	}
-	if !on.Enabled || on.Next == nil || on.Next.UTC().Format(time.RFC3339) != "2026-11-28T13:00:00Z" {
+	if !on.Enabled || on.Next == nil || !on.Next.Equal(morning) {
 		say("switched on at 07:30, the brief is next due at %v, and must be due at 07:00 the next morning in Winnipeg", on.Next)
 	}
-	clock.set("2026-11-28T13:00:30Z")
+	clock.setTo(morning.Add(30 * time.Second))
 	var run schedules.Run
 	var task jobs.Task
 	deadline := time.Now().Add(15 * time.Second)

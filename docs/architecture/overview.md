@@ -539,6 +539,8 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1023 | [The agent's browser can start as a regular browser, on a desktop of its own, and a research question with no subject takes the chat's](decisions/1023-the-agents-browser-can-start-as-a-regular-browser-on-a-desktop-of-its-own.md) |
 | 1024 | [A chat's debug file is its own rows, saved by its own person](decisions/1024-a-chats-debug-file-is-its-own-rows-saved-by-its-own-person.md) |
 | 1025 | [A connector can trust a certificate authority of its own](decisions/1025-a-connector-can-trust-a-certificate-authority-of-its-own.md) |
+| 1026 | [On macOS a sealed database syncs with a barrier, and with a full flush only when SQLite asks for one](decisions/1026-on-macos-a-sealed-database-syncs-with-a-barrier.md) |
+| 1027 | [A test reads a zone's clock from the machine, and does not write its offset down](decisions/1027-a-test-reads-a-zones-clock-and-does-not-write-its-offset-down.md) |
 | 1022 | [The agent pays with a saved card, on the person's own answer to each payment](decisions/1022-the-agent-pays-with-a-saved-card-on-the-persons-own-answer.md) |
 | 1020 | [Keystone can listen on a second address, for the home network](decisions/1020-keystone-can-listen-on-a-second-address-for-the-home-network.md) |
 | 1019 | [A short reply answers the agent's question, and a look that changes nothing is tried before asking](decisions/1019-a-short-reply-answers-the-agents-question-and-a-look-is-tried-before-asking.md) |
