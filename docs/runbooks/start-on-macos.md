@@ -19,11 +19,13 @@ The scripts in `tools/macos/` do on a Mac what the ones in `tools/windows/` do o
 
 On macOS the master key is kept in **your login keychain**, as the password item `keystone`, account `install-master-key` ([secrets.md](../architecture/secrets.md)). Keystone makes it the first time it needs it and reads it through the system's own `/usr/bin/security`. There is one for your macOS account, whichever data folder is used.
 
-**What you see the first time has not been seen yet.** The session that wrote this runbook was not allowed to use the keychain, so the first use is yours. Before the first start, with nothing else running:
+**The first use, on the Mac mini, December 18, 2026.** The owner ran the keeper's own tests in a Terminal window, on a Mac whose keychain held no master key yet:
 
     KEYSTONE_TEST_KEYCHAIN=1 go test ./internal/secrets -run Keychain -v
 
-It makes the master key if there is none, wraps and unwraps an invented key with it, and stores and reads an invented secret in a temporary folder. It never prints, replaces or removes the key. Expect both tests to pass with no prompt. If macOS asks whether `security` may use the keychain, the answer is yours to give; then write here what it asked.
+Both passed, `TestKeychainKeeper` in 0.07 s and `TestAVaultUnderTheKeychain` in 0.04 s, so nothing waited for an answer: macOS let `security` make the item and read it back without asking. The run made the master key, and it is the one this Mac's Keystone uses from now on.
+
+On another Mac, run the same line once before the first start. It makes the master key if there is none, wraps and unwraps an invented key with it, and stores and reads an invented secret in a temporary folder. It never prints, replaces or removes the key. If macOS asks whether `security` may use the keychain, the answer is yours to give.
 
 Two things follow from where the key is:
 

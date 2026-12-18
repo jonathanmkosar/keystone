@@ -88,7 +88,7 @@ Since P15-06, `Vault.Subkey(purpose)` gives a 32-byte key derived from the data 
 
 ## Not built yet
 
-- The keychain keeper has tests of its own that use the real login keychain, `TestKeychainKeeper` and `TestAVaultUnderTheKeychain`, which run only with `KEYSTONE_TEST_KEYCHAIN=1` because the keychain keeps the master key they make. In P22-17, on a Mac mini, the session doing the work was not allowed to use the keychain, so they have not been run: the keeper is provisional until the owner runs them ([start-on-macos.md](../runbooks/start-on-macos.md)). The file keeper was run on that Mac through a backup, a restore under a second key file, and a server on each.
+- The keychain keeper has tests of its own that use the real login keychain, `TestKeychainKeeper` and `TestAVaultUnderTheKeychain`, which run only with `KEYSTONE_TEST_KEYCHAIN=1` because the keychain keeps the master key they make. The owner ran them on the Mac mini on December 18, 2026 and both passed, with no prompt ([start-on-macos.md](../runbooks/start-on-macos.md), core 030). A server that starts on the keychain, and a restore onto it, have not been run yet: they come with the owner's move.
 - The Secret Service keeper has been compiled and its shared code tested, and has not been run on a Linux desktop.
 - Nothing rotates a data key or the master key.
 - The API does not read or write secrets yet. That comes with the registry routes, after P2-05.

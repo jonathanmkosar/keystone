@@ -68,4 +68,6 @@ Result, December 18, 2026 (journal core 029, decisions 1026 to 1029):
 - **What a backup does not carry, and the runbooks: done.** `docs/runbooks/start-on-macos.md`, and "Moving to another machine" in `docs/runbooks/backup-and-restore.md`.
 - **The proof.** `go run ./tools/verify` is green on the Mac. The test person was backed up, restored into a second data folder under a second master key, signed in, and their chats and a stored secret read: with key files, not the keychain. The watchdog started a stopped server by itself, and starts it when it is loaded at sign-in. A restart of the Mac was not tried: it needs the owner's password, and with FileVault on Keystone is down after a restart until someone signs in.
 
-Provisional on the owner: the keychain's first use, how the Mac behaves after a restart, and then his own move.
+Later the same day the owner ran the keychain tests on the Mac himself: both pass, in 0.07 s and 0.04 s, with no prompt, and the Mac's keychain now holds its install master key (journal core 030). That is the work order's second step, done by the only person who may use the keychain.
+
+Provisional on the owner: how the Mac behaves after a restart, and then his own move, which is also the first server and the first restore on the keychain.
