@@ -199,7 +199,16 @@ func runServe(args []string, out, errw io.Writer) int {
 	fl.SetOutput(errw)
 	address := fl.String("address", defAddress, "the address and port to listen on")
 	data := fl.String("data", defData, "the data folder; a relative folder is read from where keystone is started")
+	// --keeper, as tools/tenant has it: where an install with no master key
+	// yet keeps one. An install that has one keeps it where keystone.json
+	// says. The smoke test starts its candidate with a key file of its own,
+	// so a build is tried without this machine's key store (decision 1028).
+	fl.StringVar(&keeper, "keeper", keeper, "where an install with no master key yet keeps one: system or file")
 	if err := fl.Parse(args); err != nil {
+		return 2
+	}
+	if keeper != "system" && keeper != "file" {
+		fmt.Fprintln(errw, "keystone: --keeper is system or file")
 		return 2
 	}
 

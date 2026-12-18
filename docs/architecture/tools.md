@@ -18,7 +18,7 @@ Starts the live build (the slot `bin\live.txt` names, or `bin\keystone.exe` in a
 
 `go run ./tools/smoke` asks a Keystone that is running the few questions that tell a working server from a broken one, in a second or two. It is the test on each side of a release (decision [1004](decisions/1004-a-quick-gate-before-a-release-and-every-check-after-it.md)).
 
-- `-candidate <binary>` is for a build before it is live. It makes a new data folder under the system's temporary folder, loads the test tenant into it, starts the binary on it at a free port of this machine, and asks ten things: the page is served and is this checkout's `web/dist`, its script is served, the sign-in screen's list answers, a call with no sign-in gets 401, a wrong password is refused, the test person signs in with the invented password of `fixtures/test-tenant`, the session is theirs, suggestions and the audit log answer from their database, and signing out ends the session. Then it stops the binary and removes the folder. It never opens the live data.
+- `-candidate <binary>` is for a build before it is live. It makes a new data folder under the system's temporary folder, loads the test tenant into it, starts the binary on it at a free port of this machine, with its master key in a file in a profile folder of its own and not in the machine's key store (decision [1028](decisions/1028-the-smoke-tests-candidate-keeps-its-master-key-in-a-file-of-its-own.md)), and asks ten things: the page is served and is this checkout's `web/dist`, its script is served, the sign-in screen's list answers, a call with no sign-in gets 401, a wrong password is refused, the test person signs in with the invented password of `fixtures/test-tenant`, the session is theirs, suggestions and the audit log answer from their database, and signing out ends the session. Then it stops the binary and removes the folder. It never opens the live data.
 - `-address <host:port>` is for the live server, at a loopback address only; any other address is refused, so smoke never reaches off this machine. It asks the first five only, which need no sign-in: smoke holds no person's password. `-any-page` drops the question whether the page is this checkout's, for a server on an earlier build; `-wait` is how long to wait for a server that is still starting (30 seconds).
 
 The steps are plain functions over one HTTP client (`checks.go`); the tests put them to a stand-in server with a switch for each way a build can be broken.
@@ -26,6 +26,17 @@ The steps are plain functions over one HTTP client (`checks.go`); the tests put 
 ## windows/install-watchdog.ps1 and windows/release-keystone.ps1
 
 `install-watchdog.ps1` registers the "Keystone watchdog" scheduled task, which runs `start-keystone.ps1 -Watch` at sign-in and every two minutes, so a server that stops is started again; `-Remove` takes it away. `release-keystone.ps1` keeps two builds, `bin\a\keystone.exe` and `bin\b\keystone.exe`, with `bin\live.txt` naming the live one (`slots.ps1`, which `start-keystone.ps1` reads too). It builds beside the live server, smoke-tests the build on test data, moves it into the slot that is not live, holds the watchdog, stops the live server, copies the databases first when the build carries a new migration, starts the new slot, lets the hold go and smoke-tests the live server; a build that fails before the switch never touches the live server, and one that fails after it is switched back when no migration was carried. Only one build ever runs on the data folder. `-SwitchBack` starts the other slot again, with `-Restore <folder>` when the live build went live over a migration; `-StopOnly` stops and holds, for a restore. Both in [docs/runbooks/start-at-sign-in.md](../runbooks/start-at-sign-in.md).
+
+## macos/
+
+The same four things for a Mac, as shell scripts (decision [1029](decisions/1029-on-macos-a-launchd-agent-runs-the-start-script-and-only-this-checkouts-keystone-is-stopped.md)), with the address as `--address` and the same slots, hold file and smoke tests: [docs/runbooks/start-on-macos.md](../runbooks/start-on-macos.md).
+
+- `start-keystone.sh` starts the live build (`bin/a/keystone`, `bin/b/keystone` or `bin/keystone`) in the background unless its address is in use, logging to `~/Library/Logs/Keystone`; `--watch` is how the watchdog runs it.
+- `install-watchdog.sh` writes a launchd agent for the signed-in person, `local.keystone.watchdog`, to `~/Library/LaunchAgents`, which runs `start-keystone.sh --watch` at sign-in and every two minutes; `--remove` takes it away. The agent's file holds the install's address and the checkout's folder, so it is made on the machine and is not in the repo.
+- `release-keystone.sh` is the release with two kept builds, `--switch-back`, `--restore <folder>` and `--stop-only`. It stops only a Keystone of this checkout, and asks it to stop before it ends it.
+- `slots.sh` is read by the others: which slot is live, what listens on a port, and whether a process is a build of this checkout.
+
+There is no script for the tunnel on a Mac: moving it is the owner's.
 
 ## windows/route-tunnel-host.ps1
 

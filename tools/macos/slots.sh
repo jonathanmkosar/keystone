@@ -45,12 +45,17 @@ keystone_listeners() {
         /^n/ { name = substr($0, 2); sub(/:[0-9]+$/, "", name); print pid, name }'
 }
 
+# keystone_program <pid>: the full path of the program the process runs.
+# lsof reads it from the system; ps would give the path as it was typed,
+# which for a server started by hand as bin/keystone names no folder.
+keystone_program() {
+    /usr/sbin/lsof -a -p "$1" -d txt -Fn 2>/dev/null | sed -n 's/^n//p' | head -n 1
+}
+
 # keystone_is_ours <repo> <pid>: whether the process is a build of this
-# checkout, one started from its bin folder.
+# checkout, one in its bin folder.
 keystone_is_ours() {
-    local path
-    path=$(ps -o comm= -p "$2" 2>/dev/null)
-    case "$path" in
+    case "$(keystone_program "$2")" in
         "$1"/bin/*) return 0 ;;
     esac
     return 1

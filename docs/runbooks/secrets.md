@@ -8,6 +8,8 @@ Copy the value, then pipe it in. It is read from standard input, so it does not 
 
     Get-Clipboard | go run ./tools/tenant secret set <tenant-id> provider.name
 
+On macOS `pbpaste` stands where `Get-Clipboard` does, here and below.
+
 The tenant id comes from `go run ./tools/tenant list`. A name is lower-case letters, digits, dots, dashes and underscores.
 
 ## See what is stored
@@ -22,7 +24,7 @@ This prints names only. No command prints a value.
 
 ## A machine with no key store
 
-If the command says the system offers no key store, the install can keep its master key in a file in your profile folder. This is weaker: anyone who can read that file and the data folder can read every secret. To choose it for a new install, pass the keeper once, on the first secret:
+If the command says the system offers no key store, the install can keep its master key in a file in your profile folder (`%AppData%\keystone\master.key` on Windows, `~/Library/Application Support/keystone/master.key` on macOS). This is weaker: anyone who can read that file and the data folder can read every secret. To choose it for a new install, pass the keeper once, on the first secret:
 
     Get-Clipboard | go run ./tools/tenant --keeper file secret set <tenant-id> provider.name
 

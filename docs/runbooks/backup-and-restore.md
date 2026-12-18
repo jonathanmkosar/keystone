@@ -23,6 +23,10 @@ From the repo's folder. The tenant id comes from `go run ./tools/tenant list`.
 
    Or type it when asked; it shows on the screen as you type, and you are asked twice.
 
+   The commands here are written for Windows. On macOS `pbpaste` stands where `Get-Clipboard` does, and a path is written the Mac's way:
+
+        pbpaste | go run ./tools/tenant backup <tenant-id> ~/Backups/keystone-<tenant-id>-2026-11-25.backup
+
 3. It prints the tenant, the number of files and secrets, and that the file was read back and is whole. The secrets are counted, never named.
 
 The server can keep running while a backup is made. A backup never replaces a file: give a new name each time. If anything fails, no file is left.
@@ -45,7 +49,77 @@ To check a backup later, without changing anything:
 
 4. It prints the tenant and the number of secrets now under this machine's master key. Start the server and sign in as that person, with the password they had when the backup was made. Every session from before is ended.
 
-The restored person has the same id. Their keys work at once: the backup's data key is wrapped again under this machine's key store (DPAPI on Windows), and `go run ./tools/tenant secret list <tenant-id>` lists them. Passkeys work only if Keystone is reached by the same host name as before; the password always does.
+The restored person has the same id. Their keys work at once: the backup's data key is wrapped again under this machine's key store (DPAPI on Windows, the login keychain on macOS), and `go run ./tools/tenant secret list <tenant-id>` lists them. Passkeys work only if Keystone is reached by the same host name as before; the password always does.
+
+## Moving to another machine
+
+A backup carries one person. An install is more than its people, and two Keystones must never act for one person at once: both would run their schedules, both would write to their mail and calendar, and whatever the old one wrote after the backup is lost. So the old machine's Keystone is stopped **before** the last backup is made, and stays stopped.
+
+Written for a move from Windows to a Mac (P22-17); the other way round is the same with the other machine's commands. The Mac's scripts are in [start-on-macos.md](start-on-macos.md).
+
+### 1. Get the new machine ready, with nobody's data
+
+1. Check out the repo at the same commit as the old machine, or a newer one. A backup is refused by a Keystone that does not know its migrations.
+2. Build it, `go build -o bin/keystone ./cmd/keystone`, and run `go run ./tools/verify` to see every check pass there. Leave `rebuild` out on a machine that will hold real people: it loads the test person, whose password is published. The first restore makes `data/`. If `data/` is there from a trial and holds only the test person, delete it first.
+3. On a Mac, try the keychain once: [start-on-macos.md](start-on-macos.md), "The first start, and the keychain".
+4. Do not start the server yet. If one is running, stop it: `tools/macos/release-keystone.sh --address <address> --stop-only`.
+
+### 2. Write down what the backup does not carry
+
+On the old machine, before anything is stopped. None of this is in a person's backup.
+
+| What | Where it is | How it reaches the new machine |
+| --- | --- | --- |
+| The install's own settings and people's defaults | `settings` and `person_defaults` in `data/keystone.json`, plain text | Read them there, and set each again with `go run ./tools/tenant install set <key> <value>`. Leave out the ones that belong to the old machine: `server.address`, `server.also_address`, `agents.browser_path`, `encryption.backup_folder` when it is a full path. |
+| Each person's email for Cloudflare Access | `emails` in `data/keystone.json` | `go run ./tools/tenant email <tenant-id> <email>` for each, after the restore. A restore never brings an address back. |
+| Sign-in through Cloudflare Access | `signin.access`, `signin.access_team_domain`, `signin.access_audience` in `settings` | `go run ./tools/tenant access set <team-domain> <audience-tag>`, then `access on`: [cloudflare-access.md](cloudflare-access.md). They are the same on the new machine as long as the host name is. |
+| The master key | The old machine's key store: Windows keeps it for the Windows account, and it cannot be taken out | It does not move, and does not need to. Each restore wraps the person's keys under the new machine's own. **Do not copy `keystone.json` across**: it names the old machine's keeper, and the new machine would refuse every secret. |
+| Admin accounts | `data/admin/admin.db` | Make them again: `go run ./tools/admin add <name>`. Their passkeys are not moved. |
+| The admin's search providers and shared connectors | `data/admin/search.db`, `data/admin/connectors.db`, with their keys and tokens in the install vault, `data/admin/secrets.bin` | Add them again from the admin's screens, or `go run ./tools/admin connector add`, with each key and token typed again. The install vault is sealed to the old machine and nothing moves it. |
+| The shared services' counts | `data/admin/services.db` | Left behind. The counts start again. |
+| The backups made before encryption | `data/backups/before-encryption/`, each with a `.key` file only the old machine can open | Left behind. If one is still wanted, read its passphrase on the old machine first: `go run ./tools/tenant encryption passphrase <file>`. |
+| The tunnel | The tunnel program's own config on the old machine, and Cloudflare's dashboard | Yours to move: the host name must reach the new machine's address, and stop reaching the old one. Nothing in the repo holds it. |
+| Starting at sign-in | The scheduled task on Windows, the launchd agent on a Mac | `install-watchdog` on the new machine, and remove it on the old one. |
+
+These are inside each person's backup, and still point at the old machine:
+
+| What | What to do after the restore |
+| --- | --- |
+| A model whose address is on the home network, such as the local model's gateway | When the model now runs on the same machine as Keystone, its address is this machine's own. Look with `go run ./tools/tenant model list <tenant-id>`; change an entry by removing it and adding it again with the new address ([adding-a-model.md](adding-a-model.md)). It is the person's own registry, in their data, never a file in the repo. |
+| A model's `ca_cert` given as the path of a file | The file is not in the backup. Copy it to the new machine and add the entry again with the new path, or with the certificate's text in place of the path. |
+| A connector that runs a program on the old machine | `go run ./tools/tenant connector list <tenant-id>`; install the program on the new machine and add the connector again with its path there. |
+| The Google sign-in | It is carried and keeps working while Keystone is reached by the same host name. With a new host name, add the new redirect address to the Google client first ([google.md](google.md)). |
+| Passkeys | They work only when Keystone is reached by the same host name, with `signin.passkey_rp_id` and `signin.passkey_origin` set as before. The password always works. |
+| Next due times of schedules | Worked out on the old machine, by its time zone database. Open Scheduled and look at each: the Mac reads macOS's own database, which can be newer (decision 1027). Changing a schedule, or the person's time zone and back, works its next time out again. |
+| The agent's browser | The live profile is not carried and is made new. Signed-in sites' cookies are carried; a site may still ask for a new sign-in from a new machine. |
+
+### 3. Stop the old machine, then back up
+
+1. Stop the old machine's Keystone and hold it, so its watchdog does not start it again. On Windows: `release-keystone.ps1 -Address <address> -StopOnly`. Leave `bin\keystone.hold` in place.
+2. Make a backup of each person, with the server stopped, so nothing is written after it: "Make a backup" above. Each has its own passphrase.
+3. Check each file before it leaves the machine: `restore --check`.
+4. Remove the old machine's watchdog (`install-watchdog.ps1 -Remove`, and the Startup shortcut if there is one), so a restart of that machine does not bring its Keystone back.
+
+### 4. Restore on the new machine
+
+1. Copy the backup files over.
+2. With the new machine's server stopped, check each file there, then restore it:
+
+        pbpaste | go run ./tools/tenant restore --check <file>
+        pbpaste | go run ./tools/tenant restore <file>
+
+3. Set again what step 2 listed.
+
+### 5. Start, and check the move worked
+
+1. `tools/macos/start-keystone.sh --address <address>`, delete `bin/keystone.hold`, then `tools/macos/install-watchdog.sh --address <address>`.
+2. `go run ./tools/smoke -address <address>` passes.
+3. `go run ./tools/tenant encryption status` shows each person encrypted, and `go run ./tools/tenant secret list <tenant-id>` lists each person's keys by name.
+4. Sign in as each person with the password they had. Open an old chat. Send one message to the local model and one to a hosted one. Open Scheduled and look at the next times. Open Settings, Connectors and check Google and Waymarks.
+5. Move the tunnel to the new machine's address, and reach Keystone by its host name.
+6. Only now is the old machine's copy spare. Keep its `data` folder, untouched and never started, until the new machine has been used for a week.
+
+If the move fails before the tunnel is moved, nothing is lost: remove the hold on the old machine and start it again, and it is as it was. After people have written on the new machine, going back loses what they wrote there.
 
 ## Restore over a tenant that is there
 
@@ -61,7 +135,7 @@ If anything fails, the person is left as they were.
 
 ## The backups made before encryption
 
-The first time the server starts with encryption at rest on (`encryption.at_rest`, on by default), it encrypts each person who is still plain, and writes a backup of each just before, to `data/backups/before-encryption/` (the `encryption.backup_folder` setting). Each backup has a `.key` file beside it holding its passphrase, wrapped by this install's master key: only this install, on this machine, under this Windows account, can read it.
+The first time the server starts with encryption at rest on (`encryption.at_rest`, on by default), it encrypts each person who is still plain, and writes a backup of each just before, to `data/backups/before-encryption/` (the `encryption.backup_folder` setting). Each backup has a `.key` file beside it holding its passphrase, wrapped by this install's master key: only this install, on this machine, under this account (the Windows account, or on a Mac the login keychain's), can read it.
 
 To bring a person back as they were before they were encrypted, with the server stopped:
 

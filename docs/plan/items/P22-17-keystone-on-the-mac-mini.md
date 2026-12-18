@@ -1,6 +1,6 @@
 # P22-17. Keystone on the Mac mini
 
-Status: doing (core)
+Status: provisional
 Lane: core
 Depends on: nothing
 Owner gate: Moving his own data: he makes the backup on the PC and types its passphrase, restores it on the Mac, moves the tunnel, and sets the Mac never to sleep.
@@ -60,3 +60,12 @@ Plan, in the order of the work above:
 6. The proof with an invented person: backed up here, restored into a second data folder, signed in, chats and a stored secret read.
 7. Docs, decision records, the journal entry, this item's status and `STATE.md`.
 
+Result, December 18, 2026 (journal core 029, decisions 1026 to 1029):
+
+- **Green.** The first run of every check was 46 of 50. A sealed database's sync and two tests that held the stand-in zone's old offset were the causes, both macOS; with them fixed it is 50 of 50, and no check's limit changed.
+- **The keeper on a real Mac: not done.** The session was not allowed to use the keychain. The tests for it are written (`KEYSTONE_TEST_KEYCHAIN=1 go test ./internal/secrets -run Keychain -v`) and the owner runs them once. The runbook says what is known and what has not been seen.
+- **Start, watch, release: done**, and tried on the test person: `tools/macos/`.
+- **What a backup does not carry, and the runbooks: done.** `docs/runbooks/start-on-macos.md`, and "Moving to another machine" in `docs/runbooks/backup-and-restore.md`.
+- **The proof.** `go run ./tools/verify` is green on the Mac. The test person was backed up, restored into a second data folder under a second master key, signed in, and their chats and a stored secret read: with key files, not the keychain. The watchdog started a stopped server by itself, and starts it when it is loaded at sign-in. A restart of the Mac was not tried: it needs the owner's password, and with FileVault on Keystone is down after a restart until someone signs in.
+
+Provisional on the owner: the keychain's first use, how the Mac behaves after a restart, and then his own move.

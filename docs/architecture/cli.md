@@ -25,7 +25,7 @@ It opens the data folder, which is the `data.dir` setting or `--data <folder>`. 
 
 Every response carries headers that stop the page being framed, stop content types being guessed, and allow files from Keystone itself only.
 
-It reads the `secrets.keeper` setting and tells the data folder where an install with no master key yet keeps one ([secrets.md](secrets.md)). The key store is not touched until a secret is used.
+It reads the `secrets.keeper` setting, or `--keeper system|file`, and tells the data folder where an install with no master key yet keeps one ([secrets.md](secrets.md)). An install that has a master key keeps it where `keystone.json` says, whatever the flag. The key store is not touched until a secret is used or a person is sealed.
 
 The server's own log, one line for each API call, goes to standard error. The first line on standard output is the address, which is what `rebuild` and the tests read. Port 0 asks the system for a free port.
 

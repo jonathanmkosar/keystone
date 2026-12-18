@@ -97,7 +97,7 @@ stop_server() {
         if keystone_is_ours "$repo" "$pid"; then
             ours="$ours $pid"
         else
-            other="$other $pid ($(ps -o comm= -p "$pid" 2>/dev/null))"
+            other="$other $pid ($(keystone_program "$pid"))"
         fi
     done <<EOF
 $listening

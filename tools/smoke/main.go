@@ -134,6 +134,13 @@ type person struct {
 // folder, loads the test tenant into it, and starts the binary on it at a
 // free port of this machine, from the checkout's folder as the live server
 // is. stop ends the binary and removes the folder; it can be called twice.
+//
+// The candidate keeps its master key in a file in a profile folder of its
+// own, beside its data folder, and not in this machine's key store. On
+// macOS the key store keeps what it is given: a candidate on the system's
+// keeper would make the install master key in the login keychain on a Mac
+// that has none, and could not start where the keychain is locked
+// (decision 1028).
 func startCandidate(root, binary string, wait time.Duration) (candidateRun, func(), error) {
 	none := func() {}
 	if !filepath.IsAbs(binary) {
@@ -142,17 +149,22 @@ func startCandidate(root, binary string, wait time.Duration) (candidateRun, func
 	if _, err := os.Stat(binary); err != nil {
 		return candidateRun{}, none, err
 	}
-	data, err := os.MkdirTemp("", "keystone-smoke-")
+	dir, err := os.MkdirTemp("", "keystone-smoke-")
 	if err != nil {
 		return candidateRun{}, none, err
 	}
+	data, profile := filepath.Join(dir, "data"), filepath.Join(dir, "profile")
 	remove := func() {
 		for i := 0; i < 20; i++ { // Windows lets go of a stopped program's files a moment later
-			if os.RemoveAll(data) == nil {
+			if os.RemoveAll(dir) == nil {
 				return
 			}
 			time.Sleep(100 * time.Millisecond)
 		}
+	}
+	if err := os.MkdirAll(profile, 0o700); err != nil {
+		remove()
+		return candidateRun{}, none, err
 	}
 	who, err := loadTestPerson(data)
 	if err != nil {
@@ -160,8 +172,11 @@ func startCandidate(root, binary string, wait time.Duration) (candidateRun, func
 		return candidateRun{}, none, fmt.Errorf("loading the test tenant: %w", err)
 	}
 
-	cmd := exec.Command(binary, "serve", "--address", "127.0.0.1:0", "--data", data)
+	cmd := exec.Command(binary, "serve", "--address", "127.0.0.1:0", "--data", data, "--keeper", "file")
 	cmd.Dir = root
+	// Where each system looks for a person's profile, as verify's backup
+	// check sets it: the key file is made under the candidate's own folder.
+	cmd.Env = append(os.Environ(), "AppData="+profile, "XDG_CONFIG_HOME="+profile, "HOME="+profile)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		remove()

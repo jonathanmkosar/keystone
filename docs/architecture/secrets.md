@@ -42,9 +42,9 @@ A `Keeper` wraps and unwraps a data key. There is one for each place the master 
 | Name | Where the master key is | Used on |
 | --- | --- | --- |
 | `dpapi` | Windows data protection, bound to the signed-in account. Nothing is stored by Keystone. | Windows |
-| the keychain keeper | A generic password in the login keychain, reached through `/usr/bin/security`. | macOS |
+| the keychain keeper, `keychain` | A generic password in the login keychain, service `keystone`, account `install-master-key`, reached through `/usr/bin/security`. One for the macOS account, whichever data folder is used, and it stays once made. | macOS |
 | the Secret Service keeper | GNOME Keyring or KWallet, reached through `secret-tool`. | Linux |
-| `file` | `keystone/master.key` in the user's profile folder, outside the data folder. Weaker: whoever can read the file can unwrap every data key. | Any system with no key store, and only when asked for |
+| `file` | `keystone/master.key` in the user's profile folder, outside the data folder: `%AppData%` on Windows, `~/Library/Application Support` on macOS. Weaker: whoever can read the file can unwrap every data key. | Any system with no key store, and only when asked for |
 | `memory` | The process, and gone when it ends. | Tests |
 
 `secrets.System()` returns the operating system's keeper. `secrets.Named` returns one by name.
@@ -88,6 +88,7 @@ Since P15-06, `Vault.Subkey(purpose)` gives a 32-byte key derived from the data 
 
 ## Not built yet
 
-- The keychain and Secret Service keepers have been compiled and their shared code tested, but they have not been run on a Mac or a Linux desktop. They are provisional until they are.
+- The keychain keeper has tests of its own that use the real login keychain, `TestKeychainKeeper` and `TestAVaultUnderTheKeychain`, which run only with `KEYSTONE_TEST_KEYCHAIN=1` because the keychain keeps the master key they make. In P22-17, on a Mac mini, the session doing the work was not allowed to use the keychain, so they have not been run: the keeper is provisional until the owner runs them ([start-on-macos.md](../runbooks/start-on-macos.md)). The file keeper was run on that Mac through a backup, a restore under a second key file, and a server on each.
+- The Secret Service keeper has been compiled and its shared code tested, and has not been run on a Linux desktop.
 - Nothing rotates a data key or the master key.
 - The API does not read or write secrets yet. That comes with the registry routes, after P2-05.

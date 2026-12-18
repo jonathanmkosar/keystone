@@ -1,0 +1,127 @@
+# Starting Keystone on macOS at sign-in, and again when it stops
+
+The scripts in `tools/macos/` do on a Mac what the ones in `tools/windows/` do on Windows ([start-at-sign-in.md](start-at-sign-in.md)): start Keystone in the background, start it again when it stops, and release a new build beside the live one. They were written and tried on a Mac mini with Apple silicon (P22-17).
+
+`tools/macos/start-keystone.sh` starts Keystone in the background unless something already listens on its address. A Keystone of this checkout that listens on the same port at another address only is stopped and started again on the right one (written to `restarts.log`); anything else on the port is left. It runs this checkout's live build, the slot `bin/live.txt` names (`bin/a/keystone` or `bin/b/keystone`; `bin/keystone` in a checkout that has never been released), with the checkout as its folder, so the data folder is the checkout's `data/`. The server's output goes to `~/Library/Logs/Keystone`, keeping the newest ten runs.
+
+## What the Mac needs
+
+- Go 1.26 or later and git. With Homebrew: `brew install go`.
+- The checkout in a folder macOS does not guard, such as `~/keystone`, where it was tried. macOS asks before a background program reads Desktop, Documents or Downloads, and nobody is there to answer.
+- For the agent's browser, Microsoft Edge, Google Chrome or Chromium in `/Applications`, or its path in the install setting `agents.browser_path`. Without one, browser use says there is no browser, and the rest works.
+
+## The first start, and the keychain
+
+    go run ./tools/rebuild
+    tools/macos/start-keystone.sh --address 127.0.0.1:9080
+
+`rebuild` builds `bin/keystone`, makes `data/`, loads the test person and runs every check, which takes a few minutes. The first start then encrypts each person on disk, and for that it needs the install master key.
+
+On macOS the master key is kept in **your login keychain**, as the password item `keystone`, account `install-master-key` ([secrets.md](../architecture/secrets.md)). Keystone makes it the first time it needs it and reads it through the system's own `/usr/bin/security`. There is one for your macOS account, whichever data folder is used.
+
+**What you see the first time has not been seen yet.** The session that wrote this runbook was not allowed to use the keychain, so the first use is yours. Before the first start, with nothing else running:
+
+    KEYSTONE_TEST_KEYCHAIN=1 go test ./internal/secrets -run Keychain -v
+
+It makes the master key if there is none, wraps and unwraps an invented key with it, and stores and reads an invented secret in a temporary folder. It never prints, replaces or removes the key. Expect both tests to pass with no prompt. If macOS asks whether `security` may use the keychain, the answer is yours to give; then write here what it asked.
+
+Two things follow from where the key is:
+
+- **The keychain opens when you sign in at the screen**, and not before. A Keystone started with nobody signed in could not read its master key. That does not happen with the watchdog below, which runs only for the signed-in person.
+- **The key does not leave this Mac.** A copy of `data/` on another machine does not open. A person moves with a backup: [backup-and-restore.md](backup-and-restore.md), "Moving to another machine".
+
+A Mac with no screen sign-in at all can keep the master key in a file instead, which is weaker: [secrets.md](secrets.md), "A machine with no key store". The file is `~/Library/Application Support/keystone/master.key`.
+
+## Set it up
+
+Register the watchdog, once, in a Terminal window on the Mac itself:
+
+    tools/macos/install-watchdog.sh --address 127.0.0.1:9080
+
+It writes a launchd agent, `local.keystone.watchdog`, to `~/Library/LaunchAgents`, and loads it for the signed-in person. At sign-in, and every two minutes after, it runs `start-keystone.sh --watch`, which starts Keystone only when nothing listens on the address. A server that stops on its own is back within two minutes, and each such start is a line in `~/Library/Logs/Keystone/restarts.log`. It needs no password and no `sudo`. macOS may show a notice that a background item was added.
+
+The address is the one the tunnel sends the domain to; without `--address` the scripts use Keystone's own default, `127.0.0.1:7900`. `--every-minutes` changes the two minutes. The agent's file holds this install's address and this checkout's folder, which is why it is written outside the checkout and not kept in the repo.
+
+Tried on the Mac mini with the test person: a server stopped with `kill -9` was listening again 105 seconds later, and a server that was not running was started one second after the agent was loaded.
+
+## After a restart of the Mac
+
+The watchdog starts Keystone **when you sign in**, not when the Mac starts. What that means depends on two settings of the Mac, both yours to choose:
+
+- **With FileVault on**, macOS has no automatic sign-in. After a restart or a power cut the Mac waits at the sign-in screen, and Keystone is down until someone signs in there. Then it starts within seconds.
+- **With FileVault off and automatic sign-in on** (System Settings, Users & Groups), the Mac signs you in by itself after a restart and Keystone starts with nobody touching it. Whoever takes the Mac and switches it on is then signed in as you, with the keychain open.
+
+For a Mac that should always answer:
+
+- **Never sleep.** System Settings, Energy: switch on "Prevent automatic sleeping when the display is off". Or `sudo pmset -a sleep 0 disksleep 0`. `pmset -g` shows what is set.
+- **Start again after a power cut.** System Settings, Energy: "Start up automatically after a power failure". Or `sudo pmset -a autorestart 1`.
+- A power cut can lose the last moments written (decision 1026). An uninterruptible power supply covers both that and the wait at the sign-in screen.
+
+A restart of the Mac has not been tried: it needs your password.
+
+## Release a new build
+
+    tools/macos/release-keystone.sh --address 127.0.0.1:9080
+
+Before it, the quick gate must be green: `go run ./tools/verify -quick`. After it, run every check: `go run ./tools/verify`.
+
+Two builds are kept, `bin/a/keystone` and `bin/b/keystone`, and `bin/live.txt` names the live one. Only one build ever runs on the data folder. The release:
+
+1. Builds into `bin/next/` while the live server keeps serving.
+2. Smoke-tests that build with `go run ./tools/smoke -candidate`: on a free port, with a data folder of its own that holds only the test tenant, and a key file of its own, so it uses neither the live data nor the keychain. A build that fails stops here, and the live server has not been touched.
+3. Moves the build into the slot that is not live, in place of the build before last.
+4. Makes the hold file `bin/keystone.hold`, so the watchdog starts nothing while the server is down on purpose; stops the live server; copies the databases when the new build carries a migration the live one does not; names the new slot in `bin/live.txt`; starts it; and removes the hold. The server is down for the stop and the start, a few seconds. If anything fails in this step, the build `bin/live.txt` names is started again.
+5. Smoke-tests the live server with `go run ./tools/smoke -address`. If that fails and no migration was carried, the build before is started again and the script says so.
+
+It ends by saying which slot is live, the commit it was built from, and the command that switches back.
+
+The server is asked to stop as Ctrl+C asks, so it closes its connections first, and is ended after ten seconds if it has not.
+
+**Only a Keystone of this checkout is ever stopped.** If another program holds the port, the release names it and stops nothing. The Windows script stops whatever listens on the port.
+
+### Switch back
+
+    tools/macos/release-keystone.sh --address 127.0.0.1:9080 --switch-back
+
+stops the live build and starts the other slot's, the build that was live before the last release, in a few seconds. Run again, it switches forward.
+
+### A release that carries a migration
+
+A database that has been through a migration is refused by a build that does not know that migration. So when the new build carries a migration, the release copies every database (with what SQLite keeps beside it, `keystone.json` and each person's `seal.json`) to `data/backups/before-release/<time>/` while the server is stopped, keeps the newest three such copies (`--keep-copies`), and prints the command that goes back:
+
+    tools/macos/release-keystone.sh --address 127.0.0.1:9080 --switch-back --restore "<the copy's folder>"
+
+That puts the copy back and starts the earlier build. **Everything written since the release is lost**: chats, memory, settings. `--switch-back` without `--restore` is refused after such a release, and names the copy. A live server that fails its smoke test after such a release is left running on the new build, for you to choose between a fix and the restore. The first release with two slots copies the databases too, because the build before it left no list of its migrations.
+
+The copy holds databases only, not uploaded files or artifacts, which no migration changes.
+
+### What a release needs
+
+- `go` on the path of the Terminal window it is run from.
+- `bin/keystone.hold` must not be there when a release starts: a release or a restore is under way, or one was interrupted. If none is running, delete it.
+- A failed release may leave `bin/next/`; the next release removes it.
+
+## Restore a tenant
+
+A restore ([backup-and-restore.md](backup-and-restore.md)) is done with the server stopped and held:
+
+    tools/macos/release-keystone.sh --address 127.0.0.1:9080 --stop-only
+
+then the restore, then `tools/macos/start-keystone.sh --address 127.0.0.1:9080` and delete `bin/keystone.hold`.
+
+## Turn it off
+
+    tools/macos/install-watchdog.sh --remove
+
+takes the agent away. A Keystone that is running keeps running; `release-keystone.sh --stop-only` stops it, and leaves the hold file to delete.
+
+## Where things are
+
+| What | Where |
+| --- | --- |
+| The server's output, newest ten runs | `~/Library/Logs/Keystone/keystone-<time>.log` and `.err.log` |
+| Each start the watchdog made | `~/Library/Logs/Keystone/restarts.log` |
+| What the agent itself printed | `~/Library/Logs/Keystone/watchdog.log` |
+| The agent | `~/Library/LaunchAgents/local.keystone.watchdog.plist` |
+| The builds, the live slot, the hold | `bin/a`, `bin/b`, `bin/live.txt`, `bin/keystone.hold` in the checkout |
+| The install master key | The login keychain, item `keystone` |
