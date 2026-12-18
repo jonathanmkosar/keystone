@@ -70,4 +70,6 @@ Result, December 18, 2026 (journal core 029, decisions 1026 to 1029):
 
 Later the same day the owner ran the keychain tests on the Mac himself: both pass, in 0.07 s and 0.04 s, with no prompt, and the Mac's keychain now holds its install master key (journal core 030). That is the work order's second step, done by the only person who may use the keychain.
 
+The owner also set the Mac never to sleep and to start again after a power cut that day (`pmset` shows `sleep 0`, `disksleep 0`, `autorestart 1`). FileVault is on, so after a restart the Mac waits at the sign-in screen.
+
 Provisional on the owner: how the Mac behaves after a restart, and then his own move, which is also the first server and the first restore on the keychain.
