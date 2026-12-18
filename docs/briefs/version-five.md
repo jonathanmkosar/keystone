@@ -209,7 +209,7 @@ The owner signs off. It ships through the Keystone repo's own gates (`verify`, t
 | Which key kinds are built first. Recommended: passkey, passphrase, recovery code and key file; the outside key program after them, and set up only by whoever runs the install, since it runs a program on the machine. | The owner | No |
 | Does the Engine keep prompts and answers today? Its code has to be read to know. | To read | No |
 | Is the hosted-model credit monthly, and is there a date for the first real brief? | The owner | No |
-| Which machine runs it: the PC it is on, or the Mac mini? | The owner | No, but it must be answered before the sandbox is chosen (step 4) |
+| Which machine runs it: the PC it is on, or the Mac mini? **Answered December 18, 2026: the Mac mini.** | The owner | No |
 | Which sandbox, on that machine | To research in step 4 | No |
 | How the mandate is written from his words, and how much of the check is code and how much a model | To prototype in step 2 | No |
 | Whether the local model can sort mail and drive a browser well enough | The Yahoo errand in step 2 answers it | No |
@@ -219,6 +219,8 @@ The owner signs off. It ships through the Keystone repo's own gates (`verify`, t
 | Whether the FCC's AI-call disclosure rules are final | To research before calls are built | No |
 
 ## Log
+
+- December 18, 2026: the owner said Keystone will run on the Mac mini, beside the local model. The move is P22-17, early in step 1, before daily briefs with mail start. Code is still written on either machine.
 
 - December 17, 2026, the plan: written as `docs/plan/SPEC-version-five.md`, step 1 in detail, and reviewed in `docs/reviews/version-five-plan-review.md`. Corrected here: Waymarks does have a download of its pages and files. What this run missed: the brief says a brief "reaches his phone" and nobody had checked that Keystone can send anything to a phone. It cannot yet; it is now in step 1.
 

@@ -212,9 +212,10 @@ All per person unless it says install.
 | P22-13 The brief with mail and the model | agents | 09, 11 | |
 | P22-14 What was left out, turning down, and today's notices | agents, interface | 13 | |
 | P22-15 The drills: two people, a tricked email, all the cases | agents | 14 | |
-| P22-16 Live, then fourteen days of use | the owner | 12, 15 | All of it |
+| P22-16 Live, then fourteen days of use | the owner | 12, 15, 17 | All of it |
+| P22-17 Keystone on the Mac mini: every check green on macOS, start and release scripts, the runbook for moving | core | nothing | He moves his own data |
 
-Four can start at once: 01, 02, 03 and 05. Daily use starts at P22-09, on the calendar that is already connected.
+Five can start at once: 01, 02, 03, 05 and 17. P22-17 is worked on the Mac and has its item file already, `docs/plan/items/P22-17-keystone-on-the-mac-mini.md`; the rest can be written on either machine. Daily use starts at P22-09, on the calendar that is already connected.
 
 **Step 1 is built when** P22-15 is green. **It is done when** fourteen days of full briefs have been read, with the count of items acted on, dismissed, stopped and "should have been here". Step 2 starts when step 1 is built, not when it is done.
 
@@ -244,7 +245,7 @@ A message sent while it works joins at the next step, by default; or waits its t
 
 ## Step 4. The sandbox (P25), outline
 
-A place where code the assistant wrote can run and reach only what its grant names. **First:** research, on the machine that will run Keystone. It can be done during step 1, and needs the owner's answer: the PC or the Mac mini.
+A place where code the assistant wrote can run and reach only what its grant names. **First:** research, on the machine that will run Keystone. It can be done during step 1. The machine is the Mac mini (the owner, December 18, 2026).
 
 ## Step 5. Skills and hooks (P26), outline
 
@@ -294,7 +295,7 @@ Phase 15's remaining admin views, `loadtest`, `sharedservice`, and the open item
 | Gmail connected: redirect address, Gmail API, two permissions, and **Publish app** so the sign-in does not stop after seven days (`docs/runbooks/google.md`) | Do it this week | The live check of P22-10, and mail in the brief |
 | May a hosted model read mail in an ordinary chat? Today it can: only a sensitive knowledge space keeps a chat local. The brief's rule is that mail is sensitive. | A setting per person, on: a chat that reads mail stays on local and trusted models from then on | Nothing in step 1, which is local whatever he answers |
 | The private network for the phone | Tailscale with its lock | P22-05, and turning notices on |
-| The PC or the Mac mini | The Mac mini, always on, beside the local model | Step 4 |
+| Moving his own data to the Mac mini, once P22-17 is built: a backup on the PC, a restore on the Mac, the tunnel, and the Mac set never to sleep | Before daily briefs with mail start | P22-16 |
 | The narrow away key | Yes | P29 |
 
 ## Decisions to record as the work is done

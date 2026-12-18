@@ -9,7 +9,7 @@ Branch: `main` of this repo, which is public. `reboot` was merged into `main` on
 
 | Lane | In progress | Next |
 | --- | --- | --- |
-| core | nothing | P15-04 views, ready now (provisional on A3 to A5) and P15-05 admin isolation last; P13-05 rebuild drill, after the tricked-agent drill and the week of daily use; scheduled backups once the owner answers |
+| core | nothing | P22-17 Keystone on the Mac mini, ready now, worked on the Mac; P15-04 views, ready now (provisional on A3 to A5) and P15-05 admin isolation last; P13-05 rebuild drill, after the tricked-agent drill and the week of daily use; scheduled backups once the owner answers |
 | models | nothing | The live checks of the adapters and embeddings, with the owner's keys and models |
 | chats | nothing | P10-02 voice mode with interface; streamed events removed a week after a turn ends, if the owner agrees |
 | knowledge | nothing | P12-01 Waymarks cutover (needs the owner and P8-06) |
@@ -33,7 +33,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 | Gmail connected, with the client published so the sign-in does not stop after seven days (`docs/runbooks/google.md`) | Do it before P22-10 is built | Built against a stand-in Google; the first brief uses the calendar only | Mail in the brief (P22-10 to P22-16) |
 | May a hosted model read mail in an ordinary chat? Today it can | A setting per person, on: a chat that reads mail stays on local and trusted models from then on | As today; nothing in phase 22 sends mail to a hosted model | Nothing |
 | The private network for the phone (`docs/plan/SPEC-version-five.md`, 1i) | Tailscale, with its lock | The brief's words are not shown through the tunnel unless he switches that on | P22-05 |
-| Which machine runs Keystone, the PC or the Mac mini | The Mac mini | The PC, as today | Phase 25 |
+| Moving his own data to the Mac mini. He said on December 18, 2026 that Keystone will run there; P22-17 makes it ready and writes the runbook he follows | Before daily briefs with mail start | Keystone keeps running on the PC | P22-16 |
 | The away key opens only what the watcher needs | Yes | The new tables are in a file of their own, so either answer can be built | Phase 29 |
 | The message bridge (core 028): add it on Settings, Connectors as your own server at its https address, with its token in the Token field and its authority's certificate (pippin-ca.pem) in Certificate authority; then give the webhook's secret when the webhook is built | Do it from the screen, so the token never passes through a chat | Not connected | Core 028's live check |
 | Research follow-ups and the local machine: a follow-up after a report is answered from it, extends it as a new version, or starts new research; research uses at most one local slot at once | The recommendations in `docs/briefs/research-suggested.md` | The recommendations | P8-09, P8-10 |

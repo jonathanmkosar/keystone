@@ -204,7 +204,7 @@ Phases group the work; they are not a queue. Several lanes build at once, an ite
 | 22. The signal inbox and the morning brief | Step 1 of version five: new mail and calendar changes, sorted by a local model with no tools; goals and promises; facts that know when they were true; a brief and a notice on the phone. `docs/plan/SPEC-version-five.md`, Step 1. | Fourteen days of briefs have been read, and the drills pass with two people and a tricked email. |
 | 23. The mandate | A request is its own approval; money, and what cannot be undone outside the request, always ask; undo; breakers. | The Yahoo errand runs end to end on the local model and on Claude, with no card and no secret in a model call. |
 | 24. Steering | A message sent while it works joins, waits or stops. | A message changes what a run does at its next step. |
-| 25. The sandbox | Code the assistant wrote runs with only what its grant names. | Code in it reaches nothing else, on the machine that runs Keystone. |
+| 25. The sandbox | Code the assistant wrote runs with only what its grant names. | Code in it reaches nothing else, on the Mac mini, which runs Keystone from P22-17 on. |
 | 26. Skills and hooks | Skills it proposes, approved once and on every change; the person's own checks around a tool call. | A repeated errand runs as an approved skill, and no hook can allow what the Gate refused. |
 | 27. The repair loop | Problems sorted by cause and fixed at the right level; every fix adds a case. | A planted fault of each cause ends where it should. |
 | 28. Memory as a plug-in | Waymarks set up by one script, its name out of the harness, several stores at once, export and import. | The `verify` check finds no store named outside an adapter, and an export loses nothing. |
