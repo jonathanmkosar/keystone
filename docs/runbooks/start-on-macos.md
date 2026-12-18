@@ -8,7 +8,7 @@ The scripts in `tools/macos/` do on a Mac what the ones in `tools/windows/` do o
 
 - Go 1.26 or later and git. With Homebrew: `brew install go`.
 - The checkout in a folder macOS does not guard, such as `~/keystone`, where it was tried. macOS asks before a background program reads Desktop, Documents or Downloads, and nobody is there to answer.
-- For the agent's browser, Microsoft Edge, Google Chrome or Chromium in `/Applications`, or its path in the install setting `agents.browser_path`. Without one, browser use says there is no browser, and the rest works.
+- For the agent's browser, Microsoft Edge, Google Chrome or Chromium in `/Applications`, or its path in the install setting `agents.browser_path`. Without one, browser use says there is no browser, and the rest works. With Homebrew: `brew install --cask google-chrome`, which asks for no password. The Mac mini has Google Chrome 159, and the six tests against a real browser pass there.
 
 ## The first start, and the keychain
 
@@ -33,6 +33,42 @@ Two things follow from where the key is:
 - **The key does not leave this Mac.** A copy of `data/` on another machine does not open. A person moves with a backup: [backup-and-restore.md](backup-and-restore.md), "Moving to another machine".
 
 A Mac with no screen sign-in at all can keep the master key in a file instead, which is weaker: [secrets.md](secrets.md), "A machine with no key store". The file is `~/Library/Application Support/keystone/master.key`.
+
+## A new install, with no move
+
+For a Mac that starts with nobody's data: no backup is carried over, and each person is made here. The owner chose this for the Mac mini on December 18, 2026. Every command is run in a Terminal window on the Mac, in the checkout.
+
+1. Build it. Leave `rebuild` out: it loads the test person, whose password is published.
+
+       go build -o bin/keystone ./cmd/keystone
+
+2. Add each person, and give each a password of at least 12 characters ([adding-a-tenant.md](adding-a-tenant.md)). The password is typed, never given as an argument:
+
+       go run ./tools/tenant add "Their Name"
+       go run ./tools/tenant password <tenant-id>
+
+   The first command makes `data/`, which git ignores, and prints the person's id. The person is plain on disk until the first start, which encrypts them.
+3. Give each person a model ([adding-a-model.md](adding-a-model.md)). On a Mac the key is piped from the clipboard:
+
+       pbpaste | go run ./tools/tenant secret set <tenant-id> provider.one
+       go run ./tools/tenant model add <tenant-id> entry.json
+
+   Storing a key reads the master key from the login keychain, as the first start does, so both are done signed in at the Mac's own screen.
+4. Start it, and sign in at `http://127.0.0.1:9080` as each person:
+
+       tools/macos/start-keystone.sh --address 127.0.0.1:9080
+
+5. Register the watchdog: "Set it up" below.
+6. Check it:
+
+       go run ./tools/smoke -address 127.0.0.1:9080
+       go run ./tools/tenant encryption status
+
+The rest is set again by hand, as on any new install: an admin account (`go run ./tools/admin add <name>`), the install's own settings (`go run ./tools/tenant install set <key> <value>`), sign-in through Cloudflare Access ([cloudflare-access.md](cloudflare-access.md)), Google ([google.md](google.md)), and the tunnel, whose host name must reach this Mac's address.
+
+**If another machine ran Keystone for the same person**, stop it and remove its watchdog before this one is given their Google sign-in, their schedules or the tunnel. Two Keystones must never act for one person at once: both would run the schedules and both would write to the mail and the calendar. The other machine's `data` folder can be kept, never started, for as long as its chats may still be wanted; they come across later only by a backup and a restore into an install that does not have that person yet ([backup-and-restore.md](backup-and-restore.md)).
+
+Tried on the Mac mini on December 18, 2026 with an invented person, in a data folder of its own and with the master key in a file, not the keychain: the person was added and given a password, the server's first start encrypted them, a wrong password was refused and the right one signed in, the live smoke test passed 5 of 5, and a key was stored and listed by name.
 
 ## Set it up
 

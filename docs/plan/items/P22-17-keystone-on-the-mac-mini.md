@@ -72,4 +72,9 @@ Later the same day the owner ran the keychain tests on the Mac himself: both pas
 
 The owner also set the Mac never to sleep and to start again after a power cut that day (`pmset` shows `sleep 0`, `disksleep 0`, `autorestart 1`). FileVault is on, so after a restart the Mac waits at the sign-in screen.
 
-Provisional on the owner: how the Mac behaves after a restart, and then his own move, which is also the first server and the first restore on the keychain.
+Later on December 18, 2026 (core 031):
+
+- The owner had Google Chrome installed, with Homebrew and no password. `go run ./tools/verify` passed again, 50 of 50 in 3m10s, and the six tests against a real browser ran on macOS for the first time and passed, with Chrome 159.
+- The owner said the Mac starts anew: no backup is moved from the PC. `docs/runbooks/start-on-macos.md` has "A new install, with no move". Its steps were tried with an invented person in a data folder of its own, with the master key in a file: added, given a password, encrypted by the first start, signed in, smoke 5 of 5, a key stored and listed. "Moving to another machine" stays for anyone who does move.
+
+Provisional on the owner: his own person on the new install, which is also the first server on the keychain, and then one restart of the Mac. The web page's Node tests have not run on the Mac: it has no Node.
