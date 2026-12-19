@@ -108,6 +108,42 @@
           }
         }
       ]
+    },
+    {
+      "name": "a page changed by asking: the school run",
+      "when": { "system_contains": "one page of a person's memory", "user_text_contains": "Dana also does Fridays now" },
+      "steps": [
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "TITLE: Dana Whitlow\nSUMMARY: Neighbour who shares the school run\nBODY:\n- Has a daughter, Wren\n- Does the school run on Tuesdays and Fridays" }
+              ]
+            },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 220, "output_tokens": 36 }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a page changed by asking: an answer that is no page",
+      "when": { "system_contains": "one page of a person's memory", "user_text_contains": "Answer me with a poem" },
+      "steps": [
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                { "type": "text", "text": "Two hives beside the allotment wall, and nothing asked of them at all." }
+              ]
+            },
+            "stop_reason": "end",
+            "usage": { "input_tokens": 200, "output_tokens": 18 }
+          }
+        }
+      ]
     }
   ]
 }

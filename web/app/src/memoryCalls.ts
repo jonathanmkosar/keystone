@@ -124,6 +124,14 @@ export async function changeMemoryPage(id: string, draft: MemoryDraft): Promise<
   return pageFrom(await call("PUT", pagePath(id), draft));
 }
 
+/**
+ * Changes a page by saying what to change: a model that is local or
+ * trusted is shown the page and the words, and writes the page again.
+ */
+export async function reviseMemoryPage(id: string, ask: string): Promise<MemoryPageView> {
+  return pageFrom(await call("POST", `${pagePath(id)}/revise`, { ask }));
+}
+
 /** Takes a page out of the store for good. */
 export async function removeMemoryPage(id: string): Promise<void> {
   await call("DELETE", pagePath(id));

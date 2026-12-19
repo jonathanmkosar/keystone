@@ -29,6 +29,7 @@ The built-in store has them. `none` and Waymarks answer `ErrNotSupported`: a Way
 | `GET /memory/pages/{id}` | One page whole: its title, `summary` (the opening line), `body` (the rest), its space and whether that is sensitive, when it changed, how many sources it cites, and `can_change`. |
 | `POST /memory/pages` | A new page in `space`, from `title`, `summary` and `body`. Its path is the title's slug: lower-case words joined by hyphens. Its kind follows the space: `you`, `topic`, `area` or `person` in the four known groups, none elsewhere. 201. |
 | `PUT /memory/pages/{id}` | Replaces the title, opening line and body. The space, path, kind and cited sources stay. |
+| `POST /memory/pages/{id}/revise` | Changes the page by what the person asks in `ask`: a model writes the page again (P6-10, below). Answers the page as kept. |
 | `DELETE /memory/pages/{id}` | Removes the page. |
 | `POST /memory/import` | Brings in an export: a zip, sent as the request body. Answers how many pages were added, changed and the same, the spaces they went to, and each file skipped with the reason. |
 
@@ -40,7 +41,22 @@ The built-in store has them. `none` and Waymarks answer `ErrNotSupported`: a Way
 | 409 `cannot_change` | The store writes its own pages. |
 | 409 `taken` | A new page's title makes the path of a page already in that space. |
 | 413 `too_large` | A title or a page past its limit; an export with more pages than the limit, or larger than a request may be. |
+| 409 `no_model` | Revise only: no model that is local or trusted can take the call, or the prompt setting is empty. Nothing was sent. |
+| 502 `revise_failed` | Revise only: the model call failed, or its answer was not a page, or the page it wrote could not be kept. 504 when it ran out of time. The page is as it was. |
 | 503 `unavailable` | The store did not open or could not be reached. Nothing changed. |
+
+## Telling Keystone what to change
+
+Under a page that can be changed is one field, "Tell Keystone what to change". The person writes a sentence, such as that a neighbour now does Fridays too, and a model writes the page again with that change made. This is P6-10; decision [1034](decisions/1034-a-page-changed-by-asking-is-a-call-with-no-chat-and-always-sensitive.md) says what was weighed.
+
+1. `memory.ReviseOptions.Ask` tidies the sentence and holds it to `knowledge.memory_revise_ask_max_chars`.
+2. `memory.ReviseRequest` builds the call: the prompt of `knowledge.memory_revise_prompt` as the system text, and one message with the page as it is (its title, opening line and words, each under a mark) and the sentence. The model has no tools.
+3. **The call has no chat behind it, and is always sensitive.** `routedAside` (`internal/turn/memoryrevise.go`) asks `routing.Plan` for a route of the kind `memory` with the sensitive mark set, whatever the page's space is labelled, and builds the chain as a sensitive one. So the call reaches only a model that is local or trusted (fixed rule 3), first or as a fallback. The order is the memory rule's model, the person's default chat model, the fallback chain, and then each model of the registry by name. With no such model the answer is `409 no_model` and nothing is sent.
+4. The call is made as every model call of a turn is: a started entry and an end entry in the audit log under the request's id, a usage record of the kind `memory`, the monthly cap and the memory pass's reserve asked first.
+5. `memory.Revised` reads the answer: a line that starts `TITLE:`, a line that starts `SUMMARY:`, and everything after a line that starts `BODY:`. A fence around the answer, words before the first mark, and marks in bold or small letters are passed over. A title or opening line the model left out stays as it was. An answer with no `BODY:` mark, or with no words, is refused and the page is left as it was.
+6. The page is saved with `memory.ChangePage`, as a change typed by hand is, under the same limits. A page the model wrote too long, or with a list for an opening line, is not kept.
+
+Nothing is kept of the sentence but its place in the audit log's entry for the call.
 
 ## An export
 
@@ -74,7 +90,7 @@ A person with no knowledge store is told so in one card with **Turn on memory**,
 
 With a store that takes pages, the head of the list has **Import**, which sends a zip the person picks and then says what came in and what was skipped, and **New page**.
 
-`/memory/pages/{id}` is one page: a round way back, the title, a round bin, then the opening line, the group and when it changed, and the body. **Change this page** opens the three fields in place. The bin asks before it removes.
+`/memory/pages/{id}` is one page: a round way back, the title, a round bin, then the opening line, the group and when it changed, and the body. **Change this page** opens the three fields in place. The bin asks before it removes. At the foot of the screen, as a chat's composer is, **Tell Keystone what to change** takes one sentence; while a model writes, the screen says so, and then shows the page as kept.
 
 `/memory/new` is a new page: its group (one of the four, a space there is, or a new name), title, opening line and words.
 
@@ -97,6 +113,10 @@ The look follows the owner's reference of December 18, 2026, drawn from the desi
 | `knowledge.memory_page_title_max_chars` | 120 | the install | The longest title. |
 | `knowledge.memory_import_max_pages` | 500 | the install | The most pages in one export. |
 | `knowledge.memory_import_capitals` | `AI API AWS CSS HTML iOS LLM MCP PR SQL UI URL` | the person | Words written their own way in a title made from a file's name. |
+| `knowledge.memory_revise_prompt` | The three-mark instructions | the install | What the model is told when a page is changed by asking. Emptied, the box answers `409 no_model`. |
+| `knowledge.memory_revise_max_output_tokens` | 4000 | the install | The longest page a model may write, 64 to 32000. |
+| `knowledge.memory_revise_ask_max_chars` | 2000 | the install | The longest sentence a person may ask with, 20 to 20000. |
+| `knowledge.memory_revise_timeout` | 2m | the install | How long the change may take, 5s to 30m. |
 
 An export's size is bounded by `server.max_body_bytes`, as any request is.
 
@@ -105,11 +125,14 @@ An export's size is bounded by `server.max_body_bytes`, as any request is.
 - The contract suite, `write page`, for every store that claims `WritePage`.
 - `go test ./internal/knowledge/memory`: an export's files are placed by their folders, titled and given their opening lines; an export that climbs out, holds no page or too many is refused, and a long page or a second file for one place is skipped; an export is brought in once however often it is sent, and a changed page keeps its id; a page of the person's own is written, changed and kept in bounds; the opening line of eleven bodies.
 - `go test ./internal/turn`: an export is brought in over the route, listed by group with opening lines, and a page is read, changed, written and removed; eight bad calls are refused; another person's Memory screen lists none of it and their calls on the same id answer 404; with no store every call answers 409.
+- `go test ./internal/knowledge/memory`, for the change by asking: seven answers are read by their marks, three that are no page leave the page as it was, and the request shows the page and the sentence.
+- `go test ./internal/turn`, `TestAPageIsChangedBySayingWhatToChange`: on the test tenant a page is changed by one sentence, the call has its two audit entries and its usage record, a poem for an answer changes nothing, and an empty ask, a long one, a page that is not there and another person's page are refused. `TestAPageChangeGoesOnlyToALocalOrTrustedModel`: with only a hosted model that is not trusted nothing is sent and nothing is in the audit log; with a local model beside it the local one is asked, though the hosted one is the person's default.
 - `web/app/test/memoryPages.test.ts`: the order and names of the groups, the words for when a page changed, what an import says, the routes, and that every class the screens use is styled from the tokens.
 
 ## Not here yet
 
-- **Telling Keystone what to change in words**, so a model rewrites a page from one sentence. It needs a model call with no chat (P22-03).
+- **Telling Keystone what to change across pages**, from the list: one sentence that finds its own page, or makes one. Today the box is on a page.
+- **The package for model calls with no chat** (P22-03). `routedAside` is the first such call outside decisions, and lives in `internal/turn`; P22-03 lifts it into a package of its own, adds the kinds `sort` and `brief`, and names it among the guards of fixed rule 3 in `verify`.
 - **Writing the store out** as a folder of Markdown, the other half of the question in decision 0060.
 - **Marking a group sensitive** from the screen.
 - **Pages in a Waymarks store** are read here and changed there.

@@ -526,3 +526,70 @@ summary.mem-row:hover {
     padding: 14px 16px;
   }
 }
+
+/* Telling Keystone what to change, at the foot of a page: one field and a
+   round button, as the composer of a chat is. */
+.mem-tall {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.mem-tall > .mem-col {
+  flex: 1;
+  width: 100%;
+}
+
+.mem-tell {
+  position: sticky;
+  bottom: 12px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 8px;
+  margin-top: auto;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--raised);
+}
+
+.mem-tell-input {
+  min-height: 44px;
+  max-height: 160px;
+  padding: 11px 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 22px;
+  field-sizing: content;
+}
+
+.mem-tell-input::placeholder {
+  color: var(--muted);
+}
+
+.mem-tell:focus-within {
+  border-color: var(--accent);
+}
+
+.mem-tell-send {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--page);
+}
+
+.mem-tell-send:disabled {
+  background: var(--sunk);
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.mem-tell-wait {
+  grid-column: 1 / -1;
+  margin: 0 0 4px;
+}

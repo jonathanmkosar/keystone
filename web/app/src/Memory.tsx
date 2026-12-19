@@ -22,6 +22,7 @@ import {
   newMemoryPage,
   readMemoryPage,
   removeMemoryPage,
+  reviseMemoryPage,
   type MemoryDraft,
   type MemoryOverview,
   type MemoryPageView,
@@ -533,6 +534,8 @@ export function MemoryPageScreen() {
   const [mode, setMode] = useState<"read" | "edit" | "remove">("read");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const [ask, setAsk] = useState("");
+  const [telling, setTelling] = useState(false);
 
   const load = useCallback(async () => {
     setLoaded({ state: "loading" });
@@ -565,6 +568,27 @@ export function MemoryPageScreen() {
     }
   }
 
+  // Telling Keystone what to change: a model writes the page again, and
+  // the page shown is what was kept.
+  async function tell(e: FormEvent) {
+    e.preventDefault();
+    const words = ask.trim();
+    if (!words || busy) return;
+    setBusy(true);
+    setTelling(true);
+    setProblem("");
+    try {
+      setLoaded({ state: "ready", page: await reviseMemoryPage(page.id, words) });
+      setAsk("");
+    } catch (err) {
+      if (err instanceof ApiError && err.kind === "signed-out") lost();
+      else setProblem(failure(err, "The page could not be changed. It is as it was."));
+    } finally {
+      setBusy(false);
+      setTelling(false);
+    }
+  }
+
   async function remove() {
     setBusy(true);
     setProblem("");
@@ -580,7 +604,7 @@ export function MemoryPageScreen() {
 
   const when = updatedWords(page.updated, new Date());
   return (
-    <div className="mem">
+    <div className="mem mem-tall">
       <div className="mem-col">
         <Bar back="/memory" title={page.title}>
           {page.can_change && (
@@ -626,6 +650,30 @@ export function MemoryPageScreen() {
               <p className="quiet mem-small">Pages are written in the store itself. To change one, change it there.</p>
             )}
           </article>
+        )}
+        {mode === "read" && page.can_change && (
+          <form className="mem-tell" onSubmit={(e) => void tell(e)}>
+            <textarea
+              className="mem-tell-input"
+              rows={1}
+              value={ask}
+              placeholder="Tell Keystone what to change"
+              aria-label="Tell Keystone what to change in this page"
+              disabled={busy}
+              onChange={(e) => setAsk(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) void tell(e);
+              }}
+            />
+            <button type="submit" className="mem-round mem-tell-send" aria-label="Change the page" disabled={busy || !ask.trim()}>
+              <Icon name="send" size={18} />
+            </button>
+            {telling && (
+              <p className="quiet mem-small mem-tell-wait" role="status">
+                A model on your own machines is writing the page again.
+              </p>
+            )}
+          </form>
         )}
       </div>
     </div>

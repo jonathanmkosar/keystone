@@ -159,6 +159,11 @@ func MemoryScreenRoutes(r *Runner) []api.Route {
 			Body:    MemoryPageDraft{}, Reply: MemoryPageView{},
 		},
 		{
+			Method: "POST", Path: base + "/pages/{id}/revise", Handle: r.memoryPageRevise,
+			Summary: "Change a page by saying what to change: a model is shown the page and what was asked, and writes the page again. The call goes only to a model that is local or trusted. A page is left as it was unless the answer reads as a page.",
+			Body:    MemoryPageAsk{}, Reply: MemoryPageView{},
+		},
+		{
 			Method: "DELETE", Path: base + "/pages/{id}", Handle: r.memoryPageRemove,
 			Summary: "Take a page out of the person's knowledge store for good. The sources it cited stay.",
 			Reply:   MemoryPageGone{},

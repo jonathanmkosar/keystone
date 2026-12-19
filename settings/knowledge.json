@@ -528,6 +528,42 @@
       "description": "When an export names a page only by its file, such as mcp-tools, the title is made from that name with each word capitalised. A word listed here, whatever its case in the file's name, is written as it is here. Words are separated by spaces."
     },
     {
+      "key": "knowledge.memory_revise_prompt",
+      "title": "Prompt for changing a page by asking",
+      "summary": "What the model is told when you say what to change in a page.",
+      "type": "string",
+      "default": "You keep one page of a person's memory for their personal assistant. You are shown the page as it is now and what the person asks to change. Write the whole page again with that change made and nothing else changed: keep every fact the person did not ask to change, keep the page's form (a list stays a list, headings stay), and add nothing you were not told. Answer with three parts and no other words. First a line that starts TITLE: with the page's title. Then a line that starts SUMMARY: with one sentence saying what the page is. Then a line that says BODY: and, under it, the page's words in Markdown.",
+      "scope": "install",
+      "description": "The instructions a model is given when a person writes what to change under a page of their memory. The model is shown the page and the sentence, and must answer with a line that starts TITLE:, a line that starts SUMMARY:, and the page's words under a line that says BODY:. Emptied, pages cannot be changed by asking."
+    },
+    {
+      "key": "knowledge.memory_revise_max_output_tokens",
+      "title": "Longest page a model may write",
+      "summary": "The most a model may write when it changes a page.",
+      "type": "int",
+      "default": "4000",
+      "scope": "install",
+      "description": "The longest answer, in tokens, a model may write when it changes a page by what a person asked, from 64 to 32000. A page that needs more comes back cut short and is not kept."
+    },
+    {
+      "key": "knowledge.memory_revise_ask_max_chars",
+      "title": "Longest ask to change a page",
+      "summary": "How much a person may write when saying what to change.",
+      "type": "int",
+      "default": "2000",
+      "scope": "install",
+      "description": "The most characters a person may write when saying what to change in a page, from 20 to 20000."
+    },
+    {
+      "key": "knowledge.memory_revise_timeout",
+      "title": "Time limit for changing a page by asking",
+      "summary": "How long the model has to write the page again.",
+      "type": "duration",
+      "default": "2m",
+      "scope": "install",
+      "description": "How long one change asked for in words may take, its model call included, from 5s to 30m. A change that runs out of time leaves the page as it was."
+    },
+    {
       "key": "knowledge.memory_screen_memories",
       "title": "Memories shown",
       "summary": "The most remembered sources the Memory screen shows.",

@@ -28135,6 +28135,107 @@
         "summary": "Replace a page's title, opening line and words. Its space, path and the sources it cites stay."
       }
     },
+    "/api/v1/memory/pages/{id}/revise": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ask": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ask"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "body": {
+                      "type": "string"
+                    },
+                    "can_change": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "sources": {
+                      "type": "integer"
+                    },
+                    "space": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "updated": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "space",
+                    "sensitive",
+                    "path",
+                    "title",
+                    "summary",
+                    "body",
+                    "sources",
+                    "can_change"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Change a page by saying what to change: a model is shown the page and what was asked, and writes the page again. The call goes only to a model that is local or trusted. A page is left as it was unless the answer reads as a page."
+      }
+    },
     "/api/v1/models": {
       "get": {
         "responses": {
