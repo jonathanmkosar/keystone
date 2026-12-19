@@ -30,7 +30,7 @@ import {
   type MemorySpace,
   type Remembered,
 } from "./memoryCalls";
-import { byTitle, factsOf, groupChoices, groupFrom, groupName, importWords, inOrder, memorySwitches, updatedWords, type SwitchRow } from "./memoryPages";
+import { byTitle, factsOf, groupChoices, groupFrom, groupName, importWords, inOrder, memorySwitches, revisedWords, updatedWords, type SwitchRow } from "./memoryPages";
 import "./memory.css";
 
 type Loaded = { state: "loading" } | { state: "ready"; memory: MemoryOverview } | { state: "failed"; why: string };
@@ -662,6 +662,10 @@ export function MemoryPageScreen() {
   const [problem, setProblem] = useState("");
   const [ask, setAsk] = useState("");
   const [telling, setTelling] = useState(false);
+  // The page as it was before Keystone last wrote it again, with what was
+  // altered: kept only while this screen is open, so it can be put back.
+  const [before, setBefore] = useState<{ draft: MemoryDraft; words: string } | null>(null);
+  const [said, setSaid] = useState("");
 
   const load = useCallback(async () => {
     setLoaded({ state: "loading" });
@@ -685,6 +689,8 @@ export function MemoryPageScreen() {
     setProblem("");
     try {
       setLoaded({ state: "ready", page: await changeMemoryPage(page.id, d) });
+      setBefore(null);
+      setSaid("");
       setMode("read");
     } catch (e) {
       if (e instanceof ApiError && e.kind === "signed-out") lost();
@@ -704,7 +710,12 @@ export function MemoryPageScreen() {
     setTelling(true);
     setProblem("");
     try {
-      setLoaded({ state: "ready", page: await reviseMemoryPage(page.id, words) });
+      const was = { title: page.title, summary: page.summary, body: page.body };
+      const now = await reviseMemoryPage(page.id, words);
+      const altered = revisedWords(was, now);
+      setLoaded({ state: "ready", page: now });
+      setBefore(altered ? { draft: was, words: altered } : null);
+      setSaid(altered ? "" : "The page was kept as it was.");
       setAsk("");
     } catch (err) {
       if (err instanceof ApiError && err.kind === "signed-out") lost();
@@ -712,6 +723,24 @@ export function MemoryPageScreen() {
     } finally {
       setBusy(false);
       setTelling(false);
+    }
+  }
+
+  // Putting it back keeps the page as it was before the rewrite, as any
+  // change by hand is kept.
+  async function putBack() {
+    if (!before || busy) return;
+    setBusy(true);
+    setProblem("");
+    try {
+      setLoaded({ state: "ready", page: await changeMemoryPage(page.id, before.draft) });
+      setBefore(null);
+      setSaid("Put back as it was.");
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === "signed-out") lost();
+      else setProblem(failure(e, "The page could not be put back. It is as Keystone wrote it."));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -742,6 +771,19 @@ export function MemoryPageScreen() {
         {problem && (
           <p className="mem-problem" role="alert">
             {problem}
+          </p>
+        )}
+        {mode === "read" && before && (
+          <p className="mem-said mem-back" role="status">
+            <span>{before.words}</span>
+            <button type="button" className="mem-link" disabled={busy} onClick={() => void putBack()}>
+              Put it back
+            </button>
+          </p>
+        )}
+        {mode === "read" && !before && said && (
+          <p className="mem-said" role="status">
+            {said}
           </p>
         )}
         {mode === "remove" && (

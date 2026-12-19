@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { byTitle, factsOf, groupChoices, groupFrom, groupName, importWords, inOrder, memorySwitches, updatedWords } from "../src/memoryPages.ts";
+import { byTitle, factsOf, groupChoices, groupFrom, groupName, importWords, inOrder, memorySwitches, revisedWords, updatedWords } from "../src/memoryPages.ts";
 
 function source(path: string): string {
   return readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
@@ -152,6 +152,21 @@ test("the switches the Memory screen shows are settings the registry has, on-or-
   assert.match(memory, /could not be changed\. It is as it was\./);
   assert.match(memory, /role="switch"\s+aria-checked=\{row\.on\}/);
   assert.match(memory, /<Row to="\/settings\/memory" title="More memory settings"/);
+});
+
+test("what a rewrite altered is said, and a page kept as it was offers nothing to put back", () => {
+  const was = { title: "School run", summary: "Who takes the children.", body: "- Sam does Mondays." };
+  assert.equal(revisedWords(was, { ...was }), "");
+  assert.equal(revisedWords(was, { ...was, body: "- Sam does Mondays.\n- Dana does Fridays." }), "Keystone changed the words.");
+  assert.equal(revisedWords(was, { ...was, title: "The school run", body: "x" }), "Keystone changed the title and the words.");
+  assert.equal(revisedWords(was, { title: "a", summary: "b", body: "c" }), "Keystone changed the title, the opening line and the words.");
+  const memory = source("../src/Memory.tsx");
+  // The page as it was is held before the call, and put back through the page's own route.
+  assert.match(memory, /const was = \{ title: page\.title, summary: page\.summary, body: page\.body \};\s+const now = await reviseMemoryPage\(page\.id, words\);/);
+  assert.match(memory, /await changeMemoryPage\(page\.id, before\.draft\)/);
+  assert.match(memory, /The page could not be put back\. It is as Keystone wrote it\./);
+  // A change by hand ends the offer.
+  assert.match(memory, /await changeMemoryPage\(page\.id, d\) \}\);\s+setBefore\(null\);/);
 });
 
 test("every class the Memory screens use is styled, and no colour is written outside the tokens", () => {

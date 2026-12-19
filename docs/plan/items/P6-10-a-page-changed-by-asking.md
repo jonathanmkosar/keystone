@@ -22,6 +22,10 @@ The owner's reference of December 18, 2026 has the field under every page. P6-09
 4. Two recorded answers for the test tenant, in `fixtures/test-tenant/turns/memory.json`.
 5. The field at the foot of the page screen, in `web/app/src/Memory.tsx`.
 
+## Second pass, December 19, 2026 (knowledge 017, decision 1037)
+
+After a rewrite the page screen says which of the title, the opening line and the words were altered, and offers **Put it back**: the page as it was, held by the open screen and saved through the page's own route. `revisedWords` in `web/app/src/memoryPages.ts` has the rule and its test. Seen on a scratch install: a rewrite that replaced all three, then the page put back.
+
 ## Seen
 
 On a scratch install with the invented test person, at a phone's size in the dark theme: the field sits at the foot of the page; an invented sentence sent from it changed the page's second line, and the page shown was the page kept.
@@ -29,6 +33,6 @@ On a scratch install with the invented test person, at a phone's size in the dar
 ## What is left
 
 - **Provisional on the owner:** a try on his own install with his local model. No model of his was called here.
-- A view of what a change altered, with a way back.
+- A word-by-word view of what a change altered. The screen names which parts changed and offers Put it back (below).
 - The same from the list of pages, where the sentence finds its page.
 - P22-03 lifts `routedAside` into the package for calls with no chat.

@@ -59,6 +59,8 @@ Under a page that can be changed is one field, "Tell Keystone what to change". T
 
 Nothing is kept of the sentence but its place in the audit log's entry for the call.
 
+**Put it back.** After a rewrite the screen says what was altered, which of the title, the opening line and the words, with **Put it back** beside it. The screen held the page as it was before the call, and putting it back saves that through the page's own route, as a change typed by hand is saved. The offer lasts while the screen is open and until the page is changed again; the store keeps one copy of a page and no history (decision [1037](decisions/1037-a-rewrite-is-put-back-from-the-open-screen-and-the-store-keeps-no-history.md)). A rewrite that altered nothing says the page was kept as it was.
+
 ## Marking a group sensitive
 
 Each group's head has **Mark sensitive**, or **Mark normal** on a group that is sensitive. This is P6-11; decision [1035](decisions/1035-a-person-labels-their-own-groups-and-marking-takes-nothing-back.md) says what was weighed.

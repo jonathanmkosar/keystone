@@ -71,8 +71,19 @@ func TestASavedCardIsListedByItsLabelAndNeverItsNumber(t *testing.T) {
 		t.Errorf("the card is %+v", c)
 	}
 	raw, _ := json.Marshal(c)
-	if strings.Contains(string(raw), testCardNumber) || strings.Contains(string(raw), testCVC) {
-		t.Errorf("the listed card holds its number or code: %s", raw)
+	if strings.Contains(string(raw), testCardNumber) {
+		t.Errorf("the listed card holds its number: %s", raw)
+	}
+	// The code is three digits. The id is random and the time is the
+	// clock's, so the three turn up in one or the other by chance about
+	// once in a hundred runs, as they did on December 19, 2026. The code is
+	// looked for in every other field, which is every field that says
+	// something about the card, and the id is held to not being the code.
+	said := c
+	said.ID, said.Added = "", ""
+	rest, _ := json.Marshal(said)
+	if strings.Contains(string(rest), testCVC) || c.ID == testCVC {
+		t.Errorf("the listed card holds its code: %s", raw)
 	}
 	for _, bad := range []CardBody{
 		{Number: "4242424242424241", ExpMonth: "3", ExpYear: "39", CVC: testCVC},

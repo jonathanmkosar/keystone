@@ -209,6 +209,19 @@ summary.mem-row:hover {
   font-size: 13px;
 }
 
+/* What a rewrite altered, with the way back beside it. */
+
+.mem-back {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.mem-back .mem-link {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
 /* A row with a switch (How memory works): the row does nothing, its switch
    does. The switch is the one Settings draws. */
 

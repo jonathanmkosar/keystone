@@ -128,3 +128,20 @@ export function memorySwitches(settings: SwitchSetting[]): SwitchRow[] {
   }
   return rows;
 }
+
+type Words = { title: string; summary: string; body: string };
+
+/**
+ * What a rewrite altered, in a sentence: which of the title, the opening
+ * line and the words. Empty when the page is as it was, so nothing is
+ * offered to put back.
+ */
+export function revisedWords(was: Words, now: Words): string {
+  const parts: string[] = [];
+  if (was.title !== now.title) parts.push("the title");
+  if (was.summary !== now.summary) parts.push("the opening line");
+  if (was.body !== now.body) parts.push("the words");
+  if (parts.length === 0) return "";
+  const said = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+  return `Keystone changed ${said}.`;
+}
