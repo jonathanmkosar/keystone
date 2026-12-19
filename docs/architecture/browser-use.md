@@ -240,6 +240,8 @@ Built in P10-27, decision [1046](decisions/1046-a-password-the-person-wrote-in-t
 
 ## Signing in through Google
 
+**Google refuses the agent's browser** (the owner's try, December 19, 2026; P10-28, decision [1047](decisions/1047-keystone-does-not-disguise-its-browser-for-a-service-that-refuses-it.md)). After the email its page says "Couldn't sign you in. This browser or app may not be secure." Keystone does not disguise its browser. A page that carries those words (`refusedWords`) ends `browser_sign_in` with `RefusesBrowser` and no card, and `browser_read` ends with the same words: do not try again, do not use the sign-in view, sign in to the first site with its own email and password ("Signing in with what the person wrote" above), or ask the person for what the errand needs. `agents.browser_sign_in_text` now tells the agent to take a site's own sign-in where it offers Continue with Google. What follows is the route as built in P10-25; it stands for a service that does not refuse the browser.
+
 Built in P10-25, decision [1044](decisions/1044-the-sign-in-services-pages-open-as-shipped.md). The owner asked his agent to sign in to a site using Google. The click on Continue with Google was refused: `accounts.google.com` was on `agents.browser_blocked_hosts` as shipped, and came off it only for a person who had listed `google.com` in Signed-in sites. The agent then offered him three things to do himself. He said the site should be allowed without his doing anything.
 
 What changed:

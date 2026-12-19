@@ -443,8 +443,16 @@ func (p *Pool) read(ctx context.Context, c *call) (string, error) {
 	default:
 		b.WriteString(text)
 	}
+	refused := "" // P10-28: a service that refuses the browser itself (signinchat.go)
+	if refusedWords.MatchString(pg.Title + "\n" + pg.Text) {
+		site := guard.MainDomain(hostOf(pg.URL))
+		if site == "" {
+			site = "This site"
+		}
+		refused = "\n\n" + RefusesBrowser(site) + "."
+	}
 	if len(pg.Elements) == 0 {
-		b.WriteString("\n\nThe page has nothing listed to click or type into.")
+		b.WriteString("\n\nThe page has nothing listed to click or type into." + refused)
 		return b.String(), nil
 	}
 	asksSignIn := false // P10-09
@@ -462,6 +470,10 @@ func (p *Pool) read(ctx context.Context, c *call) (string, error) {
 			asksSignIn = asksSignIn || signInKind(e.Kind)
 		}
 		b.WriteString(line)
+	}
+	if refused != "" {
+		b.WriteString(refused)
+		return b.String(), nil
 	}
 	if asksSignIn { // P10-25: on any site, and the agent signs in itself (signedin.go)
 		site := c.signedInSite(pg)

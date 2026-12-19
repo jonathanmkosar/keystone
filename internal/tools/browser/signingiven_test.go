@@ -166,3 +166,35 @@ func TestAGivenPasswordTheSiteRefusesBringsTheCard(t *testing.T) {
 		t.Error("a sign-in the person did not ask to keep was saved")
 	}
 }
+
+// P10-28: a service that refuses the agent's browser is said so, with what
+// to do instead. No card is raised: nothing the person could type answers
+// it, and the sign-in view is the same browser.
+func TestAServiceThatRefusesTheBrowserIsSaidSoAndNoCardIsRaised(t *testing.T) {
+	g := givenRig(t)
+	g.fake.Pages["https://accounts.lighthouse.example/"] = FakePage{Title: "Couldn't sign you in", Text: "This browser or app may not be secure. Try using a different browser."}
+	g.chatSaying("house-small", "Sign in to lighthouse.example as "+chatUser+" with "+chatPassword)
+	read, err := g.direct(OpenName, `{"url":"https://accounts.lighthouse.example/"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if read, err = g.direct(ReadName, `{}`); err != nil || !strings.Contains(read, "lighthouse.example refuses to sign in a browser that a program drives") {
+		t.Errorf("the page reads %q, %v", read, err)
+	}
+	c := &cards{t: t, s: g.store, can: true, answer: func(Ask) Answer { t.Error("a card was shown"); return Answer{NotNow: true} }}
+	out, err := g.signInGiven(c, "lighthouse.example", chatUser, chatPassword)
+	if err == nil || out != "" {
+		t.Fatalf("the sign-in gave %q, %v", out, err)
+	}
+	for _, want := range []string{"refuses to sign in a browser that a program drives", "does not disguise its browser", "Do not try lighthouse.example again", "its own email and password", SignInName} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("the refusal does not say %q: %q", want, err)
+		}
+	}
+	if strings.Contains(err.Error(), chatPassword) || len(g.fake.Filled()) != 0 {
+		t.Error("a value was typed or quoted")
+	}
+	if _, _, ok, _ := savedPassword(g.store, "lighthouse.example"); ok {
+		t.Error("a sign-in that was refused was saved")
+	}
+}

@@ -1,6 +1,6 @@
 # P10-25. Signing in through Google
 
-Status: provisional: waits on the owner's try in his own chat
+Status: provisional: Google refuses the agent's browser; the route is untried with another service
 Lane: agents
 Depends on: P10-10, P10-22
 Owner gate: None to build. His try: ask the agent to sign in to a site using Google.
@@ -25,3 +25,7 @@ That Google lets the agent's browser sign in. Only his try can show it.
 
 - The first site is not listed after a sign-in through a service, so its sign-in lasts as long as the browser does.
 - Nothing takes a sign-in from his own browser.
+
+## The owner's try, December 19, 2026
+
+Google's page opened and then answered "Couldn't sign you in. This browser or app may not be secure." Google does not sign in a browser that a program drives. Keystone does not get round that (decision 1047); P10-28 makes it say so and take the site's own sign-in. The route built here stands for a service that does not refuse the browser.

@@ -466,6 +466,11 @@ type signInPage struct {
 var (
 	// checkWords match a page that asks for something Keystone never does.
 	checkWords = regexp.MustCompile(`(?i)(captcha|not a robot|are you a robot|verify (that )?you('| a)re (a )?human|prove you('| a)re (a )?human|press and hold|security key|passkey|unusual (sign.?in )?activity|confirm it'?s (really )?you)`)
+	// refusedWords are how a sign-in service says it does not sign in a
+	// browser that a program drives (P10-28, decision 1047). Google's page,
+	// from the owner's screen on December 19, 2026: "Couldn't sign you in.
+	// This browser or app may not be secure."
+	refusedWords = regexp.MustCompile(`(?i)browser or app may not be secure`)
 	// signInLinkWords match a link to a site's sign-in page.
 	signInLinkWords = regexp.MustCompile(`(?i)^\s*(sign\s?in|log\s?in|sign\s?on)\b`)
 )
@@ -535,6 +540,11 @@ func (sg *signing) look(ctx context.Context, sess *person, f filler) (signInPage
 		}
 	}
 	copy(out.shape[:], h.Sum(nil))
+	if refusedWords.MatchString(pg.Title + "\n" + pg.Text) {
+		// P10-28: the site refuses the browser itself. No card can answer
+		// that, and the sign-in view is the same browser.
+		return signInPage{}, errors.New(RefusesBrowser(sg.site))
+	}
 	switch {
 	case checkWords.MatchString(pg.Title + "\n" + pg.Text):
 		out.check = "the site asks to check it is the person"
@@ -773,4 +783,14 @@ func SignInAsks(ctx context.Context, s *tenant.Store, tool string, input json.Ra
 // site set to Ask first.
 func SignInAskWhy(site string) string {
 	return fmt.Sprintf("Asking because you set %s to ask first, in Settings, General, Browser use, Signed-in sites.", site)
+}
+
+// RefusesBrowser is what the agent is told when a sign-in service refuses
+// the agent's browser (P10-28, decision 1047): what happened, that Keystone
+// does not get round it, and what to do instead, itself.
+func RefusesBrowser(site string) string {
+	return fmt.Sprintf("%s refuses to sign in a browser that a program drives (“This browser or app may not be secure”), so nobody is signed in to %s here, and Keystone does not disguise its browser to get round that. "+
+		"Do not try %s again, and do not send the person to the sign-in view: it is the same browser. "+
+		"If another site sent you here, go back to that site's own sign-in page and sign in with its own email and password: call %s with that site, and with the username and password if the person wrote them in this chat. "+
+		"If that site has no sign-in of its own, tell the person in one sentence that %s refuses the agent's browser, and ask for what the errand needs from them, such as the key itself", site, site, site, SignInName, site)
 }
