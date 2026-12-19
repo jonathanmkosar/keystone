@@ -230,7 +230,7 @@ func signInKind(kind string) bool {
 
 // signInHow tells the model how a sign-in on a site's page is made.
 func signInHow(site string) string {
-	return fmt.Sprintf("To sign in here, call %s with {\"site\":\"%s\"}: Keystone asks the person on a card and types for them", SignInName, site)
+	return fmt.Sprintf("To sign in here, call %s with {\"site\":\"%s\"}, and with the username and password if the person wrote them in this chat: Keystone types them. With neither, a saved sign-in is used or the person is asked on a card", SignInName, site)
 }
 
 // notDecided refuses a click or a typing on a signed-in site that was not

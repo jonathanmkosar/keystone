@@ -203,7 +203,7 @@ The driver's side is `filler` (`signinfill.go`), beside the `Browser` interface 
 ### What is kept, and what is never written
 
 - The user name and password: one entry a site in the person's vault, `site.<domain>`, sealed with their data key (decision [0872](decisions/0872-a-saved-sign-in-is-one-vault-entry-a-site-and-no-route-gives-it-back.md)); read only by the code that types it; no route gives it back. Saving writes one audit entry, `browser password saved`, and removing one, `browser password removed`, each naming the site alone.
-- Never in a model call, a chat message, a stream event, the server's log, a tool's input or result, or an audit entry. The API's log line and audit entry hold a call's method, path and status, never its body; an error never quotes a value. A code is kept nowhere. A user name is in no event; a refused card gets it from `GET …/signin/{request}`, to the person's own page.
+- A password given on the card or saved: never in a model call, a chat message, a stream event, the server's log, a tool's input or result, or an audit entry. **A password the person wrote in the chat (P10-27) is where the chat is**: in the message, in the model call and its audit entry, and in `browser_sign_in`'s input and its audit entry, all in their own folder under their keys. It is still in no result, no stream event of the card and no log. The API's log line and audit entry hold a call's method, path and status, never its body; an error never quotes a value. A code is kept nowhere. A user name is in no event; a refused card gets it from `GET …/signin/{request}`, to the person's own page.
 - Not remembered, the values are held in memory for that call alone.
 
 ### The approval
@@ -225,6 +225,18 @@ The driver's side is `filler` (`signinfill.go`), beside the `Browser` interface 
 `GET /api/v1/browser/sites` gains `password` (one is saved) and `signin` for each site. Forget removes the password with the cookies.
 
 On the screen the cards are drawn under the reply, as the approval cards are, from the tokens and the approval card's look: real inputs with `autocomplete="username"` and `"current-password"` so a phone's keyboard and a password manager fill them, `"one-time-code"` and a numeric keyboard for the code, 16px so a phone does not zoom; the inputs are emptied as soon as the answer is sent. Signed-in sites gains, for each site, its password line ("Password saved. Signs in by itself."), Sign in by itself or Ask first, Change password and Remove password. Provisional on the agent mockups (P1-05).
+
+## Signing in with what the person wrote
+
+Built in P10-27, decision [1046](decisions/1046-a-password-the-person-wrote-in-the-chat-is-typed-for-the-site-they-named.md). The owner gave his agent an email and a password. At the sign-in page it stopped: `browser_sign_in` took a site and nothing else, so the card asked him to type them again.
+
+- **`browser_sign_in` takes `username` and `password`.** Keystone types them as it types a saved sign-in: only on the named site's pages, only into fields of the right kind (`guard.CheckFill`). `browser_type` still refuses those fields.
+- **Taken only when** the chat's model is local or trusted (`localModel`), and the person themselves wrote that password, word for word, and the site in this chat (`personSaid`): the site's domain, or its name as a whole word of four letters or more. Only their own messages are read. A password under six characters is not taken.
+- **Otherwise nothing the call carried is typed.** The sign-in card asks, filled with the user name, and the result or the error says why in one sentence.
+- **Saved once the site takes it** (`SavePassword` in `finish`), so the next sign-in to the site needs no card and nothing in the chat. A password the site refuses brings the card, as a saved one does, and is not saved.
+- **No approval card.** The person's message is the approval. A site set to Ask first with a password saved still asks, as before.
+
+`internal/tools/browser/signingiven.go`.
 
 ## Signing in through Google
 
