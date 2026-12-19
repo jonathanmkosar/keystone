@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"keystone/internal/chat"
@@ -360,4 +361,46 @@ func TestAJobsScheduleFollowsItsSettings(t *testing.T) {
 		t.Errorf("switched off: %+v, its schedule %+v", st, sch.Schedule)
 	}
 	g.call("POST", "wiki-jobs/no_such_job/on", nil, http.StatusNotFound, nil)
+}
+
+// A job switched on from several places at once has one schedule. The
+// route and the runner's own look each put the schedule in step, and until
+// agents 041 nothing kept two of them from each making one: the route
+// answered with one schedule's id while the job followed the other.
+func TestAJobSwitchedOnFromSeveralPlacesAtOnceHasOneSchedule(t *testing.T) {
+	g := newRig(t)
+	g.set("knowledge.adapter", StoreBuiltin)
+	g.serve()
+	var job Job
+	for _, j := range Jobs() {
+		if j.Name == JobBuiltinCompile {
+			job = j
+		}
+	}
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			g.with(func(s *tenant.Store) {
+				if err := g.wiki.SetOn(context.Background(), s, job, true); err != nil {
+					t.Errorf("switching the job on: %v", err)
+				}
+			})
+		}()
+	}
+	wg.Wait()
+	g.wiki.Tick(context.Background())
+	g.with(func(s *tenant.Store) {
+		all, err := g.sched.List(context.Background(), s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(all.Schedules) != 1 {
+			t.Fatalf("the job has %d schedules, want one", len(all.Schedules))
+		}
+		if st := g.state(JobBuiltinCompile); st.ScheduleID != all.Schedules[0].ID || !st.On {
+			t.Errorf("the job follows schedule %q, and the one there is %q", st.ScheduleID, all.Schedules[0].ID)
+		}
+	})
 }

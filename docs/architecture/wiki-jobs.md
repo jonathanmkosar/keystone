@@ -118,6 +118,8 @@ In `internal/tenant/migrations/20261125T233100_wiki_jobs.sql`.
     wikijobs.ParseAnswer(reply), wikijobs.ParseWhen(text)
     scope.MayServe(class), scope.Check(may, limits, plan, store), scope.Resolve(body, ids)
 
+One job's schedule is put in step by one caller at a time (`Runner.syncing`): the runner's look and the routes that switch a job on or run it now all go through `syncAs`. Until December 19, 2026 they did not, and a job switched on at the moment of a look could be given two schedules, the route answering with one while the job followed the other (knowledge 020).
+
 `internal/app` puts it together: `newWiki` in `internal/app/wikijobs.go`, and added lines in `app.go` (the config, the three turn options, the routes, the start in `Handler`).
 
 Existing lines changed elsewhere: `internal/turn/config.go` gained the `SkipMemory` option and its import, and `internal/turn/memory.go` one check in `memoryLater`. New files beside other packages: `internal/schedules/exported.go` (the scheduler's errors by exported names) and `internal/knowledge/builtin/uncited.go` (`Uncited` and `SpaceLabels`).

@@ -61,6 +61,10 @@ type Runner struct {
 	wake    chan struct{}
 	// ticking is held while one look is made, so two never overlap.
 	ticking sync.Mutex
+	// syncing is held while one job's schedule is put in step, by the
+	// runner's look or by a route, so two never each make a schedule for
+	// the same job (agents 041).
+	syncing sync.Mutex
 	// probe asks the person's embedding model what it makes, for the
 	// setup of search by meaning (setup.go). Nil means the turn runner's
 	// own EmbeddingProbe; a test sets it.
@@ -287,6 +291,8 @@ func (r *Runner) sync(ctx context.Context, s *tenant.Store, j Job) (string, erro
 // syncAs is sync; force says to make the schedule even for a job that has
 // never been on, as run now does.
 func (r *Runner) syncAs(ctx context.Context, s *tenant.Store, j Job, force bool) (string, error) {
+	r.syncing.Lock()
+	defer r.syncing.Unlock()
 	w, err := r.want(ctx, s, j)
 	if err != nil {
 		return "", err
