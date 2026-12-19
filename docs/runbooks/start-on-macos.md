@@ -48,6 +48,7 @@ For a Mac that starts with nobody's data: no backup is carried over, and each pe
        go run ./tools/tenant password <tenant-id>
 
    The first command makes `data/`, which git ignores, and prints the person's id. The person is plain on disk until the first start, which encrypts them.
+   A name typed wrong is put right with `go run ./tools/tenant rename <tenant-id> "Their Name"`, and a person added by mistake is taken away with `go run ./tools/tenant remove <tenant-id>`, which says what to run next ([adding-a-tenant.md](adding-a-tenant.md)).
 3. Give each person a model ([adding-a-model.md](adding-a-model.md)). On a Mac the key is piped from the clipboard:
 
        pbpaste | go run ./tools/tenant secret set <tenant-id> provider.one

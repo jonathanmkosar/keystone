@@ -78,4 +78,24 @@ The first pass of P15-01 kept an admin mark on each tenant in `keystone.json`. S
 
 ## The command
 
-`go run ./tools/tenant add "Name"` adds a tenant and prints its id. `go run ./tools/tenant list` lists them. `go run ./tools/tenant email <tenant-id> [<email>]` sets or takes away a person's email. Admin accounts are made with `go run ./tools/admin`. See [tools.md](tools.md).
+`go run ./tools/tenant add "Name"` adds a tenant and prints its id. `go run ./tools/tenant list` lists them. `go run ./tools/tenant email <tenant-id> [<email>]` sets or takes away a person's email. `go run ./tools/tenant rename <tenant-id> <new name>` changes a person's name, and `go run ./tools/tenant remove <tenant-id> <their name>` removes them for good; both are below. Admin accounts are made with `go run ./tools/admin`. See [tools.md](tools.md).
+
+## Renaming and removing a person
+
+Decision [1030](decisions/1030-a-person-is-removed-from-the-command-line-entry-first-and-asked-for-twice.md). Both are in `internal/tenant/remove.go`, are run from the command line only, and are run with the server stopped.
+
+`Install.Rename(id, name)` changes the name in `keystone.json`, checked as a new person's name is. Nothing else holds the name: the id, the folder, the email and the person's own database are as they were.
+
+`Install.Remove(id)` takes a person off the install for good:
+
+1. Their entry and their email leave `keystone.json`.
+2. Their folder is renamed to `tenants/.<tenant-id>.removed-<random>`. If the rename is refused, the entry is put back and nothing was removed.
+3. That folder is deleted. One that cannot be deleted is named in the result; nothing reads it.
+
+It asks the keeper for nothing and opens nothing of the person's. It leaves their backups, and what the admin keeps for them (decision [0913](decisions/0913-a-provider-for-a-person-who-is-gone-is-listed-and-removed-by-the-admin.md)).
+
+A removal cut short after step 1 leaves a folder the list does not name. The install opens and nothing serves the folder. `Install.RemoveLeftover(id)` deletes it, and refuses a person who is on the list.
+
+The command asks twice. `remove <tenant-id>` says who that is and what their folder holds, and removes nothing. `remove <tenant-id> <their name>` removes them, when the name is theirs letter for letter. For a leftover folder the id is given twice.
+
+Every save of `keystone.json` first takes off the list in memory each person the file no longer lists and whose folder is gone (`dropRemoved`, called by `mergeFromDisk`). So a server that was left running while a person was removed does not write them back, which would leave a name with no folder and an install that does not open. A person the file still lists is kept even when their folder is gone.

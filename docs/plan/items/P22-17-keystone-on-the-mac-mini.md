@@ -77,4 +77,6 @@ Later on December 18, 2026 (core 031):
 - The owner had Google Chrome installed, with Homebrew and no password. `go run ./tools/verify` passed again, 50 of 50 in 3m10s, and the six tests against a real browser ran on macOS for the first time and passed, with Chrome 159.
 - The owner said the Mac starts anew: no backup is moved from the PC. `docs/runbooks/start-on-macos.md` has "A new install, with no move". Its steps were tried with an invented person in a data folder of its own, with the master key in a file: added, given a password, encrypted by the first start, signed in, smoke 5 of 5, a key stored and listed. "Moving to another machine" stays for anyone who does move.
 
+Later still (core 032), on the owner's ask after a person was added to the new install under a stand-in name: `go run ./tools/tenant rename` and `go run ./tools/tenant remove`, which did not exist (decision 1030). A removal takes the entry first and the folder second, is asked for twice, needs no key, and leaves backups. A save no longer writes back a person another process removed. The stand-in person was removed with the new command, as its first use on a real data folder.
+
 Provisional on the owner: his own person on the new install, which is also the first server on the keychain, and then one restart of the Mac. The web page's Node tests have not run on the Mac: it has no Node.

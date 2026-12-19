@@ -37,8 +37,13 @@ func (in *Install) mergeFromDisk() error {
 	for _, t := range in.tenants {
 		have[t.ID] = true
 	}
+	onDisk := map[string]bool{}
 	for _, t := range disk.Tenants {
-		if have[t.ID] || !idShape.MatchString(t.ID) {
+		onDisk[t.ID] = true
+	}
+	in.dropRemoved(onDisk) // decision 1030: a person another process removed (remove.go)
+	for _, t := range disk.Tenants {
+		if have[t.ID] || !idShape.MatchString(t.ID) || t.ID == in.removing {
 			continue
 		}
 		if info, err := os.Stat(filepath.Join(in.dir, "tenants", t.ID)); err != nil || !info.IsDir() {

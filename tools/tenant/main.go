@@ -8,6 +8,14 @@
 // password gives a tenant a password, or replaces it. The password is read
 // from standard input, one line, and never from an argument.
 //
+//	go run ./tools/tenant rename <tenant-id> <new name>
+//	go run ./tools/tenant remove <tenant-id>
+//	go run ./tools/tenant remove <tenant-id> <their name>
+//
+// rename changes a tenant's name and nothing else. remove with the id alone
+// says who that is and removes nothing; with their name as well it removes
+// them for good. Both are run with the server stopped. See person.go.
+//
 //	Get-Clipboard | go run ./tools/tenant secret set <tenant-id> provider.name
 //	go run ./tools/tenant secret list <tenant-id>
 //	go run ./tools/tenant secret delete <tenant-id> provider.name
@@ -78,6 +86,7 @@ func main() {
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "usage: tenant [--data <folder>] add <name> | list")
 		fmt.Fprintln(os.Stderr, "       tenant [--data <folder>] password <tenant-id>   (the password is read from standard input)")
+		fmt.Fprintln(os.Stderr, "       "+personUsage)
 		fmt.Fprintln(os.Stderr, "       "+secretUsage)
 		fmt.Fprintln(os.Stderr, "       "+testUsage)
 		fmt.Fprintln(os.Stderr, "       "+modelUsage)
@@ -134,6 +143,8 @@ func main() {
 			os.Exit(1)
 		}
 		fmt.Printf("Password set for tenant %s. Every session it had is ended.\n", args[1])
+	case "rename", "remove":
+		personMain(in, args) // decision 1030: person.go
 	case "secret":
 		secretMain(dir, *keeper, args[1:])
 	case "test":

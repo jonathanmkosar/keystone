@@ -18,7 +18,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
-	"strings"
 	"sync"
 	"time"
 
@@ -65,6 +64,9 @@ type Install struct {
 	keys   map[string]*atrest.Keys
 	// savingEmails is set while SetEmail saves (P2-06). See email.go.
 	savingEmails bool
+	// removing is the id of the person Remove is taking off the list, so
+	// its save does not take them back from the disk. See remove.go.
+	removing string
 }
 
 // Open opens the data folder at dir, creating it and an empty registry when
@@ -141,9 +143,9 @@ func (in *Install) Tenants() []Tenant {
 // createPlain adds a tenant: its folder, its database with every migration
 // applied, and its entry in the registry. Create, in atrest.go, seals it.
 func (in *Install) createPlain(name string) (Tenant, error) {
-	name = strings.TrimSpace(name)
-	if name == "" || len(name) > maxNameLength {
-		return Tenant{}, fmt.Errorf("a tenant's name is 1 to %d characters", maxNameLength)
+	name, err := cleanName(name)
+	if err != nil {
+		return Tenant{}, err
 	}
 	in.mu.Lock()
 	defer in.mu.Unlock()
