@@ -62,7 +62,7 @@ Since P2-06 the `tenant isolation` check also walks that door, in `tools/verify/
 
 `go run ./tools/tenant model add | list | remove <tenant-id> [file.json or name]` adds an entry to a tenant's model registry, lists the registry and removes an entry (since P3-08). `add` reads one entry as JSON from a file, or from standard input when the file is `-`, and the registry checks it. An entry names the secret that holds its key and never holds the key, so no key is printed. `list` says when the vault does not hold a secret an entry names. The runbook is [adding-a-model.md](../runbooks/adding-a-model.md).
 
-`tenant pages check <export.zip>` reads a zip of Markdown pages, such as another assistant's memory export, and prints where each page would go: its group, title, kind and file, never its words. It opens no tenant. `tenant pages import <tenant-id> <export.zip>` brings the pages into that tenant's knowledge store, as the Memory screen's Import does (P6-09, [memory-pages.md](memory-pages.md)).
+`tenant pages check <export.zip>` reads a zip of Markdown pages, such as another assistant's memory export, and prints where each page would go: its group, title, kind and file, never its words. It opens no tenant. `tenant pages import <tenant-id> <export.zip>` brings the pages into that tenant's knowledge store, as the Memory screen's Import does (P6-09, [memory-pages.md](memory-pages.md)). `tenant pages export <tenant-id> <new-file.zip>` writes that tenant's pages out as such a zip, as the screen's Export does (P6-13): to a new file only, readable by its owner alone, sensitive groups included and not encrypted. It prints counts and no page's title or words.
 
 ## verify
 

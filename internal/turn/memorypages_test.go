@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"slices"
 	"strings"
@@ -148,6 +149,34 @@ func TestAPersonsOwnPagesAreBroughtInReadChangedAndRemoved(t *testing.T) {
 		}
 	}
 
+	// The pages are written out as a zip to save, and another person's
+	// export holds none of them.
+	resp := sv.request(g.test.ID, "GET", "memory/export", "", nil)
+	raw, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || resp.Header.Get("Content-Type") != "application/zip" ||
+		!strings.HasPrefix(resp.Header.Get("Content-Disposition"), `attachment; filename=keystone-memory-`) || resp.Header.Get("Cache-Control") != "no-store" {
+		t.Fatalf("the export answered %d with %v", resp.StatusCode, resp.Header)
+	}
+	zr, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := map[string]bool{}
+	for _, f := range zr.File {
+		names[f.Name] = true
+	}
+	for _, want := range []string{"keystone-memory/profile.md", "keystone-memory/topics/bee-keeping.md", "keystone-memory/people/dana-whitlow.md", "keystone-memory/projects/Boat Shed/overview.md"} {
+		if !names[want] {
+			t.Errorf("the export has no %s: %v", want, names)
+		}
+	}
+	back, _, err := memory.ReadExport(zr, memory.Limits{PageMaxChars: 20000, TitleMaxChars: 200, ImportMaxPages: 100})
+	if err != nil || len(back) != len(zr.File) {
+		t.Errorf("the export reads back as %d pages of %d: %v", len(back), len(zr.File), err)
+	}
+	sv.call(g.ordinary.ID, "GET", "memory/export", "", http.StatusConflict, nil)
+
 	var gone MemoryPageGone
 	sv.call(g.test.ID, "DELETE", "memory/pages/"+bees.ID, "", http.StatusOK, &gone)
 	if !gone.Removed {
@@ -165,6 +194,7 @@ func TestWithNoStoreThereAreNoPages(t *testing.T) {
 	export := zipped(t, map[string]string{"topics/tea.md": exported("tea", "Tea", "- Green")})
 	for _, call := range [][3]string{
 		{"POST", "memory/import", export},
+		{"GET", "memory/export", ""},
 		{"GET", "memory/pages/page-1", ""},
 		{"POST", "memory/pages", `{"space":"topics","title":"Tea","body":"- Green"}`},
 		{"DELETE", "memory/pages/page-1", ""},

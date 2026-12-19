@@ -109,6 +109,13 @@ function pageFrom(data: unknown): MemoryPageView {
   return { ...(d as MemoryPageView), summary: d.summary ?? "", body: d.body ?? "", sources: d.sources ?? 0, can_change: d.can_change === true };
 }
 
+/**
+ * Where every page is saved from, as a zip of Markdown files in the shape
+ * the import reads (P6-13). It is a link to follow, not a call: the browser
+ * saves what it answers.
+ */
+export const memoryExportURL = `${memoryPath}/export`;
+
 const pagePath = (id: string) => `${memoryPath}/pages/${encodeURIComponent(id)}`;
 
 /** One page of the store, whole. */

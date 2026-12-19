@@ -33,6 +33,7 @@ The built-in store has them. `none` and Waymarks answer `ErrNotSupported`: a Way
 | `DELETE /memory/pages/{id}` | Removes the page. |
 | `PUT /memory/spaces/{name}` | Marks a group, which is a space of the store, sensitive (`"sensitive": true`) or normal again (P6-11, below). `store.can_label` in `GET /memory` says whether it is offered. |
 | `POST /memory/import` | Brings in an export: a zip, sent as the request body. Answers how many pages were added, changed and the same, the spaces they went to, and each file skipped with the reason. |
+| `GET /memory/export` | Every page of the store as a zip of Markdown files to save (P6-13, below). It answers `application/zip` with a name for the file, and 409 `no_pages` when the store has none. |
 
 | Answer | When |
 | --- | --- |
@@ -114,12 +115,33 @@ With a store that takes pages, the head of the list has **Import**, which sends 
 
 The look follows the owner's reference of December 18, 2026, drawn from the design tokens: the list of groups, the rounded cards of rows, and the page with its round buttons.
 
+## Writing the pages out
+
+`memory.WriteExport` writes every page of a store as a zip of Markdown files in the shape `ReadExport` reads, so what Keystone writes Keystone reads back, and so does anything that reads the export it was modelled on. This is P6-13; decision [1038](decisions/1038-an-export-is-every-page-in-the-shape-the-import-reads-and-is-not-encrypted.md) has the choices.
+
+1. Each page is one file: between two lines of three hyphens its `name` (the title), its `description` (the opening line) and its `kind`, then the rest of its words. The name and description are written in double quotation marks, so a colon or a quotation mark in a title comes back as it was.
+2. `memory.FileOf` says where a page's file goes, as the table above read the other way: a page about the person at the top, `topics/`, `areas/` and `people/`, a project's pages under `projects/<name>/`, and any other space as a folder of its name.
+3. One folder, `keystone-memory/`, is around everything. The import drops one such folder, so a store with only topics is not read back as pages about the person.
+4. The import reads a `kind` when the file says one plain word for it. A page therefore comes back as the kind it was, wherever it sits. An export from elsewhere that says no kind is placed by its folders, as before.
+5. A page whose space or path could not be read back to where it was, such as a space named `Topics` in capitals, is left out and counted. The route logs it, and the command prints that one was left out.
+
+**Every space is written, the sensitive ones too.** The file goes to the person, not to a model, so fixed rule 3 has nothing to say about it. It is not encrypted, and the screen and the command say so.
+
+**What is not written.** Facts the memory pass kept from chats that no page cites yet are sources, not pages. A space's label is not written either: a page brought into another install lands in a normal space, and the person marks it.
+
+**Read back into the store it came from, nothing changes.** Read into an empty store, every page is at the same space and path with the same title, kind and words. Two things are not exact: a title that is all lower-case with hyphens, such as `dev-tooling`, is made a title again on the way in; and a first paragraph that ran over several lines comes back on one.
+
+The route makes the whole zip before it sends the first byte, so a store that fails halfway answers with an error and not with half a file. The file is named `keystone-memory-<date>.zip`.
+
+On the screen, **Export** sits between Import and New page when there is a page to write. It is a link the browser saves.
+
 ## The command
 
     go run ./tools/tenant pages check <export.zip>
     go run ./tools/tenant pages import <tenant-id> <export.zip>
+    go run ./tools/tenant pages export <tenant-id> <new-file.zip>
 
-`check` reads an export and prints each page's group, title, kind and file, and never a page's words. It opens no tenant. `import` does what the screen's Import does, for a tenant whose store takes pages; it opens that tenant, so on an install whose key is in a keychain it is the owner's to run or allow.
+`check` reads an export and prints each page's group, title, kind and file, and never a page's words. It opens no tenant. `import` does what the screen's Import does, for a tenant whose store takes pages; it opens that tenant, so on an install whose key is in a keychain it is the owner's to run or allow. `export` writes that tenant's pages to a new file, never over one that is there, with the file readable by its owner alone; it prints counts and no page's title or words, and it opens the tenant as `import` does.
 
 ## Settings
 
@@ -144,11 +166,15 @@ An export's size is bounded by `server.max_body_bytes`, as any request is.
 - `go test ./internal/knowledge/memory`, for the change by asking: seven answers are read by their marks, three that are no page leave the page as it was, and the request shows the page and the sentence.
 - `go test ./internal/turn`, `TestAPageIsChangedBySayingWhatToChange`: on the test tenant a page is changed by one sentence, the call has its two audit entries and its usage record, a poem for an answer changes nothing, and an empty ask, a long one, a page that is not there and another person's page are refused. `TestAPageChangeGoesOnlyToALocalOrTrustedModel`: with only a hosted model that is not trusted nothing is sent and nothing is in the audit log; with a local model beside it the local one is asked, though the hosted one is the person's default.
 - `go test ./internal/turn`, `TestAGroupIsMarkedSensitiveAndNormalAgain`: a group is marked and its pages read as sensitive, another person's group of the same name is untouched, it is marked normal again, and an export brought in again leaves a label as it is. The contract suite, `set label`, for every store that claims `SetLabel`.
+- `go test ./internal/knowledge/memory`, for the export: a store of ten pages in eight spaces is written out, read back into itself with nothing changed and into an empty store with every page as it was; a store with one folder is not read back as pages about the person; fourteen places are written or refused; a title with a colon and quotation marks comes back; a call that is over, and a store that cannot be read, write nothing.
+- `go test ./internal/turn`: the export route answers a zip that reads back, another person's holds none of it, and with no store it answers 409.
+- `go test ./tools/tenant`, `TestPagesAreBroughtInAndWrittenOut`: the command brings an export in, writes it out to a new file only, prints no page's words, and what it wrote changes nothing when brought back.
 - `web/app/test/memoryPages.test.ts`: the order and names of the groups, the words for when a page changed, what an import says, the routes, and that every class the screens use is styled from the tokens.
 
 ## Not here yet
 
 - **Telling Keystone what to change across pages**, from the list: one sentence that finds its own page, or makes one. Today the box is on a page.
 - **The package for model calls with no chat** (P22-03). `routedAside` is the first such call outside decisions, and lives in `internal/turn`; P22-03 lifts it into a package of its own, adds the kinds `sort` and `brief`, and names it among the guards of fixed rule 3 in `verify`.
-- **Writing the store out** as a folder of Markdown, the other half of the question in decision 0060.
+- **A folder of Markdown kept in step with the store**, the rest of the question in decision 0060. Today the store is written out as a zip when asked.
+- **The export from the iPhone app.**
 - **Pages in a Waymarks store** are read here and changed there.

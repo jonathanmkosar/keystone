@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { byTitle, factsOf, groupChoices, groupFrom, groupName, importWords, inOrder, memorySwitches, revisedWords, updatedWords } from "../src/memoryPages.ts";
+import { byTitle, exportWords, factsOf, groupChoices, groupFrom, groupName, hasPages, importWords, inOrder, memorySwitches, revisedWords, updatedWords } from "../src/memoryPages.ts";
 
 function source(path: string): string {
   return readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
@@ -167,6 +167,17 @@ test("what a rewrite altered is said, and a page kept as it was offers nothing t
   assert.match(memory, /The page could not be put back\. It is as Keystone wrote it\./);
   // A change by hand ends the offer.
   assert.match(memory, /await changeMemoryPage\(page\.id, d\) \}\);\s+setBefore\(null\);/);
+});
+
+test("an export is offered when there is a page, as a file to save, and says it is not encrypted", () => {
+  assert.equal(hasPages([]), false);
+  assert.equal(hasPages([{ pages: [], more_pages: 0 }]), false);
+  assert.equal(hasPages([{ pages: [], more_pages: 0 }, { pages: [{}], more_pages: 0 }]), true);
+  assert.equal(hasPages([{ pages: [], more_pages: 3 }]), true);
+  assert.match(exportWords, /sensitive groups too and is not encrypted/);
+  const memory = source("../src/Memory.tsx");
+  assert.match(memory, /hasPages\(m\.spaces\) && \(\s*<a className="button" href=\{memoryExportURL\} download onClick=\{\(\) => setSaid\(\{ text: exportWords, problem: false \}\)\}>/);
+  assert.match(source("../src/memoryCalls.ts"), /export const memoryExportURL = `\$\{memoryPath\}\/export`;/);
 });
 
 test("every class the Memory screens use is styled, and no colour is written outside the tokens", () => {

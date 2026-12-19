@@ -299,7 +299,12 @@ func ReadExport(zr *zip.Reader, lim Limits) ([]ExportPage, []Skipped, error) {
 			skip("its folder's name cannot be a group's name")
 			continue
 		}
-		name, description, body := frontMatter(string(raw))
+		name, description, said, body := frontMatter(string(raw))
+		if said != "" {
+			// An export Keystone wrote says each page's kind, so a page
+			// comes back as the kind it was.
+			kind = said
+		}
 		title := name
 		if title == "" || title == Slug(title) || strings.ContainsRune(title, '_') {
 			// A name that is a file's name, such as dev-tooling, is made a title.
@@ -364,13 +369,14 @@ func place(name string) (space, where, kind string) {
 	return parts[0], strings.Join(parts[1:], "/"), ""
 }
 
-// frontMatter reads the name and description between a file's two opening
-// lines of three hyphens, and gives the rest. A file with none is all body.
-func frontMatter(text string) (name, description, body string) {
+// frontMatter reads the name, the description and the kind between a
+// file's two opening lines of three hyphens, and gives the rest. A file
+// with none is all body. A kind that is not one plain word is not read.
+func frontMatter(text string) (name, description, kind, body string) {
 	text = strings.TrimPrefix(strings.ReplaceAll(text, "\r\n", "\n"), "\ufeff")
 	lines := strings.Split(text, "\n")
 	if len(lines) == 0 || strings.TrimSpace(lines[0]) != "---" {
-		return "", "", text
+		return "", "", "", text
 	}
 	end := -1
 	for i := 1; i < len(lines); i++ {
@@ -380,7 +386,7 @@ func frontMatter(text string) (name, description, body string) {
 		}
 	}
 	if end < 0 {
-		return "", "", text
+		return "", "", "", text
 	}
 	for _, line := range lines[1:end] {
 		key, value, ok := strings.Cut(line, ":")
@@ -402,9 +408,31 @@ func frontMatter(text string) (name, description, body string) {
 			}
 		case "description", "summary":
 			description = strings.TrimSpace(value)
+		case "kind":
+			if plainKind(value) {
+				kind = value
+			}
 		}
 	}
-	return name, description, strings.Join(lines[end+1:], "\n")
+	return name, description, kind, strings.Join(lines[end+1:], "\n")
+}
+
+// kindMaxChars is the longest kind an export's page may say. A kind is a
+// word such as topic or person, in the store's own words.
+const kindMaxChars = 40
+
+// plainKind reports whether a kind is one plain word: letters, digits,
+// hyphens and underscores, and not too long.
+func plainKind(kind string) bool {
+	if kind == "" || len(kind) > kindMaxChars {
+		return false
+	}
+	for _, r := range kind {
+		if !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '-' && r != '_' {
+			return false
+		}
+	}
+	return true
 }
 
 // openingLine makes a description fit to open a page: one line of plain

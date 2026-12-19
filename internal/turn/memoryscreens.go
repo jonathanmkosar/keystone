@@ -181,6 +181,10 @@ func MemoryScreenRoutes(r *Runner) []api.Route {
 			Summary: "Bring in a zip of Markdown pages, such as another assistant's memory export, sent as the request body. Each page goes to the space its folder names; a page already there is replaced and keeps its id.",
 			Reply:   memory.Imported{},
 		},
+		{
+			Method: "GET", Path: base + "/export", Handle: r.memoryExport,
+			Summary: "Every page of the person's knowledge store as a zip of Markdown files to save, in the shape the import reads: each page a file with its title, opening line and kind up front, in a folder named for its space. Sensitive spaces are written too, and the file is not encrypted. What was kept from chats and no page cites is not written.",
+		},
 	}
 }
 

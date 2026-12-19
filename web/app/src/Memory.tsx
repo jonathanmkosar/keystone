@@ -19,6 +19,7 @@ import {
   forgetFact,
   importMemory,
   labelMemorySpace,
+  memoryExportURL,
   memoryOverview,
   newMemoryPage,
   readMemoryPage,
@@ -30,7 +31,7 @@ import {
   type MemorySpace,
   type Remembered,
 } from "./memoryCalls";
-import { byTitle, factsOf, groupChoices, groupFrom, groupName, importWords, inOrder, memorySwitches, revisedWords, updatedWords, type SwitchRow } from "./memoryPages";
+import { byTitle, exportWords, factsOf, groupChoices, groupFrom, groupName, hasPages, importWords, inOrder, memorySwitches, revisedWords, updatedWords, type SwitchRow } from "./memoryPages";
 import "./memory.css";
 
 type Loaded = { state: "loading" } | { state: "ready"; memory: MemoryOverview } | { state: "failed"; why: string };
@@ -513,6 +514,12 @@ export function Memory() {
                 <Icon name="download" size={16} />
                 {busy ? "Bringing in" : "Import"}
               </button>
+              {hasPages(m.spaces) && (
+                <a className="button" href={memoryExportURL} download onClick={() => setSaid({ text: exportWords, problem: false })}>
+                  <Icon name="archive" size={16} />
+                  Export
+                </a>
+              )}
               <Link className="button button-primary" to="/memory/new">
                 <Icon name="plus" size={16} />
                 New page

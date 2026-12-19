@@ -6,8 +6,11 @@ import (
 	"context"
 	"errors"
 	"io"
+	"mime"
 	"net/http"
+	"strconv"
 	"strings"
+	"time"
 
 	"keystone/internal/api"
 	"keystone/internal/knowledge"
@@ -16,8 +19,8 @@ import (
 )
 
 // This file is the server side of a person's own pages (P6-09): reading one
-// page whole, writing, changing and removing one, and bringing in an export
-// of Markdown pages. internal/knowledge/memory decides what each does; here
+// page whole, writing, changing and removing one, bringing in an export of
+// Markdown pages, and writing one out (P6-13). internal/knowledge/memory decides what each does; here
 // the settings are read and the store is opened.
 // docs/architecture/memory-pages.md is the whole of it.
 
@@ -240,4 +243,45 @@ func (r *Runner) memoryImport(w http.ResponseWriter, req *http.Request, c api.Ca
 	r.logf("%s %s %s: tenant %s brought in an export: %d pages added, %d changed, %d the same, %d files skipped",
 		c.RequestID, req.Method, req.URL.Path, c.Store.TenantID(), out.Added, out.Changed, out.Same, len(out.Skipped))
 	api.WriteJSON(w, http.StatusOK, out)
+}
+
+// ExportName is the name a person's export is saved under on a day.
+func ExportName(now time.Time) string {
+	return "keystone-memory-" + now.Format("2006-01-02") + ".zip"
+}
+
+// memoryExport answers GET /memory/export: every page of the person's
+// store as a zip of Markdown files to save, the shape the import reads. It
+// is made whole before the first byte is sent, so a store that fails
+// halfway answers with an error and not with half a file.
+func (r *Runner) memoryExport(w http.ResponseWriter, req *http.Request, c api.Call) {
+	ks := r.memoryStore(w, req, c)
+	if ks == nil {
+		return
+	}
+	defer ks.Close()
+	var buf bytes.Buffer
+	done, err := memory.WriteExport(req.Context(), ks, &buf)
+	if err != nil {
+		r.pageFailed(w, req, c, err)
+		return
+	}
+	if done.Pages == 0 {
+		api.Error(w, req, http.StatusConflict, "no_pages", "there are no pages to save yet")
+		return
+	}
+	for _, left := range done.Left {
+		r.logf("%s %s %s: a page was left out of the export: %s", c.RequestID, req.Method, req.URL.Path, left.Why)
+	}
+	r.logf("%s %s %s: tenant %s saved an export of %d pages from %d spaces, %d left out",
+		c.RequestID, req.Method, req.URL.Path, c.Store.TenantID(), done.Pages, len(done.Spaces), len(done.Left))
+	head := w.Header()
+	// It is a file to save and never a page: nothing in it is drawn or run.
+	head.Set("Content-Security-Policy", "default-src 'none'; sandbox")
+	head.Set("Cache-Control", "no-store")
+	head.Set("Content-Type", "application/zip")
+	head.Set("Content-Length", strconv.Itoa(buf.Len()))
+	head.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": ExportName(time.Now())}))
+	w.WriteHeader(http.StatusOK)
+	w.Write(buf.Bytes())
 }

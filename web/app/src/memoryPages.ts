@@ -145,3 +145,12 @@ export function revisedWords(was: Words, now: Words): string {
   const said = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
   return `Keystone changed ${said}.`;
 }
+
+/** Whether there is a page to write out: an export of none is not offered. */
+export function hasPages(spaces: { pages: unknown[]; more_pages: number }[]): boolean {
+  return spaces.some((sp) => sp.pages.length > 0 || sp.more_pages > 0);
+}
+
+/** What is said when an export is saved: what the file is, and that it is the person's to keep safe. */
+export const exportWords =
+  "Saving every page as a zip of Markdown files. It holds your sensitive groups too and is not encrypted, so keep it where you keep private things.";

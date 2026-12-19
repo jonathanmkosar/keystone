@@ -20,10 +20,12 @@ import (
 )
 
 // The pages command (P6-09) brings an export of Markdown pages into one
-// tenant's knowledge store, as the Memory screen's Import does.
+// tenant's knowledge store, as the Memory screen's Import does, and writes
+// a tenant's pages out as one (P6-13), as its Export does.
 
 const pagesUsage = "tenant pages check <export.zip>   (reads the export and says where each page would go; opens no tenant)\n" +
-	"       tenant pages import <tenant-id> <export.zip>"
+	"       tenant pages import <tenant-id> <export.zip>\n" +
+	"       tenant pages export <tenant-id> <new-file.zip>   (writes every page out; sensitive ones too, not encrypted)"
 
 var errPagesUsage = errors.New("usage: " + pagesUsage)
 
@@ -59,7 +61,7 @@ func runPages(in *tenant.Install, args []string, out io.Writer) error {
 		listExport(out, pages, skipped)
 		fmt.Fprintf(out, "\n%d pages would be brought in, and %d files skipped. Nothing was written.\n", len(pages), len(skipped))
 		return nil
-	case len(args) == 3 && args[0] == "import":
+	case len(args) == 3 && (args[0] == "import" || args[0] == "export"):
 	default:
 		return errPagesUsage
 	}
@@ -83,6 +85,9 @@ func runPages(in *tenant.Install, args []string, out io.Writer) error {
 		fmt.Fprintln(out, "Note: "+p)
 	}
 	adapter := get(knowledge.SettingAdapter)
+	if (adapter == "" || adapter == knowledge.None) && args[0] == "export" {
+		return fmt.Errorf("tenant %s has no knowledge store, so it has no pages to write out", id)
+	}
 	if adapter == "" || adapter == knowledge.None {
 		return fmt.Errorf("tenant %s has no knowledge store, so there is nowhere to put pages; set %s to built-in first:\n  tenant setting set %s %s built-in",
 			id, knowledge.SettingAdapter, id, knowledge.SettingAdapter)
@@ -92,6 +97,9 @@ func runPages(in *tenant.Install, args []string, out io.Writer) error {
 		return err
 	}
 	defer ks.Close()
+	if args[0] == "export" {
+		return writeExport(ctx, ks, id, file, out)
+	}
 	if !ks.Capabilities().WritePage {
 		return fmt.Errorf("tenant %s keeps its knowledge in %s, which writes its own pages and takes none from here", id, adapter)
 	}
@@ -110,6 +118,36 @@ func runPages(in *tenant.Install, args []string, out io.Writer) error {
 	for _, sk := range done.Skipped {
 		fmt.Fprintf(out, "Skipped %s: %s\n", sk.File, sk.Why)
 	}
+	return nil
+}
+
+// writeExport writes a tenant's pages to a new file. A file that is there
+// is left alone, and a file that could not be finished is taken away. It
+// prints counts and never a page's title or words.
+func writeExport(ctx context.Context, ks knowledge.Store, id, file string, out io.Writer) error {
+	f, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		if errors.Is(err, os.ErrExist) {
+			return fmt.Errorf("%s is already there, and is left as it is; name a new file", file)
+		}
+		return err
+	}
+	done, err := memory.WriteExport(ctx, ks, f)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil && done.Pages == 0 {
+		err = fmt.Errorf("tenant %s has no pages to write out", id)
+	}
+	if err != nil {
+		os.Remove(file)
+		return err
+	}
+	fmt.Fprintf(out, "Wrote %d pages of tenant %s from %d groups to %s.\n", done.Pages, id, len(done.Spaces), file)
+	for _, left := range done.Left {
+		fmt.Fprintf(out, "Left out one page: %s\n", left.Why)
+	}
+	fmt.Fprintln(out, "The file holds sensitive groups too and is not encrypted: keep it where you keep private things.")
 	return nil
 }
 
