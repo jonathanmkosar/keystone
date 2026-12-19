@@ -358,8 +358,23 @@ func (r *Runner) runTurn(s *tenant.Store, t row) {
 	if _, err := finish(s, t.ID, status, failure); err != nil && !errors.Is(err, errNoTurn) {
 		r.logf("turns: %s closing turn %s: %v", t.requestID, t.ID, err)
 	}
+	t.Model = ranOn(s, t)       // what follows is told the model that answered, not the one the message named
 	r.memoryLater(s, t, status) // P6-06: the memory pass, queued as the turn ends and run beside it (memory.go)
 	r.recapLater(s, t, status)  // P5-05: the chat's recap, once it is due and has rested (recap.go)
+}
+
+// ranOn is the model a turn ran on, as its row names it. work names it
+// there once the route is known, on its own copy of the turn, so the copy
+// that is handed on when the turn ends still names only what the person's
+// message named: nothing, for a turn on the chat's own model, the person's
+// default or Auto. A row that cannot be read, or names none, leaves the
+// turn's own.
+func ranOn(s *tenant.Store, t row) string {
+	var model string
+	if err := s.DB().QueryRow("SELECT model FROM turns WHERE id = ?", t.ID).Scan(&model); err != nil || model == "" {
+		return t.Model
+	}
+	return model
 }
 
 // work is the turn itself: the model is opened, the person's message is

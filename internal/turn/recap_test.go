@@ -484,3 +484,35 @@ func TestReadChatLeavesAHeldChatOutForAHostedModel(t *testing.T) {
 		}
 	})
 }
+
+// A turn that names no model runs on the chat's own model or the person's
+// default, and with no summary model named the chat's recap goes to the
+// model that answered. On the Mac mini on December 18, 2026 it was asked
+// for with no model at all, and the log said none could take the call: the
+// recap was handed the turn as it was queued, before its model was named.
+func TestTheRecapOfATurnThatNamedNoModelGoesToTheModelThatAnswered(t *testing.T) {
+	g := newRig(t)
+	p, err := testtenant.Provider(g.fx, fake.Options{DeltaSize: 12})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := &recapEars{sent: map[string][]string{}, p: p}
+	g.extra = adapters.Set{recapHouse.Adapter: h.builder}
+	g.addModels(recapHouse)
+	g.set(tenantsettings.Person, KeyTitleAuto, "false")
+	g.set(tenantsettings.Person, KeyRecapAfterIdle, "0s")
+	sv := g.serveRecaps(nil)
+
+	id := sv.newChat(g.ordinary.ID)
+	events, _, requestID := sv.send(g.ordinary.ID, id, ask(bakery, ""))
+	if end := last(t, events); end.Status != StatusDone {
+		t.Fatalf("the turn ended as %+v", end)
+	}
+	got := sv.waitRecap(g.ordinary.ID, id, 1).Recap
+	if got.Model != recapHouse.Name || got.RequestID != requestID || !strings.Contains(got.Summary, "Tide and Crumb") {
+		t.Fatalf("the recap is %+v, want one by %s under the turn's request id", got, recapHouse.Name)
+	}
+	if !strings.Contains(h.all(recapHouse.Name), recapPhrase) {
+		t.Fatal("the model that answered the turn was not asked for the recap")
+	}
+}
