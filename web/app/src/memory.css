@@ -89,6 +89,24 @@
   border-radius: 16px;
 }
 
+/* A person with no store yet: what turning memory on does, and the button. */
+.mem-on {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--raised);
+}
+
+.mem-on p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 23px;
+}
+
 /* A group: a quiet name, then its rows in one card. */
 
 .mem-group {

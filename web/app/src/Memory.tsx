@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { ApiError } from "./api";
+import { ApiError, setSetting } from "./api";
 import { useChats } from "./chats";
 import { Icon } from "./Icon";
 import { Markdown } from "./Markdown";
@@ -321,6 +321,22 @@ export function Memory() {
     }
   }
 
+  // A person with no knowledge store is given Keystone's own: their
+  // knowledge.adapter setting, which Settings also shows.
+  async function turnOn() {
+    setBusy(true);
+    setSaid(null);
+    try {
+      await setSetting("knowledge.adapter", "built-in");
+      await load();
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === "signed-out") lost();
+      else setSaid({ text: failure(e, "Memory could not be turned on. Nothing was changed."), problem: true });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (loaded.state === "loading") {
     return (
       <div className="mem" aria-busy="true">
@@ -379,9 +395,11 @@ export function Memory() {
             </span>
           )}
         </header>
-        <p className="quiet mem-store">
-          {storeName(m.store.adapter)}. {m.store.can_write_pages ? "What is kept here is found again in your chats. Open a page to change or remove it." : m.store.note}
-        </p>
+        {m.store.adapter !== "none" && (
+          <p className="quiet mem-store">
+            {storeName(m.store.adapter)}. {m.store.can_write_pages ? "What is kept here is found again in your chats. Open a page to change or remove it." : m.store.note}
+          </p>
+        )}
         {m.store.unavailable && (
           <p className="mem-problem" role="alert">
             {m.store.unavailable}
@@ -399,6 +417,18 @@ export function Memory() {
                 ))}
               </ul>
             )}
+          </div>
+        )}
+        {m.store.adapter === "none" && (
+          <div className="mem-on">
+            <p>
+              Keystone keeps no memory for you yet. Turned on, it keeps pages in a store of its own on this machine, finds them again in your chats, and takes in what
+              another assistant exported.
+            </p>
+            <button type="button" className="button button-primary" disabled={busy} onClick={() => void turnOn()}>
+              <Icon name="plus" size={16} />
+              {busy ? "Turning on" : "Turn on memory"}
+            </button>
           </div>
         )}
         {groups.length === 0 && m.store.adapter !== "none" && (

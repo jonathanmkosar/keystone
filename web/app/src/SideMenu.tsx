@@ -320,7 +320,7 @@ export function SideMenu({ person, places, onClose }: { person: Person; places: 
           // nothing there when none is (decision 1015).
           const count = p.to === "/agents" ? runningWords(running) : "";
           const link = (
-            <NavLink key={p.to} to={p.to} end className="nav">
+            <NavLink key={p.to} to={p.to} end={p.to !== "/memory"} className="nav">
               <Icon name={p.icon} />
               {p.label}
               {count && <span className="nav-count">{count}</span>}

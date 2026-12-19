@@ -70,6 +70,8 @@ One folder around everything is taken as the export's own wrapping and dropped. 
 
 `/memory` is the list. Each space is a group: a quiet name, then its pages as rows in one rounded card, each row a title, the opening line on at most two lines, and when it changed. You, Topics, Areas and People come first, in that order, then every other space by name; a group's pages come by title. What the memory pass kept from chats in a space is one more row of its group, "From your chats", which opens the facts with Correct and Forget. A sensitive group's rows are hidden until asked for. At the foot, "Every chat starts with": the profile, and the map of the store folded shut.
 
+A person with no knowledge store is told so in one card with **Turn on memory**, which sets their own `knowledge.adapter` to `built-in`, as Settings does; pages kept before come back with it. On a page, a new page or the facts from chats, the side menu still marks Memory and the top bar still says so.
+
 With a store that takes pages, the head of the list has **Import**, which sends a zip the person picks and then says what came in and what was skipped, and **New page**.
 
 `/memory/pages/{id}` is one page: a round way back, the title, a round bin, then the opening line, the group and when it changed, and the body. **Change this page** opens the three fields in place. The bin asks before it removes.
