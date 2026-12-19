@@ -86,3 +86,22 @@ func TestAListedSitesCookiesPassAsAskedForAndNoOthers(t *testing.T) {
 		t.Errorf("a page's own cookie with no sites gave %v", err)
 	}
 }
+
+func TestMainDomainIsTheSiteAHostBelongsTo(t *testing.T) {
+	for host, want := range map[string]string{
+		"accounts.harbour.example": "harbour.example",
+		"harbour.example":          "harbour.example",
+		"a.b.c.harbour.example":    "harbour.example",
+		"WWW.Harbour.Example":      "harbour.example",
+		"www.harbour.co.uk":        "harbour.co.uk",
+		"harbour.co.uk":            "harbour.co.uk",
+		"co.uk":                    "",
+		"localhost":                "",
+		"192.0.2.7":                "",
+		"":                         "",
+	} {
+		if got := MainDomain(host); got != want {
+			t.Errorf("%q: %q, want %q", host, got, want)
+		}
+	}
+}

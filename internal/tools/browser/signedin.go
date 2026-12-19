@@ -201,14 +201,36 @@ func signedInDomains(sites []Site) []string {
 	return out
 }
 
-// askSignIn adds to a refusal on a signed-in site's sign-in that the
-// person signs in again themselves.
+// askSignIn adds to a refusal of a sign-in's field or button how the agent
+// signs in: with browser_sign_in, for the site the page is on. Until P10-25
+// it told the model to send the person to Settings, and only on a listed
+// site; on any other the model read "the browser never signs in" and told
+// the person so.
 func (c *call) askSignIn(err error, e guard.Element) error {
 	kind := guard.Kind(e)
-	if c.site == "" || !(guard.Refused(kind) || (kind == "button" && e.InPasswordForm)) {
+	if !(signInKind(kind) || (kind == "button" && e.InPasswordForm)) {
 		return err
 	}
-	return fmt.Errorf("%s. The page asks for a sign-in on %s: ask the person to sign in to %s again, in Settings, General, Browser use, Signed-in sites", strings.TrimSuffix(err.Error(), "."), c.site, c.site)
+	site := c.site
+	if site == "" && c.b != nil {
+		if pg, perr := c.b.Page(context.Background(), -1); perr == nil {
+			site = guard.MainDomain(hostOf(pg.URL))
+		}
+	}
+	if site == "" {
+		return err
+	}
+	return fmt.Errorf("%s. %s", strings.TrimSuffix(err.Error(), "."), signInHow(site))
+}
+
+// signInKind says an element of this kind is part of a sign-in.
+func signInKind(kind string) bool {
+	return kind == "password field" || kind == "sign-in field" || kind == "one-time code field"
+}
+
+// signInHow tells the model how a sign-in on a site's page is made.
+func signInHow(site string) string {
+	return fmt.Sprintf("To sign in here, call %s with {\"site\":\"%s\"}: Keystone asks the person on a card and types for them", SignInName, site)
 }
 
 // notDecided refuses a click or a typing on a signed-in site that was not

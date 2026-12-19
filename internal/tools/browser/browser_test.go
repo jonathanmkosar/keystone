@@ -479,7 +479,7 @@ func TestTheSettingsAreRead(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if o.IdleTimeout <= 0 || o.MaxPages < 1 || !guard.Blocked("accounts.google.com", o.Blocked) || o.Width != 1280 || o.Height != 800 {
+	if o.IdleTimeout <= 0 || o.MaxPages < 1 || !guard.Blocked("paypal.com", o.Blocked) || guard.Blocked("accounts.google.com", o.Blocked) || o.Width != 1280 || o.Height != 800 {
 		t.Errorf("the shipped options are %+v", o)
 	}
 	if _, err := ReadOptions(func(key string) (string, bool) {

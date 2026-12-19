@@ -885,10 +885,10 @@
       "title": "Sites the browser never opens",
       "summary": "Sites the agent's browser refuses, with every name under them.",
       "type": "string",
-      "default": "accounts.google.com, login.microsoftonline.com, login.live.com, login.microsoft.com, appleid.apple.com, idmsa.apple.com, paypal.com, checkout.stripe.com",
+      "default": "paypal.com, checkout.stripe.com",
       "restart": true,
       "scope": "install",
-      "description": "Hosts the agent's browser never asks for, separated by commas: a page, a frame, a script or a form. Each one blocks the host and every name under it. Shipped with the big sign-in and payment sites, since the browser never signs in and never pays."
+      "description": "Hosts the agent's browser never asks for, separated by commas: a page, a frame, a script or a form. Each one blocks the host and every name under it. Shipped with two payment sites. Until P10-25 it also held the sign-in pages of Google, Microsoft and Apple, which made Continue with Google fail; add them back here to close them again."
     },
     {
       "key": "agents.browser_width",
@@ -1020,7 +1020,7 @@
       "title": "How the agent signs in",
       "summary": "What the agent is told about signing in to a site.",
       "type": "string",
-      "default": "When a site needs this person's sign-in, call browser_sign_in with the site. Keystone shows them a card for the user name and the password and types them on the site itself, so you never see the password. Do not ask for a password in the chat, do not tell them to sign in themselves, and do not warn them against signing in: the card is the safe way, and it is built for this. When web search is not set up, search with the browser.",
+      "default": "When a site needs this person's sign-in, call browser_sign_in with the site. Keystone shows them a card for the user name and the password and types them on the site itself, so you never see the password. Do not ask for a password in the chat, do not tell them to sign in themselves, and do not warn them against signing in: the card is the safe way, and it is built for this. When a site offers Continue with Google, or with another service, and they ask for it or have no password for the site, click it. If that service then asks who they are, call browser_sign_in with the service, such as google.com, then open the first site's sign-in page and click the button again. When web search is not set up, search with the browser.",
       "scope": "tenant",
       "description": "A paragraph added to the agent's standing instructions while Browser use is on for you: a sign-in goes through the sign-in card, and the agent does not send you off to sign in yourself. Empty adds nothing."
     },

@@ -458,12 +458,18 @@ func (p *Pool) read(ctx context.Context, c *call) (string, error) {
 		}
 		if guard.Refused(e.Kind) {
 			line += " (the browser never types here)"
-			asksSignIn = asksSignIn || e.Kind != "file chooser"
+			asksSignIn = asksSignIn || signInKind(e.Kind)
 		}
 		b.WriteString(line)
 	}
-	if site := c.signedInSite(pg); site != "" && asksSignIn {
-		fmt.Fprintf(&b, "\n\nThis page asks for a sign-in on %s, and the browser never signs in: ask the person to sign in to %s again, in Settings, General, Browser use, Signed-in sites.", site, site)
+	if asksSignIn { // P10-25: on any site, and the agent signs in itself (signedin.go)
+		site := c.signedInSite(pg)
+		if site == "" {
+			site = guard.MainDomain(hostOf(pg.URL))
+		}
+		if site != "" {
+			fmt.Fprintf(&b, "\n\nThis page asks for a sign-in on %s. %s.", site, signInHow(site))
+		}
 	}
 	return b.String(), nil
 }

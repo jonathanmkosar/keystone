@@ -145,7 +145,7 @@ Decision [0852](decisions/0852-a-sites-cookies-are-sealed-with-the-files-key-one
 
 - A result from a site the person signed in to opens "Signed in to yahoo.com as you." after the outside mark: `[Outside content] Signed in to yahoo.com as you. Opened the page in the agent's browser. …`
 - **Every click and every typing on a listed site asks** (since P10-11, but a plain link, a tab or a menu that sends no form, and typing into a search field), under every policy (decision [0853](decisions/0853-every-click-and-typing-on-a-signed-in-site-asks-under-every-policy.md)): `approval.Call.SignedIn` and the reason `signed_in`, from `browser.SiteForCall`, which the turn asks for each click and typing; the card reads "Click “Add” (element 7) on yahoo.com, signed in as you." The call itself runs only if it was decided for the site its page is on when it runs.
-- Still never a password, payment, one-time-code or sign-in field, a button of a form that holds a password, or a bot check; on a signed-in site the refusal, and a page that lists such a field, tell the model to ask the person to sign in again.
+- Still never a password, payment, one-time-code or sign-in field, a button of a form that holds a password, or a bot check; the refusal, and a page that lists such a field, tell the model how a sign-in is made: call `browser_sign_in` with the site. Until P10-25 they told it to send the person to Settings, and only on a listed site ("Signing in through Google" below).
 - A cookie of a site that is not listed still closes the browser (`guard.CheckCookiesFor`).
 - A scheduled run or a background task (a call whose chat is a task's work chat) gets the sign-ins while `agents.browser_sites_unattended` is on; its clicks and typing wait for the person as any unattended side effect does. Off, its browser holds none (decision [0855](decisions/0855-scheduled-runs-read-signed-in-sites-while-the-switch-is-on.md)).
 - A site marked **sensitive** holds the chat that reads it, as recalled sensitive content does (fixed rule 3), and in a chat held by sensitive sites alone the browser opens only those sites' pages (decision [0854](decisions/0854-a-sensitive-site-holds-the-chat-and-the-browser-stays-on-that-site.md)).
@@ -224,6 +224,30 @@ The driver's side is `filler` (`signinfill.go`), beside the `Browser` interface 
 `GET /api/v1/browser/sites` gains `password` (one is saved) and `signin` for each site. Forget removes the password with the cookies.
 
 On the screen the cards are drawn under the reply, as the approval cards are, from the tokens and the approval card's look: real inputs with `autocomplete="username"` and `"current-password"` so a phone's keyboard and a password manager fill them, `"one-time-code"` and a numeric keyboard for the code, 16px so a phone does not zoom; the inputs are emptied as soon as the answer is sent. Signed-in sites gains, for each site, its password line ("Password saved. Signs in by itself."), Sign in by itself or Ask first, Change password and Remove password. Provisional on the agent mockups (P1-05).
+
+## Signing in through Google
+
+Built in P10-25, decision [1044](decisions/1044-the-sign-in-services-pages-open-as-shipped.md). The owner asked his agent to sign in to a site using Google. The click on Continue with Google was refused: `accounts.google.com` was on `agents.browser_blocked_hosts` as shipped, and came off it only for a person who had listed `google.com` in Signed-in sites. The agent then offered him three things to do himself. He said the site should be allowed without his doing anything.
+
+What changed:
+
+- **The sign-in pages of Google, Microsoft and Apple open as shipped.** The list keeps two payment sites. An install that wants them closed adds them back in the setting.
+- **A page that asks for a sign-in says how one is made,** on any site: "This page asks for a sign-in on google.com. To sign in here, call browser_sign_in with {"site":"google.com"}: Keystone asks the person on a card and types for them." A refused typing or click on a sign-in's field or button ends with the same sentence. The site named is the listed site the page is under, or `guard.MainDomain` of its host.
+- **A sign-in that leads on to another site is done.** A service sends the browser back to the site that asked. Once a password, a code or a check was sent, a page on another site ends the sign-in as made: the service is listed and its sign-in kept, and nothing is typed on or read from the page it led to. Before anything is sent, a page on another site is refused as it was.
+- **The agent is told the route** in `agents.browser_sign_in_text`: click Continue with Google when the person asks or has no password for the site; if the service asks who they are, call `browser_sign_in` with the service, then open the first site's sign-in page and click the button again. The result of every sign-in ends with the second half of that, since the browser may have started again in between.
+
+The flow for a person who has never signed in to Google in the agent's browser:
+
+1. The agent clicks Continue with Google on the site. The browser opens Google's sign-in page.
+2. The agent calls `browser_sign_in` with `google.com`. The sign-in card asks for the user name and password; Keystone types them on Google's own pages. A code Google asks for comes on the code card. A prompt on the person's phone, or a bot check, opens the check card and the sign-in view.
+3. Signed in, `google.com` is listed in Signed-in sites and its sign-in kept, as for any site.
+4. The agent opens the first site's sign-in page and clicks Continue with Google again. Google shows the account, and the click on it asks the person, as every click on a signed-in site does, unless their leave for the task names `google.com` ([task-leave.md](task-leave.md)).
+
+From then on only step 4 is needed, for any site.
+
+The first site is not listed by this: its own sign-in lives as long as the browser does, and is made again by step 4.
+
+Not proven: that Google lets this browser sign in. It is a real browser driven over its devtools pipe, and Google refuses some browsers it takes for automated. No test here can reach Google with an account. If it refuses, the card says so by ending in the sign-in view, and the view may be refused the same way.
 
 ## Paying with a saved card
 
@@ -304,7 +328,7 @@ In `settings/agents.json`.
 | `agents.browser_text_max_chars` | 12000 | install | Characters of a page's text `browser_read` returns. |
 | `agents.browser_min_window` | 16000 | install | A model whose context window is smaller is not offered the browser's tools, so that it keeps room for the chat (decision 1041). Zero offers them to every model. |
 | `agents.browser_max_elements` | 120 | install | Elements `browser_read` numbers. |
-| `agents.browser_blocked_hosts` | the big sign-in and payment sites | install | Hosts never asked for, with every name under them. |
+| `agents.browser_blocked_hosts` | `paypal.com, checkout.stripe.com` | install | Hosts never asked for, with every name under them. |
 | `agents.browser_width`, `agents.browser_height` | 1280, 800 | install | The window, and so the screenshot. |
 | `agents.browser_window` | false | install | Start the browser as a regular browser with a window nobody sees, not headless (decision 1023). |
 | `agents.browser_signin_idle` | 10m | install | The sign-in view closes, as Cancel, after this long with no click, scroll or key (P10-09). |

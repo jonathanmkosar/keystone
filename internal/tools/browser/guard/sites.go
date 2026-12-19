@@ -85,6 +85,29 @@ func CheckSite(raw string) (string, error) {
 	return s, nil
 }
 
+// MainDomain guesses the main domain a host belongs to, for a sentence that
+// names a site to sign in to: the last two parts of its name, or three under
+// a country's ending ("accounts.harbour.example" is "harbour.example",
+// "www.harbour.co.uk" is "harbour.co.uk"). It is "" for a host CheckSite
+// would not list. A shape guess, as countryEndings is, and nothing is
+// decided by it.
+func MainDomain(host string) string {
+	h := cleanHost(strings.Trim(host, "[]"))
+	labels := strings.Split(h, ".")
+	n := 2
+	if len(labels) >= 3 && len(labels[len(labels)-1]) == 2 && countryEndings[labels[len(labels)-2]] {
+		n = 3
+	}
+	if len(labels) > n {
+		h = strings.Join(labels[len(labels)-n:], ".")
+	}
+	d, err := CheckSite(h)
+	if err != nil {
+		return ""
+	}
+	return d
+}
+
 // UnderSite reports whether a host is a listed site or a name under it:
 // "yahoo.com" covers "yahoo.com" and "login.yahoo.com", never
 // "notyahoo.com".

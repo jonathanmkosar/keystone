@@ -370,17 +370,17 @@ func TestOnASignedInSiteAClickAsksAndPasswordsAreStillRefused(t *testing.T) {
 		t.Errorf("the approved click sent %v", sent)
 	}
 
-	// The site's password field is still refused, and the model is told to
-	// ask the person to sign in again.
+	// The site's password field is still refused, and the model is told how
+	// a sign-in is made: with browser_sign_in (P10-25).
 	if _, err := g.direct(OpenName, `{"url":"`+standInConfirm+`"}`); err != nil {
 		t.Fatal(err)
 	}
 	read, _ := g.direct(ReadName, `{}`)
-	if !strings.Contains(read, "asks for a sign-in on harbour.example") {
+	if !strings.Contains(read, "asks for a sign-in on harbour.example") || !strings.Contains(read, `call browser_sign_in with {"site":"harbour.example"}`) || strings.Contains(read, "in Settings") {
 		t.Errorf("the sign-in page reads %q", read)
 	}
 	SiteForCall(context.Background(), g.reg, g.store, g.chat, "call_"+TypeName, TypeName)
-	if _, err := g.direct(TypeName, `{"element":1,"label":"Password","text":"harbour-lamp"}`); err == nil || !strings.Contains(err.Error(), "password field") || !strings.Contains(err.Error(), "sign in to harbour.example again") {
+	if _, err := g.direct(TypeName, `{"element":1,"label":"Password","text":"harbour-lamp"}`); err == nil || !strings.Contains(err.Error(), "password field") || !strings.Contains(err.Error(), `call browser_sign_in with {"site":"harbour.example"}`) {
 		t.Errorf("typing a password on the signed-in site gave %v", err)
 	}
 	SiteForCall(context.Background(), g.reg, g.store, g.chat, "call_"+ClickName, ClickName)

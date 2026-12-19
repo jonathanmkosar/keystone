@@ -442,6 +442,8 @@ type signInPage struct {
 	link string
 	// shape names what the page shows, to tell when it changed.
 	shape [32]byte
+	// away says the page is on another site, after the sign-in was sent.
+	away bool
 }
 
 var (
@@ -462,6 +464,13 @@ func (sg *signing) look(ctx context.Context, sess *person, f filler) (signInPage
 	host, err := guard.SecureAddress(addr)
 	if err != nil {
 		return signInPage{}, fmt.Errorf("%s. Keystone signs in only over https", strings.TrimSuffix(upperFirst(err.Error()), "."))
+	}
+	if !guard.UnderSite(host, sg.site) && (sg.sent == "password" || sg.sent == "code" || sg.sent == "check") {
+		// P10-25: the sign-in was sent and the site led the browser on to
+		// another site's page, as a service does for a site that signs in
+		// through it. Nothing is typed there, and nothing of it is read:
+		// the sign-in is done.
+		return signInPage{address: addr, away: true}, nil
 	}
 	if !guard.UnderSite(host, sg.site) {
 		return signInPage{}, fmt.Errorf("The page is on %s, not on %s, so Keystone typed nothing: a sign-in for %s is typed only on %s's own pages. Open %s's own sign-in page with browser_open, then call %s again", host, sg.site, sg.site, sg.site, sg.site, SignInName)
@@ -521,6 +530,8 @@ func (sg *signing) look(ctx context.Context, sess *person, f filler) (signInPage
 // act decides what one look calls for, and types and sends what it can.
 func (sg *signing) act(ctx context.Context, sess *person, f filler, pg signInPage) (need, error) {
 	switch {
+	case pg.away:
+		return needSignedIn, nil
 	case pg.check != "":
 		return needCheck, nil
 	case pg.pass > 0 || (pg.user > 0 && pg.code == 0):
@@ -693,6 +704,10 @@ func (sg *signing) finish(ctx context.Context, sess *person) error {
 		b.WriteString("\n\n" + strings.Join(notes, "\n"))
 	}
 	fmt.Fprintf(&b, "\n\nGo on with the task: read the page with browser_read. Every click and every typing on %s asks the person first.", sg.site)
+	// P10-25: a sign-in to a service another site signs in through. The
+	// browser may have started again since that site's button was clicked,
+	// so its own page is the place to go on from.
+	fmt.Fprintf(&b, " If another site sent you here, to sign in through %s, open that site's sign-in page again and click its button again: it now goes through without a password.", sg.site)
 	sg.result, err = sg.p.after(ctx, c, b.String())
 	return err
 }
