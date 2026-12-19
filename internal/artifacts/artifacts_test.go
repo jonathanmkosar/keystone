@@ -96,6 +96,14 @@ func TestCreateKeepsVersionOneInTheArtifactsFolder(t *testing.T) {
 	if err != nil || len(list) != 3 || list[0].ID != a.ID {
 		t.Fatalf("the chat lists %+v (%v)", list, err)
 	}
+	// Made in the same millisecond, they are still listed as they were
+	// made, whatever their ids are.
+	if _, err := s.DB().Exec("UPDATE artifacts SET created_at = (SELECT min(created_at) FROM artifacts)"); err != nil {
+		t.Fatal(err)
+	}
+	if list, err = List(ctx, s, chatID); err != nil || len(list) != 3 || list[0].ID != a.ID || list[1].ID != code.ID || list[2].ID != page.ID {
+		t.Fatalf("made at one moment, the chat lists %+v (%v)", list, err)
+	}
 	all, err := ListAll(ctx, s)
 	if err != nil || len(all) != 3 {
 		t.Fatalf("every artifact lists %d (%v)", len(all), err)

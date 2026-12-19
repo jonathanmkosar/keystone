@@ -50,7 +50,7 @@ The chat screen reads "(artifact <id>, version <n>" and "the artifact â€œtitleâ€
 
 | Route | What it does |
 | --- | --- |
-| `GET /api/v1/chats/{id}/artifacts` | A chat's artifacts, the oldest first. |
+| `GET /api/v1/chats/{id}/artifacts` | A chat's artifacts, the oldest first; two made in the same millisecond, in the order they were written (agents 043). |
 | `GET /api/v1/artifacts` | Every artifact of the person, the one changed last first: the Artifacts screen. |
 | `GET /api/v1/artifacts/{artifact}` | `OneReply`: the artifact, its versions, `sandbox` (the frame's permissions) and `notice` when it is sensitive. |
 | `GET /api/v1/artifacts/{artifact}/compare?from=&to=` | `CompareReply`: the lines of two versions, `to` the newest when left out. 400 for anything that is not two version numbers. |

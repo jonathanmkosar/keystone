@@ -485,12 +485,14 @@ func Get(ctx context.Context, s *tenant.Store, id string) (Artifact, error) {
 	return a, nil
 }
 
-// List returns a chat's artifacts, the oldest first.
+// List returns a chat's artifacts, the oldest first. Two made in the same
+// millisecond are listed in the order they were written: until December 19,
+// 2026 their ids, which are random, decided it.
 func List(ctx context.Context, s *tenant.Store, chatID string) ([]Artifact, error) {
 	if err := chatThere(s, chatID); err != nil {
 		return nil, err
 	}
-	return listWhere(ctx, s, "WHERE a.chat_id = ? ORDER BY a.created_at, a.id", chatID)
+	return listWhere(ctx, s, "WHERE a.chat_id = ? ORDER BY a.created_at, a.rowid", chatID)
 }
 
 // ListAll returns every artifact of this tenant, the one changed last first.
