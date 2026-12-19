@@ -238,6 +238,12 @@ Since P3-04, `internal/adapters/anthropic` is on the `offline` check's list of f
 
 Since P11-01, `internal/settingsapi` is on the `offline` check's list too: it holds the settings routes' handlers and opens no connection. The `no keys in output` check has a surface for those routes, in `tools/verify/settingsroutes.go`: the value is stored through `PUT /api/v1/secrets/{name}`, as the Models and keys screen does it, and is then looked for in the answers of the routes that could hand it back, in the refusals when it is sent as a secret's name, a model's key name, a model's endpoint and a setting's value, in the server's log and in the data folder. The item's proof, that every setting a person may change has a control, is a test in that package run by the `tests` check ([settings-screens.md](settings-screens.md)).
 
+## cases
+
+`go run ./tools/cases` runs the sorting trial (P22-01, [sorting.md](sorting.md)): 120 invented emails with their right answers, sorted and scored against the bar in `fixtures/cases/sorting/trial.json`. With no flag a stand-in that knows the answers sorts them, which proves the set and the harness and says nothing about any model. `-live <model>`, with `-decider <decision-model>` for the second way, sorts them with models of a person's registry and prints the score; it reads that person's vault for the keys, sends only the invented mail, and writes the answers under the data folder's `cases` folder. It ends with 0 on a pass, 3 when the bar is not passed, and 1 when the run could not be made.
+
+Since P22-01, `verify` has a `cases` check (`tools/verify/cases.go`): the shipped set is whole and not lopsided, the bar is the plan's to the figure, the right answers pass both ways, each faulty stand-in fails its own line of the bar and no other, and the command says both ways pass. It calls no model.
+
 ## doctor
 
 `go run ./tools/doctor` prints the state lines, the Go version, whether the build is healthy, how many items are done, and the next item each lane can pick up. An agent runs it at the start of every loop. It exits with an error when the build or the plan is broken, and fixing that is then the loop's item. It ends with "In flight": every item marked doing and every lane branch not yet merged, with commits not merged, commits not pushed, and files not committed in its worktree, so a session that starts after a stop sees what the last one left. `docs/plan/LOOP.md` says how to pick it up.

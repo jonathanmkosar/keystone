@@ -155,6 +155,7 @@ var checks = []check{
 	{"encryption at rest", checkEncryption},  // P15-06: encryption.go
 	{"tricked-agent drill", checkTrickDrill}, // P13-01: trickdrill.go
 	{"weather", checkWeather},                // P7-11: weather.go
+	{"cases", checkCases},                    // P22-01: cases.go
 }
 
 func main() {

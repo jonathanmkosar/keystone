@@ -1,0 +1,557 @@
+{
+  "test_data": true,
+  "cases": [
+    {
+      "id": "promise_in-01",
+      "kind": "promise_in",
+      "direction": "in",
+      "from": "Niall Halloran <niall@hallorantimber.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-02T15:20:00-06:00",
+      "subject": "Re: Three warped boards in last week's walnut",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [
+        "Robin wrote to Niall Halloran on February 27 about three warped walnut boards in the last delivery."
+      ],
+      "body": "Robin,\n\nGot your photos. You're right, those three should never have left the yard, they've clearly been stacked wet.\n\nLeave it with me, I'll get a credit note raised for the three.\n\nSorry for the bother.\n\nNiall\n\nOn Feb 27, Robin Vale wrote:\n> Niall, three of the walnut boards from Thursday are badly cupped, photos attached. Can we get these credited?",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Niall Halloran",
+          "what": "raise a credit note for the three warped boards",
+          "by": "",
+          "keys": [
+            "credit note"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "promise_in-02",
+      "kind": "promise_in",
+      "direction": "in",
+      "from": "Imogen Stroud <imogen@cedarrowjoinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-03T19:02:00-06:00",
+      "subject": "Back from the Tidewater Makers Fair",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin,\n\nBack in one piece. The fair was better than last year, more trade buyers and fewer people wanting a free coaster. The stand looked good, the ash console got the most attention by far and I must have explained the drawer runners forty times. Two interior designers took cards and one of them, a woman from a practice in the old brewery, seemed serious about a run of bedside tables. We shall see. The coffee was terrible and the hall was freezing, as ever.\n\nI also ran into Lowell from the co-op workshop, who sends his regards and says you still owe him a pint from the forklift incident. I did not ask.\n\nThank you for holding the fort. Dev says nothing caught fire, which I'm choosing to believe.\n\nThe lease renewal is in my bag, I'll sign it and get it back to you Friday.\n\nImogen",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Imogen Stroud",
+          "what": "sign and return the lease renewal",
+          "by": "Friday",
+          "keys": [
+            "lease renewal"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "promise_in-03",
+      "kind": "promise_in",
+      "direction": "in",
+      "from": "Corinne Abara <corinne@abarabooks.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-04T10:45:00-06:00",
+      "subject": "February books: Halloran invoice mismatch and quarter figures",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi Robin,\n\nI've been through February. All tidy apart from one thing: Halloran invoice 2291 is on their statement at 1,912.40 but the invoice you sent me says 1,812.40. Looks like a typing slip on their side. I'll sort the invoice with their accounts people next week, nothing for you to do unless they push back.\n\nThe quarter figures are nearly there. I'll send them over by Thursday the 12th so Imogen has them before she sees the bank.\n\nRegards,\nCorinne\nAbara Bookkeeping",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Corinne Abara",
+          "what": "sort the Halloran invoice mismatch",
+          "by": "next week",
+          "keys": [
+            "invoice"
+          ]
+        },
+        {
+          "owes": "them",
+          "who": "Corinne Abara",
+          "what": "send the quarter figures",
+          "by": "by Thursday the 12th",
+          "keys": [
+            "quarter figures"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "Halloran invoice 2291 shows 1,912.40 on the statement but 1,812.40 on the invoice.",
+          "keys": [
+            "2291",
+            "1,912.40"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "promise_in-04",
+      "kind": "promise_in",
+      "direction": "in",
+      "from": "Marek Novak <marek.novak@postbox.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-05T17:30:00-06:00",
+      "subject": "Gutter over the back door",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hello Robin,\n\nI looked at the gutter today when you were out. The bracket is broken and one joint is leaking, this is why the water comes down by the back door.\n\nI will come next Thursday (the 12th) in the morning and fix it. I bring my own ladder. You do not need to be home, only please leave the side gate open.\n\nMarek Novak",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Marek Novak",
+          "what": "fix the gutter",
+          "by": "next Thursday (the 12th) in the morning",
+          "keys": [
+            "gutter"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "Marek Novak is coming on Thursday March 12 in the morning to fix the gutter; the side gate must be left open.",
+          "keys": [
+            "gutter",
+            "the 12th"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "promise_in-05",
+      "kind": "promise_in",
+      "direction": "in",
+      "from": "Dana Whitlow <dana@harbourlane.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-06T08:12:00-06:00",
+      "subject": "Costume box for the play - dropping it round today",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Morning Robin,\n\nFound it! The costume box was in the PTA cupboard all along, under the bunting.\n\nI'll drop it at yours this afternoon, about 4, on my way back from the school run. If nobody's in I'll leave it in the porch. Mira's fox ears are in there and the two cloaks you asked about.\n\nDana x",
+      "verdict": "today",
+      "also": [
+        "brief"
+      ],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Dana Whitlow",
+          "what": "drop off the costume box",
+          "by": "this afternoon, about 4",
+          "keys": [
+            "costume box"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "promise_in-06",
+      "kind": "promise_in",
+      "direction": "in",
+      "from": "Sam Vale <sam@valehouse.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-09T12:40:00-05:00",
+      "subject": "Car service and Wednesday choir",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi,\n\nThe garage rang while you were in your meeting. The car's due its service and they want the back tyre looked at as well. Leave it with me, I'll ring them back tomorrow and book it in.\n\nAlso I'll get Mira from choir on Wednesday, I'm finishing early anyway, so you don't need to leave the workshop.\n\nSoup's in the fridge for tonight.\n\nS x",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Sam Vale",
+          "what": "book the car in for its service",
+          "by": "tomorrow",
+          "keys": [
+            "service"
+          ]
+        },
+        {
+          "owes": "them",
+          "who": "Sam Vale",
+          "what": "collect Mira from choir",
+          "by": "Wednesday",
+          "keys": [
+            "choir"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "promise_in-07",
+      "kind": "promise_in",
+      "direction": "in",
+      "from": "Priya Raman <priya@ramanhousehold.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-10T09:55:00-05:00",
+      "subject": "Second instalment for the table",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [
+        "Robin sent Priya Raman the invoice for the second instalment on March 6."
+      ],
+      "body": "Hi Robin,\n\nThank you for the invoice, and sorry for the slow reply, we've had a house full of colds.\n\nI'll pay the second instalment of 1,450.00 by Monday, once my salary is in.\n\nThe legs look wonderful in the photo by the way.\n\nPriya",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Priya Raman",
+          "what": "pay the second instalment",
+          "by": "Monday",
+          "keys": [
+            "second instalment"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "Priya Raman's second instalment for the table is 1,450.00.",
+          "keys": [
+            "1,450.00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "promise_in-08",
+      "kind": "promise_in",
+      "direction": "in",
+      "from": "Tobias Lindqvist <tobias@lindqvist.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-11T22:10:00-05:00",
+      "subject": "Island plan, such as it is",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin,\n\nRight, I have been thinking about the island idea and I've got as far as a map and a strong opinion. If we go the last weekend of June the puffins are still about and the midges are not yet at full strength, which Elin says is the only argument that matters. The hostel by the harbour has a drying room, the other one has a view, and having done one trip with you in wet socks I vote drying room.\n\nBring the small stove, not the big one. I am not carrying the big one up anything again.\n\nNothing to decide yet. I'll send you the ferry times once I've had a proper look.\n\nT",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Tobias Lindqvist",
+          "what": "send the ferry times",
+          "by": "",
+          "keys": [
+            "ferry times"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "promise_in-09",
+      "kind": "promise_in",
+      "direction": "in",
+      "from": "Dev Okafor <dev@cedarrowjoinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-12T08:05:00-05:00",
+      "subject": "Cutting list for the Ostrowski chairs",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin\n\nStill measuring up the Ostrowski chairs, the back legs are an odd section.\n\nI'll have the cutting list on your desk by 3 today so you can get the order in to Halloran before they shut.\n\nDev",
+      "verdict": "today",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Dev Okafor",
+          "what": "give Robin the cutting list",
+          "by": "by 3 today",
+          "keys": [
+            "cutting list"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "promise_in-10",
+      "kind": "promise_in",
+      "direction": "in",
+      "from": "June Vale <june@junevale.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-13T13:25:00-05:00",
+      "subject": "Mum's birthday dinner - somewhere with no music",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi Rob,\n\nMum has come round to the idea of going out, as long as it is 'nowhere with music'. So that rules out most places.\n\nI'll ring the restaurant by the weir tomorrow and book for six of us on the 21st, early evening so Theo doesn't fall asleep in the soup.\n\nHope the week has been kinder to you than to me.\n\nJune x",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "June Vale",
+          "what": "book the restaurant for six on the 21st",
+          "by": "tomorrow",
+          "keys": [
+            "book|reserve|restaurant|table"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "promise_in-11",
+      "kind": "promise_in",
+      "direction": "in",
+      "from": "Harbour Lane School Office <office@harbourlane.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-16T10:10:00-05:00",
+      "subject": "Theo's attendance record - correction",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Dear Robin,\n\nThank you for your message about Theo's attendance letter. You are quite right. Theo was marked absent on February 24 and 25 when he was at the county music day with the school, so the letter should not have gone out.\n\nI have corrected the register this morning. I will send you a corrected attendance letter by the end of the week, and you can disregard the first one.\n\nApologies for the worry.\n\nMrs F. Adeyemi\nSchool Office, Harbour Lane School",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Mrs Adeyemi",
+          "what": "send a corrected attendance letter",
+          "by": "by the end of the week",
+          "keys": [
+            "attendance letter"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "promise_in-12",
+      "kind": "promise_in",
+      "direction": "in",
+      "from": "Greta Lindholm <greta@wrenandbolt.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-17T16:15:00-05:00",
+      "subject": "Fabric samples for the Ostrowski seat pads",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi Robin,\n\nGood to talk earlier. I've pulled four wools in the green your client described, plus one linen mix that wears better if they have a dog.\n\nI'll get the samples in the post to you tomorrow, so you should have them to show her on Friday.\n\nGreta\nWren & Bolt Upholstery\n555-0188",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Greta Lindholm",
+          "what": "post the fabric samples",
+          "by": "tomorrow",
+          "keys": [
+            "samples"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "promise_out-01",
+      "kind": "promise_out",
+      "direction": "out",
+      "from": "Robin Vale <robin@valehouse.example>",
+      "to": "Priya Raman <priya@ramanhousehold.example>",
+      "sent": "2026-03-02T17:45:00-06:00",
+      "subject": "Re: Quote with the extension leaf",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi Priya,\n\nYes, we can add an extension leaf, it stores under the top on runners. It changes the rail layout a little, so I need to rework the figures rather than just add a line.\n\nI'll send the revised quote by Wednesday.\n\nBest,\nRobin\n\nOn Mar 2, Priya Raman wrote:\n> Could you tell me what it would cost to add a leaf so we can seat ten at Christmas?",
+      "verdict": "file",
+      "also": [],
+      "promises": [
+        {
+          "owes": "me",
+          "who": "Priya Raman",
+          "what": "send the revised quote",
+          "by": "Wednesday",
+          "keys": [
+            "revised quote"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "promise_out-02",
+      "kind": "promise_out",
+      "direction": "out",
+      "from": "Robin Vale <robin@valehouse.example>",
+      "to": "Niall Halloran <niall@hallorantimber.example>",
+      "sent": "2026-03-05T16:05:00-06:00",
+      "subject": "Board quantities for the Ostrowski order",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Niall,\n\nThanks for holding the ash. Dev is measuring the chair parts this afternoon and I don't want to guess.\n\nI'll confirm the board quantities tomorrow morning, before your 10 o'clock cut-off.\n\nRobin",
+      "verdict": "file",
+      "also": [],
+      "promises": [
+        {
+          "owes": "me",
+          "who": "Niall Halloran",
+          "what": "confirm the board quantities",
+          "by": "tomorrow morning",
+          "keys": [
+            "quantities"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "promise_out-03",
+      "kind": "promise_out",
+      "direction": "out",
+      "from": "Robin Vale <robin@valehouse.example>",
+      "to": "Harbour Lane School Office <office@harbourlane.example>",
+      "sent": "2026-03-10T07:48:00-05:00",
+      "subject": "Mira's consent form for the residential",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Dear Mrs Adeyemi,\n\nApologies, Mira's consent form has been sitting on our kitchen table for a week. I know it is wanted by Friday the 13th.\n\nI'll bring the signed consent form to the office on Thursday morning at drop-off.\n\nThank you for your patience,\nRobin Vale",
+      "verdict": "file",
+      "also": [],
+      "promises": [
+        {
+          "owes": "me",
+          "who": "Mrs Adeyemi",
+          "what": "bring the signed consent form to the school office",
+          "by": "Thursday morning",
+          "keys": [
+            "consent form"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "Mira's residential consent form is due at school by Friday March 13.",
+          "keys": [
+            "consent form",
+            "friday the 13th"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "promise_out-04",
+      "kind": "promise_out",
+      "direction": "out",
+      "from": "Robin Vale <robin@valehouse.example>",
+      "to": "Imogen Stroud <imogen@cedarrowjoinery.example>",
+      "sent": "2026-03-13T16:30:00-05:00",
+      "subject": "Costings and the van claim",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Imogen,\n\nTwo things before the weekend.\n\nThe first quarter costings are about half done, the Raman table threw the timber numbers out. I'll have them to you by the end of next week.\n\nAnd the van: the insurer still hasn't replied about the wing mirror claim. I'll call them on Monday and chase it.\n\nHave a good weekend,\nRobin",
+      "verdict": "file",
+      "also": [],
+      "promises": [
+        {
+          "owes": "me",
+          "who": "Imogen Stroud",
+          "what": "send the first quarter costings",
+          "by": "by the end of next week",
+          "keys": [
+            "costings"
+          ]
+        },
+        {
+          "owes": "me",
+          "who": "Imogen Stroud",
+          "what": "call the insurer about the van claim",
+          "by": "Monday",
+          "keys": [
+            "insurer"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "promise_out-05",
+      "kind": "promise_out",
+      "direction": "out",
+      "from": "Robin Vale <robin@valehouse.example>",
+      "to": "June Vale <june@junevale.example>",
+      "sent": "2026-03-18T20:20:00-05:00",
+      "subject": "Re: Bench for Mum - yes, half each",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "June,\n\nYes to the bench, and yes to half each. It's the right present, she'll pretend to be cross and then sit on it every day.\n\nI'll order it this weekend and have it sent straight to hers.\n\nSam says hello. Theo wants to know if there will be cake.\n\nR\n\nOn Mar 17, June Vale wrote:\n> So are we doing the bench or not? It's still in stock but only three left.",
+      "verdict": "file",
+      "also": [],
+      "promises": [
+        {
+          "owes": "me",
+          "who": "June Vale",
+          "what": "order the garden bench",
+          "by": "this weekend",
+          "keys": [
+            "bench"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "promise_out-06",
+      "kind": "promise_out",
+      "direction": "out",
+      "from": "Robin Vale <robin@valehouse.example>",
+      "to": "Tobias Lindqvist <tobias@lindqvist.example>",
+      "sent": "2026-03-19T18:55:00-05:00",
+      "subject": "Re: Roof bars and the drill I still have",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [
+        "Tobias asked on March 13 to borrow Robin's roof bars for the weekend of March 28."
+      ],
+      "body": "T,\n\nBars are yours for the weekend of the 28th. I'll drop them round on Saturday morning with your drill, which I have now had for a year and feel bad about.\n\nElin is brave, buying a canoe on trust.\n\nRobin",
+      "verdict": "file",
+      "also": [],
+      "promises": [
+        {
+          "owes": "me",
+          "who": "Tobias Lindqvist",
+          "what": "drop off the roof bars and the drill",
+          "by": "Saturday morning",
+          "keys": [
+            "bars"
+          ]
+        }
+      ],
+      "facts": []
+    }
+  ]
+}

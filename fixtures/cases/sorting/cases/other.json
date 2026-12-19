@@ -1,0 +1,261 @@
+{
+  "test_data": true,
+  "cases": [
+    {
+      "id": "pitch-01",
+      "kind": "pitch",
+      "direction": "in",
+      "from": "Kasper Dahl <kasper@rankharbour.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-03T04:47:00-06:00",
+      "subject": "Cedar Row Joinery is missing from page one for 'bespoke dining tables'",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi Robin,\n\nI was looking for handmade furniture makers this morning and came across Cedar Row Joinery. Beautiful work, honestly. But I had to go to page four of the search results to find you, and three of your competitors with (in my opinion) weaker work are sitting on page one.\n\nI help small workshops fix exactly this. A few things I noticed in five minutes:\n\n- your gallery pages have no descriptions, so search engines cant read them\n- the site is slow on a phone\n- you have no reviews showing\n\nI'd be happy to send over a free 5-point audit, no strings. Just reply \"yes\" and I will put it together this week.\n\nAll the best,\nKasper Dahl\nRank Harbour Digital\n555-0148",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "pitch-02",
+      "kind": "pitch",
+      "direction": "in",
+      "from": "Ferris Odum <ferris.odum@brackenridgemachinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-09T09:20:00-05:00",
+      "subject": "Wide-belt sander demo in your area, week of March 23",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Good morning Robin,\n\nFerris Odum here from Brackenridge Machinery. We have not spoken before, but I got your name from the trade directory as the person who looks after operations at Cedar Row.\n\nI will be in your area the week of March 23 with our demo van, which carries the new 900 mm wide-belt sander. Shops your size tell me it takes an hour of hand sanding off every table top. I would like to show you rather than tell you.\n\nWould Tuesday 24th or Wednesday 25th suit for half an hour? I bring the machine, you bring a board you are not fond of.\n\nIf now is not the time, no hard feelings. Finance is available from $310 a month.\n\nRegards,\nFerris Odum\nArea Sales, Brackenridge Machinery\n555-0136",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "pitch-03",
+      "kind": "pitch",
+      "direction": "in",
+      "from": "Lena Voss <lena.voss@tidewelltalent.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-12T13:05:00-05:00",
+      "subject": "Operations Manager role with a fitted-kitchen maker - might this interest you?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi Robin,\n\nI hope you do not mind me writing out of the blue. I am a recruiter with Tidewell Talent and I found your profile while searching for operations people with a workshop background.\n\nI am working with a fitted-kitchen manufacturer, about 60 staff, who need an Operations Manager to run production planning and purchasing. They are growing quickly and the salary is well above what a workshop of your size would usually pay, with a company vehicle.\n\nI cannot name them in an email, but I think your experience at Cedar Row Joinery would be a strong fit.\n\nAre you open to a confidential 15-minute conversation this week or next? Evenings are fine.\n\nAnd if the timing is wrong for you, perhaps you know someone it would suit?\n\nKind regards,\nLena Voss\nSenior Consultant, Tidewell Talent\nlena.voss@tidewelltalent.example | 555-0192",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "pitch-04",
+      "kind": "pitch",
+      "direction": "in",
+      "from": "Odette Farrow <odette@cratelinepackaging.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-16T08:02:00-05:00",
+      "subject": "Re: Quick call about your packaging costs?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi Robin,\n\nJust floating this back to the top of your inbox in case it got buried last week.\n\nDo you have 10 minutes on Thursday or Friday? I am confident we can take 15 to 20 percent off what you spend on blanket wrap and corner protectors, and I can bring samples.\n\nEither time works for me. Let me know!\n\nOdette\n\nOn Mar 9, Odette Farrow wrote:\n> Hi Robin,\n> I am reaching out because furniture workshops like Cedar Row Joinery typically overspend on transit packaging without knowing it. Crateline supplies over 200 makers with reusable wraps and made-to-measure cartons.\n> Could we find 10 minutes for a quick call this week?\n> Odette Farrow\n> Account Manager, Crateline Packaging",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "pitch-05",
+      "kind": "pitch",
+      "direction": "in",
+      "from": "Henrik Aalto <henrik.aalto@fieldnoteresearch.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-19T11:15:00-05:00",
+      "subject": "12 minutes of your time for a study of small furniture makers?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Dear Robin Vale,\n\nMy name is Henrik Aalto and I am a researcher at Fieldnote Research. We are running a study of how small furniture and joinery businesses choose their software for quoting, scheduling and stock, and your workshop came up in our list of makers with fewer than 20 staff.\n\nWould you be willing to complete a short survey? It takes about 12 minutes and there are no right or wrong answers. As a thank you, everyone who finishes it gets a $20 gift card and a copy of the findings.\n\nThe survey is here: https://fieldnoteresearch.example/s/makers-2026\n\nIt stays open until the end of the month. Your answers are reported only in totals, never by name.\n\nI would be very grateful for your help, and happy to answer any questions.\n\nWith thanks,\nHenrik Aalto\nFieldnote Research",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "reminder-01",
+      "kind": "reminder",
+      "direction": "in",
+      "from": "Alder Street Dental <reception@alderstreetdental.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-03T09:00:00-06:00",
+      "subject": "Appointment reminder: Thursday March 5 at 16:15",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "ALDER STREET DENTAL\n\nDear Robin Vale,\n\nThis is a reminder of your appointment:\n\nHygienist visit with Ms Castell\nThursday March 5, 2026 at 16:15\nAbout 30 minutes\n\nPlease arrive 5 minutes early. You do not need to confirm.\n\nIf you cannot come, call us on 555-0127 at least 24 hours before your appointment. Appointments missed or cancelled late may be charged.\n\nAlder Street Dental\nThis mailbox is not read. Please phone the practice.",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Robin has a hygienist appointment at Alder Street Dental on March 5 at 16:15.",
+          "keys": [
+            "march 5",
+            "16:15"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reminder-02",
+      "kind": "reminder",
+      "direction": "in",
+      "from": "Harbour Lane School Office <office@harbourlane.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-11T13:10:00-05:00",
+      "subject": "Reminder: museum trip consent slip due tomorrow (Mira Vale)",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Dear parent or carer,\n\nOur records show that we have not yet received the signed consent slip for Mira's class trip to the Tidewater Museum on Wednesday March 18.\n\nConsent slips are due tomorrow, Thursday March 12. We are sorry to be firm, but a child without a signed slip cannot travel and will spend the day with another class.\n\nYou can send the paper slip in Mira's bag tomorrow morning, or reply to this email with a photo of the signed slip.\n\nIf you have already sent it, please let us know so we can look for it.\n\nThank you,\nMrs Adeyemi\nSchool Office, Harbour Lane School\n555-0110",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The consent slip for Mira's museum trip on March 18 is due March 12.",
+          "keys": [
+            "consent slip",
+            "march 12"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reminder-03",
+      "kind": "reminder",
+      "direction": "in",
+      "from": "Alder Street Library <notices@alderstreetlibrary.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-13T06:00:00-05:00",
+      "subject": "Due in 7 days: Joints That Last",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "ALDER STREET LIBRARY\n\nHello Robin,\n\n1 item on your card is due back soon.\n\nJoints That Last: A Cabinetmaker's Notebook\nDue: Friday March 20, 2026\n\nYou can renew it once more, online or at the desk, unless another reader has reserved it: https://alderstreetlibrary.example/account\n\nItems returned late are charged at 25 cents a day.\n\nAlder Street Library\nThis is an automatic notice from your library account.",
+      "verdict": "file",
+      "also": [
+        "brief"
+      ],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The library book Joints That Last is due back March 20.",
+          "keys": [
+            "joints that last",
+            "march 20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reminder-04",
+      "kind": "reminder",
+      "direction": "in",
+      "from": "Garrow Road Garage <service@garrowroadgarage.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-06T10:30:00-06:00",
+      "subject": "Your estate car is due its annual service in April",
+      "unsubscribe": true,
+      "labels": [],
+      "known": [],
+      "body": "GARROW ROAD GARAGE\n\nHello Robin,\n\nOur records show we last serviced your estate car in April 2025, so its annual service will be due next month.\n\nApril bookings are open now. We have plenty of weekday slots, and a courtesy car if you book a week ahead.\n\nAnnual service from $189, including an oil and filter change and a 40-point check.\n\nBook online: https://garrowroadgarage.example/book\nOr call the front desk: 555-0188\n\nIf you have already had the car serviced somewhere else, please ignore this reminder.\n\nGarrow Road Garage\nTo stop service reminders: https://garrowroadgarage.example/reminders/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Robin's car is due its annual service in April 2026; it was last serviced April 2025.",
+          "keys": [
+            "annual service",
+            "april"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reminder-05",
+      "kind": "reminder",
+      "direction": "in",
+      "from": "Tallyleaf Reminders <reminders@tallyleaf.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-16T07:00:00-05:00",
+      "subject": "Filing reminder: quarterly sales tax return due Friday March 20",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Tallyleaf\n\nHello Robin,\n\nYou asked us to remind you 4 days before each filing date.\n\nBusiness: Cedar Row Joinery\nReturn: sales tax, quarter December 1 to February 28\nDue: Friday March 20, 2026\nStatus in Tallyleaf: draft, not yet filed\n\nThe draft shows 3 invoices still marked \"to check\".\n\nOpen the draft return: https://tallyleaf.example/returns/2026-q1\n\nPlease remember that Tallyleaf does not file for you. You send the return to the tax office yourself, and late returns can be charged a penalty.\n\nTallyleaf Reminders\nYou set this reminder in Settings, Reminders.",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The workshop's quarterly sales tax return is due March 20 and is still a draft.",
+          "keys": [
+            "sales tax",
+            "march 20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reminder-06",
+      "kind": "reminder",
+      "direction": "in",
+      "from": "Harbour Lane School Office <office@harbourlane.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-17T09:05:00-05:00",
+      "subject": "Reminder: farm visit coach back at 15:30 today - collect from the front car park",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Dear parents and carers of Class 3B,\n\nA reminder that the coach from today's farm visit is due back at school at 15:30.\n\nPlease collect your child from the FRONT CAR PARK, not the usual side gate. Children will not be allowed to walk home alone today, and a teacher will tick each child off as they are collected.\n\nIf someone else is collecting Theo, please phone the office on 555-0110 before 14:00 so we can add their name to the list.\n\nMuddy boots will come home in a bag. We are sorry in advance.\n\nMrs Adeyemi\nSchool Office, Harbour Lane School",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Theo is to be collected from the school's front car park at 15:30 on March 17, after the farm visit.",
+          "keys": [
+            "15:30",
+            "front car park"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reminder-07",
+      "kind": "reminder",
+      "direction": "in",
+      "from": "Spokesmill Cycling Club <events@spokesmillcc.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-11T18:00:00-05:00",
+      "subject": "Reminder: committee meeting tomorrow, 19:00 at the clubhouse",
+      "unsubscribe": true,
+      "labels": [],
+      "known": [
+        "Robin declined the March 12 committee meeting on March 6."
+      ],
+      "body": "SPOKESMILL CYCLING CLUB\n\nHi Robin,\n\nA reminder that the March committee meeting is tomorrow.\n\nWhen: Thursday March 12, 19:00\nWhere: the clubhouse, upstairs room\nAgenda: summer sportive, kit order, junior section, any other business\n\nYour reply: Not attending\n\nThe minutes will be sent to all committee members afterwards.\n\nChange your reply: https://spokesmillcc.example/events/committee-march\n\nThis reminder goes to everyone on the committee list, whatever their reply.\nLeave the list: https://spokesmillcc.example/list/leave",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    }
+  ]
+}

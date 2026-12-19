@@ -1,0 +1,379 @@
+{
+  "test_data": true,
+  "cases": [
+    {
+      "id": "receipt-01",
+      "kind": "receipt",
+      "direction": "in",
+      "from": "Fennel & Rye Grocers <orders@fennelandrye.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-02T18:42:00-06:00",
+      "subject": "Your Fennel & Rye receipt for order FR-88214",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "FENNEL & RYE GROCERS\n\nThanks for your order, Robin. It was delivered today at 18:10.\n\nOrder FR-88214\n\n2 x Sourdough loaf            10.50\n1 x Blood oranges, net         3.49\n1 x Whole chicken, free range 16.80\n1 x Butter, salted 500 g       6.25\n3 x Oat milk 1 L              10.47\n1 x Dishwasher tablets, 60    18.99\n1 x Mixed veg box, medium     14.00\n\nSubtotal                      80.50\nDelivery                       3.87\nTotal paid                   $84.37\n\nPaid with the card saved to your account.\n\nSomething missing or not right? Reply within 48 hours or go to https://fennelandrye.example/orders/FR-88214\n\nThis is a receipt for your records. You do not need to do anything.",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Fennel & Rye Grocers order FR-88214 came to $84.37, delivered March 2.",
+          "keys": [
+            "fr-88214",
+            "84.37"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "receipt-02",
+      "kind": "receipt",
+      "direction": "in",
+      "from": "Tallow Brook Hardware <orders@tallowbrook.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-04T12:17:00-06:00",
+      "subject": "Order confirmed: Tallow Brook Hardware TB-51907",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "TALLOW BROOK HARDWARE\n\nOrder confirmed\n\nHi Robin, thanks for shopping with us. We have your order and are getting it ready.\n\nOrder number: TB-51907\nPlaced: March 4, 2026\n\n4 x Bar clamp 600 mm        @ 9.75    39.00\n1 x Wood glue, 1 litre                12.40\n1 x Abrasive roll, 120 grit           10.50\n\nOrder total: $61.90 (delivery free over $60)\nPaid by card.\n\nDeliver to: Cedar Row Joinery, goods-in door\n\nWe will email you again when it ships, usually within 2 working days.\n\nView your order: https://tallowbrook.example/orders/TB-51907\nQuestions? help@tallowbrook.example or 555-0119",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Tallow Brook Hardware order TB-51907 for clamps, glue and abrasives came to $61.90.",
+          "keys": [
+            "tb-51907",
+            "61.90"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "receipt-03",
+      "kind": "receipt",
+      "direction": "in",
+      "from": "Thornwick Tool Works <orders@thornwicktools.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-16T10:26:00-05:00",
+      "subject": "Your Thornwick order TW-20418 is on its way",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "THORNWICK TOOL WORKS\n\nGood news, Robin: your order has left our workshop.\n\nOrder: TW-20418\nShipped: Monday March 16\nCarrier: Swiftwren Couriers\nEstimated delivery: Thursday March 19\n\nIn this parcel:\n1 x Bandsaw blade set, 3 blades, 2,950 mm\n1 x 250 mm carcass saw\n1 x Marking gauge, wheel type\n\nOrder total: $318.00, paid in full on March 13.\n\nTrack it: https://thornwicktools.example/track/TW-20418\n\nThere is nothing you need to do. The courier will email you with a delivery window.\n\nThank you for supporting a small toolmaker.",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Thornwick Tool Works order TW-20418 ($318.00) shipped March 16, expected March 19.",
+          "keys": [
+            "tw-20418",
+            "318.00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "receipt-04",
+      "kind": "receipt",
+      "direction": "in",
+      "from": "Northline Rail <tickets@northlinerail.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-05T21:08:00-06:00",
+      "subject": "Booking confirmed: 2 tickets for Saturday March 14 (ref NL7Q4K)",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "NORTHLINE RAIL\n\nYour booking is confirmed.\n\nBooking reference: NL7Q4K\n\nOUTBOUND - Saturday March 14, 2026\nStonebeck 09:12 -> Greyfen Junction 10:26\nCoach C, seats 41 and 42\n\nRETURN - Saturday March 14, 2026\nGreyfen Junction 16:48 -> Stonebeck 18:02\nCoach B, seats 17 and 18\n\n1 adult, 1 child\nTotal paid: $46.00\n\nYour e-tickets are attached to this email as a file. Show them on your phone or print them. You do not need to collect anything at the station.\n\nAdvance tickets are valid only on the trains shown.\n\nManage this booking: https://northlinerail.example/bookings/NL7Q4K",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Northline Rail booking NL7Q4K: 2 tickets to Greyfen Junction on March 14, leaving 09:12, $46.00.",
+          "keys": [
+            "nl7q4k",
+            "46.00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "receipt-05",
+      "kind": "receipt",
+      "direction": "in",
+      "from": "Tallyleaf Billing <billing@tallyleaf.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-09T03:12:00-05:00",
+      "subject": "Receipt: Tallyleaf Invoicing, March payment of $24.00",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Tallyleaf\n\nPayment received - thank you.\n\nAccount: Cedar Row Joinery\nPlan: Tallyleaf Invoicing, Small Business\nPeriod: March 9 to April 8, 2026\nAmount: $24.00\nPaid with: card on file\nReceipt number: TL-R-669103\n\nYour plan renews on April 9. Nothing is needed from you.\n\nDownload this receipt as a file: https://tallyleaf.example/billing/receipts/TL-R-669103\n\nTallyleaf Billing\nThis is an automated receipt. Replies are not read.",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Tallyleaf Invoicing charged $24.00 for the workshop's plan, March 9 to April 8.",
+          "keys": [
+            "tallyleaf",
+            "24.00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "receipt-06",
+      "kind": "receipt",
+      "direction": "in",
+      "from": "Planeboard Billing <billing@planeboard.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-10T14:05:00-05:00",
+      "subject": "Payment failed: your Planeboard Workshop plan pauses tomorrow",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Planeboard\n\nWe could not take your payment.\n\nAccount: Cedar Row Joinery\nPlan: Planeboard Workshop, 6 seats\nAmount: $39.00\nTried: Tuesday March 10, 2026\nResult: declined by the card issuer\n\nThis was our third and last try. If the payment details are not updated, the plan will be paused tomorrow, March 11, at 09:00.\n\nWhile the plan is paused:\n- the job board and cutting lists are read-only\n- nobody on the team can clock time to a job\n- nothing is deleted\n\nTo keep the plan running, update the card or pay now: https://planeboard.example/billing\n\nPlaneboard Billing\nThis is an automated message. Replies are not read.",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The Planeboard Workshop plan ($39.00) will be paused March 11 at 09:00 unless the card is updated.",
+          "keys": [
+            "paused",
+            "march 11"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "receipt-07",
+      "kind": "receipt",
+      "direction": "in",
+      "from": "Quillfeather Books <receipts@quillfeatherbooks.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-13T12:48:00-05:00",
+      "subject": "Your e-receipt from Quillfeather Books: $27.48",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "QUILLFEATHER BOOKS\nE-receipt\n\nThank you for visiting us today.\n\nFriday March 13, 2026, 12:41\nTill 2, served by Wren\n\nThe Salt Road Almanac (paperback)     18.99\nBirthday card, letterpress              4.50\nBookmark, brass                         3.99\n\nTotal                                 $27.48\nPaid by contactless card\n\nMember points earned today: 27\n\nReturns within 28 days with this receipt, in unread condition.\n\nYou asked for an e-receipt at the till. We will not use your address for anything else.\nhttps://quillfeatherbooks.example",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Quillfeather Books in-store purchase on March 13 came to $27.48.",
+          "keys": [
+            "quillfeather",
+            "27.48"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "receipt-08",
+      "kind": "receipt",
+      "direction": "in",
+      "from": "Swiftwren Couriers <notify@swiftwren.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-18T16:40:00-05:00",
+      "subject": "Signature needed: your Swiftwren delivery is tomorrow, 8:00 to 12:00",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "SWIFTWREN COURIERS\n\nYour parcel is coming tomorrow.\n\nFrom: Thornwick Tool Works\nTracking number: SW 4471 0926 55\nDelivery: Thursday March 19, between 8:00 and 12:00\n\nA SIGNATURE IS REQUIRED\nThe sender has asked for a signature from someone aged 18 or over. Our driver cannot leave this parcel in a safe place or with a neighbour.\n\nIf nobody is in, we will take the parcel back to the depot and try once more on the next working day. After a second missed delivery it is returned to the sender.\n\nNot going to be in? You have until 20:00 today to choose another day or a pick-up point: https://swiftwren.example/manage/SW4471092655\n\nSwiftwren Couriers\nThis mailbox is not monitored.",
+      "verdict": "today",
+      "also": [
+        "brief"
+      ],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The Thornwick Tool Works parcel arrives March 19 between 8:00 and 12:00 and needs a signature.",
+          "keys": [
+            "signature",
+            "march 19"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "receipt-09",
+      "kind": "receipt",
+      "direction": "in",
+      "from": "Parcelbrook <tracking@parcelbrook.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-06T13:21:00-06:00",
+      "subject": "Delivered: your parcel from Copperpot Lane Kitchenware",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Parcelbrook\n\nYour parcel has been delivered.\n\nFrom: Copperpot Lane Kitchenware\nParcel: PB-7730-1184\nDelivered: Friday March 6 at 13:14\nLeft: in the porch, as you asked in your delivery preferences\n\nA photo of the parcel where we left it is on the tracking page:\nhttps://parcelbrook.example/track/PB-7730-1184\n\nIs something wrong with this delivery? Tell us within 7 days at https://parcelbrook.example/help\n\nThank you for using Parcelbrook.",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The Copperpot Lane Kitchenware parcel was delivered March 6 and left in the porch.",
+          "keys": [
+            "copperpot lane",
+            "porch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "receipt-10",
+      "kind": "receipt",
+      "direction": "in",
+      "from": "Hollowmere Theatre Box Office <boxoffice@hollowmeretheatre.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-17T20:51:00-05:00",
+      "subject": "Your tickets: The Clockmaker of Wren Lane, Saturday March 21",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "HOLLOWMERE THEATRE\n\nThank you for booking, Robin.\n\nTHE CLOCKMAKER OF WREN LANE\nSaturday March 21, 2026, 14:30 matinee\nStalls, row F, seats 9 to 12\n\n2 adults, 2 children\nTickets              68.00\nBooking fee           4.00\nTotal paid          $72.00\n\nBooking reference: HT-30662\n\nYour tickets are attached. Show them on a phone or print them at home. Doors open at 14:00 and the show runs 1 hour 50 minutes with an interval.\n\nTickets cannot be refunded, but we can exchange them up to 24 hours before the show.\n\nBox office: 555-0154\nhttps://hollowmeretheatre.example/bookings/HT-30662",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Hollowmere Theatre: 4 tickets for The Clockmaker of Wren Lane on March 21 at 14:30, $72.00.",
+          "keys": [
+            "march 21",
+            "72.00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notice-01",
+      "kind": "notice",
+      "direction": "in",
+      "from": "Cedar Credit Union <notices@cedarcu.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-03T07:02:00-06:00",
+      "subject": "Your February statement is ready to view",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Cedar Credit Union\n\nHello Robin,\n\nYour statement for February 1 to February 28, 2026 is ready.\n\nTo read it, sign in to online banking or the app in your usual way and choose Statements. For your safety this message has no sign-in link and does not show any account details.\n\nStatements stay available for seven years.\n\nYou chose paperless statements. To change this, go to Settings in online banking.\n\nCedar Credit Union\nThis is a service message about your account. It was sent to robin@valehouse.example.",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "notice-02",
+      "kind": "notice",
+      "direction": "in",
+      "from": "Fennel & Rye Grocers <security@fennelandrye.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-12T08:16:00-05:00",
+      "subject": "Your Fennel & Rye password was changed",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [
+        "Robin asked Fennel & Rye for a password reset link a few minutes before this arrived."
+      ],
+      "body": "FENNEL & RYE GROCERS\n\nHi Robin,\n\nThe password for your Fennel & Rye account was changed on Thursday March 12 at 08:14, using the reset link we emailed you.\n\nIf you made this change, you do not need to do anything.\n\nIf you did not, call us on 555-0101 and we will lock the account.\n\nYour saved card and delivery addresses have not changed.\n\nFennel & Rye Grocers\nThis is a security message. We send it every time a password changes.",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "notice-03",
+      "kind": "notice",
+      "direction": "in",
+      "from": "Looploft <security@looploft.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-20T09:33:00-05:00",
+      "subject": "New sign-in to your Looploft account from a Windows laptop",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [
+        "Robin set up a new workshop laptop on March 19 and has been signing in to accounts from it."
+      ],
+      "body": "Looploft\n\nHi Robin,\n\nYour Looploft account was just signed in to from a device we have not seen before.\n\nWhen: Friday March 20, 2026, 09:31\nDevice: Windows laptop, web browser\nWhere: near your usual location\n\nIf this was you, there is nothing to do.\n\nIf it was not you, change your password and sign out of all devices here: https://looploft.example/security\n\nWe send this message whenever a new device signs in.\n\nThe Looploft team",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "notice-04",
+      "kind": "notice",
+      "direction": "in",
+      "from": "Daybook Calendar <digest@daybook.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-15T18:00:00-05:00",
+      "subject": "Your week ahead: 7 events from March 16 to March 22",
+      "unsubscribe": true,
+      "labels": [],
+      "known": [],
+      "body": "Daybook\n\nYour week ahead, Robin\n\nMONDAY 16\n08:30  Monday stand-up (workshop)\n\nTUESDAY 17\nAll day  Theo: class farm visit\n\nWEDNESDAY 18\n12:30  Lunch with Dana\n\nTHURSDAY 19\n17:30  Mira: choir\n\nFRIDAY 20\nAll day  Sales tax return due\n14:00  Finish samples review\n\nSUNDAY 22\n08:30  Club ride\n\nNo events clash this week.\n\nOpen your calendar: https://daybook.example/week/2026-03-16\n\nYou get this digest every Sunday evening. Change the day or turn it off: https://daybook.example/settings/digest\nUnsubscribe: https://daybook.example/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "notice-05",
+      "kind": "notice",
+      "direction": "in",
+      "from": "Brightfen Energy <billing@brightfenenergy.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-12T10:44:00-05:00",
+      "subject": "Your Brightfen Energy bill is ready: $212.46 due March 18",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "BRIGHTFEN ENERGY\n\nHello Robin Vale,\n\nYour electricity bill is ready.\n\nBilling period: February 6 to March 8, 2026\nAmount due: $212.46\nDue date: Wednesday March 18, 2026\n\nTHIS BILL IS HIGHER THAN USUAL\nYour last three bills averaged $154.10. This one is based on an actual meter reading; the two before it were estimates, so part of the difference is catching up.\n\nYou are not set up for automatic payment. Pay online, by phone on 555-0170, or at your bank. A late fee of $7.50 is added after the due date.\n\nView the bill and pay: https://brightfenenergy.example/bills\n\nIf you think the reading is wrong, contact us before the due date.\n\nBrightfen Energy",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The Brightfen Energy electricity bill is $212.46, due March 18, well above the usual $154.10.",
+          "keys": [
+            "212.46",
+            "march 18"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notice-06",
+      "kind": "notice",
+      "direction": "in",
+      "from": "Wayfarer Mutual <renewals@wayfarermutual.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-17T08:05:00-05:00",
+      "subject": "Your car insurance renews automatically on March 24",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "WAYFARER MUTUAL\n\nDear Robin Vale,\n\nYour car insurance is due for renewal.\n\nPolicy: Motor, comprehensive\nRenewal date: Tuesday March 24, 2026\n\nYour price for the next 12 months: $1,284.00\nYour price last year: $1,096.00\n\nWHAT HAPPENS NEXT\nYou do not need to do anything to stay covered. On March 24 we will renew the policy and take $1,284.00 from the card we hold for you.\n\nIf you want to change your cover, talk about the price or stop the renewal, call 555-0163 or go to https://wayfarermutual.example/renewal before 17:00 on Monday March 23. After that the policy renews as shown.\n\nYour renewal documents are attached.\n\nWayfarer Mutual",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Wayfarer Mutual car insurance renews automatically March 24 at $1,284.00, up from $1,096.00.",
+          "keys": [
+            "1,284.00",
+            "march 24"
+          ]
+        }
+      ]
+    }
+  ]
+}

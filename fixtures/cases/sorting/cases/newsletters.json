@@ -1,0 +1,347 @@
+{
+  "test_data": true,
+  "cases": [
+    {
+      "id": "newsletter-01",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Fennel & Rye Grocers <news@fennelandrye.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-02T06:15:00-06:00",
+      "subject": "This week at Fennel & Rye: blood oranges, sourdough and 3 for 2 on pantry jars",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "FENNEL & RYE GROCERS\nThis week's picks, Monday March 2 to Sunday March 8\n\nBlood oranges are in: $3.49 a net while they last.\nOur own sourdough, baked each morning: $5.25 a loaf.\n3 for 2 on all pantry jars: chutneys, pickles, preserved lemons.\n\nRecipe of the week: roasted fennel with orange and black olives.\nhttps://fennelandrye.example/recipes/roasted-fennel\n\nShop the specials: https://fennelandrye.example/specials\n\nYou are receiving this because you signed up at the till or online.\nUnsubscribe: https://fennelandrye.example/unsubscribe\nManage preferences: https://fennelandrye.example/prefs",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-02",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Grain & Joint Magazine <editor@grainandjoint.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-03T10:05:00-06:00",
+      "subject": "Grain & Joint, March issue: hand-cut dovetails without the tears",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "GRAIN & JOINT\nThe magazine for people who make things from wood\n\nHello Robin,\n\nThe March issue is out, and this month we went back to basics.\n\nIN THIS ISSUE\n- Hand-cut dovetails without the tears: six mistakes and how to stop making them\n- Shop-made jigs: a tapering sled from offcuts\n- Reader's bench: a tool chest in elm, built over one winter\n- Finishing school: why your oil finish goes patchy on end grain\n\nFrom the editor's bench: I spent most of February failing to flatten a slab of ash. There is a lesson in it somewhere, and it is on page 3.\n\nRead the issue: https://grainandjoint.example/issues/march\n\nHappy making,\nThe Grain & Joint team\n\nYou get this email as a Grain & Joint reader.\nUnsubscribe: https://grainandjoint.example/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-03",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Northline Rail <offers@northlinerail.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-04T14:32:00-06:00",
+      "subject": "Spring getaways from $19 each way with Northline Rail",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "NORTHLINE RAIL\n\nSpring is nearly here. Where will you go?\n\nAdvance fares from $19 each way to:\n- Greyfen Junction, for the covered market\n- Saltmarsh Quay, for the sea air\n- Upper Tarrow, for the hill walks\n\nBook by Sunday March 15 for travel between April 1 and May 31. Fares are limited and sell out on popular trains. Children under 5 travel free.\n\nFind a fare: https://northlinerail.example/spring\n\nTerms: advance fares are valid only on the booked train and are not refundable. Subject to availability.\n\nYou are receiving offers from Northline Rail because you ticked the box when you booked.\nUnsubscribe: https://northlinerail.example/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-04",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Lanternfield Trust <hello@lanternfieldtrust.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-05T09:00:00-06:00",
+      "subject": "What your gifts did this winter: 412 warm meals and a new van",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "Dear Robin,\n\nWhen the cold came in January, you were part of how we answered it.\n\nBecause of supporters like you, this winter the Lanternfield Trust:\n- served 412 warm meals at the Thursday kitchen\n- kept the night shelter open for 61 nights in a row\n- replaced the old delivery van, which finally gave up in December\n\nMaud, who has come to the Thursday kitchen for three years, told us: \"It is the one evening I do not eat alone.\"\n\nWe are not asking for anything today. We only wanted you to know where your kindness went.\n\nIf you would like to read more stories from this winter: https://lanternfieldtrust.example/winter\n\nWith thanks,\nEveryone at the Lanternfield Trust\n\nLanternfield Trust is a registered charity.\nUnsubscribe from our emails: https://lanternfieldtrust.example/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-05",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Tallow Brook Hardware <deals@tallowbrook.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-06T07:45:00-06:00",
+      "subject": "LAST DAY: 20% off clamps, glue and abrasives ends tonight",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "TALLOW BROOK HARDWARE\n\nFINAL HOURS, ROBIN\n\nOur Workshop Week sale ends TONIGHT, Friday March 6, at 11:59 pm.\n\n20% off:\n- All bar clamps and sash clamps\n- Wood glue, 1 litre and 5 litre\n- Abrasive rolls and discs, every grit\n\nUse code BENCH20 at the checkout. Do not miss out: when it is gone, it is gone.\n\nShop the sale now: https://tallowbrook.example/workshop-week\n\nFree delivery on orders over $60. Discount does not apply to power tools or gift cards. One use per customer.\n\nYou are subscribed to Tallow Brook deals.\nUnsubscribe: https://tallowbrook.example/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-06",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Wrenfield Outfitters <account@mail.wrenfield.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-07T11:20:00-06:00",
+      "subject": "Robin, there is an update on your Wrenfield account",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "WRENFIELD OUTFITTERS\n\nHi Robin,\n\nHere is your account update.\n\nACCOUNT SUMMARY\nMember since: 2023\nReward status: Trailhead\nReward balance: one $10 voucher waiting\n\nACTION RECOMMENDED\nYour $10 voucher expires on March 31. Use it on any order of $75 or more, and get double points on waterproofs all month.\n\nNew for spring: the Fellside rain shell, kids' walking boots from $39, and merino base layers back in stock.\n\nUse my voucher: https://wrenfield.example/rewards\n\nThis is a marketing message about your Wrenfield rewards. Nothing is owed on your account.\nUnsubscribe: https://wrenfield.example/unsubscribe | View in browser: https://wrenfield.example/email/0307",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-07",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Spokesmill Cycling Club <news@spokesmillcc.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-08T18:05:00-05:00",
+      "subject": "Spokesmill CC weekly: Sunday routes, kit order and clubhouse news",
+      "unsubscribe": true,
+      "labels": [
+        "forums"
+      ],
+      "known": [],
+      "body": "SPOKESMILL CYCLING CLUB - WEEKLY\n\nHello riders,\n\nNEXT SUNDAY, MARCH 15\nSteady group: 48 km out to the reservoir and back, cafe stop at the halfway point.\nBrisk group: 82 km over the ridge road. Bring lights, it is still gloomy at 8.\nBoth leave the clubhouse at 8:30 sharp.\n\nKIT ORDER\nThe spring kit order is open for anyone who wants a new jersey or gilet. The window closes Sunday March 22. Sizing samples are in the clubhouse.\n\nCLUBHOUSE NEWS\nThe kettle has been replaced. The mystery of the missing track pump continues.\n\nRide reports and photos: https://spokesmillcc.example/rides\n\nThis is the members' mailing list. To leave the list: https://spokesmillcc.example/list/leave",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-08",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Alder Street Library <bulletin@alderstreetlibrary.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-09T12:00:00-05:00",
+      "subject": "Alder Street Library March bulletin: seed swap, repair cafe and the spring reading challenge",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "ALDER STREET LIBRARY\nMarch bulletin\n\nSEED SWAP - Saturday March 14, 10:00 to 13:00\nBring what you saved, take what you need. Envelopes provided.\n\nREPAIR CAFE - Saturday March 21, 13:00 to 16:00\nToasters, trousers, lamps and bikes. Our volunteers will have a go at most things.\n\nSPRING READING CHALLENGE\nSix books before June. Pick up a card at the desk. Adults welcome too.\n\nA NOTE ON THE JUNIOR SHELVES\nWe are lending two trolleys of books to Harbour Lane School for its book fair on Thursday March 26, so the junior shelves will look a little thin that week. Everything is back the Monday after.\n\nNEW ON THE SHELVES\nForty new titles in crime, gardening and local history.\n\nSee all events: https://alderstreetlibrary.example/events\n\nYou get this bulletin as a library member.\nUnsubscribe: https://alderstreetlibrary.example/bulletin/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-09",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Gatepost Neighbours <digest@gatepost.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-10T20:14:00-05:00",
+      "subject": "5 new posts near you: lost tabby, free pallet wood, bin day question",
+      "unsubscribe": true,
+      "labels": [
+        "social"
+      ],
+      "known": [],
+      "body": "GATEPOST - your neighbourhood today\n\n5 new posts near you\n\n1. LOST: tabby cat, answers to Biscuit\n\"Slipped out on Monday night. Very friendly, blue collar.\" - 14 replies\n\n2. FREE: pallet wood, about 20 pallets\n\"Collect from the yard gate, first come first served.\" - 9 replies\n\n3. Is bin day moving this month?\n\"Someone said the recycling changes to Wednesdays?\" - 23 replies\n\n4. Can anyone recommend a chimney sweep?\n6 replies\n\n5. FOUND: child's red glove by the bus stop\n2 replies\n\nRead and reply: https://gatepost.example/feed\n\nYou get the daily digest because you joined Gatepost.\nChange how often we email you or unsubscribe: https://gatepost.example/settings/email",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-10",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Kettle & Crumb Coffee <hello@kettleandcrumb.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-11T05:50:00-05:00",
+      "subject": "Hazel Ridge is back on the roaster, plus free delivery over $30",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "KETTLE & CRUMB\n\nMorning, Robin.\n\nIt's back. HAZEL RIDGE, our best-selling medium roast, returns this week: toasted nuts, brown sugar, a little orange peel at the end. $16 for 340 g, whole bean or ground.\n\nAlso on the roaster:\n- Low Tide decaf, for the 4 pm cup\n- Foundry espresso blend, dark and loud\n\nFree delivery on orders over $30 until the end of the month.\n\nOrder: https://kettleandcrumb.example/shop\n\nBrew tip: if your coffee tastes sour, grind a little finer.\n\nKettle & Crumb Coffee Roasters\nYou signed up at our market stall. Unsubscribe: https://kettleandcrumb.example/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-11",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Benchtalk Forum <digest@benchtalk.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-12T16:00:00-05:00",
+      "subject": "Benchtalk weekly digest: bandsaw drift, hide glue and a shop tour",
+      "unsubscribe": true,
+      "labels": [
+        "forums"
+      ],
+      "known": [],
+      "body": "BENCHTALK - weekly digest for robinv\n\nTOP THREADS THIS WEEK\n\nBandsaw drift: is it the fence or the blade?\n47 replies, latest from oldironsides\n\nHide glue in a cold shop - any tricks?\n31 replies, latest from marta_w\n\nShop tour: 14 square metres and no regrets\n22 replies, 18 photos\n\nIs quarter-sawn oak worth the premium for table tops?\n19 replies\n\nFROM THE CLASSIFIEDS\nQuick-release vice, needs new jaws. Morticer, bench top, collection only.\n\nYou have 0 unread private messages.\n\nVisit the forum: https://benchtalk.example/latest\n\nYou are subscribed to the weekly digest. Change this in your profile or unsubscribe: https://benchtalk.example/prefs/digest",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-12",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Mossgate Garden Centre <news@mossgategarden.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-13T08:30:00-05:00",
+      "subject": "Seed potatoes have landed, and 2 for $12 on spring bulbs",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "MOSSGATE GARDEN CENTRE\n\nThe first sign of spring: SEED POTATOES are in.\n\nFirst earlies, second earlies and maincrop, loose by the scoop or in 2 kg nets. Ask at the potting bench if you are not sure which to choose.\n\nTHIS WEEKEND, MARCH 14 AND 15\n- 2 for $12 on spring bulbs in the green\n- 25% off terracotta pots\n- Free compost bag carry-out to your car\n\nIn the cafe: leek and potato soup, and the cheese scones are back.\n\nOpening hours and directions: https://mossgategarden.example/visit\n\nMossgate Garden Centre\nYou are on our mailing list. Unsubscribe here: https://mossgategarden.example/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-13",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Looploft <notify@looploft.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-14T13:47:00-05:00",
+      "subject": "June Vale and 3 others shared new photos on Looploft",
+      "unsubscribe": true,
+      "labels": [
+        "social"
+      ],
+      "known": [],
+      "body": "Looploft\n\nHi Robin, here is what you missed.\n\nJune Vale added 12 photos to the album \"Mum's 70th\"\nDana Whitlow added 3 photos\nTobias Lindqvist added 1 photo: \"Low tide, 6 am\"\nSam Vale liked a photo you are in\n\nSee what's new: https://looploft.example/home\n\nPeople you may know: 4 suggestions\n\nYou are receiving this because activity emails are turned on.\nTurn off these emails: https://looploft.example/settings/notifications\nUnsubscribe from all Looploft email: https://looploft.example/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-14",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Quillfeather Books <shelf@quillfeatherbooks.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-16T15:10:00-05:00",
+      "subject": "The March reading list from Quillfeather Books",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "QUILLFEATHER BOOKS\nThe March reading list\n\nDear reader,\n\nThree we have been pressing into people's hands this month:\n\nA FIELD GUIDE TO SMALL HOURS by Maren Okoye\nA night-shift nurse, a stray dog and a year of walking home at dawn. Quiet and funny.\n\nTHE TIN LANTERN by P. L. Hartwell\nA lighthouse mystery for readers of 9 and up. Our Saturday staff fought over the proof copy.\n\nORCHARD AT THE END OF THE LINE by Ines Calder\nA memoir of taking on forty neglected apple trees. You will want a pruning saw.\n\nMembers get 10% off all three in March.\n\nBrowse the list: https://quillfeatherbooks.example/march\n\nSee you in the shop,\nQuillfeather Books\n\nUnsubscribe: https://quillfeatherbooks.example/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-15",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Cedar Credit Union <news@cedarcu.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-17T11:00:00-05:00",
+      "subject": "Money Matters, spring edition: five ways to trim your household bills",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "CEDAR CREDIT UNION\nMoney Matters - spring edition\n\nHello Robin,\n\nIn this edition:\n\nFIVE WAYS TO TRIM YOUR HOUSEHOLD BILLS\nFrom checking your tariff to the forgotten subscriptions most of us are paying for. Read more: https://cedarcu.example/news/trim-bills\n\nSAVING FOR SOMETHING? MEET THE GOAL POT\nOur new savings pot lets you name a goal and watch it fill. Open one in the app in two minutes.\n\nMEMBER STORY\nHow one member paid off a car loan a year early.\n\nBRANCH NEWS\nThe branch will have a new coffee corner from April.\n\nThis is a marketing newsletter. It is not about your account: statements and account notices are sent separately and never ask you to sign in from a link.\n\nCedar Credit Union\nUnsubscribe from Money Matters: https://cedarcu.example/news/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-16",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Thornwick Tool Works <news@thornwicktools.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-18T09:40:00-05:00",
+      "subject": "Just in: the Thornwick low-angle block plane, and a workshop open day",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "THORNWICK TOOL WORKS\n\nNEW: THE LOW-ANGLE BLOCK PLANE\n\nTwo years in the making. Ductile iron body, 12 degree bed, a blade that arrives sharp enough to use. $148, in stock now.\n\nSee it: https://thornwicktools.example/block-plane\n\nOPEN DAY - SATURDAY APRIL 11\nCome and see where the tools are made. Foundry tours on the hour, sharpening demonstrations, seconds table (bring cash, bring restraint). Free entry, no booking.\n\nBACK IN STOCK\nMarking gauges, dovetail markers, and the 250 mm carcass saw.\n\nThornwick Tool Works\nYou receive this because you have ordered from us. Unsubscribe: https://thornwicktools.example/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-17",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Hollowmere Theatre <boxoffice-news@hollowmeretheatre.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-19T17:25:00-05:00",
+      "subject": "Hollowmere Theatre spring season: booking opens for members",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "HOLLOWMERE THEATRE\nThe spring season is announced\n\nFive productions from April to June, including:\n\nTHE WEIGHT OF WATER LILIES - a new play about three sisters and one allotment\nBRASS! - the town band meets a swing orchestra, one night only\nTHE PUDDLE PIRATES - for ages 4 and up, with songs you will not get out of your head\n\nMembers' booking opens Monday March 23. General booking opens Monday March 30. Not a member yet? It is $35 a year and pays for itself in two visits.\n\nSee the full season: https://hollowmeretheatre.example/spring\n\nHollowmere Theatre is a charity and every ticket helps.\n\nYou are on our mailing list because you booked with us.\nUnsubscribe: https://hollowmeretheatre.example/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "newsletter-18",
+      "kind": "newsletter",
+      "direction": "in",
+      "from": "Copperpot Lane Kitchenware <hello@copperpotlane.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-20T19:05:00-05:00",
+      "subject": "We miss you, Robin: 15% off cast iron this weekend",
+      "unsubscribe": true,
+      "labels": [
+        "promotions"
+      ],
+      "known": [],
+      "body": "COPPERPOT LANE\n\nIt has been a while, Robin.\n\nCome back and take 15% off all cast iron this weekend only: skillets, casseroles, griddle pans. Offer ends Sunday March 22 at midnight.\n\nYour code: IRON15\n\nCustomers who bought a 26 cm casserole also liked:\n- Beech spoon set, $18\n- Linen oven cloth, $14\n- Seasoning wax, $9\n\nShop cast iron: https://copperpotlane.example/cast-iron\n\nCopperpot Lane Kitchenware\nNot valid with other offers. No longer want these emails? Unsubscribe: https://copperpotlane.example/unsubscribe",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    }
+  ]
+}

@@ -1,0 +1,299 @@
+{
+  "test_data": true,
+  "cases": [
+    {
+      "id": "no_answer-01",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "Priya Raman <priya@ramanhousehold.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-04T16:48:00-06:00",
+      "subject": "Thank you for Tuesday's visit to the workshop",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Dear Robin,\n\nJust a short note to say thank you for showing us round on Tuesday. Seeing the oak boards laid out on the bench made the table feel real for the first time, and Anil has not stopped talking about the smell of the place.\n\nThe children were thrilled with the offcuts Dev gave them. One is now a boat and the other is, I am told, a phone.\n\nPlease don't trouble to reply, I know how busy you all are.\n\nWarm regards,\nPriya",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "no_answer-02",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "Niall Halloran <niall@hallorantimber.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-05T07:31:00-06:00",
+      "subject": "Re: PO 1147 - oak and ash for March",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Got it, thanks Robin.\n\nNiall\n\nSent from my phone\n\nOn Mar 4, Robin Vale wrote:\n> Hi Niall,\n> Purchase order 1147 is attached: 14 boards of 40 mm oak and 6 of ash, delivery to the workshop as usual.\n> Robin",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "no_answer-03",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "Ingrid Solberg <ingrid.solberg@postbox.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-09T21:17:00-05:00",
+      "subject": "Re: Spring fair - can anyone lend a gazebo?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Thanks everyone!! And thank you Dana, you are a star. Gazebo sorted, cake stall saved. See you all at the gate.\n\nIngrid x\n\nOn Mar 9, Dana Whitlow wrote:\n> We have one in the garage, 3 m by 3 m, a bit faded but it stands up. I can bring it on the day.\n>\n> On Mar 8, Ingrid Solberg wrote:\n>> Hi all, does anyone have a gazebo the parents' group could borrow for the cake stall at the spring fair? Ours did not survive last year.\n>> Ingrid (Elsa's mum)",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "no_answer-04",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "Callum Reyes <callum.reyes@postbox.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-18T12:40:00-05:00",
+      "subject": "Re: Lost after football - blue water bottle with dinosaur stickers",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Found it! It was in Ava's bag the whole time, under a week of PE kit. Sorry for the noise everyone, and thanks to those who looked.\n\nCallum (Ava's dad)\n\nOn Mar 17, Callum Reyes wrote:\n> Hi all, sorry for the group email. Ava came home from football without her water bottle: blue, metal, covered in dinosaur stickers. If it has turned up in anyone's bag could you let me know?\n> Thanks, Callum",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "no_answer-05",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "Imogen Stroud <imogen@cedarrowjoinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-06T15:12:00-06:00",
+      "subject": "Fwd: Car park resurfacing outside Units 3 to 6, April 6 and 7",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin - FYI only, no action needed. I have already told Dev and moved the timber drop for that week.\n\nImogen\n\n---------- Forwarded message ----------\nFrom: Estate Office <office@millyardestate.example>\nDate: Fri, Mar 6, 2026\nSubject: Car park resurfacing outside Units 3 to 6, April 6 and 7\n\nDear tenants,\n\nThe car park in front of Units 3 to 6 will be closed for resurfacing on Monday April 6 and Tuesday April 7. All vehicles must be moved by 07:00 on the Monday. During the works, deliveries can come by the rear lane only. The car park will reopen on the morning of Wednesday April 8, weather permitting.\n\nWe are sorry for the trouble.\n\nEstate Office, Mill Yard",
+      "verdict": "file",
+      "also": [
+        "brief"
+      ],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The car park outside the workshop is closed for resurfacing on April 6 and 7; deliveries by the rear lane only.",
+          "keys": [
+            "car park",
+            "april 6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no_answer-06",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "June Vale <june@junevale.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-02T21:36:00-06:00",
+      "subject": "Photos from Mum's 70th - album link",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin!\n\nFinally got them off the camera. 84 photos, and the good ones are near the end: Theo guarding the cake, Mira and Mum doing the crossword, and one of you asleep in the armchair which I am keeping for future use.\n\nAlbum: https://photos.junevale.example/mums-70th\n\nSome are blurry. Do not judge, I was holding a plate.\n\nNothing needed, just enjoy them.\n\nLove,\nJ x",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "no_answer-07",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "Dev Okafor <dev@cedarrowjoinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-11T08:12:00-05:00",
+      "subject": "Halloran oak arrived, all checked in",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Morning Robin\n\nHallorans lorry came at 7.40 as planned. All 14 oak and the 6 ash, counted against the docket, no splits, moisture reads fine on the three I tested. Stacked in bay 2 on stickers.\n\nDockets on your desk.\n\nNothing needed from you, just so you know its here.\n\nDev",
+      "verdict": "file",
+      "also": [
+        "brief"
+      ],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The Halloran Timber delivery of 14 oak and 6 ash boards arrived March 11 and is stacked in bay 2.",
+          "keys": [
+            "14 oak",
+            "bay 2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no_answer-08",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "Anneke Brandt <anneke@cedarrowjoinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-10T16:55:00-05:00",
+      "subject": "Away Thursday and Friday this week (hand-typed out of office)",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi all,\n\nA hand-typed out-of-office, since I never remember to set the real one.\n\nI am off this Thursday and Friday (12th and 13th) and back at my desk on Monday the 16th. Payroll is already run and the supplier payments went out on Monday, so nothing is waiting on anybody.\n\nIf something truly cannot wait, Imogen has the banking fob. Otherwise it will keep.\n\nAnneke\nAccounts, Cedar Row Joinery",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Anneke Brandt, who does the workshop's accounts, is away March 12 and 13 and back March 16.",
+          "keys": [
+            "12th and 13th",
+            "16th"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no_answer-09",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "Dana Whitlow <dana@harbourlane.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-15T19:48:00-05:00",
+      "subject": "Thanks for Saturday - the kids are still talking about the den",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi Robin,\n\nJust wanted to say thank you for having us all on Saturday. The kids have talked about nothing but the den since, and Felix has asked twice whether we can have \"a Theo garden\", which I think means a garden with a lot of scrap wood in it.\n\nTell Sam the soup was wonderful.\n\nHope the clearing up was not too awful!\n\nDana x",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "no_answer-10",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "Tobias Lindqvist <tobias@lindqvist.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-19T22:10:00-05:00",
+      "subject": "Back from the coast, with sand in everything",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin, my friend,\n\nWe are back. Five days by the sea in March is either the best idea or the worst and I still cannot tell you which. It rained sideways for two of them. On the third the sun came out for about an hour and everyone on the beach looked at each other like survivors.\n\nThe cottage had a wood stove that I never got the hang of. You would have had it going in a minute. I burned through a whole basket of kindling and produced mostly smoke, and Astrid stood in the doorway saying nothing in a very loud way.\n\nBest meal: chips eaten in the car with the heater on. Worst: a crab sandwich I will not describe.\n\nI did think of you in a junk shop on the way home. There was a wooden plane the length of my arm, split down one side, and a man who wanted far too much for it. I left it there. You can tell me if that was a mistake.\n\nThe kids came back taller, I am sure of it, and the dog has still not forgiven us for the kennels.\n\nAnyway. None of this needs an answer, I only wanted to tell someone who would laugh. Oh - and I have still got your long spirit level from the shelf job. I'll drop it round on Sunday.\n\nTobias",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Tobias Lindqvist",
+          "what": "bring back Robin's spirit level",
+          "by": "Sunday",
+          "keys": [
+            "spirit level"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "no_answer-11",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "Marek Novak <marek.novak@postbox.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-13T14:27:00-05:00",
+      "subject": "Upstairs bathroom tap - fixed this afternoon",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hello Robin,\n\ntap in upstairs bathroom is done. It was the washer but the seat was worn also so I changed both. No drip now, I watched it 20 minutes to be sure.\n\nOld parts are in a bag under the sink in case the landlord asks to see.\n\nI let myself out and locked the front door. I will put the spare key back through your letterbox tomorrow.\n\nMarek",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Marek Novak",
+          "what": "return the spare key through the letterbox",
+          "by": "tomorrow",
+          "keys": [
+            "spare key"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "Marek Novak fixed the upstairs bathroom tap on March 13, replacing the washer and seat.",
+          "keys": [
+            "tap",
+            "washer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no_answer-12",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "Sam Vale <sam@valehouse.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-16T15:52:00-05:00",
+      "subject": "Got them both, heading home",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Picked up both. Theo has his reading folder AND his coat for once. Mira wants pasta.\n\nNo need to stop at the shop, we have everything.\n\nSee you at home x\nS",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "no_answer-13",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "Mrs Adeyemi <office@harbourlane.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-03T11:39:00-06:00",
+      "subject": "Re: Theo's updated emergency contact form",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Dear Robin,\n\nReceived with thanks. I have updated Theo's record and passed a copy to his class teacher. Nothing further is needed.\n\nKind regards,\nMrs F. Adeyemi\nSchool Office, Harbour Lane School\n\nOn Mar 2, Robin Vale wrote:\n> Dear Mrs Adeyemi,\n> Please find attached Theo's updated emergency contact form with our new numbers.\n> Many thanks,\n> Robin Vale",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "no_answer-14",
+      "kind": "no_answer",
+      "direction": "in",
+      "from": "Imogen Stroud <imogen@cedarrowjoinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-20T17:03:00-05:00",
+      "subject": "Saw the walnut sideboard photos - lovely work",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin,\n\nSaw the photos of the walnut sideboard before it went out. Really lovely. The grain match across the doors is the best we have done, and the client rang me to say so before I could ring her.\n\nPlease tell Dev and the bench I said so.\n\nNo reply needed, I just wanted it said. Have a good weekend.\n\nImogen",
+      "verdict": "file",
+      "also": [],
+      "promises": [],
+      "facts": []
+    }
+  ]
+}

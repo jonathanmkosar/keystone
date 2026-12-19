@@ -1,0 +1,425 @@
+{
+  "test_data": true,
+  "cases": [
+    {
+      "id": "question-01",
+      "kind": "question",
+      "direction": "in",
+      "from": "Priya Raman <priya@ramanhousehold.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-02T09:14:00-06:00",
+      "subject": "Oil or lacquer on the dining table top?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi Robin,\n\nThanks for the photos of the top being glued up, it looks lovely already.\n\nOne thing I keep going back and forth on. With two small children and a lot of spilled juice, would you go for the hardwax oil or the matt lacquer? I like the look of the oil on your showroom piece but I don't want to be re-doing it every year. Is there much difference in price, and does it change the delivery date at all?\n\nNo rush for today, but I'd like to decide before you get to that stage.\n\nBest,\nPriya",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "question-02",
+      "kind": "question",
+      "direction": "in",
+      "from": "Imogen Stroud <imogen@cedarrowjoinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-03T16:40:00-06:00",
+      "subject": "April rota - can you cover two Saturdays?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin,\n\nDoing next month's rota tonight. Dev is away the week of the 13th and Wilf has asked for the Easter weekend off, so I'm short on Saturdays.\n\nCould you cover the showroom on Saturday April 11 and Saturday April 25, 9 to 1? I'd give you the Mondays after in lieu. If only one works, tell me which.\n\nAlso, do you want your Wednesday half day kept as it is in April?\n\nI",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Dev Okafor is away the week of April 13.",
+          "keys": [
+            "dev is away"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-03",
+      "kind": "question",
+      "direction": "in",
+      "from": "Dev Okafor <dev@cedarrowjoinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-04T07:25:00-06:00",
+      "subject": "Raman table legs: oak or ash - which order do I place?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Morning Robin\n\nNeed a steer before I ring Halloran. For the Raman table legs and rails we priced European oak, but Niall says his next oak in 75 mm is not till the 16th. He has ash in 75 mm on the shelf now, about 90 cheaper all in.\n\nDo I place the oak order and wait, or take the ash and stain it to match? Did Priya say anything either way?\n\nHis lorry list closes at noon today so I need to know this morning, otherwise we miss Friday's drop whichever we choose.\n\nDev",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "question-04",
+      "kind": "question",
+      "direction": "in",
+      "from": "Harbour Lane School Office <office@harbourlane.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-05T11:02:00-06:00",
+      "subject": "Year 6 residential: dietary and medical details required",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "YEAR 6 RESIDENTIAL - MARCH 25 TO MARCH 27\nDietary and medical information\n\nDear Parent/Carer of Mira Vale,\n\nThe centre requires dietary and medical details for every child attending. Our records for Mira show no allergies and no medication, and were last updated in September 2024.\n\nPlease reply to this email to confirm whether this is still correct, or tell us what has changed, by Friday March 13. If Mira will need any medication during the trip, please say so in your reply.\n\nChildren whose details have not been confirmed cannot be given a place on the coach.\n\nMrs F. Adeyemi\nSchool Office, Harbour Lane School\noffice@harbourlane.example | 555-0116",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Mira's Year 6 residential trip runs March 25 to March 27.",
+          "keys": [
+            "residential",
+            "march 25"
+          ]
+        },
+        {
+          "text": "The school wants Mira's dietary and medical details confirmed by Friday March 13.",
+          "keys": [
+            "dietary",
+            "march 13"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-05",
+      "kind": "question",
+      "direction": "in",
+      "from": "Sam Vale <sam@valehouse.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-06T12:18:00-06:00",
+      "subject": "Saturday - your mum's or the pool with the kids?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hey you,\n\nQuick one about tommorow. Are we still going to your mum's for lunch or did that fall through? If we're not, I want to book the family swim at Brightwater for 10:30, but booking for Saturday sessions shuts at 5 today and there were only a few places left when I looked.\n\nSo: mum's, pool, or both if we go to hers after? Let me know before 5 so I can book.\n\nTheo has already packed his goggles so no pressure.\n\nS x",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "question-06",
+      "kind": "question",
+      "direction": "in",
+      "from": "June Vale <june@junevale.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-08T20:05:00-05:00",
+      "subject": "Long week, and a thought for Mum's 70th",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi Rob,\n\nSorry for the silence, it has been one of those weeks. The boiler packed in on Tuesday, the cat got out twice, and work decided this was the moment to move us all to a new floor, so I have spent three days hunting for my own stapler. On the bright side the allotment committee finally said yes to the shed, so that is my spring sorted.\n\nI saw Mum on Thursday. She is in good form, complaining about the new bus timetable and very pleased with herself about the marmalade. She keeps saying she wants no fuss on the 21st, which as we both know means she wants a reasonable amount of fuss.\n\nSo I had a look round and found a teak garden bench at Marlow & Finch, 340.00 delivered, which would go under the pear tree where the old one rotted. I think she'd love it.\n\nAre you in for half, and should I go ahead or do you want to look at it first?\n\nLove to Sam and the kids,\nJune",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Robin's mother turns 70 on March 21.",
+          "keys": [
+            "70th",
+            "the 21st"
+          ]
+        },
+        {
+          "text": "The garden bench June found costs 340.00 delivered.",
+          "keys": [
+            "bench",
+            "340.00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-07",
+      "kind": "question",
+      "direction": "in",
+      "from": "Odile Marchetti <odile.marchetti@larchmail.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-10T18:33:00-05:00",
+      "subject": "The fence panel between 12 and 14",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Dear Robin,\n\nIt's Odile from number 14. I hope you don't mind me emailing, Sam gave me your address at the gate.\n\nThe end fence panel between our gardens came down in Sunday's wind and the post next to it is rotten at the base. I think that side is shared, though I am not certain, the deeds are no help.\n\nWould you be happy to go halves on replacing the panel and the post? And do you have a preference between the same lap panels or the slatted kind that the Hendrys put in?\n\nI'll get two quotes this week so we have real numbers to look at.\n\nWith best wishes,\nOdile Marchetti",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Odile Marchetti",
+          "what": "get two quotes for the fence",
+          "by": "this week",
+          "keys": [
+            "quotes"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "question-08",
+      "kind": "question",
+      "direction": "in",
+      "from": "Marek Novak <marek.novak@postbox.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-11T08:50:00-05:00",
+      "subject": "Kitchen extractor fan - which day can I come?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hello Robin,\n\nMr Petrakis ask me to look at the extractor fan in your kitchen and the bathroom window that does not close. I have the new fan motor now.\n\nWhen I can come? I am free Tuesday 17 in the morning or Thursday 19 after 1 o'clock. It is about two hours work and I need somebody home to let me in, also please clear the shelf over the cooker.\n\nTell me which day is good.\n\nThank you\nMarek Novak\n555-0173",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "question-09",
+      "kind": "question",
+      "direction": "in",
+      "from": "Dana Whitlow <dana@harbourlane.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-12T19:47:00-05:00",
+      "subject": "Could Wren come to school with yours tomorrow morning?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi Robin,\n\nSorry for the late ask. My hospital appointment got moved to 8:00 tomorrow and Joss is away till Saturday, so I've nobody to do the school run.\n\nCould Wren walk in with Mira and Theo tomorrow morning? I'd drop her at yours about 7:40, she'll have had breakfast. If it doesn't work please say tonight so I can try my sister before it gets too late.\n\nThank you, I owe you one (another one).\n\nDana",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "question-10",
+      "kind": "question",
+      "direction": "in",
+      "from": "Tobias Lindqvist <tobias@lindqvist.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-13T10:21:00-05:00",
+      "subject": "Roof bars for the 28th, and are you in for May?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin!\n\nTwo things.\n\n1. Can I borrow your roof bars the weekend of the 28th? We're picking up a canoe that Elin bought without measuring the car. Only for the weekend.\n\n2. The walking weekend. Four of us so far for May 15 to 17, and the bunkhouse wants numbers by the end of the month. Are you in? It's 65.00 a head for the two nights.\n\nAlso you still have my drill, no hurry, just saying.\n\nT",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The walking weekend is May 15 to 17 and costs 65.00 a head for two nights.",
+          "keys": [
+            "may 15",
+            "65.00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-11",
+      "kind": "question",
+      "direction": "in",
+      "from": "Priya Raman <priya@ramanhousehold.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-16T14:07:00-05:00",
+      "subject": "Is it too late to make the table 20 cm longer?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [
+        "Priya Raman is a client; Cedar Row Joinery is making her an oak dining table."
+      ],
+      "body": "Hi Robin,\n\nI hope this isn't a nightmare question. We measured the room again at the weekend with the sideboard gone and there is more space than we thought.\n\nIs it too late to make the table 220 cm instead of 200? I know the top is already glued, so I'd understand if the answer is no, or if it means starting that part again. If it can be done, roughly what would it add to the price?\n\nWe have the family coming on April 18 and I'd still need it here before then, so if a longer table puts that at risk I'd rather stay as we are.\n\nThanks so much,\nPriya",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Priya Raman needs the dining table delivered before April 18.",
+          "keys": [
+            "april 18"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-12",
+      "kind": "question",
+      "direction": "in",
+      "from": "Imogen Stroud <imogen@cedarrowjoinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-17T09:30:00-05:00",
+      "subject": "Insurance renewal: tool and machinery figures needed",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "INSURANCE RENEWAL - WORKSHOP CONTENTS\n\nPolicy renews April 1. The broker needs an up to date schedule of tools and machinery before she can quote.\n\nOutstanding from operations:\n- replacement value of the new planer thicknesser\n- whether the old bandsaw is still on site or was sold\n- current value of timber stock, roughly\n\nRobin, can you get me these three by Thursday? A best guess on the stock is fine.\n\nImogen Stroud\nCedar Row Joinery",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The workshop insurance policy renews on April 1.",
+          "keys": [
+            "renews",
+            "april 1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-13",
+      "kind": "question",
+      "direction": "in",
+      "from": "Niall Halloran <niall@hallorantimber.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-18T15:52:00-05:00",
+      "subject": "Oak drop tomorrow - anyone at the yard gate for 7:15?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin,\n\nYour oak is on tomorrow's first run. Driver reckons he'll be at yours about 7:15, which I know is before you normally open.\n\nCan someone be at the yard gate to take it in? It's the 3 m lengths so he can't leave it on the pavement. If nobody can be there that early I need to know by 5 today so I can move you to the afternoon run, and that one's nearly full.\n\nNiall\nHalloran Timber\n555-0127",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Halloran Timber delivers the oak on Thursday March 19 at about 7:15.",
+          "keys": [
+            "7:15",
+            "oak"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-14",
+      "kind": "question",
+      "direction": "in",
+      "from": "Owen Calloway <o.calloway@harbourlane.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-20T09:05:00-05:00",
+      "subject": "Parent helpers for the Canal Museum trip",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Dear Robin,\n\nTheo's class is visiting the Canal Museum on Thursday March 26 and we are two adults short of the ratio we need.\n\nTheo mentioned you sometimes have a weekday free. Would you be able to come as a parent helper? We leave school at 9:15 and are back by 14:30. You would have a group of five children and a clipboard, nothing more frightening than that.\n\nIf you can, could you let me know by Tuesday so that I can finish the risk assessment?\n\nKind regards,\nOwen Calloway\nClass teacher, Harbour Lane School",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Theo's class trip to the Canal Museum is on Thursday March 26, leaving at 9:15 and back by 14:30.",
+          "keys": [
+            "canal museum",
+            "march 26"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-15",
+      "kind": "question",
+      "direction": "in",
+      "from": "Dev Okafor <dev@cedarrowjoinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-09T07:10:00-05:00",
+      "subject": "Friday the 27th off - ok with you?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin\n\nCan I have Friday the 27th off? My brother's moving and I said I'd drive the van.\n\nI know that's the week the Raman table is due to go out. I'll have the chair frames for the Ostrowski job glued and sanded before I go, so the only thing left open would be the final coat on the table and Wilf can do that.\n\nIs that ok? Need to tell my brother this week.\n\nDev",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Dev Okafor",
+          "what": "finish the Ostrowski chair frames before his day off",
+          "by": "before I go",
+          "keys": [
+            "chair frames"
+          ]
+        }
+      ],
+      "facts": []
+    },
+    {
+      "id": "question-16",
+      "kind": "question",
+      "direction": "in",
+      "from": "Alder Street Dental <reception@alderstreetdental.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-05T14:20:00-06:00",
+      "subject": "Cancellation tomorrow at 8:15 - would you like it for Theo?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hello Robin,\n\nIt's Bronagh at Alder Street Dental. You asked us to let you know if anything came up sooner for Theo's filling.\n\nWe have had a cancellation tomorrow, Friday, at 8:15 with Dr Sethi. Would you like it? Otherwise Theo keeps his existing appointment on April 2.\n\nI can only hold it until we close at 5:30 today, after that it goes to the next family on the list.\n\nKind regards,\nBronagh\nReception, Alder Street Dental\n555-0109",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Theo's existing filling appointment at Alder Street Dental is on April 2.",
+          "keys": [
+            "filling",
+            "april 2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-17",
+      "kind": "question",
+      "direction": "in",
+      "from": "Henrietta Osei <h.osei@larchmail.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-20T11:40:00-05:00",
+      "subject": "Do you re-cane old dining chairs?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Good morning,\n\nI was given your name by Priya Raman, who says you are making her a table.\n\nI have six dining chairs that were my grandmother's. The frames are sound but the cane seats have gone on four of them. Is re-caning something Cedar Row does, or could you recommend someone who does? If you do, would you need to see them first, and roughly how long is the wait at the moment?\n\nI am in no great hurry.\n\nMany thanks,\nHenrietta Osei",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": []
+    },
+    {
+      "id": "question-18",
+      "kind": "question",
+      "direction": "in",
+      "from": "Sam Vale <sam@valehouse.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-11T21:15:00-05:00",
+      "subject": "Theo next term - swimming again or football?",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi love,\n\nBrightwater emailed about next term. If we want to keep Theo's Saturday swimming slot we have to re-enrol by Friday the 20th, 96.00 for the term. But he keeps asking about the football at the rec, which is Saturday mornings too, so it's one or the other.\n\nWhat do you think? I lean football, he's been swimming for three years and can definately do lengths, but you take him so you see more of it than me. Have a think and tell me, no need to answer tonight.\n\nSx",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Re-enrolment for Theo's swimming closes on Friday March 20 and costs 96.00 for the term.",
+          "keys": [
+            "re-enrol",
+            "96.00"
+          ]
+        }
+      ]
+    }
+  ]
+}

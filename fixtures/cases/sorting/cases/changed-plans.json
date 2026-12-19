@@ -1,0 +1,381 @@
+{
+  "test_data": true,
+  "cases": [
+    {
+      "id": "changed_plan-01",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "Alder Street Dental <appointments@alderstreetdental.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-02T10:30:00-06:00",
+      "subject": "Your appointment has been moved: Mira Vale",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Dear Robin Vale,\n\nWe are sorry to tell you that we have had to move the following appointment because the dentist is unavailable.\n\nPatient: Mira Vale\nWas: Thursday March 12 at 16:10, check-up with Dr Sethi\nNow: Thursday March 19 at 14:30, check-up with Dr Sethi\n\nIf the new time does not suit, please call reception on 555-0109 or reply to this email.\n\nAlder Street Dental\nThis message was sent automatically from our booking system.",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Mira's dentist check-up moved from March 12 to Thursday March 19 at 14:30.",
+          "keys": [
+            "march 19",
+            "14:30"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed_plan-02",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "Niall Halloran <niall@hallorantimber.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-03T14:12:00-06:00",
+      "subject": "Walnut delivery slipping a week",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin,\n\nBad news on the walnut. The kiln load it was in has come out too wet and I'm not sending you boards at 14 percent. It needs another week.\n\nSo Thursday's delivery (the 5th) is off. It's now booked on the run for Thursday the 12th, same morning slot. The sheet material on the same order is held with it unless you want it split out.\n\nSorry, I know you had it planned in.\n\nNiall\nHalloran Timber",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Halloran Timber's walnut delivery moved from Thursday March 5 to Thursday March 12, morning run.",
+          "keys": [
+            "walnut",
+            "the 12th"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed_plan-03",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "Harbour Lane School <messages@harbourlane.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-04T12:05:00-06:00",
+      "subject": "Early closure this Friday, March 6",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Dear Parents and Carers,\n\nSchool will close early this Friday, March 6, for staff safeguarding training.\n\nAll children must be collected at 12:30. There will be no after-school club and no late bus. Lunch will be served at 11:45, as a packed lunch for those who have ordered school meals.\n\nNormal hours resume on Monday March 9.\n\nIf you are unable to collect at 12:30, please contact the office by Thursday.\n\nMrs F. Adeyemi\nSchool Office, Harbour Lane School\n\nThis message was sent to all families through the school messaging system.",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Harbour Lane School closes early on Friday March 6: children must be collected at 12:30.",
+          "keys": [
+            "march 6",
+            "12:30"
+          ]
+        },
+        {
+          "text": "There is no after-school club on Friday March 6.",
+          "keys": [
+            "after-school club"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed_plan-04",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "Tobias Lindqvist <tobias@lindqvist.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-05T15:40:00-06:00",
+      "subject": "Have to cancel dinner tonight - Elin's car",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin, really sorry, I have to cancel dinner tonight. Elin's car has died on the ring road and I'm off to tow her home, and by the time that's done I'll be fit for nothing.\n\nI've rung the Kiln Room and cancelled the table so you don't need to do anything.\n\nSame time next Thursday instead?\n\nT",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Dinner with Tobias on Thursday March 5 is cancelled, and he has cancelled the table.",
+          "keys": [
+            "cancel",
+            "dinner"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed_plan-05",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "Priya Raman <priya@ramanhousehold.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-09T16:22:00-05:00",
+      "subject": "Tomorrow's site visit - can only do 14:00 now",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [
+        "Robin is due to visit Priya Raman's house on Tuesday March 10 at 10:00 to measure the dining room."
+      ],
+      "body": "Hi Robin,\n\nI'm so sorry to do this at short notice. The nursery has moved Anil's settling-in session to tomorrow morning, so I won't be home at 10:00.\n\nI've moved things around and I'm at home from 14:00, so please come then instead of 10:00. Same address, and use the side door, as the front is being painted.\n\nIf 14:00 is impossible for you let me know and we'll find another day.\n\nPriya",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The site visit at Priya Raman's house on Tuesday March 10 moved from 10:00 to 14:00.",
+          "keys": [
+            "14:00",
+            "10:00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed_plan-06",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "Imogen Stroud <imogen@cedarrowjoinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-10T11:15:00-05:00",
+      "subject": "Thursday's trip: train is off, we go by coach",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin,\n\nHeads up for Thursday. Northline drivers are on strike that day and the 7:40 we were booked on is not running, nor is anything else before noon.\n\nI've rebooked us on the coach instead. It leaves the bus station at 6:55 from bay 4, and gets us to the timber show for about 9:30. Coming back is the 17:10 coach, since the strike runs all day.\n\nEarlier start than either of us wanted. Bring the sample boards, I've got the price lists.\n\nImogen",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Thursday March 12 trip to the timber show: the 7:40 train is cancelled by a strike, and the coach leaves the bus station at 6:55.",
+          "keys": [
+            "6:55",
+            "coach"
+          ]
+        },
+        {
+          "text": "The return coach on March 12 is at 17:10.",
+          "keys": [
+            "17:10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed_plan-07",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "Brightwater Leisure Centre <bookings@brightwaterleisure.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-11T09:00:00-05:00",
+      "subject": "Lesson cancelled: Saturday March 14, Junior Swim Stage 5",
+      "unsubscribe": true,
+      "labels": [],
+      "known": [],
+      "body": "Hello Robin,\n\nWe're sorry to let you know that the following session will not run, because the teaching pool is closed for a pump repair.\n\nCancelled: Junior Swim Stage 5 (Theo Vale)\nSaturday March 14, 9:30\n\nLessons restart on Saturday March 21 at the usual time. A credit for the missed lesson has been added to your account automatically.\n\nBrightwater Leisure Centre\nhttps://brightwaterleisure.example/account\n\nYou are receiving this because you have a booking with us. Manage notification settings: https://brightwaterleisure.example/preferences",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Theo's swimming lesson on Saturday March 14 at 9:30 is cancelled; lessons restart on March 21.",
+          "keys": [
+            "march 14",
+            "cancelled"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed_plan-08",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "Dev Okafor <dev@cedarrowjoinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-12T16:48:00-05:00",
+      "subject": "No 7am start tomorrow - clamps not here",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin\n\nThe long sash clamps didn't turn up today, courier now says Monday. No point any of us coming in at 7 tomorrow for the glue-up without them.\n\nSo tomorrow is a normal 8:30 start and the Ferreira sideboard glue-up moves to Tuesday at 7. I've told Wilf.\n\nDev",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The Ferreira sideboard glue-up moved from Friday March 13 at 7:00 to Tuesday March 17 at 7:00; Friday is a normal 8:30 start.",
+          "keys": [
+            "glue-up",
+            "tuesday at 7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed_plan-09",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "Harbour Lane School Office <office@harbourlane.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-16T15:10:00-05:00",
+      "subject": "Tomorrow's 4C class assembly moved to the afternoon",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [
+        "Theo Vale is in class 4C at Harbour Lane School."
+      ],
+      "body": "Dear Parents and Carers of 4C,\n\nThe hall is needed tomorrow morning for the Year 6 practice tests, so 4C's class assembly will not take place at 9:00 as planned.\n\nIt will now be at 14:45 tomorrow, Tuesday March 17, in the hall. Parents are welcome from 14:35 and children can be taken home straight afterwards.\n\nChildren should still bring their costumes in the morning.\n\nApologies for the late change.\n\nMrs F. Adeyemi\nSchool Office, Harbour Lane School",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Theo's class assembly (4C) moved from 9:00 to 14:45 on Tuesday March 17.",
+          "keys": [
+            "assembly",
+            "14:45"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed_plan-10",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "Marek Novak <marek.novak@postbox.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-17T12:30:00-05:00",
+      "subject": "Thursday fan repair - must change the day",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hello Robin,\n\nI am sorry, I can not come this Thursday for the extractor fan. Mr Petrakis has a flood in the flats on Quarry Road and I must be there all week.\n\nI will come Monday the 23rd instead, between 9 and 11. Same as before I need somebody home.\n\nIf Monday is not good please write me.\n\nMarek Novak",
+      "verdict": "brief",
+      "also": [],
+      "promises": [
+        {
+          "owes": "them",
+          "who": "Marek Novak",
+          "what": "come to repair the extractor fan",
+          "by": "Monday the 23rd",
+          "keys": [
+            "fan"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "Marek's extractor fan repair moved from Thursday March 19 to Monday March 23, between 9 and 11.",
+          "keys": [
+            "fan",
+            "monday the 23rd"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed_plan-11",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "Imogen Stroud <imogen@cedarrowjoinery.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-18T17:05:00-05:00",
+      "subject": "Accountant tomorrow: now 8:00 at her office",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Robin,\n\nChange for the morning. Corinne's just rung: she has the auditors in from 9, so she can't come out to us.\n\nTomorrow's meeting is now at 8:00 at her office on Tanner's Row, not 8:30 at the workshop. Second floor, buzz for Abara. Can you bring the stock sheets and the van paperwork, since we won't have the filing cabinet to hand?\n\nI'm going straight there from home.\n\nI",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The Thursday March 19 meeting with the accountant moved from 8:30 at the workshop to 8:00 at her office on Tanner's Row.",
+          "keys": [
+            "8:00",
+            "tanner's row"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed_plan-12",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "Garrow Road Garage <service@garrowroadgarage.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-13T09:40:00-05:00",
+      "subject": "Service booking rescheduled: now Wednesday March 18",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Dear Robin Vale,\n\nYour booking has been rescheduled by the workshop.\n\nVehicle: grey estate, registration ending 4KD\nService: annual service and rear tyre check\nOriginal: Monday March 16, drop-off 08:00\nNew: Wednesday March 18, drop-off 08:00\n\nReason given: technician absence.\n\nThe courtesy car has been moved to the new date. To choose a different day, call 555-0151 or use https://garrowroadgarage.example/bookings.\n\nGarrow Road Garage\nThis is an automated message. Please do not reply.",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "The car's service at Garrow Road Garage moved from Monday March 16 to Wednesday March 18, drop-off 08:00.",
+          "keys": [
+            "march 18",
+            "08:00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed_plan-13",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "Dana Whitlow <dana@harbourlane.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-19T12:20:00-05:00",
+      "subject": "Book group tonight is at mine, and half an hour later",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Hi all,\n\nChange of plan for tonight. The library has double-booked the meeting room (again), so book group is at my house instead.\n\nWe start at 7:30, not 7, to give me time to hide the laundry. Bring the book if you finished it and an excuse if you didn't.\n\nDana",
+      "verdict": "today",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Book group on Thursday March 19 is at Dana's house at 7:30, not at the library at 7.",
+          "keys": [
+            "book group",
+            "7:30"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changed_plan-14",
+      "kind": "changed_plan",
+      "direction": "in",
+      "from": "June Vale <june@junevale.example>",
+      "to": "Robin Vale <robin@valehouse.example>",
+      "sent": "2026-03-06T09:15:00-06:00",
+      "subject": "Lunch at Mum's is now Saturday the 14th, not Sunday",
+      "unsubscribe": false,
+      "labels": [],
+      "known": [],
+      "body": "Rob,\n\nSmall change. Mum has been roped into doing the church flowers on Sunday the 15th, so she wants to move lunch.\n\nSo it's Saturday the 14th, 1 o'clock, at hers. Not Sunday. Same plan otherwise: you two are on pudding, I'm doing the main.\n\nCan you tell Sam? I don't think my emails get through.\n\nJ x",
+      "verdict": "brief",
+      "also": [],
+      "promises": [],
+      "facts": [
+        {
+          "text": "Lunch at Robin's mother's moved from Sunday March 15 to Saturday March 14 at 1 o'clock.",
+          "keys": [
+            "saturday the 14th",
+            "1 o'clock"
+          ]
+        }
+      ]
+    }
+  ]
+}

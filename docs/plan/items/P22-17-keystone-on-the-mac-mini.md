@@ -87,4 +87,6 @@ The tunnel (core 035, decision 1031): the owner stopped Keystone on the PC and a
 
 The first release on this install (core 036): `release-keystone.sh` put the recap fix of chats 018 on the running server, from slot a, after a copy of the databases; 10 of 10 and 5 of 5 smoke checks, and every check green before and after.
 
-Provisional on the owner: Keystone opened once from outside through the tunnel, and one restart of the Mac, to see Keystone and the tunnel come back at sign-in. The web page's Node tests have not run on the Mac: it has no Node.
+Seen by the owner on December 18, 2026: he opened Keystone from outside, through Cloudflare Access and the Mac's tunnel.
+
+Provisional on the owner: one restart of the Mac, to see Keystone and the tunnel come back at sign-in. The web page's Node tests have not run on the Mac: it has no Node.
