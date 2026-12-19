@@ -85,4 +85,6 @@ The first sign-in and message (core 034): the owner set his person's password an
 
 The tunnel (core 035, decision 1031): the owner stopped Keystone on the PC and asked for his host name to reach the Mac. `tools/macos/install-tunnel.sh` is new: it gives Keystone a tunnel of its own, since the tunnel the Mac already ran belongs to another program that writes its file afresh, and the PC's tunnel has its credentials on the PC. On his word it made a tunnel, ran it under the launchd agent `local.keystone.tunnel`, and pointed the host name at it, with `cloudflared` itself refusing what has not passed his Cloudflare Access application. Asked with no session, the host answers with Access's sign-in. The other tunnel on the Mac kept its connections. Not seen: a page of Keystone through the tunnel, which needs the owner to pass Access.
 
+The first release on this install (core 036): `release-keystone.sh` put the recap fix of chats 018 on the running server, from slot a, after a copy of the databases; 10 of 10 and 5 of 5 smoke checks, and every check green before and after.
+
 Provisional on the owner: Keystone opened once from outside through the tunnel, and one restart of the Mac, to see Keystone and the tunnel come back at sign-in. The web page's Node tests have not run on the Mac: it has no Node.
