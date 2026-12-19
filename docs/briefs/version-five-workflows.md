@@ -117,8 +117,8 @@ wrong   changed  setting   bug
 2. **The mandate.** Before it reads anything from outside, the harness writes down what you asked for in a form code can check: the site (the fantasy site), the action (set the lineup), no other people, no money.
 3. **Orient.** The packet: your request, the mandate, what State knows about your league, and the lineup skill if one exists.
 4. **Decide.** The model writes the plan.
-5. **Gate.** Code checks each step against the mandate. To sign in, the Gate has the vault type your password, on that site only. No model sees it.
-6. **Act.** The browser does the work. A page that says a player is injured supplies a detail. It cannot add a site, a person or a kind of action.
+5. **Gate.** Code checks each step against the mandate.
+6. **Act.** A browser connector's tools do the work. A page that says a player is injured supplies a detail. It cannot add a site, a person or a kind of action.
 7. **Learn.** Everything is in the Record. You get a report: what it did, each line with its undo.
 
 No approval card, because your request covered it.
@@ -172,9 +172,9 @@ Every one of these lands in your problems list. Nothing is dropped silently.
 ### G. It learns a skill
 
 1. **Learn notices** that the lineup errand was done the same way twice.
-2. **The deep pass writes the skill:** a routine, a recorded browser flow or a script. With it come a grant (which sites, files and secrets it may use) and its cases.
+2. **The deep pass writes the skill:** a routine or a script. With it come a grant (which sites, files and secrets it may use) and its cases.
 3. **The sandbox runs the cases.** A skill that fails them is never offered.
-4. **One card:** "I can keep the lineup errand as a skill. It may use the fantasy site and your saved sign-in for it." You approve once.
+4. **One card:** "I can keep the lineup errand as a skill. It may use the fantasy site." You approve once.
 5. **Active.** It runs as code: faster, cheaper, the same every time. A model is called only when a page has changed. Every call it makes still goes through the Gate.
 6. **A change asks again.** A skill that keeps failing is flagged and goes to the problems list.
 

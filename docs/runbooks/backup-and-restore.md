@@ -70,7 +70,7 @@ On the old machine, before anything is stopped. None of this is in a person's ba
 
 | What | Where it is | How it reaches the new machine |
 | --- | --- | --- |
-| The install's own settings and people's defaults | `settings` and `person_defaults` in `data/keystone.json`, plain text | Read them there, and set each again with `go run ./tools/tenant install set <key> <value>`. Leave out the ones that belong to the old machine: `server.address`, `server.also_address`, `agents.browser_path`, `encryption.backup_folder` when it is a full path. |
+| The install's own settings and people's defaults | `settings` and `person_defaults` in `data/keystone.json`, plain text | Read them there, and set each again with `go run ./tools/tenant install set <key> <value>`. Leave out the ones that belong to the old machine: `server.address`, `server.also_address`, `encryption.backup_folder` when it is a full path. |
 | Each person's email for Cloudflare Access | `emails` in `data/keystone.json` | `go run ./tools/tenant email <tenant-id> <email>` for each, after the restore. A restore never brings an address back. |
 | Sign-in through Cloudflare Access | `signin.access`, `signin.access_team_domain`, `signin.access_audience` in `settings` | `go run ./tools/tenant access set <team-domain> <audience-tag>`, then `access on`: [cloudflare-access.md](cloudflare-access.md). They are the same on the new machine as long as the host name is. |
 | The master key | The old machine's key store: Windows keeps it for the Windows account, and it cannot be taken out | It does not move, and does not need to. Each restore wraps the person's keys under the new machine's own. **Do not copy `keystone.json` across**: it names the old machine's keeper, and the new machine would refuse every secret. |
@@ -91,7 +91,6 @@ These are inside each person's backup, and still point at the old machine:
 | The Google sign-in | It is carried and keeps working while Keystone is reached by the same host name. With a new host name, add the new redirect address to the Google client first ([google.md](google.md)). |
 | Passkeys | They work only when Keystone is reached by the same host name, with `signin.passkey_rp_id` and `signin.passkey_origin` set as before. The password always works. |
 | Next due times of schedules | Worked out on the old machine, by its time zone database. Open Scheduled and look at each: the Mac reads macOS's own database, which can be newer (decision 1027). Changing a schedule, or the person's time zone and back, works its next time out again. |
-| The agent's browser | The live profile is not carried and is made new. Signed-in sites' cookies are carried; a site may still ask for a new sign-in from a new machine. |
 
 ### 3. Stop the old machine, then back up
 

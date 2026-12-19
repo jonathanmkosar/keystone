@@ -30,7 +30,6 @@ import { isActive, join, send, settle, stop, useLive } from "./turns";
 import { messageWith } from "./uploads";
 import type { SentPosition } from "./location";
 import "./LocationRequests"; // P10-08: answers get_location's requests on the streams this page reads
-import { SignInCards } from "./SignInCards"; // P10-10: browser_sign_in's cards
 import { Suggestions } from "./Suggestions"; // P10-21: the quick buttons under the new chat's composer
 import { ArchivedNote } from "./ChatMenu"; // P10-15: the chat's menu, find and outline
 import { FindBar } from "./FindBar";
@@ -294,7 +293,6 @@ function OneChat({ id, name }: { id: string; name: string }) {
           <Conversation items={items} />
         )}
         <Approvals chatId={id} />
-        <SignInCards chatId={id} />
         <Tasks chatId={id} onEnded={() => void load(true)} />
         <ResearchCards chatId={id} onEnded={() => void load(true)} />
       </div>

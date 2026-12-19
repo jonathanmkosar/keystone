@@ -76,7 +76,7 @@ type SectionProps = Common & {
   section: SettingsSection;
   /** What the section draws its own way, under its name: the profile, the theme tiles, the tools' approvals. */
   top?: ReactNode;
-  /** What it draws after its everyday rows: Location's access, Signed-in sites. */
+  /** What it draws after its everyday rows: Location's access. */
   after?: ReactNode;
 };
 

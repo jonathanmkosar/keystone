@@ -26,7 +26,7 @@ The new chat screen was a greeting and a composer. The owner reviewed mockups on
 
 ## What it costs
 
-- The rules know only what is kept. A signed-in browser site whose sign-in ended is not offered, because nothing records it; an admin's shared connector is not offered, because the person cannot fix it.
+- The rules know only what is kept. An admin's shared connector is not offered, because the person cannot fix it.
 - "Today" for a schedule that runs every hour is a blunt test: once it has run today it is not offered again.
 - A schedule's name is put in a label by a rule of thumb for capitals, so a name that starts with a proper noun, as "Yahoo roster", reads "my yahoo roster".
 - A sign-in that is gone is read from the words of the connector's kept problem, compared with the package's own errors. A typed column would be surer and needs a migration.

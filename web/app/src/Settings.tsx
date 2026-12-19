@@ -26,8 +26,6 @@ import { Icon } from "./Icon";
 import { LocationAccess } from "./LocationAccess"; // P10-08: Location, the answer for get_location
 import { said, Section, sentence, useLoaded, Waiting, type Loaded } from "./SettingsParts";
 import { ChangedScreen, SearchResults, SectionScreen, type SettingsData } from "./SettingsSections";
-import { SignedInSites } from "./SignedInSites"; // P10-09: Browser use, Signed-in sites
-import { SavedCards } from "./SavedCards"; // decision 1022: Browser use, Saved cards
 import { StyleSettings } from "./StyleSettings";
 import type { ThemeChoice } from "./theme";
 import { keyWarning, modelDetails, priceSentence, whereSentence, whereTag } from "./modelWords"; // a model's row in plain words (decision 1016)
@@ -158,7 +156,7 @@ export function Settings(props: Props) {
               <Route path="approvals" element={<SectionPage id="approvals" shared={shared} top={<ApprovalSettings onSignedOut={props.onSignedOut} />} />} />
               <Route path="thinking" element={<SectionPage id="thinking" shared={shared} />} />
               <Route path="memory" element={<SectionPage id="memory" shared={shared} />} />
-              <Route path="tools" element={<SectionPage id="tools" shared={shared} after={<BrowserSites data={data} onSignedOut={props.onSignedOut} />} />} />
+              <Route path="tools" element={<SectionPage id="tools" shared={shared} />} />
               <Route path="schedules" element={<SectionPage id="schedules" shared={shared} />} />
               <Route path="connections" element={<SectionPage id="connections" shared={shared} />} />
               <Route path="activity" element={<SectionPage id="activity" shared={shared} />} />
@@ -337,21 +335,6 @@ function ChangedPage({ shared }: { shared: Shared }) {
   const { loaded, reload, onChanged, onSignedOut } = shared;
   if (loaded.state !== "ready") return <Waiting state={loaded.state} what="The settings" onRetry={reload} />;
   return <ChangedScreen data={loaded.data} onChanged={onChanged} onSignedOut={onSignedOut} />;
-}
-
-/** Signed-in sites, above Browser use's rows since P10-09, now in Tools, browser and research. */
-function BrowserSites({ data, onSignedOut }: { data: SettingsData | null; onSignedOut: () => void }) {
-  const browserUse = data?.settings.find((s) => s.key === "agents.browser_use");
-  if (!browserUse) return null;
-  return (
-    <section className="sg-group" aria-label="Signed-in sites">
-      <h3 className="sx-group-name">Browser use</h3>
-      <div className="set-card">
-        <SignedInSites browserUse={browserUse.value} onSignedOut={onSignedOut} />
-        <SavedCards onSignedOut={onSignedOut} />
-      </div>
-    </section>
-  );
 }
 
 /** The theme, as three tiles: the Appearance section's own way of drawing appearance.theme. */

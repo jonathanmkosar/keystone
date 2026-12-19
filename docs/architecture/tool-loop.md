@@ -93,6 +93,15 @@ Knowledge lookups are recall's (P6-05), web search and fetch are P7-03's, and ar
 5. **A tool that breaks** gives an error result. The model reads it and goes on. The turn is not failed.
 6. **A restart** while a tool runs leaves the call with no result. The turn is closed as `interrupted`, like any turn that was running, and the call is left out of later requests.
 
+### What the agent is told
+
+A call that offers tools carries two paragraphs in its standing instructions, each a setting the person can reword (`internal/turn/acting.go`). An empty one adds nothing, a call with no tools carries neither, so its start stays the same, and the load test's fast path adds them the same way.
+
+1. `agents.act_for_me_text` (`withActing`, P10-22, decision [1040](decisions/1040-the-agent-is-told-it-acts-for-the-person.md)): the agent works for this person, does what they ask with the tools it has, does not send them off to do it themselves, calls `allow_task` first when a task needs several steps that each ask ([task-leave.md](task-leave.md)), and says in one line what is missing when it cannot.
+2. `agents.ask_when_unsure_text` (`withAsking`, P10-11, decisions [0894](decisions/0894-the-agent-asks-a-plain-question-when-a-step-fails-twice.md) and [1019](decisions/1019-a-short-reply-answers-the-agents-question-and-a-look-is-tried-before-asking.md)): when a step fails twice, or the agent cannot tell what the person wants, it asks one plain question in the chat and ends its turn, without trying again and without a tool. Before asking it looks in the person's mail or calendar when that could settle the question; a short or dictated message right after its question or offer is taken as the answer; when the likeliest reading needs only a look that changes nothing it does that and says in one line what it took the person to mean; and a question it does ask offers its best guess.
+
+The paragraphs change no rule. A call that asks first still asks.
+
 ### What the person sees in the stream
 
 No event changed shape. A turn that uses tools streams, for each step:
@@ -133,6 +142,8 @@ In `settings/agents.json`. `turn.ReadConfig` reads the install's, and the one a 
 | `agents.tool_result_max_chars` | 20000 | install | The most characters of one result kept and sent back. Zero keeps every result whole. |
 | `agents.step_limit_note` | see the file | install | The note a turn ends with at its step limit. The person reads it, and the model reads it in later turns. |
 | `agents.read_chat_max_messages` | 40 | install | The most messages `read_chat` returns. |
+| `agents.act_for_me_text` | see the file | tenant | The paragraph that says the agent acts for the person. Empty sends none. |
+| `agents.ask_when_unsure_text` | see the file | tenant | The paragraph on asking one plain question. Empty sends none. |
 
 `chats.turn_max_steps` (20) in `settings/chats.json` is the step limit ([turns.md](turns.md)).
 
@@ -171,8 +182,6 @@ In `settings/agents.json`. `turn.ReadConfig` reads the install's, and the one a 
 Since P7-04 a person's connectors bring tools too, made like the knowledge lookups below: not in the server's registry, asked for by each call that offers tools (`withConnectors` in `internal/turn/connectors.go`), kept on the turn, and run through a registry of their own, so they are recorded, timed and checked as every tool is. Each is offered by name and one line until the model loads it with `load_tools`. A name the server's tools or a lookup has keeps it. See [connectors.md](connectors.md).
 
 Since P12-02 a tool may say, from one call's input, that the call reaches other people (`Tool.ReachesOthers`, `Info.ReachesOthers`): an email sent, an invitation or an update to an event's guests. `Run` refuses such a call unless its approval is the person's own answer to it (`approval.CheckReach`), and never runs it as a tool that only reads. See [approvals.md](approvals.md) and [google.md](google.md).
-
-Since P10-11 a tool that changes something may say, for one call, that the call only reads (`Tool.ReadsOnly(Input)`): `Run` then passes `t.ReadOnly || t.ReadsOnly(call)` to `approval.CheckCall`, never for a call that reaches other people. Nil means no call does, and it must answer false for a call it cannot tell. The browser's click and typing are the first such tools: their hook answers true only for a call the turn judged to only browse ([browser-use.md](browser-use.md), "Browsing freely").
 
 ## Artifacts' tools
 

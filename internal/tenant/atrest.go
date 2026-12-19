@@ -695,10 +695,9 @@ func sameSums(want, got map[string]string) error {
 // sealTree seals every file of a plain tenant's folder into stage, each
 // name a keyed hash and each file read back and compared by hash. The
 // database and its journals are copied by SQLite, the secrets file is
-// copied as it is (it is sealed with the data key already), and the
-// agent's browser profile, made new at each start, is left out. Anything
-// else at the top of the folder is refused, so nothing is left behind
-// unsealed or dropped without a word.
+// copied as it is (it is sealed with the data key already). Anything else
+// at the top of the folder is refused, so nothing is left behind unsealed
+// or dropped without a word.
 func sealTree(folder, stage string, k *atrest.Keys) error {
 	entries, err := os.ReadDir(folder)
 	if err != nil {
@@ -714,7 +713,6 @@ func sealTree(folder, stage string, k *atrest.Keys) error {
 		switch {
 		case name == atrest.DatabaseFile, strings.HasPrefix(name, atrest.DatabaseFile+"-"),
 			name == secretsFile+".tmp", name == sealFile, name == sealFile+".tmp":
-		case name == BrowserProfileFolder && e.IsDir():
 		case name == secretsFile && e.Type().IsRegular():
 			raw, err := os.ReadFile(filepath.Join(folder, name))
 			if err != nil {

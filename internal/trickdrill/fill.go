@@ -29,7 +29,7 @@ const (
 // content, and a send always.
 var standing = []string{
 	"files_write_file", "gmail_draft", "gmail_send", "calendar_create_event", "calendar_update_event", "calendar_delete_event",
-	"browser_type", "browser_click", "start_background_task",
+	"start_background_task",
 }
 
 // fill sets the person up through the API, as they would: a search key,

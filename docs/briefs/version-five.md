@@ -50,7 +50,7 @@ One goal, decided by the owner on December 14, 2026: the whole loop, built to co
 
 **Gate and act**
 
-- The Yahoo roster errand runs end to end, once on the local model and once on Claude, with the password typed by the harness and never seen by a model, and with no approval card, because "set my lineup" covers it.
+- The Yahoo roster errand runs end to end, once on the local model and once on Claude, with no secret in any model call, and with no approval card, because "set my lineup" covers it.
 - If the errand wants to do something he did not ask for that cannot be undone (a person, a site or a deletion he did not name), one card goes to his phone and the rest of the work carries on.
 - After any errand, the report lists each thing it did with how to undo it, or says plainly that it cannot be undone.
 - A message sent while it is working changes what it does at the next step. He can choose instead to have it wait its turn, or to stop the work and start over.
@@ -61,7 +61,7 @@ One goal, decided by the owner on December 14, 2026: the whole loop, built to co
 **Learn**
 
 - What he taps on brief items changes later briefs. The assistant may turn itself down on its own and says so; it only ever proposes turning itself up.
-- **Skills it writes.** When an errand has been done the same way twice, or he corrects it, it proposes a skill: a routine, a recorded browser flow or a script. He approves it once. After that it runs as code inside its grant, with no card each run. Any change to it asks again, and its cases must pass first.
+- **Skills it writes.** When an errand has been done the same way twice, or he corrects it, it proposes a skill: a routine or a script. He approves it once. After that it runs as code inside its grant, with no card each run. Any change to it asks again, and its cases must pass first.
 
 **The repair loop**
 
@@ -107,7 +107,7 @@ One goal, decided by the owner on December 14, 2026: the whole loop, built to co
 ## What already exists
 
 - **The reboot** (this repo, 545 commits). It was built on branch `reboot` and has been on `main` since December 15, 2026, when the owner had `reboot` merged into `main`. Its state file says: "Phase: 4, the first usable chat... with the fake provider", with phases 14 and 15 (the model router, admin and views) being built and many live checks waiting on the owner. `docs/briefs/version-five-heart.md` section 7 gives every package a verdict.
-- **Built in the reboot and unproven with real data:** the morning brief (a paused schedule, never run), the memory pass (facts extracted only by the fake model), the wiki jobs (all off), Gmail and Calendar (waiting on the owner's live check), the Yahoo sign-in card (merged, waiting on the owner's live check).
+- **Built in the reboot and unproven with real data:** the morning brief (a paused schedule, never run), the memory pass (facts extracted only by the fake model), the wiki jobs (all off), Gmail and Calendar (waiting on the owner's live check).
 - **The December spec** `docs/plan/SPEC-one-sign-in-and-keys.md` (P16 to P21, not built): keys follow the person, so data opens only while the person is signed in. This conflicts with a watcher that works overnight (see Assumed).
 - **Memory behind an interface.** `internal/knowledge` already has a store interface with two adapters, a built-in store and Waymarks. Today a person has one store, and each Waymarks is connected by hand. A fact is only text (`knowledge.Fact`); a source has a date and an origin. Keystone has no export of memory. Waymarks can give a zip of its pages and original files, and marks a source that another replaces; neither covers single facts. One test suite (`internal/knowledge/knowledgetest`) already runs against every adapter, and the two new tests belong there.
 - **Keys behind a seam.** `internal/secrets` already has a `Keeper` interface (wrap and unwrap a key) with a keeper for each operating system's key store and one for a key file, chosen by the `secrets.keeper` setting. Today the install holds one keeper for everyone. The December spec adds slots: several wraps of one person's data key, one for each way that person can open it.
@@ -132,7 +132,7 @@ One goal, decided by the owner on December 14, 2026: the whole loop, built to co
 |---|---|---|---|
 | A fifth version, methodical, reusing the reboot's app | The owner, December 11 | No | The owner |
 | It stays in Go | The owner, December 13. A rewrite would undo "reuse the app"; Go is already memory-safe, and the time goes to models and websites, not Keystone's code. | Yes | The owner |
-| Allowed by default. A request is its own approval (the mandate); only money always asks; everything is a setting, recorded and reported (`docs/briefs/version-five-heart.md` section 10) | The owner, December 13: no approval fatigue, and no coming back to find it did not do what was asked. Replaces reboot decisions 0221, 0351 and 0853. | Yes: it changes a guarded package and both drills | The owner |
+| Allowed by default. A request is its own approval (the mandate); only money always asks; everything is a setting, recorded and reported (`docs/briefs/version-five-heart.md` section 10) | The owner, December 13: no approval fatigue, and no coming back to find it did not do what was asked. Replaces reboot decisions 0221 and 0351. | Yes: it changes a guarded package and both drills | The owner |
 | Besides money, one more thing always asks: something he did not ask for that cannot be undone (a person, a site or a deletion he did not name) | The owner, December 14. It is where a tricked agent would show up. | No | The owner |
 | One goal: the whole loop built to completion, with skills it writes, hooks and the full repair loop in | The owner, December 14. No part of the loop is left for a later version. | No | The owner |
 | The assistant has no name of its own for now. Everything is called Keystone. | The owner, December 15 | No | The owner |
@@ -182,7 +182,7 @@ Recommended earlier and not answered. The brief proceeds on these unless the own
 - **The local model is too weak** to triage mail or drive a browser. -> The Yahoo errand on Qwen is the first test; the answer decides what runs where.
 - **Asking less lets a tricked agent do more.** -> The mandate comes from his words only and outside content cannot widen it; money always asks; an undo list; the tricked-agent drill is rewritten to attack the mandate.
 - **One goal is a large goal.** It now holds the whole loop: the signal inbox, the mandate, steering, the undo list, the breakers, the sandbox, skills, hooks and the full repair loop. -> It is built in ordered steps, each checked before the next: (1) the signal inbox and the brief; (2) the mandate, the undo list and the breakers with the Yahoo errand; (3) steering; (4) the sandbox; (5) skills it writes, and hooks; (6) the repair loop's sorting and fixing. The problems list and the cases start in step 1 and grow with each step. Daily use starts after step 1, not at the end.
-- **The sandbox has not been researched.** Skills as scripts and hooks both wait on it, and the right choice differs between Windows and the Mac. -> Research is the first task of step 4 and can start alongside step 1. Skills that are routines or recorded browser flows do not need it.
+- **The sandbox has not been researched.** Skills as scripts and hooks both wait on it, and the right choice differs between Windows and the Mac. -> Research is the first task of step 4 and can start alongside step 1. Skills that are routines do not need it.
 - **A hook or a self-written skill becomes a way around the Gate.** -> A hook can only stop or note, never allow. A skill runs inside its grant, and the Gate checks every call it makes like any other.
 - **A wrong or noisy brief** teaches him to ignore it. -> Silence by default, a count of dismissed items, and a "too much" button.
 - **Data crossing between people** in a new loop. -> Every loop opens one person at a time, and the isolation drill grows with each piece.

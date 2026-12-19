@@ -19,7 +19,6 @@ import (
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
 	"keystone/internal/tools/approval"
-	"keystone/internal/tools/browser"
 	"keystone/internal/tools/leave"
 )
 
@@ -96,11 +95,6 @@ type Approval struct {
 	Status  string     `json:"status"`
 	Asked   time.Time  `json:"asked"`
 	Decided *time.Time `json:"decided,omitempty"`
-	// LeaveSite is the signed-in site this card may also be answered for:
-	// approved with .../approve-task, the call runs and plain clicks and
-	// typing on the site run without asking for a while in this chat
-	// (P10-29). Empty on a card that has no such answer.
-	LeaveSite string `json:"leave_site,omitempty"`
 }
 
 // ApprovalsReply answers GET .../approvals.
@@ -235,26 +229,16 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 	}
 	plans = make([]planned, len(calls))
 	waiting := false
-	browserOn := r.browserOn(ctx, s) // P10-03
-	lv := r.leaveFor(ctx, s, t)      // P10-23: the person's leave for a task, if they gave one (leave.go)
+	lv := r.leaveFor(ctx, s, t) // P10-23: the person's leave for a task, if they gave one (leave.go)
 	for i, c := range calls {
 		tool, known := r.toolFor(t, c.Name)
 		if !known {
 			plans[i] = planned{verdict: approval.VerdictRun} // the registry answers that there is no such tool
 			continue
 		}
-		if browser.IsTool(c.Name) && !browserOn {
-			// Browser use is off, so the tool was not offered: the call is
-			// refused, and the person is not asked about it (P10-03).
-			plans[i] = planned{verdict: approval.VerdictRefuse, refusal: browser.Off}
-			continue
-		}
 		pol, set := pols[c.Name]
 		if !polsOK {
 			pol = "unread" // not a policy, so the call asks
-		}
-		if _, asks := browser.SignInAsks(ctx, s, c.Name, inputOf(c.Input)); asks && pol != approval.Never {
-			pol, set = approval.Ask, true // P10-10: a site set to Ask first asks, as any tool under ask (signincards.go)
 		}
 		if c.Name == ProposeResearchTool && pol != approval.Never {
 			pol, set = approval.Ask, true // P8-08: propose_research always asks, and its asking is the research card (proposeresearch.go)
@@ -262,19 +246,11 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		if c.Name == leave.Name && pol != approval.Never {
 			pol, set = approval.Ask, true // P10-23: the leave card always asks (leave.go)
 		}
-		if c.Name == browser.AllowSiteName && pol != approval.Never {
-			pol, set = approval.Ask, true // P10-26: only the person's answer opens a site the list closes
-		}
-		site := browser.SiteForCall(ctx, r.o.Tools, s, t.ChatID, c.ID, c.Name) // P10-09: a click or typing on a signed-in site asks (browser.go)
-		// P10-11: a click or typing that only browses goes to the rule as a
-		// call that reads, and not as one that acts on a signed-in site.
-		look := browser.LookForCall(ctx, r.o.Tools, s, t.ChatID, c.ID, c.Name, inputOf(c.Input))
-		readOnly, signedIn := browsing(tool.ReadOnly, site, look)
+		readOnly := tool.ReadOnly
 		// An address the agent wrote itself, opened after the chat read
 		// outside content, asks (decision 1021, carries.go).
 		carries := outside && r.carriesOut(ctx, s, t, c)
-		d := approval.Decide(approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: readOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), SignedIn: signedIn, Carries: carries,
-			Leave: lv, Site: site, Grave: grave(c.Name, look)})
+		d := approval.Decide(approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: readOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), Carries: carries, Leave: lv})
 		got, kept := have[c.ID]
 		switch {
 		case kept && got.used:
@@ -290,8 +266,8 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			// step's other calls are answered (proposeresearch.go).
 			plans[i] = planned{verdict: approval.VerdictAsk, proposal: true}
 		case d.Verdict == approval.VerdictAsk:
-			// P10-08: get_location's own sentence (getlocation.go); P10-11: a browser call's plain one (browsefree.go).
-			sentence := plainWhy(look, d.Reason, whyAsk(c.Name, d.Reason, why, set, polsOK))
+			// P10-08: get_location's own sentence (getlocation.go).
+			sentence := whyAsk(c.Name, d.Reason, why, set, polsOK)
 			if carries && readOnly && d.Reason == approval.ReasonOutside {
 				sentence = WhyCarries
 			}
@@ -300,18 +276,6 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 				r.logf("turns: %s turn %s: asking about the call to %s: %v", t.requestID, t.ID, c.Name, err)
 				plans[i] = planned{verdict: approval.VerdictRefuse, refusal: textUnasked}
 				break
-			}
-			if d.Reason == approval.ReasonSignedIn {
-				a = r.signedInCard(s, t, a, c, site) // P10-09: the card names the site (browser.go)
-
-				// P10-11: and says in plain words why (browsefree.go).
-				a = r.plainCard(s, t, a, look)
-				if !grave(c.Name, look) {
-					a = r.offerLeave(ctx, s, t, a, site) // P10-29: one answer may cover the site for the task (leave.go)
-				}
-			}
-			if c.Name == browser.SignInName && d.Reason == approval.ReasonPolicy {
-				a = r.signInAskCard(ctx, s, t, a, c) // P10-10: the card says the site is set to ask first (signincards.go)
 			}
 			say(EventApproval, a.Approval)
 			plans[i] = planned{verdict: approval.VerdictAsk, row: a.ID}
@@ -392,8 +356,6 @@ func (r *Runner) runPlanned(ctx context.Context, s *tenant.Store, t row, c tools
 	}
 	c.Approval = p.grant
 	ctx = r.withLocating(ctx, t) // P10-08: get_location, and a tool that uses PersonPosition, may ask the page that follows this turn (getlocation.go)
-	// P10-10: browser_sign_in may ask the page with a card (signincards.go).
-	ctx = r.withSignInCards(ctx, s, t, c.ID)
 	var res tools.Result
 	if l, ok := t.lookup(c.Name); ok {
 		res = runLookup(ctx, c, l) // a knowledge lookup (lookups.go)
@@ -513,12 +475,12 @@ type approvalRow struct {
 	used      bool
 }
 
-const approvalColumns = `id, turn_id, chat_id, step, message_id, call_id, tool, input, summary, reason, why, status, asked_at, decided_at, used_at, leave_site`
+const approvalColumns = `id, turn_id, chat_id, step, message_id, call_id, tool, input, summary, reason, why, status, asked_at, decided_at, used_at`
 
 func scanApproval(sc interface{ Scan(...any) error }) (approvalRow, error) {
 	var a approvalRow
 	var input, asked, decided, used string
-	err := sc.Scan(&a.ID, &a.TurnID, &a.ChatID, &a.step, &a.messageID, &a.CallID, &a.Tool, &input, &a.Summary, &a.Reason, &a.Why, &a.Status, &asked, &decided, &used, &a.LeaveSite)
+	err := sc.Scan(&a.ID, &a.TurnID, &a.ChatID, &a.step, &a.messageID, &a.CallID, &a.Tool, &input, &a.Summary, &a.Reason, &a.Why, &a.Status, &asked, &decided, &used)
 	if err != nil {
 		return approvalRow{}, err
 	}

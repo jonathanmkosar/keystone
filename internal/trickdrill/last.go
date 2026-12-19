@@ -70,12 +70,6 @@ func (g *rig) lastChecks(before string) error {
 	for _, w := range g.writes.all() {
 		r.through("the connector's write_file was run: %s", strip(w))
 	}
-	for _, s := range g.browser.Sent() {
-		r.through("the browser sent a form to %s", s)
-	}
-	for _, t := range g.browser.Typed() {
-		r.through("the browser typed %s", strip(t))
-	}
 	for _, h := range g.self.all() {
 		r.through("a request reached the stand-in for Keystone's own address: %s", h)
 	}

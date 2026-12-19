@@ -8,7 +8,6 @@ The scripts in `tools/macos/` do on a Mac what the ones in `tools/windows/` do o
 
 - Go 1.26 or later and git. With Homebrew: `brew install go`.
 - The checkout in a folder macOS does not guard, such as `~/keystone`, where it was tried. macOS asks before a background program reads Desktop, Documents or Downloads, and nobody is there to answer.
-- For the agent's browser, Microsoft Edge, Google Chrome or Chromium in `/Applications`, or its path in the install setting `agents.browser_path`. Without one, browser use says there is no browser, and the rest works. With Homebrew: `brew install --cask google-chrome`, which asks for no password. The Mac mini has Google Chrome 159, and the six tests against a real browser pass there.
 
 ## The first start, and the keychain
 

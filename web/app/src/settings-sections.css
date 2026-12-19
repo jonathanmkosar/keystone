@@ -713,17 +713,6 @@
   background: var(--raised);
 }
 
-/* Signed-in sites, in Tools, browser and research: its list and its form
-   sit inside the card's edges, as the row's head does. */
-.signed-in-sites {
-  padding-bottom: 14px;
-}
-
-.signed-in-sites > :not(.sg-head) {
-  margin-right: 20px;
-  margin-left: 20px;
-}
-
 /* Words for a screen reader alone. */
 .sx-sr {
   position: absolute;

@@ -98,7 +98,6 @@ const headings: [prefix: string, heading: string][] = [
   ["agents.time_zone", "Scheduled tasks"],
   ["interface.scheduled_", "Scheduled tasks"], // decision 1013: how long the pause notice stays on Scheduled
   ["agents.wiki_", "Wiki jobs"],
-  ["agents.browser_", "Browser use"], // P10-09: with Signed-in sites above its rows
   ["agents.approval", "Approvals"], // P10-18: the Approvals section's own rows
   ["uploads.image_max_edge", "Photo size"], // P10-18: Models and thinking, when the photo-size lane lands
   ["uploads.image_quality", "Photo size"],
@@ -414,10 +413,10 @@ export const sections: readonly SettingsSection[] = [
   },
   {
     id: "tools",
-    name: "Tools, browser and research",
+    name: "Tools and research",
     group: "Agents",
     icon: "tool",
-    note: "Tools in chats, browser use, background tasks, sub-agents and research.",
+    note: "Tools in chats, background tasks, sub-agents and research.",
     pages: [],
   },
   {
@@ -488,7 +487,6 @@ const headingSections: Record<string, SectionId> = {
   Projects: "memory",
   "Wiki jobs": "memory",
   Tools: "tools",
-  "Browser use": "tools",
   "Background tasks and sub-agents": "tools",
   Research: "tools",
   "Scheduled tasks": "schedules",

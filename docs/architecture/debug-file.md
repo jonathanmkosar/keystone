@@ -19,8 +19,8 @@ The rows of the tenant's own tables that belong to the chat, as they are stored.
 | What each model call was built from, part by part | `turn_contexts`, `turn_recall`, `upload_calls`, `chat_summaries` |
 | Tasks started from the chat, with what each was asked and returned | `research`, `research_proposals`, `subagents`, `jobs`, `job_events`, `schedule_runs`, `wiki_runs`, `unattended_runs`, `unattended_notices` |
 | Every model call and tool call, with what was sent and what came back | `audit_log`, `usage_records` |
-| Approvals and what read outside content | `tool_approvals`, `tool_outside`, `browser_site_holds` |
-| The chat's own settings and what it holds | `chat_recaps`, `chat_pins`, `chat_skips`, `chat_attachments`, `chat_connectors`, `chat_shared_connectors`, `chat_styles`, `chat_thinking`, `memory_chats`, `memory_passes`, `project_chats`, `share_links`, `chat_files`, `uploads`, `browser_shots`, `artifacts`, `artifact_versions` |
+| Approvals and what read outside content | `tool_approvals`, `tool_outside` |
+| The chat's own settings and what it holds | `chat_recaps`, `chat_pins`, `chat_skips`, `chat_attachments`, `chat_connectors`, `chat_shared_connectors`, `chat_styles`, `chat_thinking`, `memory_chats`, `memory_passes`, `project_chats`, `share_links`, `chat_files`, `uploads`, `artifacts`, `artifact_versions` |
 
 **The chats its tasks worked in are in the file too.** A research task, a sub-agent and a background task each work in a chat of their own, and that is where their work is. `chatsOf` starts from the chat asked for and follows `work_chat_id` down: a research task's own chat, then the chats of its parts. `about.chats` lists each with why it is there. Asked for a task's own chat, the file holds that chat and what is under it, and `about.from` says which chat it was started from; that chat is not in the file.
 

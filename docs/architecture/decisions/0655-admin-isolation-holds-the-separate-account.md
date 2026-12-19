@@ -14,7 +14,7 @@ The check, in `tools/verify/adminisolation.go`, now holds:
 - **No log reads**: no Go file in `internal/adminview` or `internal/adminapi` calls `audit.List` or `audit.ListByAdmin`.
 - **One maker of accounts**: no Go file outside `internal/adminaccount` and `tools/admin` calls `AddAccount` or `RemoveAccount` (it replaces "one writer of the mark").
 - **No mark**: `tenant.Tenant` has no field, or JSON name, with "admin" in it.
-- **No chat, file or model route**: no admin route's path has a part named chats, messages, turns, files, uploads, artifacts, models, memory, projects, share, shared, inspector, recap, research, subagents, visuals, browser or connectors.
+- **No chat, file or model route**: no admin route's path has a part named chats, messages, turns, files, uploads, artifacts, models, memory, projects, share, shared, inspector, recap, research, subagents, visuals or connectors.
 - **The admin doors are the listed ones**, `adminDoorRoutes`, and each is also in `doorRoutes` in `routes.go`.
 - **A walk with the real handler**, on a throwaway folder with two people and one admin account made as the command line makes it:
   1. Each door opens its own kind of account alone; a wrong admin password is refused and in the admin log; the admin's cookie is path-scoped, `HttpOnly` and strict, and its token is `ksa_` and 64 hex, never in the body.

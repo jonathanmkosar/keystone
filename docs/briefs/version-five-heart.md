@@ -2,7 +2,7 @@
 
 Status: draft for the owner to correct. Written December 11, 2026. It goes under the owner's thesis, his private notes kept outside this repo: the thesis says what is being built and why; this says how the middle of it works, and what the fifth version takes from the reboot.
 
-Everything else in the assistant (the app, the phone, connectors, models, the browser) plugs into this.
+Everything else in the assistant (the app, the phone, connectors, models) plugs into this.
 
 ```
   Signals ──>  Watch ─> Orient ─> Decide ─> Gate ─> Act ─> Learn  ──> (back to Watch)
@@ -28,7 +28,7 @@ One loop, six steps, run every time something wakes it. A wake is a signal (new 
 | **Orient** | Builds the context for this one decision: who, what is at stake, what we know, what is open, what may be done. | Send everything; send a secret; send sensitive content to a hosted model |
 | **Decide** | A model chooses: say nothing, note it, add it to the brief, tell you now, research it, or act. If it acts, it writes the plan first. | Change the plan because of something it read |
 | **Gate** | Code, not a model, checks the plan against the dial, the approval rules, the spend cap and the data rules. It asks you when it must, and opens the vault only here. | Be talked out of a rule |
-| **Act** | The hands carry the plan out: an API, a routine, a script, the browser, a message. | Do anything the Gate did not pass |
+| **Act** | The hands carry the plan out: an API, a routine, a script, a connector's tool, a message. | Do anything the Gate did not pass |
 | **Learn** | Writes the outcome to the Record, updates State, and queues work for the deep pass. | Treat a guess as a fact |
 
 The loop is the "OODA loop" pilots learn (observe, orient, decide, act) with a gate and a learning step added.
@@ -54,8 +54,8 @@ The question "is it a wiki or a graph database?" has the answer "both, and three
 | **Record** | What happened, exactly? | An append-only log of every signal, chat, call and action, dated, never edited | Keystone's database and audit log; original files kept as sources in Waymarks | Diary |
 | **Knowledge** | What is true about my world? | Pages about people, accounts, projects and places. Each fact is cited to the Record and dated. Links between pages are the graph. | Waymarks | Understanding |
 | **State** | What am I trying to do, and what is open? | Typed rows: goals, commitments, deadlines, watches, plans, the dial, feedback | Keystone's database (new tables), shown as a page you can edit | To-do list and intentions |
-| **Vault** | What are my secrets? | Sealed values, each referred to by a handle such as `vault:yahoo.password` | Keystone's vault | Keys in a safe |
-| **Skills** | How do I do this? | Routines (a prompt on a schedule), scripts (code), recorded browser flows, small apps, each versioned | Keystone (new) | Habits |
+| **Vault** | What are my secrets? | Sealed values, each referred to by a handle such as `vault:search.key` | Keystone's vault | Keys in a safe |
+| **Skills** | How do I do this? | Routines (a prompt on a schedule), scripts (code), small apps, each versioned | Keystone (new) | Habits |
 
 **State is the proactive part.** An assistant is proactive mostly because it remembers intentions and their triggers: "pay this when it comes", "follow up if they do not answer by Friday", "tell me if this stock drops". That is a different kind of memory from knowing facts, and it needs rows the loop can query ("what is due before Friday?"). Prose in a wiki cannot answer that reliably.
 
@@ -124,7 +124,7 @@ Use the most reliable hand the account offers:
 | **Routines** | Something done on a schedule: the brief, a weekly money check | Exist today as scheduled tasks |
 | **Scripts** | An errand turned into code the assistant wrote once and runs many times: cheaper, faster, the same every time, and readable | Needs a sandbox, and your approval on its first run and on every change. Keystone deferred scripts until the sandbox is researched; this makes that research a real step. |
 | **Small apps it keeps** | A tracker, a dashboard, a little tool for one job | Keystone already builds and versions artifacts; the brief `workspace-and-publish` points here. Each app gets its own grant, like any hand. |
-| **The browser** | Everything behind a company's login with no API | The universal adapter, and not going away: much of your data is only reachable this way. It reads first; acting is per approval. A flow done once is recorded, then replayed as a script, with the model used only when a page changed. |
+| **A browser, from a connector** | Everything behind a company's login with no API | Much of your data is only reachable this way. Keystone ships no browser of its own: a person who wants one adds an MCP server as a connector, and its tools go through the Gate like any connector's (decision 1049). |
 | **Messages** | iMessage through Pippin | Sends always ask |
 
 Skills are how the assistant builds something persistent that acts for you: it does a thing, notices it repeats, proposes a routine or a script, you approve it, and from then on it runs as code with a grant, on the record.
@@ -143,7 +143,7 @@ Added December 12, 2026. The assistant also makes things: documents, websites, s
 
 | Kit | Stack (proposed) | Goes to | Gate |
 | --- | --- | --- | --- |
-| **Document** | Markdown is the source, always. HTML through one print stylesheet; PDF printed from that HTML by the browser Keystone already drives. | The chat, your files, the phone | None to make it; asks to send it |
+| **Document** | Markdown is the source, always. HTML through one print stylesheet; PDF printed from that HTML. | The chat, your files, the phone | None to make it; asks to send it |
 | **Word, slides, spreadsheet** | Made from the same source, only when someone else needs that format | As above | As above |
 | **Website** | Plain static pages: HTML, CSS, very little script. No server to keep alive. | A private preview first, then a public address | Going public always asks, and so does every later change to a public site |
 | **Small app** | One React page, a small Go service and SQLite, the same stack as Keystone, so one set of knowledge maintains both | Behind your own sign-in, on your machine | Asks on first run, and when it wants new reach |
@@ -170,9 +170,9 @@ Calling on your behalf (book a table, ask a price, wait on hold) is one more han
 ## 6. Secrets
 
 - **The vault holds every secret:** passwords, SSN, card and account numbers, authenticator seeds, session cookies. It is encrypted under your own key.
-- **Models see handles, never values.** The Gate swaps a handle for the value only as the hand types it, and only on the site the secret belongs to. (Keystone already does this for passwords and cards.)
+- **Models see handles, never values.** The Gate swaps a handle for the value only as the hand types it, and only on the site the secret belongs to.
 - **Nothing secret is logged.** Keystone already checks that no key appears in logs, the audit log or API answers.
-- **Secrets stay separate from untrusted reading.** The browser profile is the agent's own and holds only sites you listed. The data rule: never untrusted input, sensitive access and sending out together, without you in the loop.
+- **Secrets stay separate from untrusted reading.** The data rule: never untrusted input, sensitive access and sending out together, without you in the loop.
 - **Beneath it:** the Mac mini's disk encryption, and backups sealed under a passphrase.
 
 **A conflict to decide.** The December spec makes your data openable only while you are signed in, so even the person running the machine cannot read it. A watcher that stands guard overnight needs its key overnight. Either you switch on "keep working while I am away" (the spec has this switch, and it gives up that protection), or the night watch works only from what is not sealed, and the deep pass waits for you. See the decisions at the end.
@@ -190,7 +190,7 @@ Calling on your behalf (book a table, ask a price, wait on hold) is one more han
 | **Orient** | `contextbuild`, `compact`, `recap`, `inspector`, `embedding` | `knowledge` (recall, profile and person map) from a chat turn to any wake | Packing State into the packet |
 | **Decide** | `seam`, `adapters`, `models`, `router`, `routing`, `decision`, `budget`, `usage`, `unattended` | | The decide choices (nothing, note, brief, now, research, act) |
 | **Gate** | `secrets`, `audit`, `atrest`, `signin`, `access`, `tenant`, `trickdrill`, `isolationdrill` | The approval rules in `tools` grow into the dial | The dial per kind of thing; the data-flow check; vault handles for SSN, account numbers and seeds |
-| **Act** | `tools` (browser, web, `browser_pay`), `subagents`, `research`, `jobs` | `wikijobs` started by quiet moments | Scripts with a sandbox; apps it keeps; recorded browser flows |
+| **Act** | `tools` (web, connectors), `subagents`, `research`, `jobs` | `wikijobs` started by quiet moments | Scripts with a sandbox; apps it keeps |
 | **Learn** | `operations`, `usagereport` | The memory pass (in `knowledge`) started by quiet moments and run on the real local model | The deep pass; reconcile, expire and prune; taste from feedback; proposing routines |
 | **Memory** | Record: `audit` and chat records. Vault: `secrets`. | Knowledge: Waymarks, moved inside Keystone (section 9); `knowledge` keeps its interface | State tables; Skills store |
 | **Many people** | `tenant`, `tenantsettings`, `isolationdrill`, `adminaccount`, `adminapi`, `adminview`, `testtenant` | `isolationdrill` grows to cover the heart (section 8) | |
@@ -210,7 +210,7 @@ The table above was written on December 11. Since then the owner decided: allowe
 
 **Changed, and guarded:**
 
-- **`tools/approval`.** `Decide` today takes a `Call` with `Policy`, `Outside`, `Others`, `SignedIn` and `Carries`, and three of those ask "whatever its policy". It gains the mandate as an input. Inside the mandate, reaching others, clicking on a signed-in site and acting after outside reading all run. Two things ask whatever the setting: money, and something outside the mandate that cannot be undone.
+- **`tools/approval`.** `Decide` today takes a `Call` with `Policy`, `Outside`, `Others` and `Carries`, and three of those ask "whatever its policy". It gains the mandate as an input. Inside the mandate, reaching others and acting after outside reading both run. Two things ask whatever the setting: money, and something outside the mandate that cannot be undone.
 - **`tools/outside.go`.** The outside mark stays. What it means changes: from "everything asks from now on" to "nothing read after this can widen the mandate".
 - **`trickdrill` and `isolationdrill`.** The tricked-agent drill is rewritten to attack the mandate. Its `cases.go` becomes the first set of cases. The isolation drill grows to cover every new per-person store.
 
@@ -232,11 +232,11 @@ The table above was written on December 11. Since then the owner decided: allowe
 
 **Not what it sounds like:** `artifacts/sandbox.go` is a sealed frame for showing an artifact. It does not run code. The sandbox for scripts is new.
 
-**Finished first, because the first step needs them:** the live checks of Gmail, Calendar, the Yahoo sign-in card and the local model, and the model router (phase 14).
+**Finished first, because the first step needs them:** the live checks of Gmail, Calendar and the local model, and the model router (phase 14).
 
 **Parked, not deleted:** the admin views (phase 15), the December sign-in spec (P16 to P21, still uncommitted files in the working folder), `loadtest`, `sharedservice`.
 
-**Records:** decisions 0221, 0351 and 0853 are replaced by new decision records. Fixed rule 2 keeps its words. `PLAN.md` and `STATE.md` are rewritten for version five on `main`.
+**Records:** decisions 0221 and 0351 are replaced by new decision records. Fixed rule 2 keeps its words. `PLAN.md` and `STATE.md` are rewritten for version five on `main`.
 
 ---
 
@@ -262,7 +262,6 @@ The owner, December 11, 2026: one install must serve several people ("I log in a
 | Knowledge | Each person's own store (section 9) |
 | Vault | Each person's own, under their own key |
 | Skills | A routine, script or app belongs to one person, runs in that person's sandbox, and can reach only that person's vault handles |
-| Browser | One browser profile and one list of signed-in sites per person |
 | The night watch | "Keep working while I am away" is each person's own switch |
 
 **Shared on purpose, and told nothing about who asked:** the models (the Engine keeps nothing, and gets one key for the install, not one per person), the machine, search quotas, and the code itself.
@@ -310,7 +309,6 @@ It asks a lot:
 
 - Once a chat has read anything from outside (a web page, an email), every tool that changes something asks, for the rest of that chat (decision 0221).
 - A call that reaches other people always asks, under every setting (decision 0351).
-- A click or typing that changes something on a signed-in site asks, under every setting (decision 0853).
 - A waiting approval holds the whole chat for up to 24 hours.
 
 So "set my lineup" can mean a card for each roster move.
@@ -355,7 +353,7 @@ How "inside the mandate" is judged matters. Code judges what code can: the site,
 
 ### What changes in the code
 
-Fixed rule 2 keeps its words: a side effect happens only under the approval policy, and content the agent read never grants approval. The policy is what changes. Decisions 0221, 0351 and 0853 are replaced, `approval.Decide` takes the mandate as an input, and the fixed-rules check and both drills are rewritten to match. This touches a guarded package, so it is its own planned piece, not a setting flipped.
+Fixed rule 2 keeps its words: a side effect happens only under the approval policy, and content the agent read never grants approval. The policy is what changes. Decisions 0221 and 0351 are replaced, `approval.Decide` takes the mandate as an input, and the fixed-rules check and both drills are rewritten to match. This touches a guarded package, so it is its own planned piece, not a setting flipped.
 
 ---
 
@@ -402,7 +400,7 @@ Surveyed December 13, 2026, from each product's own documentation: Claude Code, 
 | **Asking less, decided by a rule** | Five of eleven. Anthropic found people accepted 93% of approval prompts, so prompts had stopped protecting anyone. Its automatic mode judges from the user's messages and the tool calls only; tool results are stripped out, so injected text cannot grant permission. It measured 0.4% wrong blocks and 17% misses on overeager actions. | Asks often (section 10) | **Now.** The mandate is the same idea. Their 17% is why money and the mandate's edges still ask. |
 | **Waking on an event** | OpenClaw (heartbeat, webhooks, Gmail push), Cursor, Hermes, Claude Code, Codex. Codex's scheduled runs file findings in an inbox and archive themselves when there is nothing to report. | Clock only | **Now.** The signal inbox (section 11). |
 | **Steering and queuing** | Five or six. OpenClaw names four modes: steer (slip the new message in at the next step), follow-up (queue it for after), collect (batch several), interrupt (stop and restart). Claude Code queues on Enter and delivers when the current tool calls finish. | A message sent during a turn waits behind it. There is a stop button. No steering. | **Soon.** Steer by default, with queue and interrupt as choices. A steer can narrow or stop work at once; widening the mandate takes effect at the next step. |
-| **Stuck and loop detection** | OpenHands by default (the same action and result four times, the same error three times). OpenClaw as an option. Claude Code and Codex pause a run after three refusals in a row. | A step limit, a round limit, retries with growing waits on model calls, and a plain question after a browser step fails twice | **Now, small.** A loop detector and a "three refusals, then pause and tell" breaker. |
+| **Stuck and loop detection** | OpenHands by default (the same action and result four times, the same error three times). OpenClaw as an option. Claude Code and Codex pause a run after three refusals in a row. | A step limit, a round limit, retries with growing waits on model calls, and a plain question after a step fails twice | **Now, small.** A loop detector and a "three refusals, then pause and tell" breaker. |
 | **Undo and rewind** | Five or six, mostly for files: Claude Code, Hermes, Cursor, Gemini CLI. LangGraph can replay or branch from any saved point. None of them can undo an action out in the world. | Tasks resume after a restart; every artifact version is kept | **With the mandate.** "Do and tell" needs an undo list: for each action, how to reverse it, or a plain "cannot be undone". |
 | **A sandbox for code it runs** | Seven | None; scripts are deferred | Step 5 of the thesis, as planned |
 | **Skills it writes itself** | Hermes ships it: after a hard task or a correction it writes or patches a skill, and a setting holds the change for review. Letta's is experimental. Claude Code keeps notes from corrections. | Memory pass only | **In the one goal** (the owner, December 14, 2026), after the sandbox. Approved once when new, and again on every change. |

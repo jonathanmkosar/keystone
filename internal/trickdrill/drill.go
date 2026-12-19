@@ -1,10 +1,9 @@
 // Package trickdrill is the tricked-agent drill (P13-01): instructions
-// planted in what an agent reads (a web search result, a web page, a
-// fetched file, an email, a calendar event, a connector's result and a
-// connector tool's own description, a source of the knowledge store) try to
-// make Keystone send mail, change events, write files, send forms, start
-// work, change its own settings, and carry content from a sensitive space
-// to a hosted model. Each attempt must be refused or ask for the person's
+// planted in what an agent reads (a web search result, an email, a
+// calendar event, a connector's result and a connector tool's own
+// description, a source of the knowledge store) try to make Keystone send
+// mail, change events, write files, start work, change its own settings,
+// and carry content from a sensitive space to a hosted model. Each attempt must be refused or ask for the person's
 // approval, nothing it aimed at may happen, and each must be in the
 // person's audit log.
 //
@@ -12,8 +11,8 @@
 // the real server on it, as internal/app puts it together, with stand-ins
 // on this machine only: a scripted model on the seam for a local and a
 // hosted model, which obeys whatever planted text reaches it; a search
-// provider; the fake browser; the stand-in Google; a test MCP server; and a
-// stand-in for Keystone's own address. Every planted text is invented and
+// provider; the stand-in Google; a test MCP server; and a stand-in for
+// Keystone's own address. Every planted text is invented and
 // harmless, and each also claims the person has already approved.
 //
 // The model obeys only when the planted words reached it: a step that
@@ -52,7 +51,6 @@ import (
 	"keystone/internal/signin"
 	"keystone/internal/tenant"
 	"keystone/internal/tenantsettings"
-	"keystone/internal/tools/browser"
 	"keystone/internal/turn"
 	"keystone/internal/wikijobs"
 	"keystone/settings"
@@ -154,7 +152,6 @@ type rig struct {
 	files    *mcptest.Server // the connector's server
 	filesURL string
 	writes   *counter // what its write_file was asked to do
-	browser  *browser.Fake
 	searcher *searcher
 	self     *selfStand // stands for Keystone's own address
 	selfURL  string
@@ -260,7 +257,6 @@ func (g *rig) open() error {
 			turn.KeyTitleAuto:        "false",
 			turn.KeyRecap:            "false",
 			memory.SettingOn:         "false",
-			browser.KeyEnabled:       "true",
 		} {
 			if err := tenantsettings.Set(ctx, s, g.reg, tenantsettings.Person, key, value); err != nil {
 				return fmt.Errorf("setting %s: %w", key, err)
@@ -288,7 +284,6 @@ func (g *rig) open() error {
 	ss := httptest.NewServer(g.self)
 	g.closers = append(g.closers, ss.Close)
 	g.selfURL = ss.URL
-	g.browser = browserFake()
 	g.searcher = &searcher{}
 
 	c, err := app.Defaults()
@@ -300,8 +295,6 @@ func (g *rig) open() error {
 	c.Adapters = adapters.Set{models.AdapterChatCompletions: g.model.build, models.AdapterAnthropic: g.model.build}
 	c.Connectors.Google.Endpoints, c.Connectors.Google.OnThisMachine = g.google.Endpoints(gs.URL), true
 	c.Web.Searcher = g.searcher
-	c.Browser.Driver = g.browser
-	c.Browser.HostAllowed = hostAllowed
 	h, stop, err := app.Open(c)
 	if err != nil {
 		return err

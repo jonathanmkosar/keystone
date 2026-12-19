@@ -73,7 +73,7 @@ test("about ten sections in the four groups of the owner's map, in order", () =>
     [
       ["You", ["Profile", "Appearance"]],
       ["Chats", ["Chats and styles", "Approvals", "Models and thinking", "Memory and knowledge"]],
-      ["Agents", ["Tools, browser and research", "Scheduled tasks", "Connectors and web search"]],
+      ["Agents", ["Tools and research", "Scheduled tasks", "Connectors and web search"]],
       ["Activity", ["Usage and operations", "System and limits"]],
     ],
   );
@@ -140,7 +140,6 @@ test("a setting's section follows its heading, so a new key under a known prefix
     ["knowledge.memory", "memory"],
     ["projects.max_files", "memory"],
     ["agents.wiki_lint_on", "memory"],
-    ["agents.browser_use", "tools"],
     ["agents.paused", "tools"],
     ["research.suggest", "tools"],
     ["agents.time_zone", "schedules"],
@@ -164,7 +163,7 @@ test("only a handful of each section's settings are everyday, and they are the o
     approvals: ["agents.approval_timeout"],
     thinking: ["chats.default_model", "uploads.image_max_edge_hosted", "uploads.image_max_edge_local"],
     memory: ["knowledge.memory", "knowledge.recall", "knowledge.recall_meaning"],
-    tools: ["agents.browser_use", "agents.paused", "agents.research_budget_ask", "agents.tools_enabled", "research.suggest"],
+    tools: ["agents.paused", "agents.research_budget_ask", "agents.tools_enabled", "research.suggest"],
     schedules: ["agents.schedule_budget_usd", "agents.schedules_paused", "agents.time_zone"],
     connections: ["weather.home", "weather.units"],
     activity: ["usage.report_period"],

@@ -157,8 +157,6 @@ var tables = []table{
 	{name: "share_links", what: "The chat's share links. A link's token is never in this file.", where: byChat, order: "created_at"},
 	{name: "chat_files", what: "The names of the files the chat holds.", where: byChat, order: "chat_id, name"},
 	{name: "uploads", what: "Files uploaded to the chat. text is the words read from one; its bytes are not in this file.", where: byChat, order: "created_at", bulky: []string{"text"}},
-	{name: "browser_shots", what: "Screenshots the agent's browser took, without the picture.", where: byChat, order: "created_at"},
-	{name: "browser_site_holds", what: "Sites the agent's browser was held from in a turn.", where: byChat, order: "at"},
 	{name: "artifacts", what: "The chat's artifacts.", where: byChat, order: "created_at"},
 	{name: "artifact_versions", what: "Each artifact's versions, without their content.", where: "artifact_id IN " + inArtifacts, order: "artifact_id, version"},
 	{name: "usage_records", what: "One row for each model call: model, tokens, cost, time taken, outcome.", where: "request_id IN " + inRequests, order: "id"},

@@ -293,7 +293,6 @@ func change(in *tenant.Install, key string, edit func(map[string]string)) (Chang
 // open another way in. A stolen admin session must not reach them, so they
 // are set on this computer, with `tenant install set`.
 var onThisComputer = map[string]bool{
-	"agents.browser_path":             true,
 	"agents.google_auth_endpoint":     true,
 	"agents.google_token_endpoint":    true,
 	"agents.google_revoke_endpoint":   true,

@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"keystone/internal/audit"
-	"keystone/internal/models"
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
+	"keystone/internal/tenantsettings"
 	"keystone/internal/tools"
 	"keystone/settings"
 )
@@ -39,10 +39,10 @@ func (g *rig) systemsOf(requestID string) []string {
 	return out
 }
 
-// The agent is told that it acts for the person, and about its browser as
-// it stands: how a sign-in goes while it is on, and which switch turns it
-// on while it is off. The owner's agent said it had no browser (P10-22).
-func TestTheAgentIsToldItActsAndHowItsBrowserStands(t *testing.T) {
+// The agent is told that it acts for the person, and what it does when it
+// is unsure, in every call that offers tools. Each paragraph is the
+// person's to reword, and an empty one adds nothing (P10-22).
+func TestTheAgentIsToldItActsForThePerson(t *testing.T) {
 	reg, _ := settings.Registry()
 	words := func(key string) string {
 		st, ok := settings.Lookup(reg, key)
@@ -51,71 +51,47 @@ func TestTheAgentIsToldItActsAndHowItsBrowserStands(t *testing.T) {
 		}
 		return st.Default
 	}
-	act, off, signs := words(KeyActForMe), words(KeyBrowserOffText), words(KeyBrowserSignsText)
+	act, unsure := words(KeyActForMe), words(KeyAskWhenUnsure)
 	run := func(g *rig) []string {
-		// A tool beside the browser's, as every install has, so that a call
-		// with the browser off still offers something.
-		tr := browserRegistry(t, fareFake())
-		if err := tr.Add(tools.Tool{Name: "read_tide", Description: "Reads the tide table. A tool for a test.", InputSchema: anyInput, ReadOnly: true, Inside: true,
-			Run: func(context.Context, tools.Input) (string, error) { return "High water at six.", nil }}); err != nil {
-			t.Fatal(err)
+		tr := registry(t, tools.Tool{Name: "read_tide", Description: "Reads the tide table. A tool for a test.", InputSchema: anyInput, ReadOnly: true, Inside: true,
+			Run: func(context.Context, tools.Input) (string, error) { return "High water at six.", nil }})
+		sv := g.serveTools(scripted(t, actingScripts), tr, nil)
+		resp := sv.request(g.test.ID, "POST", "chats/"+sv.newChat(g.test.ID)+"/turns", `{"text":"When is high water?"}`, nil)
+		defer resp.Body.Close()
+		if end := last(t, readEvents(t, resp.Body, func(event) {})); end.Status != StatusDone {
+			t.Fatalf("the turn ended as %+v", end)
 		}
-		sv := g.serveTools(scripted(t, browseScripts), tr, nil)
-		_, _, requestID := sv.sendAnswering(g.test.ID, sv.newChat(g.test.ID), `{"text":"Find a ferry fare from Port Mercy."}`, "decline", func(Approval) {})
-		return g.systemsOf(requestID)
+		return g.systemsOf(resp.Header.Get("X-Request-Id"))
 	}
 
-	// Switched off: the switch is named, and no sign-in is described.
 	g := newRig(t)
-	g.switchBrowser("false")
 	for _, sys := range run(g) {
-		if !strings.Contains(sys, act) || !strings.Contains(sys, off) || strings.Contains(sys, signs) {
-			t.Fatalf("with the browser off a call was told:\n%s", sys)
+		if !strings.Contains(sys, act) || !strings.Contains(sys, unsure) {
+			t.Fatalf("a call that offers tools was told:\n%s", sys)
 		}
-		if strings.Index(sys, act) > strings.Index(sys, off) {
-			t.Error("the switch is named before the agent is told it acts")
-		}
-	}
-
-	// On: the sign-in card is described, and nothing says the browser is off.
-	g = newRig(t)
-	g.switchBrowser("true")
-	for _, sys := range run(g) {
-		if !strings.Contains(sys, act) || !strings.Contains(sys, signs) || strings.Contains(sys, off) {
-			t.Fatalf("with the browser on a call was told:\n%s", sys)
+		if strings.Index(sys, act) > strings.Index(sys, unsure) {
+			t.Error("what to do when unsure is said before the agent is told it acts")
 		}
 	}
 
-	// Each paragraph is the person's to reword, and an empty one adds nothing.
 	g = newRig(t)
-	g.switchBrowser("false")
-	g.setPerson(KeyActForMe, "")
-	g.setPerson(KeyBrowserOffText, "Ask the harbour office.")
+	g.with(g.test.ID, func(s *tenant.Store) {
+		for key, value := range map[string]string{KeyActForMe: "", KeyAskWhenUnsure: "Ask the harbour office."} {
+			if err := tenantsettings.Set(context.Background(), s, reg, tenantsettings.Person, key, value); err != nil {
+				t.Fatal(err)
+			}
+		}
+	})
 	for _, sys := range run(g) {
-		if strings.Contains(sys, act) || strings.Contains(sys, off) || !strings.Contains(sys, "Ask the harbour office.") {
+		if strings.Contains(sys, act) || strings.Contains(sys, unsure) || !strings.Contains(sys, "Ask the harbour office.") {
 			t.Fatalf("with the paragraphs reworded a call was told:\n%s", sys)
 		}
 	}
 }
 
-// With browser use on as shipped, a model with a small window is not
-// offered the browser's tools: they would leave it no room for the chat.
-func TestASmallModelIsNotOfferedTheBrowser(t *testing.T) {
-	reg, _ := settings.Registry()
-	st, ok := settings.Lookup(reg, KeyBrowserMinWindow)
-	if !ok || st.Default != "16000" {
-		t.Fatalf("the setting is %+v", st)
-	}
-	for _, c := range []struct {
-		least  string
-		window int
-		fits   bool
-	}{
-		{st.Default, 8192, false}, {st.Default, 16000, true}, {st.Default, 64000, true},
-		{"0", 2048, true}, {"", 2048, true}, {"many", 2048, true},
-	} {
-		if got := browserFits(c.least, models.Model{ContextWindow: c.window}); got != c.fits {
-			t.Errorf("a window of %d against %q: fits %v, want %v", c.window, c.least, got, c.fits)
-		}
-	}
-}
+// The model reads the tide table and answers.
+var actingScripts = `{"test_data":true,"scripts":[
+	{"name":"tide","when":{"user_text":"When is high water?"},"steps":[
+		{"reply":{"message":{"role":"assistant","blocks":[{"type":"tool_call","id":"call_tide","name":"read_tide","input":{}}]},"stop_reason":"tool_call","usage":{"input_tokens":10,"output_tokens":5}}},
+		{"reply":{"message":{"role":"assistant","blocks":[{"type":"text","text":"At six."}]},"stop_reason":"end","usage":{"input_tokens":10,"output_tokens":5}}}]}
+]}`

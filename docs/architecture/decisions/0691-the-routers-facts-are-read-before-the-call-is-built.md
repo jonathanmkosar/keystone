@@ -9,7 +9,7 @@ The router needs the call's estimated tokens, whether it holds images or files, 
 ## The decision
 
 - `Facts.Tokens` is the budget's estimate (`budget.Estimated`, with its margin) of the branch the first call will be built from and the turn's own message, before it is written: the whole current branch for a new message, the branch up to the message an edit replaces, the branch up to the person's message for a retry or a stronger model. Thinking blocks are left out, as a call to another model leaves them out.
-- `Facts.Images` and `Facts.Files` are read from that branch and the turn's images (P9-02); `Facts.Tools` is the number of tools a model that takes tools would be offered (`agents.tools_enabled`, the browser switch and the never policy applied).
+- `Facts.Images` and `Facts.Files` are read from that branch and the turn's images (P9-02); `Facts.Tools` is the number of tools a model that takes tools would be offered (`agents.tools_enabled` and the never policy applied).
 - `Facts.ReplyTokens` is `chats.turn_max_output_tokens`, `Facts.Held` the chat's held mark, `Facts.Turns` the chat's other turns, and `Facts.PreviousStep` the model of its newest turn that had one.
 - The call is then built for the chosen model as always, and the budget's guard checks the real call before it is sent; a call that does not fit is refused as before, and the fallback chain moves on.
 

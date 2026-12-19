@@ -8,7 +8,7 @@ The owner: "I'd rather you come back and say this doesn't make sense, I need to 
 
 ## The decision
 
-**A setting of its own, `agents.ask_when_unsure_text`** (person scope), added as a paragraph to the standing instructions of every call that offers tools, after the instructions on charts and the recall rule (`withAsking` in `internal/turn/browsefree.go`). Empty sends none. The load test's fast path adds it the same way, so its rows still match a real turn's.
+**A setting of its own, `agents.ask_when_unsure_text`** (person scope), added as a paragraph to the standing instructions of every call that offers tools, after the instructions on charts and the recall rule (`withAsking` in `internal/turn/acting.go`). Empty sends none. The load test's fast path adds it the same way, so its rows still match a real turn's.
 
 Its words, as shipped: "When a step fails twice, or you cannot tell what the person wants (which of two places, which dates, which account), stop and ask them one plain question in the chat, then end your turn. Do not keep trying, and do not use a tool to ask. Their answer goes on with the task."
 
@@ -16,7 +16,7 @@ Its words, as shipped: "When a step fails twice, or you cannot tell what the per
 
 ## Why
 
-- It is about every tool step, not the browser alone, and it is a rule, which goes where the standing instructions are (as decision 0214 put the search-first rule).
+- It is about every tool step, and it is a rule, which goes where the standing instructions are (as decision 0214 put the search-first rule).
 - A setting of its own, rather than words added to `chats.context_system_text`, reaches a person who changed their standing text, and can be worded or emptied by itself.
 - Only a call that offers tools gets it: a call with none has no step to fail, and its start stays the same bytes, so a provider's cache is kept.
 

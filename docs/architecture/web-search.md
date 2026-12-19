@@ -207,9 +207,9 @@ The strategy is `web.strategy` on the install settings route, and switching a ge
 
 Each provider's key is read from its vault on each call: a person's own from their vault (`search.<name>`, or `provider.tavily` for the moved Tavily provider), an install provider's from the install vault ([secrets.md](secrets.md)). It goes in that provider's request and nowhere else. Every key a search sent is replaced with "(the key, removed)" in what the model reads, if a service sends it back. No result, error, audit entry, view or log line holds one, and `verify`'s `no keys in output` check has a surface for each vault (`web search`, and `search providers`, in `tools/verify/searchproviders.go`). Storing the Tavily key the old way still works, and is in the [secrets runbook](../runbooks/secrets.md#a-tavily-key-for-web-search).
 
-With no provider that has a key, own or the install's, `web_search` sends nothing and answers, as an error result the model reads and the person sees on the step:
+With no provider that has a key, own or the install's, `web_search` sends nothing and answers, as an error result the model reads and the person sees on the step, with words that open:
 
-> Web search is not set up: no search provider has a key. The person adds one in Settings, Web search: they pick a provider and paste its key there, never in the chat. Until then, search with the browser if you have one. If they ask you to fetch the key yourself, sign in to the service with the browser, read the key there and save it with save_search_key.
+> Web search is not set up: no search provider has a key. The person adds one in Settings, Web search: they pick a provider and paste its key there, never in the chat.
 
 Until P10-22 it named the secret `provider.tavily`, which sent the owner's agent looking for a setting of that name; the words now name the screen. The chat step still reads "not set up" from the opening words.
 
@@ -217,7 +217,7 @@ The turn goes on, and the model can say so.
 
 ## A key the agent saves
 
-Built in P10-24, decision [1042](decisions/1042-the-agent-saves-a-search-key-it-read-on-a-local-or-trusted-model-only.md). The owner asked his agent to sign in to a search service, get his key and set search up. The last step had no tool.
+Built in P10-24, decision [1042](decisions/1042-the-agent-saves-a-search-key-it-read-on-a-local-or-trusted-model-only.md). The owner asked his agent to get his search key and set search up. The last step had no tool.
 
 `save_search_key` (`internal/tools/web/savekey.go`) takes a `kind` (`tavily`, `brave`, `exa` or `serper`) and the `key`. `SaveOwnKey` gives the key to the person's first enabled provider of that kind, or makes one named for the kind. Keystone keeps it in their vault as any provider's key.
 

@@ -19,13 +19,13 @@ This item is worked **on the Mac**, in a checkout of `main` there. The other ite
 ## What is known, read on December 18, 2026
 
 - `GOOS=darwin GOARCH=arm64 go build ./...` succeeds from Windows.
-- There is a keeper for macOS, `internal/secrets/keeper_darwin.go`, and `_unix` or `_other` files for file locks, disk figures, MCP's standard input and output, and the browser's processes.
+- There is a keeper for macOS, `internal/secrets/keeper_darwin.go`, and `_unix` or `_other` files for file locks, disk figures and MCP's standard input and output.
 - No check has ever run on a Mac. The repo has no automated checks on any host, and `docs/plan/items/P13-04-backup-restore.md` says a restore "on macOS or Linux" was not run.
 - Everything that starts and releases Keystone is PowerShell, in `tools/windows/`, described in `docs/runbooks/start-at-sign-in.md`.
 
 ## The work, in order
 
-1. **Get to green.** Run `go run ./tools/doctor`, then `go run ./tools/verify -quick`, then `go run ./tools/verify`. Fix each failure whose cause is macOS: paths, line endings, file locks, the keychain, how the browser tool finds and stops Chromium. A test that is only for Windows already has `_windows` in its name; a test that fails here for another reason is a real finding.
+1. **Get to green.** Run `go run ./tools/doctor`, then `go run ./tools/verify -quick`, then `go run ./tools/verify`. Fix each failure whose cause is macOS: paths, line endings, file locks, the keychain. A test that is only for Windows already has `_windows` in its name; a test that fails here for another reason is a real finding.
 2. **The keeper on a real Mac.** Store and read back an invented secret through the real keeper, not the one for tests. Say in the runbook what the person sees the first time (a keychain prompt, if there is one) and what happens when Keystone starts with nobody signed in at the screen.
 3. **Start, watch, release.** `tools/macos/` gains what `tools/windows/` has: start in the background unless something already listens, a watchdog that starts it again (a launchd agent for the signed-in person), and the release with two kept builds, the smoke test before and after, the hold file, and switching back. The address is a parameter, as on Windows. Nothing of one install is written into a committed file.
 4. **What a person's backup does not carry.** Read the code and list everything an install holds outside a person's folder: the install's own settings and keys, the model registry, the Google client, the tunnel. For each, say how it gets to the new machine. On the Mac the local model's address becomes this machine's own; that is a setting in the install's data folder, not a change in the repo.
@@ -74,7 +74,7 @@ The owner also set the Mac never to sleep and to start again after a power cut t
 
 Later on December 18, 2026 (core 031):
 
-- The owner had Google Chrome installed, with Homebrew and no password. `go run ./tools/verify` passed again, 50 of 50 in 3m10s, and the six tests against a real browser ran on macOS for the first time and passed, with Chrome 159.
+- `go run ./tools/verify` passed again, 50 of 50 in 3m10s.
 - The owner said the Mac starts anew: no backup is moved from the PC. `docs/runbooks/start-on-macos.md` has "A new install, with no move". Its steps were tried with an invented person in a data folder of its own, with the master key in a file: added, given a password, encrypted by the first start, signed in, smoke 5 of 5, a key stored and listed. "Moving to another machine" stays for anyone who does move.
 
 Later still (core 032), on the owner's ask after a person was added to the new install under a stand-in name: `go run ./tools/tenant rename` and `go run ./tools/tenant remove`, which did not exist (decision 1030). A removal takes the entry first and the folder second, is asked for twice, needs no key, and leaves backups. A save no longer writes back a person another process removed. The stand-in person was removed with the new command, as its first use on a real data folder.

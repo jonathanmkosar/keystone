@@ -2,10 +2,10 @@ package approval
 
 import "testing"
 
-// Every site and tool here is invented.
+// Every tool here is invented.
 
-func leaveFor(tools, sites []string) Leave {
-	return GaveLeave(Answer{Tool: LeaveTool, Input: []byte(`{"task":"x"}`), Approved: true}, tools, sites)
+func leaveFor(tools []string) Leave {
+	return GaveLeave(Answer{Tool: LeaveTool, Input: []byte(`{"task":"x"}`), Approved: true}, tools)
 }
 
 // A leave is a person's own answer to the leave card, and nothing else.
@@ -15,31 +15,28 @@ func TestALeaveIsMadeOnlyFromAnApprovedAnswerToTheLeaveCard(t *testing.T) {
 		"another tool": {Tool: "save_note", Approved: true},
 		"no answer":    {},
 	} {
-		l := GaveLeave(a, []string{"save_note"}, []string{"harbour.example"})
-		if l.Granted() || l.covers("save_note", "") || l.covers("click", "harbour.example") {
+		l := GaveLeave(a, []string{"save_note"})
+		if l.Granted() || l.covers("save_note") {
 			t.Errorf("%s gave a leave", name)
 		}
 	}
-	if (Leave{}).covers("save_note", "") {
+	if (Leave{}).covers("save_note") {
 		t.Error("the zero leave covers a call")
 	}
-	l := leaveFor([]string{" save_note ", LeaveTool, ""}, []string{"Harbour.Example ", ""})
-	if !l.Granted() || !l.covers("save_note", "") || !l.covers("click", "HARBOUR.example") {
+	l := leaveFor([]string{" save_note ", LeaveTool, ""})
+	if !l.Granted() || !l.covers("save_note") {
 		t.Error("an approved answer gave no leave for what it named")
 	}
-	if !l.covers("click", "keys.harbour.example") || l.covers("click", "notharbour.example") || l.covers("click", "example") || l.covers("click", "harbour.example.other.example") {
-		t.Error("a name under a named site is covered, and no other name is")
-	}
-	if l.covers(LeaveTool, "") || l.covers("send_note", "") || l.covers("click", "other.example") || l.covers("save_note", "other.example") {
+	if l.covers(LeaveTool) || l.covers("send_note") || l.covers("save_note ") {
 		t.Error("the leave covers what it did not name")
 	}
 }
 
-// Under a leave a named call runs without asking, after outside content and
-// on a signed-in site too. What reaches other people, what is grave, a tool
-// set to never and the leave card itself are decided as with no leave.
+// Under a leave a named call runs without asking, after outside content
+// too. What reaches other people, a tool set to never and the leave card
+// itself are decided as with no leave.
 func TestALeaveLetsNamedCallsRunAndNothingElse(t *testing.T) {
-	l := leaveFor([]string{"save_note"}, []string{"harbour.example"})
+	l := leaveFor([]string{"save_note", "open_page"})
 	in := []byte(`{"n":1}`)
 	cases := []struct {
 		name string
@@ -48,17 +45,12 @@ func TestALeaveLetsNamedCallsRunAndNothingElse(t *testing.T) {
 	}{
 		{"a named tool after outside content", Call{Tool: "save_note", Input: in, Outside: true, Leave: l}, VerdictRun},
 		{"a named tool under ask", Call{Tool: "save_note", Input: in, Policy: Ask, Leave: l}, VerdictRun},
-		{"a click on a named signed-in site", Call{Tool: "click", Input: in, Outside: true, SignedIn: true, Site: "harbour.example", Leave: l}, VerdictRun},
-		{"a reading call on a named site", Call{Tool: "open", Input: in, ReadOnly: true, Carries: true, Outside: true, Site: "harbour.example", Leave: l}, VerdictRun},
+		{"a named reading call that carries an address", Call{Tool: "open_page", Input: in, ReadOnly: true, Carries: true, Outside: true, Leave: l}, VerdictRun},
 
 		{"a tool it did not name", Call{Tool: "send_note", Input: in, Outside: true, Leave: l}, VerdictAsk},
-		{"a click on another signed-in site", Call{Tool: "click", Input: in, SignedIn: true, Site: "other.example", Leave: l}, VerdictAsk},
-		{"a named tool on a site it did not name", Call{Tool: "save_note", Input: in, SignedIn: true, Site: "other.example", Leave: l}, VerdictAsk},
 		{"a call that reaches other people", Call{Tool: "save_note", Input: in, Others: true, Leave: l}, VerdictAsk},
-		{"a grave click on a named site", Call{Tool: "click", Input: in, SignedIn: true, Site: "harbour.example", Grave: true, Leave: l}, VerdictAsk},
-		{"a grave named tool", Call{Tool: "save_note", Input: in, Outside: true, Grave: true, Leave: l}, VerdictAsk},
 		{"a named tool set to never", Call{Tool: "save_note", Input: in, Policy: Never, Leave: l}, VerdictRefuse},
-		{"the leave card itself", Call{Tool: LeaveTool, Input: in, Policy: Ask, Leave: leaveFor([]string{LeaveTool}, nil)}, VerdictAsk},
+		{"the leave card itself", Call{Tool: LeaveTool, Input: in, Policy: Ask, Leave: leaveFor([]string{LeaveTool})}, VerdictAsk},
 		{"a named tool with no leave", Call{Tool: "save_note", Input: in, Outside: true}, VerdictAsk},
 	}
 	for _, c := range cases {

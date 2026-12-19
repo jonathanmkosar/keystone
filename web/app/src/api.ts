@@ -10,7 +10,6 @@
 import { readEvents } from "./sse";
 import { autoPick } from "./autoWords";
 import { tellLocationRequest } from "./locationAsk";
-import { tellSignInRequest } from "./signInCardWords";
 import { leaveTo, readAccessError, readAccessReply, type AccessOutcome } from "./accessWords";
 
 const paths = {
@@ -468,7 +467,6 @@ async function readTurn(method: "GET" | "POST", path: string, body: unknown, las
     await readEvents(res.body, (e) => {
       if (e.name === "approval") return tellApproval(e.data); // P7-02: for the approval card, Approval.tsx
       if (e.name === "location_request") return tellLocationRequest(e.data); // P10-08: get_location asks the page, LocationRequests.ts
-      if (e.name === "signin_request") return tellSignInRequest(e.data); // P10-10: browser_sign_in's cards, SignInCards.tsx
       if (!turnEventNames.has(e.name)) return true; // an event a later server adds
       let data: unknown;
       try {
@@ -752,8 +750,6 @@ export type Approval = {
   status: "pending" | "approved" | "declined" | "expired" | "stopped";
   asked: string;
   decided?: string;
-  /** The signed-in site this card may also be answered for, for the task (P10-29). */
-  leave_site?: string;
 };
 
 function isApproval(v: unknown): v is Approval {
@@ -784,7 +780,7 @@ function tellApproval(data: string): boolean {
 const approvalPath = (a: Pick<Approval, "chat_id" | "turn_id" | "id">) => `${turnPath(a.chat_id, a.turn_id)}/approvals/${encodeURIComponent(a.id)}`;
 
 /** The person's answer to one call. The stream brings the change too. */
-export async function answerApproval(a: Approval, answer: "approve" | "decline" | "approve-task"): Promise<Approval> {
+export async function answerApproval(a: Approval, answer: "approve" | "decline"): Promise<Approval> {
   const data = await call("POST", `${approvalPath(a)}/${answer}`);
   if (!isApproval(data)) throw new ApiError("not-ready", 200);
   return data;

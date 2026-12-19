@@ -16,7 +16,7 @@ Three things make that work.
 | models | `internal/seam`, `internal/adapters` | P3-01 to P3-08, embeddings with knowledge, P14-01 to P14-03, P14-08, P14-09 |
 | chats | `internal/chat`, `internal/context`, projects, uploads, styles, sharing, import | P4-02, P4-03, P5, P9-01, P9-02, P9-05, P10-04, P12-03, P14-04 and P14-05 (server side) |
 | knowledge | `internal/knowledge`, the store adapters, recall, the memory pass | P6, P12-01 |
-| agents | `internal/agent`, `internal/tools`, connectors, jobs, schedules, browser | P7, P8, P9-03, P10-03, P12-02, P13-01, P14-06 |
+| agents | `internal/agent`, `internal/tools`, connectors, jobs, schedules | P7, P8, P9-03, P12-02, P13-01, P14-06 |
 | interface | `web/` | P4-01, P4-04, P9-04, P10-01, P10-02, P10-05, P11-01, and the screen half of every `+ interface` item |
 | design | `design/`, the Keystone UI canvas | P1 |
 
@@ -66,9 +66,6 @@ An agent stops and waits only when every remaining item in every lane rests on t
 | Ollama 0.35.1 or later with the decision model pulled, the largest hosted model registered, and his ladder | P14-02 and P14-08 (live checks only) | All router code, proven on recorded exchanges and the fake provider |
 | Keys for Brave, Exa and Serper, and a SearXNG address | P7-07 (live check only) | All four adapters, proven on stand-ins |
 | Keys for OpenWeatherMap, Visual Crossing, WeatherAPI.com and Tomorrow.io | P7-12 (live check only) | All four, proven on stand-ins |
-| His own sign-in to Yahoo in the sign-in view, and one roster change he approves | P10-09 (live check only) | Everything, proven on a stand-in site |
-| His Yahoo sign-in through the chat's card, and one roster change he approves | P10-10 (live check only) | Everything, proven on stand-in sites |
-| A flight search filled with no card | P10-11 (live check only) | Everything, proven on stand-in pages |
 | Answers A3 to A5 on admin and views (`docs/briefs/admin-and-views.md`); A1 and A2 were answered on November 27, 2026 | P14-05 (screen), P15-04 | Everything, on the recommended answers, provisional |
 
 44 of the 98 items have an owner gate. All but two have something to build before the gate clears. Two items sit behind work that the owner alone can close: the final rebuild drill (P13-05) and the router's live check (P14-08), which is nothing but the live run.
@@ -87,7 +84,7 @@ A wave is the set of items whose code dependencies are all in earlier waves. Eve
 | 6 |   | P3-04, P3-05, P3-06, P3-07 | P4-03 | P6-04 |   | P4-01 |   |
 | 7 |   | P3-08 | P5-01, P9-02, P10-04 |   | P7-01 | P4-04, P11-01 |   |
 | 8 | P11-02 |   | P5-02, P5-03, P5-04, P9-01, P9-05 | P6-05 | P7-02, P7-03, P8-01, P9-03 | P10-01, P10-05 |   |
-| 9 | P11-03 |   | P5-05 | P6-06, P6-08 | P7-04, P8-02, P8-03, P8-05, P10-03 | P9-04, P10-02 |   |
+| 9 | P11-03 |   | P5-05 | P6-06, P6-08 | P7-04, P8-02, P8-03, P8-05 | P9-04, P10-02 |   |
 | 10 | P13-02, P13-03 |   | P5-06, P12-03 | P6-07 | P7-05, P8-04, P8-06, P12-02, P13-01 |   |   |
 | 11 | P13-05 |   |   | P12-01 |   |   |   |
 

@@ -25,7 +25,7 @@ The web shell (P4-01), the frame every screen sits in, and the chat screen (P4-0
 | Entry | `src/main.tsx` | Mounts the app under the router. |
 | Session and routes | `src/App.tsx` | Asks the server who is signed in, then shows one of four states: loading, the server is not ready, sign-in, or the shell with its routes. |
 | Server calls | `src/api.ts` | Every call to the Keystone server. See "The API it calls". |
-| Sign-in | `src/SignIn.tsx`, `src/signInPage.ts`, `src/signin-page.css` | Lists the people on the install. The person picks their own and types a password. Also the "server is not ready" screen. See "The sign-in page". (`SignInView.tsx`, `signInWords.ts` and `signin.css` are another thing: the agent's browser signing in to a site, P10-09.) |
+| Sign-in | `src/SignIn.tsx`, `src/signInPage.ts`, `src/signin-page.css` | Lists the people on the install. The person picks their own and types a password. Also the "server is not ready" screen. See "The sign-in page". |
 | Sign-in through Cloudflare Access | `src/accessWords.ts`, `src/AccessPage.tsx` | Since P2-06, with no session `App.tsx` asks `POST /api/v1/session/access` once before it shows sign-in. Signed in, the app opens with no card. A verified email that is nobody's, or a disabled person, gets the plain page `AccessPage`, a fifth state with no list of people and no password box. Anything else is sign-in as before. After sign-out the page follows the reply's `leave_to`, a path on its own site, so Cloudflare's session ends too. `accessWords.ts` reads the answers and holds the words, tested by `test/accessWords.test.ts`. See [access.md](access.md). |
 | Frame | `src/Shell.tsx` | The sidebar with its starred and recent chats, the header and the main area. |
 | Screens | `src/pages.tsx` | The list of every chat, the placeholder for screens later items build, and the page-not-found screen. |
@@ -143,10 +143,6 @@ The web tools' steps and the numbers a reply cites them by ([web-search.md](web-
 - **Lists of sources are folded (owner's ask, November 28, 2026).** A list of sources written in a reply or a document, such as the importer's "Sources:" with "- [n] [title](url)" or a research report's "## Sources", is drawn closed, as a small "3 sources" pill that opens to the list. `src/foldSources.ts` finds it: a line saying Sources, References, Citations or Works cited (a heading, bold, or with a colon) followed by list items or bare addresses, outside any code block; the last such list wins, and text after it stays where it was. `Markdown` draws it with `SourcesFold` (`src/SourcesFold.tsx`, `src/sources-fold.css`), so every place that reads Markdown folds it, chats, artifacts and memory pages alike. A research task's card and note fold their sources the same way. Tested in `test/foldSources.test.ts`.
 
 Built from the tokens in `src/citations.css`. There is no mockup for the chip yet, so it is provisional with the agent mockups (P1-05).
-
-### Browser use (P10-03)
-
-The browser's six steps ([browser-use.md](browser-use.md)): `steps.ts` reads "Opening harbour.example in the agent's browser", then "Opened “Harbour notices”" with the site; "Read “Harbour notices”" with the count of elements; "Click “Submit” in the agent's browser" on an approval card and "Clicked “Submit”" after; "Typed “Ada” into “Your name”"; "Took a screenshot"; "Went back a page". A refusal of the guard's reads "refused", and a call with the switch off "browser use off". Under a step that took a screenshot, `BrowserShot.tsx` shows it, as a link to the full size, at most 480 pixels wide and the full width on a phone (`browser.css`, from the tokens). It reads the screenshot's id only from the result's second line, which the server writes before any of the page's words. Nothing is added to the composer; the switch is a setting, drawn by Settings. Provisional with the agent mockups (P1-05).
 
 ### While Keystone works: waiting words and songs (P10-12)
 

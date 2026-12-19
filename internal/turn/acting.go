@@ -7,60 +7,43 @@ import (
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
 	"keystone/internal/tenantsettings"
-	"keystone/internal/tools/browser"
 )
 
-// Acting for the person (P10-22). The owner asked his agent to sign in to
-// a site, and it answered that it had no browser, that he should not give
-// it a password, and that he should do it himself. It had a browser that
-// was switched off, and a sign-in card that types a password it never
-// sees. Nothing in a call said so. These three paragraphs do, each a
-// setting the person can reword: how the agent works for them, what to say
-// while the browser is off, and how a sign-in goes while it is on.
-// docs/architecture/browser-use.md, "What the agent is told", describes it;
-// decision 1040 has the choices.
+// Acting for the person (P10-22). The owner asked his agent to do a thing
+// a tool of its could do, and it answered that he should do it himself.
+// Nothing in a call said otherwise. Two paragraphs do, each a setting the
+// person can reword: how the agent works for them, and what it does when a
+// step fails twice or it cannot tell what they want. Decision 1040 has the
+// choices.
 const (
-	KeyActForMe         = "agents.act_for_me_text"
-	KeyBrowserOffText   = "agents.browser_off_text"
-	KeyBrowserSignsText = "agents.browser_sign_in_text"
+	KeyActForMe      = "agents.act_for_me_text"
+	KeyAskWhenUnsure = "agents.ask_when_unsure_text"
 )
 
-// withActing adds the paragraphs to the standing instructions of a call
-// that offers tools. The browser's paragraph is the one for its state: the
-// sign-in one when the call offers browser_sign_in, and the switched-off
-// one when this install has a browser and the person has it off. An install
-// with no browser adds neither. A setting that does not read, and an empty
-// one, add nothing.
+// withActing adds agents.act_for_me_text to the standing instructions of a
+// call that offers tools. A setting that does not read, and an empty one,
+// add nothing.
 func (r *Runner) withActing(ctx context.Context, s *tenant.Store, system string, offered []seam.Tool) string {
+	return r.withWords(ctx, s, system, offered, KeyActForMe)
+}
+
+// withAsking adds agents.ask_when_unsure_text to the standing instructions
+// of a call that offers tools: what the agent does when a step fails twice
+// or it cannot tell what the person wants. A call with no tools, a setting
+// that does not read and an empty one add nothing.
+func (r *Runner) withAsking(ctx context.Context, s *tenant.Store, system string, offered []seam.Tool) string {
+	return r.withWords(ctx, s, system, offered, KeyAskWhenUnsure)
+}
+
+// withWords adds one setting's paragraph to the standing instructions of a
+// call that offers tools.
+func (r *Runner) withWords(ctx context.Context, s *tenant.Store, system string, offered []seam.Tool, key string) string {
 	if len(offered) == 0 {
 		return system
 	}
-	add := func(key string) {
-		if words, err := tenantsettings.Get(ctx, s, r.reg, key); err == nil {
-			system = withRule(system, strings.TrimSpace(words))
-		}
+	words, err := tenantsettings.Get(ctx, s, r.reg, key)
+	if err != nil {
+		return system
 	}
-	add(KeyActForMe)
-	switch {
-	case OffersSignIn(offered):
-		add(KeyBrowserSignsText)
-	case r.hasBrowser() && !r.browserOn(ctx, s):
-		add(KeyBrowserOffText)
-	}
-	return system
-}
-
-// hasBrowser says whether this install registered the browser's tools.
-func (r *Runner) hasBrowser() bool {
-	if r.o.Tools == nil {
-		return false
-	}
-	_, ok := r.o.Tools.Get(browser.SignInName)
-	return ok
-}
-
-// OffersSignIn says a call's tools hold browser_sign_in, so the call is told
-// how a sign-in goes. The load test's fast path asks it too.
-func OffersSignIn(offered []seam.Tool) bool {
-	return offersTool(offered, browser.SignInName)
+	return withRule(system, strings.TrimSpace(words))
 }

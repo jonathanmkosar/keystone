@@ -8,12 +8,10 @@ import (
 	"time"
 
 	"keystone/internal/tenant"
-	"keystone/internal/tools/browser"
-	"keystone/internal/tools/browser/guard"
 	"keystone/internal/tools/leave"
 )
 
-// Every name, note and site here is invented.
+// Every name and note here is invented.
 
 func leaveStep(id, name, input string) string {
 	return `{"reply":{"message":{"role":"assistant","blocks":[{"type":"tool_call","id":"` + id + `","name":"` + name + `","input":` + input + `}]},"stop_reason":"tool_call","usage":{"input_tokens":10,"output_tokens":5}}}`
@@ -102,7 +100,7 @@ func TestOneAnswerForATaskLetsItsNamedToolsRun(t *testing.T) {
 	if l.saved.Load() != 1 || l.sent.Load() != 1 {
 		t.Errorf("save_note ran %d times and send_postcard %d", l.saved.Load(), l.sent.Load())
 	}
-	if c := cards[0]; !strings.Contains(c.Summary, "“Tidy the harbour notes”") || !strings.Contains(c.Summary, "save_note") || !strings.Contains(c.Summary, "30 minutes") || !strings.Contains(c.Summary, "still ask") {
+	if c := cards[0]; !strings.Contains(c.Summary, "“Tidy the harbour notes”") || !strings.Contains(c.Summary, "save_note") || !strings.Contains(c.Summary, "30 minutes") || !strings.Contains(c.Summary, "still asks") {
 		t.Errorf("the leave card reads %q", c.Summary)
 	}
 	// The same chat, a later turn: the leave still stands.
@@ -148,7 +146,7 @@ func TestOneAnswerForATaskLetsItsNamedToolsRun(t *testing.T) {
 	}
 }
 
-func TestALeaveLapsesAndGraveCallsAreNeverCovered(t *testing.T) {
+func TestALeaveLapses(t *testing.T) {
 	now := time.Date(2026, 12, 19, 12, 0, 0, 0, time.UTC)
 	at := func(d time.Duration) string { return now.Add(d).Format(timeLayout) }
 	for name, c := range map[string]struct {
@@ -165,25 +163,6 @@ func TestALeaveLapsesAndGraveCallsAreNeverCovered(t *testing.T) {
 	} {
 		if got := leaveFresh(c.decided, c.lasts, now); got != c.want {
 			t.Errorf("%s: fresh %v, want %v", name, got, c.want)
-		}
-	}
-	for name, c := range map[string]struct {
-		tool string
-		look browser.Look
-		want bool
-	}{
-		"a payment":                         {browser.PayName, browser.Look{}, true},
-		"a click that buys":                 {browser.ClickName, browser.Look{Kind: guard.AskWords}, true},
-		"typing personal data":              {browser.TypeName, browser.Look{Kind: guard.AskPersonal}, true},
-		"a form with personal data":         {browser.ClickName, browser.Look{Kind: guard.AskPersonalForm}, true},
-		"an element that could not be read": {browser.ClickName, browser.Look{Kind: guard.AskUnread}, true},
-		"a click nothing judged":            {browser.ClickName, browser.Look{}, true},
-		"plain work on a signed-in site":    {browser.ClickName, browser.Look{Kind: guard.AskSignedIn}, false},
-		"a click that only browses":         {browser.TypeName, browser.Look{Browses: true, Kind: guard.Browses}, false},
-		"another tool":                      {"save_note", browser.Look{}, false},
-	} {
-		if got := grave(c.tool, c.look); got != c.want {
-			t.Errorf("%s: grave %v, want %v", name, got, c.want)
 		}
 	}
 }

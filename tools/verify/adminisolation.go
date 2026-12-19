@@ -93,7 +93,7 @@ var adminPackages = []string{"internal/adminview", "internal/adminapi", "interna
 // adminRouteWords are path parts no admin route may have: an admin account
 // has no chat, file or model route (the spec's proof).
 var adminRouteWords = []string{"chats", "messages", "turns", "files", "uploads", "artifacts", "models", "memory", "projects",
-	"share", "shared", "inspector", "recap", "research", "subagents", "visuals", "browser", "connectors"}
+	"share", "shared", "inspector", "recap", "research", "subagents", "visuals", "connectors"}
 
 // forbidden reports whether an import path is one adminMayNotReach names.
 func forbidden(path string) bool {

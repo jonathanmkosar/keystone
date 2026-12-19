@@ -68,7 +68,7 @@ Modeled on Claude.ai:
 - Connectors (MCP, local and remote) and a tools menu to toggle them.
 - Skills.
 - Scheduled tasks.
-- Browser use; computer use (decision deferred).
+- Computer use (decision deferred).
 - Voice: dictation and voice mode.
 - Past-chat search and reference; handoff into a fresh chat (beyond Claude).
 - Settings: profile, appearance (light/dark/themes, font), models and keys, connectors, approvals, usage.

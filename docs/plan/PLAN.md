@@ -6,7 +6,7 @@ Nov 24, 2026 · the owner
 
 ## The goal now: version five
 
-Since December 17, 2026 the work is the loop: Keystone watches, keeps track of what is open, brings the person what matters, and acts inside what they asked for. The brief is `docs/briefs/version-five.md` and the plan is `docs/plan/SPEC-version-five.md`, phases 22 to 29 below. Everything after this section describes the workspace the loop is added to, and stands unless that spec changes it. Three of its sentences will change when phase 23 is built: what asks after outside content, and what asks when a call reaches other people or changes a signed-in account. Until then they hold as written.
+Since December 17, 2026 the work is the loop: Keystone watches, keeps track of what is open, brings the person what matters, and acts inside what they asked for. The brief is `docs/briefs/version-five.md` and the plan is `docs/plan/SPEC-version-five.md`, phases 22 to 29 below. Everything after this section describes the workspace the loop is added to, and stands unless that spec changes it. Two of its sentences will change when phase 23 is built: what asks after outside content, and what asks when a call reaches other people. Until then they hold as written.
 
 ## What Keystone is
 
@@ -122,9 +122,9 @@ The knowledge store is an interface: read the catalog, search, read a page or so
 ### Agents and tools
 
 - **Tool loop.** Multi-step, with each step visible in the chat and a step limit from settings.
-- **Approval policy.** Per tool: always, never, or ask. Side effects ask by default. Once a turn has read outside content (web pages, fetched files, email, connector results), every side-effect tool in that turn asks. A browser call that only browses (follows a link, uses a search, a filter or a date picker, or types text that is not personal data, and on a signed-in site only links and search fields) is reading, not a side effect; buying, booking, sending, posting, deleting, typing personal data and changing a signed-in account still ask (`docs/plan/SPEC-ask-when-it-matters.md`, the owner's ask of November 29, 2026).
+- **Approval policy.** Per tool: always, never, or ask. Side effects ask by default. Once a turn has read outside content (web pages, fetched files, email, connector results), every side-effect tool in that turn asks.
 - **Built-in tools.** Web search and fetch with citations, knowledge lookups, past-chat search, artifacts.
-- **Connectors.** MCP servers, local and remote, with a tools menu to switch them per chat.
+- **Connectors.** MCP servers, local and remote, with a tools menu to switch them per chat. A browser for the agent, when a person wants one, is such a server (decision 1049).
 - **Skills.** Folders of instructions loaded when needed.
 - **Sub-agents.** Run in parallel with their own context, each shown as a lane in the chat.
 - **Background tasks.** Durable jobs that outlive the tab and resume after a restart.
@@ -140,7 +140,6 @@ The knowledge store is an interface: read the catalog, search, read a page or so
 - **Inline visuals.** Charts and diagrams in the reply.
 - **Styles.** Saved tone and format presets.
 - **Voice.** Dictation into the composer, and a voice mode.
-- **Browser use.** The agent drives a separate headless browser profile that holds none of the person's sign-ins, except for a site the person listed and signed in to themselves in Keystone's sign-in view (`docs/plan/SPEC-browser-sign-in.md`, changed by the owner on November 28, 2026). From the chat, the agent asks for a site's password with a card, and Keystone saves it in the person's vault and types it only on that site's own pages, never shown to a model (`docs/plan/SPEC-browser-sign-in-chat.md`). Since December 6, 2026 the agent may also pay with a card the person saved in their vault: `browser_pay` always asks, runs only on the person's own answer to that one payment, and Keystone types the card only into the approved site's own card form when the page shows the approved total (decision 1022). Pages it reads are outside content, and every click and typing on a signed-in site asks first.
 - **Share.** A read-only link to one chat.
 
 ### Settings, operations and monitoring
@@ -194,7 +193,7 @@ Phases group the work; they are not a queue. Several lanes build at once, an ite
 | 7. Agent loop and tools | Tool loop, approval policy, web search and fetch, several search providers with fallback (`docs/plan/SPEC-web-search.md`), connectors, default connectors and weather (`docs/plan/SPEC-connectors-and-weather.md`), skills. | An agent finishes a multi-step task with visible steps, and a side effect after outside content always asks. |
 | 8. Agents | Background tasks, sub-agents, scheduled tasks, research mode, research suggested and proposed when it is needed (`docs/plan/SPEC-research-suggested.md`), unattended spend, wiki upkeep jobs. | Sub-agents run in parallel lanes, a background task survives a restart, the pause switch stops everything, and a fact told in chat becomes a cited Waymarks page. |
 | 9. Workspace | Projects, uploads, artifacts, inline visuals, styles. | Each works in the test tenant and matches its mockup. |
-| 10. Voice, browser, sharing, phone | Dictation, voice mode, browser use, share links, phone layouts and access, location when the agent needs it (`docs/plan/SPEC-location.md`), sites the agent's browser is signed in to (`docs/plan/SPEC-browser-sign-in.md`). | The owner uses Keystone from the phone, and browser use holds a sign-in only for a site he listed and signed in to himself, and never reads his own browsers. |
+| 10. Voice, sharing, phone | Dictation, voice mode, share links, phone layouts and access, location when the agent needs it (`docs/plan/SPEC-location.md`). | The owner uses Keystone from the phone. |
 | 11. Settings and operations | Settings screens, usage and cost, Operations and Monitor. | Every setting in the registry has a screen, and spend matches the usage records. |
 | 12. Cutover | Own Waymarks tokens, New Keystone's wiki writes switched off, Gmail and Calendar as connectors, import of old chats and routines. | Only Keystone writes to Waymarks for the owner, and the morning brief runs here. |
 | 13. Hardening | Tricked-agent drill, tenant isolation drill, load test, backup and restore, rebuild drill, final screen comparison. | Every drill passes and the results are in the journal. |

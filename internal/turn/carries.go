@@ -7,7 +7,6 @@ import (
 
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
-	"keystone/internal/tools/browser"
 	"keystone/internal/tools/web"
 )
 
@@ -24,7 +23,7 @@ import (
 const WhyCarries = "Asking because this chat has read outside content, and the agent wrote this address itself: you did not give it and nothing it read holds it. Opening an address can carry what the chat read out of Keystone, so check the address before you approve."
 
 // opensAddress are the tools that send an address the model gives them.
-var opensAddress = map[string]bool{web.FetchName: true, browser.OpenName: true}
+var opensAddress = map[string]bool{web.FetchName: true}
 
 // carriesOut says whether a call would open an address the agent wrote
 // itself. An address that cannot be read from the call, or a chat that
@@ -110,7 +109,3 @@ func holds(v any, forms []string) bool {
 	}
 	return false
 }
-
-// WhyPay is the sentence an approval card gives for browser_pay (decision
-// 1022): a payment always asks, and the person's yes covers this one alone.
-const WhyPay = "Asking because this pays with your saved card, so it always asks, whatever you have set. Keystone types the card only if the page shows this total, and pays once."

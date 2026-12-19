@@ -35,7 +35,6 @@ import (
 	"keystone/internal/suggestions"
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
-	"keystone/internal/tools/browser"
 	"keystone/internal/tools/leave"
 	"keystone/internal/tools/web"
 	"keystone/internal/turn"
@@ -142,10 +141,6 @@ type Config struct {
 	// it after the sub-agents' runner and before the turn runner, and bind it
 	// to the turn runner after.
 	research *research.Runner
-	// Browser is what browser use runs with (P10-03), in settings/agents.json.
-	// A caller may give Browser.Driver its own driver, such as the fake, and
-	// Browser.HostAllowed its own rule for the hosts it serves pages from.
-	Browser browser.Options
 	// Access is what sign-in through Cloudflare Access runs with (P2-06):
 	// the signin.access settings, in settings/core.json.
 	Access access.Options
@@ -232,10 +227,6 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	if c.Research, err = research.ReadConfig(get); err != nil {
 		return Config{}, err
 	}
-	// Browser use's settings (P10-03), in settings/agents.json.
-	if c.Browser, err = browser.ReadOptions(get); err != nil {
-		return Config{}, err
-	}
 	// Sign-in through Cloudflare Access (P2-06), in settings/core.json.
 	if c.Access, err = access.ReadOptions(get); err != nil {
 		return Config{}, err
@@ -320,8 +311,6 @@ func routes(c Config, log *api.Log) []api.Route {
 	all = append(all, turn.ApprovalRoutes(runner)...) // the approval policy's (P7-02)
 	all = append(all, turn.LocationRoutes(runner)...) // the page's answer to get_location (P10-08)
 	all = append(all, turn.MemoryRoutes(runner)...)   // the memory pass's: a chat's passes and its incognito flag (P6-06)
-	// The page's answer to browser_sign_in's cards (P10-10).
-	all = append(all, turn.SignInRoutes(runner)...)
 	// The Memory screen's, view, correct and forget, and incognito chats
 	// that keep no record (P6-07).
 	all = append(all, turn.MemoryScreenRoutes(runner)...)
@@ -377,8 +366,6 @@ func routes(c Config, log *api.Log) []api.Route {
 	// Research mode (P8-04): what a task would run with, a chat's tasks, one,
 	// and its stop.
 	all = append(all, research.Routes(c.research)...)
-	// Browser use (P10-03): a screenshot the agent's browser took.
-	all = append(all, browser.Routes()...)
 	// The admin account's routes (P15-01), behind the admin door. They are
 	// given the one view of people, and never the install (decision 0644).
 	all = append(all, adminapi.Routes(adminapi.Options{View: adminview.New(c.Install), Open: c.openAdmin, Accounts: c.Admin, SecureCookie: c.SecureCookie, Log: log})...)

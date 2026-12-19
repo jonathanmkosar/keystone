@@ -22,7 +22,7 @@ Branch `core/p15-06-encryption-at-rest`, cut from `reboot`.
 - **Backup and restore** (P13-04): a sealed person's backup carries the sealed database and files, with the data key re-wrapped as today; a restore into a sealing install seals a plain backup before it is put in place.
 - **Settings** in `settings/core.json`: `encryption.at_rest` (bool, true, install) and `encryption.lock_wait` (duration, 30s, install).
 - **Proof.** Tests in `internal/atrest` and `internal/tenant`: every file in a sealed person's folder, read from disk, holds no marker word and no SQLite header; the folder copied into another person's, or opened with another master key, does not open; a first start cut at each step resumes and never opens a half-done person; a torn journal block reads as SQLite expects. A standing check, `encryption at rest`, runs the real packages (chat, uploads, artifacts, project files, memory) on a sealed install and scans the folder. The load test runs with encryption on, and `verify` passes.
-- **Left out.** Rotating a data key; sealing the agent's browser profile while its browser runs (it is removed at close); turning a sealed install back to plain.
+- **Left out.** Rotating a data key; turning a sealed install back to plain.
 
 ## Result
 

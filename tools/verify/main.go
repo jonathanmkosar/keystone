@@ -149,7 +149,6 @@ var checks = []check{
 	{"settings at a glance", checkSettingsGlance},
 	{"load test", checkLoadTest},
 	{"manage chats", checkManageChats},
-	{"browser use", checkBrowserUse},
 	{"location", checkLocation},
 	{"admin isolation", checkAdminIsolation}, // P15-01: adminisolation.go
 	{"encryption at rest", checkEncryption},  // P15-06: encryption.go

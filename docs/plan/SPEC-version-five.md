@@ -233,11 +233,11 @@ Five can start at once: 01, 02, 03, 05 and 17. P22-17 is worked on the Mac and h
 
 The person's request becomes a checked list (sites, tools, people, limits) before anything outside is read. Inside it, work runs with no card. Money always asks. Something outside it that cannot be undone always asks. After a job, a list says how to undo each thing.
 
-- **Replaces** decisions 0221, 0351 and 0853. It changes a guarded package, so the new tricked-agent drill is written first and must fail on the old code in the right places.
+- **Replaces** decisions 0221 and 0351. It changes a guarded package, so the new tricked-agent drill is written first and must fail on the old code in the right places.
 - **Brings** breakers: the same step with the same result, or three refusals in a row, stops the run and tells the person.
 - **First question to answer:** how much of "is this inside the request" can code judge. Prototype on twenty invented requests.
 - **Done when** the lineup errand runs end to end on the local model and on Claude, with no card and no secret in any model call.
-- **Owner gate:** his Yahoo sign-in and one roster change.
+- **Owner gate:** one roster change on his own account.
 
 ## Step 3. Steering (P24), outline
 
@@ -249,7 +249,7 @@ A place where code the assistant wrote can run and reach only what its grant nam
 
 ## Step 5. Skills and hooks (P26), outline
 
-An errand done the same way twice becomes a proposed skill, approved once and again on every change. Hooks are the person's own checks around a tool call; they can stop or note, never allow. Both run in the sandbox. Routines and recorded browser flows do not need it and can come before step 4. The plan kept at tag `kept/agents-p7-05-skills` is read first.
+An errand done the same way twice becomes a proposed skill, approved once and again on every change. Hooks are the person's own checks around a tool call; they can stop or note, never allow. Both run in the sandbox. Routines do not need it and can come before step 4. The plan kept at tag `kept/agents-p7-05-skills` is read first.
 
 ## Step 6. The repair loop (P27), outline
 

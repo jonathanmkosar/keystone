@@ -2,8 +2,7 @@
 // a person's round, the words of the password's label and of the one theme
 // button under the card, and the
 // order that button goes through the three themes in. SignIn.tsx draws
-// them. (signInWords.ts is another thing: the agent's browser signing in to
-// a site.)
+// them.
 //
 // This file imports nothing but a type, so Node's own test runner runs it as
 // it is (decision 0501): web/app/test/signInPage.test.ts.

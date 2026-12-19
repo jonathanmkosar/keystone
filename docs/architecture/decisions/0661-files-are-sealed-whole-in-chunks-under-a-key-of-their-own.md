@@ -16,7 +16,7 @@ Uploads, project files and artifact versions are files in a person's folder, wri
 
 - A key per file makes a counter nonce safe and lets two equal files seal differently.
 - Keeping `os.Root`'s method names keeps the lanes' code as it was: a reviewer sees one word change per line, and the `.part` file then rename that each lane uses to keep a reader from half a file still works, under keyed names.
-- The raw `Files()` and `Artifacts()` stay for the code that needs the folder itself: Operations sums its size, the drills walk it, and the browser keeps its profile beside it.
+- The raw `Files()` and `Artifacts()` stay for the code that needs the folder itself: Operations sums its size, and the drills walk it.
 
 ## What it costs
 

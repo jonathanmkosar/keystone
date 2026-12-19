@@ -23,7 +23,6 @@ import (
 	"keystone/internal/shareapi"
 	"keystone/internal/styles"
 	"keystone/internal/tenant"
-	"keystone/internal/tools/browser"
 	"keystone/internal/turn"
 	"keystone/internal/uploads"
 )
@@ -55,15 +54,6 @@ type first struct {
 	// research is a research task started from chat A (P8-04), put in the
 	// first person's record as a finished one.
 	research string
-	// browserShot is a screenshot the agent's browser took in chat A
-	// (P10-03), put in the first person's record.
-	browserShot string
-	// browserSite is a signed-in site of the first person's (P10-09), put
-	// in their record.
-	browserSite string
-	// browserCard is a saved card of the first person's (decision 1022),
-	// the published test number, put in their vault.
-	browserCard string
 	// googleAuth are the credentials the stand-in Google saw with the
 	// first person's calls.
 	googleAuth []string
@@ -323,38 +313,6 @@ func (g *rig) fillFirst() error {
 	if err != nil {
 		return err
 	}
-	// A screenshot the agent's browser took in chat A (P10-03): the second
-	// person asks for it by its id.
-	f.browserShot = "3f9c0a7e5d1b4c2a8e6f0b9d7c5a3e1f"
-	err = g.with(one.id, func(s *tenant.Store) error {
-		_, err := s.DB().Exec(`INSERT INTO browser_shots(id, chat_id, call_id, url, title, media_type, data, created_at)
-			VALUES(?, ?, 'call-drill-shot', 'https://harbour.example/lantern', 'Lantern ledger', 'image/jpeg', ?, '2026-11-27T00:00:00.000Z')`,
-			f.browserShot, f.chatA, []byte{0xff, 0xd8, 0xff, 0xd9})
-		return err
-	})
-	if err != nil {
-		return err
-	}
-	// A signed-in site of the first person's (P10-09): the second person
-	// asks to mark it, forget it and sign in to it by its id.
-	f.browserSite = "5d2e8b1a9c4f7e3d6b0a2c8e4f1d9b7a"
-	err = g.with(one.id, func(s *tenant.Store) error {
-		_, err := s.DB().Exec(`INSERT INTO browser_sites(id, domain, added_at) VALUES(?, 'lantern-ledger.example', '2026-11-28T00:00:00.000Z')`, f.browserSite)
-		return err
-	})
-	if err != nil {
-		return err
-	}
-	// A saved card of the first person's (decision 1022): the second person
-	// asks to remove it by its id.
-	err = g.with(one.id, func(s *tenant.Store) error {
-		c, err := browser.SaveCard(ctx, s, browser.CardBody{Number: "4242424242424242", ExpMonth: "12", ExpYear: "2039", CVC: "317"})
-		f.browserCard = c.ID
-		return err
-	})
-	if err != nil {
-		return err
-	}
 	// The memory pass of chat A's turn, into the built-in store.
 	err = waitFor("the first person's memory pass", 20*time.Second, func() (bool, error) {
 		var p memory.Pass
@@ -569,15 +527,6 @@ func (g *rig) idText(s string) string {
 	if f.research != "" { // P8-04
 		s = strings.ReplaceAll(s, f.research, "<one's research task>")
 	}
-	if f.browserShot != "" { // P10-03
-		s = strings.ReplaceAll(s, f.browserShot, "<one's screenshot>")
-	}
-	if f.browserSite != "" { // P10-09
-		s = strings.ReplaceAll(s, f.browserSite, "<one's signed-in site>")
-	}
-	if f.browserCard != "" { // decision 1022
-		s = strings.ReplaceAll(s, f.browserCard, "<one's saved card>")
-	}
 	return s
 }
 
@@ -594,15 +543,6 @@ func (g *rig) longIDs() []string {
 	}
 	if len(f.research) >= 12 { // P8-04
 		out = append(out, f.research)
-	}
-	if len(f.browserShot) >= 12 { // P10-03
-		out = append(out, f.browserShot)
-	}
-	if len(f.browserSite) >= 12 { // P10-09
-		out = append(out, f.browserSite)
-	}
-	if len(f.browserCard) >= 12 { // decision 1022
-		out = append(out, f.browserCard)
 	}
 	return out
 }

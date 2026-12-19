@@ -26,7 +26,6 @@ import { gatherWork, workLabel, type WorkEntry, type WorkRow } from "./workBox";
 import { CitationSources, sourcesOf } from "./citations";
 import { TaskNote } from "./Tasks";
 import { isSubagentsStep, SubagentLanes } from "./Subagents";
-import { BrowserShot } from "./BrowserShot";
 import { ReplySpinner, SpinMark } from "./Spinner";
 import { WaitSpinner } from "./WaitLine"; // P10-12: waiting words and songs
 import { waitsAtFoot } from "./waiting";
@@ -172,7 +171,6 @@ function ToolStep({ step, spin = false }: { step: Extract<Step, { kind: "tool" }
           )}
         </div>
       )}
-      <BrowserShot name={step.name} result={step.result} failed={step.failed} />
     </>
   );
 }

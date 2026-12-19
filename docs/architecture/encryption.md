@@ -60,7 +60,7 @@ A slot that does not open is an error in the database. In the journal it reads a
 
 ## Files
 
-`Store.FilesFolder()` and `Store.ArtifactsFolder()` return a `tenant.Folder`, with `os.Root`'s methods (`WriteFile`, `ReadFile`, `Stat`, `Remove`, `RemoveAll`, `Rename`, `MkdirAll`), so the code that keeps files changes `s.Files()` to `s.FilesFolder()` and nothing else. For a sealed person every file is sealed on the way in and opened on the way out, and every part of a path is a keyed hash on disk; for a plain person it is the folder as it is. `Stat` describes the file on disk, which is larger than what it holds. The raw `Files()` and `Artifacts()` stay, for the size of a folder (Operations), the drills and the browser's profile.
+`Store.FilesFolder()` and `Store.ArtifactsFolder()` return a `tenant.Folder`, with `os.Root`'s methods (`WriteFile`, `ReadFile`, `Stat`, `Remove`, `RemoveAll`, `Rename`, `MkdirAll`), so the code that keeps files changes `s.Files()` to `s.FilesFolder()` and nothing else. For a sealed person every file is sealed on the way in and opened on the way out, and every part of a path is a keyed hash on disk; for a plain person it is the folder as it is. `Stat` describes the file on disk, which is larger than what it holds. The raw `Files()` and `Artifacts()` stay, for the size of a folder (Operations) and the drills.
 
 A sealed file is the magic `KSFILE01`, the chunk size (64 KiB), a random salt, then the chunks, each AES-256-GCM under the file's own key with its number and a last-chunk flag for its nonce and the header and the tenant id for additional data (decision 0661). A file cut at a chunk's edge, a changed bit, or another person's file is refused with `atrest.ErrSealed`.
 
@@ -73,7 +73,7 @@ The code that writes those files is the chats lane's `internal/uploads` and `int
 With `encryption.at_rest` on, the server calls `Install.SealAll` before it serves anyone (decision 0663). For each person who is still plain, one at a time:
 
 1. **A backup**, in the P13-04 format, to `encryption.backup_folder` (`backups/before-encryption` in the data folder), under a random passphrase. The passphrase is wrapped by the install master key, bound to the tenant id, in a file of the same name and `.key`. The backup is read back whole with the passphrase before anything else happens. `go run ./tools/tenant encryption passphrase <file>` prints the passphrase, for `tenant restore`.
-2. **A sealed copy** in `tenants/.<id>.sealing/`: the person's keys (which make their data key if they had none), the database copied by SQLite (`VACUUM INTO` through the VFS), `secrets.bin` copied as it is, and every file under `files` and `artifacts` sealed under its keyed name. Anything else at the top of the folder is refused, so nothing is left behind unsealed or dropped without a word; the agent's browser profile, made new at each start, is left out.
+2. **A sealed copy** in `tenants/.<id>.sealing/`: the person's keys (which make their data key if they had none), the database copied by SQLite (`VACUUM INTO` through the VFS), `secrets.bin` copied as it is, and every file under `files` and `artifacts` sealed under its keyed name. Anything else at the top of the folder is refused, so nothing is left behind unsealed or dropped without a word.
 3. **Read back**: the copy opened through the VFS, `PRAGMA integrity_check`, and every table's rows counted and hashed, rowid and all, on both sides; every file opened again and compared by SHA-256; everything synced; `seal.json` written last.
 4. **Trade places**: the plain folder renamed to `tenants/.<id>.plain/`, the sealed one into place, and opened there with SQLite's check. If it does not open, the plain one is put back.
 5. **Only then** the plain copy removed.
@@ -116,7 +116,6 @@ go run ./tools/tenant encryption passphrase <backup file> | go run ./tools/tenan
 ## Not built yet
 
 - Rotating a person's data key. The keys are the same for as long as the data key is (decision 0261).
-- Sealing the agent's browser profile while its browser runs. It is made new at each start and removed at close (P10-03).
 - Turning a sealed person back to plain.
 - A slot rolled back to an older version of itself, by someone who can write the folder, is not told apart: each slot is bound to its place, not to a version. It gives nothing away, and SQLite's own checks find most such changes.
 - The physical slots are 4140 bytes and not aligned to the disk's sectors, so a block's write touches the sectors of its neighbours. Like SQLite's own default on Unix, this relies on the disk not damaging bytes outside a write when power is lost.

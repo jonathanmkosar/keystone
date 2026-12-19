@@ -36,7 +36,7 @@ What Keystone knows of a connector's sign-in is the connector's kept problem, th
 
 Before P10-21 only the Check button on Settings kept that problem for Google. Now a Google tool call that finds the sign-in gone keeps it too (`noteSignInGone` in `signingone.go`), so the button appears after the run that came back empty, without a visit to Settings. A sign-in made again, or a check that passes, clears it.
 
-Not known today, so not offered: a signed-in browser site (P10-09) whose site ended the sign-in, since nothing is kept when its cookies go; and an admin's shared connector, which the person cannot fix.
+Not offered: an admin's shared connector, which the person cannot fix.
 
 ## The route
 

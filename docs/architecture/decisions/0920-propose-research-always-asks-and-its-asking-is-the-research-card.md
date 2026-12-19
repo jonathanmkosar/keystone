@@ -9,7 +9,7 @@ The spec says `propose_research`'s approval policy is always `ask`, since it sta
 ## The decision
 
 - **One card: the research card is the asking.** A call of `propose_research` shows no approval card. The turn makes P8-07's card for it, with its plan made first, and the person's answer on the card (Start research, Edit plan, Just answer) is what happens next.
-- **`approval.Decide` is given the policy `ask` for it, whatever the person set**, except `never`, which stays `never` (the tool is not offered, and a call is refused). Decide is unchanged and says ask; `approveStep` then plans the call as a proposal instead of writing an approval row. This is the same move P10-10 made for a site set to Ask first.
+- **`approval.Decide` is given the policy `ask` for it, whatever the person set**, except `never`, which stays `never` (the tool is not offered, and a call is refused). Decide is unchanged and says ask; `approveStep` then plans the call as a proposal instead of writing an approval row.
 - **The policy route refuses `always` for it**, with a sentence that says why, so the approvals screen never shows a policy that changes nothing. Its default is `ask`, as any tool's that is not read-only.
 - **The registry never runs it.** The tool is not read-only and no approval is ever made for it, so `tools.Run` refuses it before its function. The turn answers its call with `Registry.Decline`, which writes the same two audit entries any call gets, the second `refused`, with Keystone's words: "Not run by itself: research on this question is proposed to the person on a card…". Research starts only through the card's own route, which the person calls.
 

@@ -2,8 +2,7 @@
    (the owner's canvas, "Keystone's own sign-in", decision 1016): the large
    arch standing on the card, the wordmark inside it with a double copper
    rule under it, the people as rows with a round of initials, and one quiet
-   theme button under it. Every colour is a token. signin.css is another
-   thing: the agent's browser signing in to a site. */
+   theme button under it. Every colour is a token. */
 
 .si-page {
   flex-direction: column;

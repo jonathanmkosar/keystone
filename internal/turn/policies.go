@@ -11,7 +11,6 @@ import (
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
 	"keystone/internal/tools/approval"
-	"keystone/internal/tools/browser"
 )
 
 // Each person's policy for each tool (P7-02): always, ask or never. A tool
@@ -191,11 +190,6 @@ func (r *Runner) setPolicy(w http.ResponseWriter, req *http.Request, c api.Call)
 		// P10-23: the leave card is the person's one answer for a task, so
 		// nothing may answer it for them (leave.go).
 		refused(w, req, "allow_task always asks: its card is your one answer for a task. Set it to ask, or to never so the agent never asks for leave")
-		return
-	}
-	if name == browser.AllowSiteName && p == approval.Always {
-		// P10-26: only the person's answer opens a site the list closes.
-		refused(w, req, "browser_allow_site always asks: only your answer opens a site the browser was set not to open. Set it to ask, or to never so the agent never asks")
 		return
 	}
 	if name == ProposeResearchTool && p == approval.Always {

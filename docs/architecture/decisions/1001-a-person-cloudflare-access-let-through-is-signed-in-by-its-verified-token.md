@@ -18,7 +18,7 @@ And one check first: does any of it break the four fixed rules or the per-person
 
 **It is off as shipped, and each person is opted in by having an email.** `signin.access` is off; it does nothing without `signin.access_team_domain` and `signin.access_audience`; and a person with no email set cannot be signed in this way whatever the switch says.
 
-**1. The password is no longer a second step, and the owner switches that on knowingly.** Today, from outside, two things are needed: the email inbox (for Cloudflare's code) and the Keystone password. With the switch on, the inbox alone is enough: whoever can read a person's email can be that person in Keystone, with their chats, their memory, the connectors signed in for them and the sites their agent's browser is signed in to. That is the cost, and it is the whole point of the ask, so it is not softened in the build. It is bounded instead:
+**1. The password is no longer a second step, and the owner switches that on knowingly.** Today, from outside, two things are needed: the email inbox (for Cloudflare's code) and the Keystone password. With the switch on, the inbox alone is enough: whoever can read a person's email can be that person in Keystone, with their chats, their memory and the connectors signed in for them. That is the cost, and it is the whole point of the ask, so it is not softened in the build. It is bounded instead:
 
 - off by default, and switched on only from the command line or the admin account, never by a person;
 - per person, by whether they have an email;
