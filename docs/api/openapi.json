@@ -27468,6 +27468,9 @@
                         "can_add": {
                           "type": "boolean"
                         },
+                        "can_label": {
+                          "type": "boolean"
+                        },
                         "can_remove": {
                           "type": "boolean"
                         },
@@ -27486,6 +27489,7 @@
                         "can_remove",
                         "can_add",
                         "can_write_pages",
+                        "can_label",
                         "note"
                       ],
                       "type": "object"
@@ -28234,6 +28238,75 @@
           }
         },
         "summary": "Change a page by saying what to change: a model is shown the page and what was asked, and writes the page again. The call goes only to a model that is local or trusted. A page is left as it was unless the answer reads as a page."
+      }
+    },
+    "/api/v1/memory/spaces/{name}": {
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "sensitive": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "sensitive"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "sensitive"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Mark a space of the person's knowledge store sensitive, or normal again. Content from a sensitive space reaches only models marked local or trusted. Marking takes nothing back that was sent before."
       }
     },
     "/api/v1/models": {

@@ -386,6 +386,10 @@ func (m *memory) WritePage(context.Context, knowledge.NewPage) (knowledge.Page, 
 
 func (m *memory) RemovePage(context.Context, string) error { return knowledge.ErrNotSupported }
 
+func (m *memory) SetLabel(context.Context, string, knowledge.Label) error {
+	return knowledge.ErrNotSupported
+}
+
 func (m *memory) RemoveSource(ctx context.Context, id string) error {
 	if !m.caps.RemoveSource {
 		return knowledge.ErrNotSupported

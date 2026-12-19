@@ -231,6 +231,11 @@ func (s *store) RemovePage(context.Context, string) error {
 	return knowledge.ErrNotSupported
 }
 
+// SetLabel is not offered. A Waymarks space is labelled in Waymarks.
+func (s *store) SetLabel(context.Context, string, knowledge.Label) error {
+	return knowledge.ErrNotSupported
+}
+
 // Close lets go of the connections the handle kept open.
 func (s *store) Close() error {
 	s.http.CloseIdleConnections()

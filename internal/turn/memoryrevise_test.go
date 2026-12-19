@@ -184,3 +184,69 @@ func TestAPageChangeGoesOnlyToALocalOrTrustedModel(t *testing.T) {
 		t.Errorf("the page is %q after %d local and %d hosted calls", got.Body, localCalls.Load(), hostedCalls.Load())
 	}
 }
+
+// A group is marked sensitive from the Memory screen and normal again, and
+// what is read from it says so. Another person's groups are their own.
+func TestAGroupIsMarkedSensitiveAndNormalAgain(t *testing.T) {
+	g := newRig(t)
+	g.setFor(g.test.ID, tenantsettings.Person, knowledge.SettingAdapter, builtin.Name)
+	g.setFor(g.ordinary.ID, tenantsettings.Person, knowledge.SettingAdapter, builtin.Name)
+	sv := g.serveScreens()
+	export := zipped(t, map[string]string{
+		"people/dana-whitlow.md": exported("dana-whitlow", "Neighbour who shares the school run", "- Has a daughter, Wren"),
+		"topics/bee-keeping.md":  exported("bee-keeping", "Two hives at the allotment", "- Keeps two hives"),
+	})
+	var in memory.Imported
+	sv.call(g.test.ID, "POST", "memory/import", export, http.StatusOK, &in)
+	sv.call(g.ordinary.ID, "POST", "memory/import", export, http.StatusOK, &in)
+
+	sensitive := func(tenantID string) map[string]bool {
+		var over MemoryOverview
+		sv.call(tenantID, "GET", "memory", "", http.StatusOK, &over)
+		if !over.Store.CanLabel {
+			t.Errorf("the built-in store is said to take no labels: %+v", over.Store)
+		}
+		got := map[string]bool{}
+		for _, sp := range over.Spaces {
+			got[sp.Name] = sp.Sensitive
+		}
+		return got
+	}
+	if got := sensitive(g.test.ID); got["people"] || got["topics"] {
+		t.Fatalf("spaces brought in are sensitive before anything marked them: %v", got)
+	}
+	var said MemorySpaceLabel
+	sv.call(g.test.ID, "PUT", "memory/spaces/people", `{"sensitive":true}`, http.StatusOK, &said)
+	if said.Name != "people" || !said.Sensitive {
+		t.Errorf("marking answered %+v", said)
+	}
+	if got := sensitive(g.test.ID); !got["people"] || got["topics"] {
+		t.Errorf("after people was marked sensitive the spaces are %v", got)
+	}
+	var page MemoryPageView
+	sv.call(g.test.ID, "GET", "memory/pages/"+pageNamed(t, sv, g.test.ID, "Dana Whitlow"), "", http.StatusOK, &page)
+	if !page.Sensitive {
+		t.Errorf("a page of a sensitive space reads as %+v", page)
+	}
+	// The other person's group of the same name is as it was.
+	if got := sensitive(g.ordinary.ID); got["people"] {
+		t.Errorf("another person's space was marked too: %v", got)
+	}
+	sv.call(g.test.ID, "PUT", "memory/spaces/people", `{"sensitive":false}`, http.StatusOK, &said)
+	if got := sensitive(g.test.ID); got["people"] {
+		t.Errorf("after people was marked normal again the spaces are %v", got)
+	}
+	// A page brought in again keeps the label its space was given.
+	sv.call(g.test.ID, "PUT", "memory/spaces/topics", `{"sensitive":true}`, http.StatusOK, &said)
+	sv.call(g.test.ID, "POST", "memory/import", export, http.StatusOK, &in)
+	if got := sensitive(g.test.ID); !got["topics"] {
+		t.Errorf("bringing the export in again changed a space's label: %v", got)
+	}
+}
+
+// With no store, or one that labels its own spaces, nothing is marked.
+func TestWithNoStoreNoGroupIsMarked(t *testing.T) {
+	g := newRig(t)
+	sv := g.serveScreens()
+	sv.call(g.test.ID, "PUT", "memory/spaces/people", `{"sensitive":true}`, http.StatusConflict, nil)
+}

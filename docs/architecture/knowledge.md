@@ -23,6 +23,7 @@ Decisions: [0030](decisions/0030-knowledge-store-interface.md) for the shape of 
 | `PutVector` | Stores the vector made from one revision of a page. | `PageVectors` |
 | `RemoveSource` | Takes a source out for good; a page that cited it no longer does. | `RemoveSource` |
 | `WritePage` | Takes a page a person wrote or brought in, and removes one (P6-09). | `WritePage`, `RemovePage` |
+| `SetLabel` | Lets a person mark a space normal or sensitive (P6-11). | `SetLabel` |
 | `Close` | Lets go of the handle. | |
 
 Every call but `Capabilities` and `Close` takes a context, and a supported call whose context is done returns the context's error.

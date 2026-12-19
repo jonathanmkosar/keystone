@@ -18,6 +18,7 @@ import {
   correctFact,
   forgetFact,
   importMemory,
+  labelMemorySpace,
   memoryOverview,
   newMemoryPage,
   readMemoryPage,
@@ -191,11 +192,33 @@ function Row({ to, title, summary, updated }: { to: string; title: string; summa
 }
 
 /** One group: a space of the store, as a card of rows. */
-function Group({ sp, now }: { sp: MemorySpace; now: Date }) {
+function Group({ sp, now, canLabel, onLabelled }: { sp: MemorySpace; now: Date; canLabel: boolean; onLabelled: () => void }) {
   // A sensitive group's rows are shown only when asked for.
   const [shown, setShown] = useState(!sp.sensitive);
+  // Marking a group normal again is asked about first: it lets its pages
+  // reach any model. Marking it sensitive only narrows, and is done at once.
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const { lost } = useChats();
   const facts = factsOf(sp);
   const id = `group-${sp.name}`;
+
+  async function mark(sensitive: boolean) {
+    setBusy(true);
+    setProblem("");
+    try {
+      await labelMemorySpace(sp.name, sensitive);
+      setAsking(false);
+      onLabelled();
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === "signed-out") lost();
+      else setProblem(failure(e, "The group could not be marked. Nothing was changed."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="mem-group" aria-labelledby={id}>
       <header className="mem-group-head">
@@ -208,7 +231,28 @@ function Group({ sp, now }: { sp: MemorySpace; now: Date }) {
             {shown ? "Hide" : "Show"}
           </button>
         )}
+        {canLabel && (
+          <button type="button" className="mem-link mem-group-mark" disabled={busy} onClick={() => (sp.sensitive ? setAsking((a) => !a) : void mark(true))}>
+            {sp.sensitive ? "Mark normal" : "Mark sensitive"}
+          </button>
+        )}
       </header>
+      {problem && (
+        <p className="mem-problem" role="alert">
+          {problem}
+        </p>
+      )}
+      {asking && (
+        <p className="mem-confirm mem-confirm-page" role="alert">
+          <span>Mark {groupName(sp.name)} normal? Its pages may then be given to any model you use, hosted ones included.</span>
+          <button type="button" className="button mem-danger" disabled={busy} onClick={() => void mark(false)}>
+            Mark normal
+          </button>
+          <button type="button" className="button" disabled={busy} onClick={() => setAsking(false)}>
+            Keep sensitive
+          </button>
+        </p>
+      )}
       {sp.sensitive && !shown && <p className="quiet mem-small mem-group-note">Kept to models marked local or trusted. Hidden until you ask.</p>}
       {shown && (
         <ul className="mem-rows">
@@ -441,7 +485,7 @@ export function Memory() {
           </p>
         )}
         {groups.map((sp) => (
-          <Group key={sp.name} sp={sp} now={now} />
+          <Group key={sp.name} sp={sp} now={now} canLabel={m.store.can_label === true} onLabelled={() => void load()} />
         ))}
         {m.more > 0 && <p className="quiet mem-small">{m.more === 1 ? "1 older source is" : `${m.more} older sources are`} not listed.</p>}
 

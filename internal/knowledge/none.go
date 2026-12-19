@@ -74,4 +74,8 @@ func (none) RemovePage(context.Context, string) error {
 	return ErrNotSupported
 }
 
+func (none) SetLabel(context.Context, string, Label) error {
+	return ErrNotSupported
+}
+
 func (none) Close() error { return nil }

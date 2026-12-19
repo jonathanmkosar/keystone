@@ -15,6 +15,8 @@ export type MemoryStore = {
   can_add: boolean;
   /** The store takes a page the person writes or brings in, and removes one. */
   can_write_pages: boolean;
+  /** The person can mark a group normal or sensitive from here (P6-11). */
+  can_label?: boolean;
   /** What forgetting does in this store, for a person. */
   note: string;
   unavailable?: string;
@@ -122,6 +124,14 @@ export async function newMemoryPage(space: string, draft: MemoryDraft): Promise<
 /** Replaces a page's title, opening line and words. */
 export async function changeMemoryPage(id: string, draft: MemoryDraft): Promise<MemoryPageView> {
   return pageFrom(await call("PUT", pagePath(id), draft));
+}
+
+/**
+ * Marks a group, which is a space of the store, sensitive or normal again.
+ * What is in a sensitive group reaches only models marked local or trusted.
+ */
+export async function labelMemorySpace(name: string, sensitive: boolean): Promise<void> {
+  await call("PUT", `${memoryPath}/spaces/${encodeURIComponent(name)}`, { sensitive });
 }
 
 /**

@@ -108,7 +108,7 @@ func TestContract(t *testing.T) {
 
 func TestItClaimsEveryCapability(t *testing.T) {
 	s, _ := fresh(t)
-	want := knowledge.Capabilities{AddSource: true, CatalogMarker: true, VectorSearch: true, PageVectors: true, RemoveSource: true, WritePage: true}
+	want := knowledge.Capabilities{AddSource: true, CatalogMarker: true, VectorSearch: true, PageVectors: true, RemoveSource: true, WritePage: true, SetLabel: true}
 	if got := s.Capabilities(); got != want {
 		t.Errorf("Capabilities() = %+v, want %+v", got, want)
 	}

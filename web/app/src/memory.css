@@ -593,3 +593,9 @@ summary.mem-row:hover {
   grid-column: 1 / -1;
   margin: 0 0 4px;
 }
+
+/* Marking a group sensitive or normal: a quiet link at the end of its head,
+   after Show or Hide when the group has one. */
+.mem-group-head .mem-link + .mem-group-mark {
+  margin-left: 0;
+}

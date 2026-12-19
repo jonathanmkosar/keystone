@@ -71,6 +71,10 @@ type Capabilities struct {
 	// pages are written only by its own jobs, as Waymarks' are, does not
 	// have it.
 	WritePage bool
+	// SetLabel: the store lets a person mark a space normal or sensitive,
+	// through SetLabel (P6-11). A store that labels its own spaces, as
+	// Waymarks does, does not have it.
+	SetLabel bool
 }
 
 // Entry is one page in the catalog.
@@ -379,6 +383,12 @@ type Store interface {
 	// cited stay. It returns ErrNotFound for an id the store does not
 	// hold. Needs WritePage.
 	RemovePage(ctx context.Context, id string) error
+
+	// SetLabel marks a space normal or sensitive, whether or not it holds
+	// anything yet. Everything read from the space afterwards carries the
+	// new label, and the catalog's marker moves. It returns ErrInvalid for
+	// a bad space or a label that is neither. Needs SetLabel.
+	SetLabel(ctx context.Context, space string, label Label) error
 
 	// Close lets go of whatever the handle holds.
 	Close() error

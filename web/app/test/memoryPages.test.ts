@@ -112,6 +112,10 @@ test("the screens are routed, and every way to change a page asks first or can b
   assert.match(memory, /mode === "read" && page\.can_change && \(\s*<form className="mem-tell"/);
   assert.match(memory, /placeholder="Tell Keystone what to change"/);
   assert.match(source("../src/memoryCalls.ts"), /call\("POST", `\$\{pagePath\(id\)\}\/revise`, \{ ask \}\)/);
+  // A group is marked sensitive at once, and normal again only after asking.
+  assert.match(memory, /onClick=\{\(\) => \(sp\.sensitive \? setAsking\(\(a\) => !a\) : void mark\(true\)\)\}/);
+  assert.match(memory, /Its pages may then be given to any model you use, hosted ones included\./);
+  assert.match(source("../src/memoryCalls.ts"), /call\("PUT", `\$\{memoryPath\}\/spaces\/\$\{encodeURIComponent\(name\)\}`, \{ sensitive \}\)/);
   // The import sends the file as it is, to the import route.
   const calls = source("../src/memoryCalls.ts");
   assert.match(calls, /fetch\(`\$\{memoryPath\}\/import`, \{\s*method: "POST",\s*credentials: "same-origin",\s*headers: \{ Accept: "application\/json", "Content-Type": "application\/zip" \},\s*body: file,/);

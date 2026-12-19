@@ -31,6 +31,7 @@ The built-in store has them. `none` and Waymarks answer `ErrNotSupported`: a Way
 | `PUT /memory/pages/{id}` | Replaces the title, opening line and body. The space, path, kind and cited sources stay. |
 | `POST /memory/pages/{id}/revise` | Changes the page by what the person asks in `ask`: a model writes the page again (P6-10, below). Answers the page as kept. |
 | `DELETE /memory/pages/{id}` | Removes the page. |
+| `PUT /memory/spaces/{name}` | Marks a group, which is a space of the store, sensitive (`"sensitive": true`) or normal again (P6-11, below). `store.can_label` in `GET /memory` says whether it is offered. |
 | `POST /memory/import` | Brings in an export: a zip, sent as the request body. Answers how many pages were added, changed and the same, the spaces they went to, and each file skipped with the reason. |
 
 | Answer | When |
@@ -58,6 +59,19 @@ Under a page that can be changed is one field, "Tell Keystone what to change". T
 
 Nothing is kept of the sentence but its place in the audit log's entry for the call.
 
+## Marking a group sensitive
+
+Each group's head has **Mark sensitive**, or **Mark normal** on a group that is sensitive. This is P6-11; decision [1035](decisions/1035-a-person-labels-their-own-groups-and-marking-takes-nothing-back.md) says what was weighed.
+
+The store's side is a seventh capability, `SetLabel`, and one call, `SetLabel(ctx, space, label)`. The built-in store has it. Waymarks and `none` do not: a Waymarks space is labelled in Waymarks. The contract suite's `set label` check proves a store that claims it: a label that is neither is refused, a marked space is sensitive in a read, in the catalog and in a search, the catalog's marker moves once and not again for the same label, and marking it normal puts everything back.
+
+- **Marking sensitive is done at once.** It only narrows: from the next read, what is in the group reaches only models marked local or trusted (fixed rule 3), in recall, in the map, and in a change asked for in words. The group's rows are then hidden on the screen until asked for.
+- **Marking normal is asked about first**, and says what it gives up: the group's pages may then be given to any model the person uses, hosted ones included.
+- **Marking takes nothing back.** A page a hosted model was given yesterday was given. A chat that was sent the group's content while it was sensitive stays held to local and trusted models.
+- A group that holds facts the memory pass kept from a held chat is shown as sensitive whatever its label, as P6-07 built it.
+
+The call is in the audit log as every API call is, and the server's log has one line for it with the request's id.
+
 ## An export
 
 `memory.ReadExport` reads a zip of Markdown files. Each file is a page: between two opening lines of three hyphens, a `name` (or `title`) and a `description` (or `summary`), then its words. The description becomes the page's opening line. A file with nothing between hyphens is all body, and is named by its file.
@@ -78,7 +92,7 @@ One folder around everything is taken as the export's own wrapping and dropped. 
 
 `memory.Import` writes each page with `WritePage`. A page already at the same space and path is replaced and keeps its id and the sources it cites, so bringing the same export in twice changes nothing, and bringing a newer one in changes only the pages that differ. A page the person removed comes back if the export still holds it.
 
-**Labels.** A space the import makes is a normal one, as any new space is. A space that is already sensitive keeps its label, and its pages are held to it (fixed rule 3). Nothing here marks a space sensitive.
+**Labels.** A space the import makes is a normal one, as any new space is. A space that is already sensitive keeps its label, and its pages are held to it (fixed rule 3). The import marks nothing sensitive; the person does, a group at a time (below).
 
 **No model is called**, and nothing leaves the machine: the export is read and written by code.
 
@@ -127,6 +141,7 @@ An export's size is bounded by `server.max_body_bytes`, as any request is.
 - `go test ./internal/turn`: an export is brought in over the route, listed by group with opening lines, and a page is read, changed, written and removed; eight bad calls are refused; another person's Memory screen lists none of it and their calls on the same id answer 404; with no store every call answers 409.
 - `go test ./internal/knowledge/memory`, for the change by asking: seven answers are read by their marks, three that are no page leave the page as it was, and the request shows the page and the sentence.
 - `go test ./internal/turn`, `TestAPageIsChangedBySayingWhatToChange`: on the test tenant a page is changed by one sentence, the call has its two audit entries and its usage record, a poem for an answer changes nothing, and an empty ask, a long one, a page that is not there and another person's page are refused. `TestAPageChangeGoesOnlyToALocalOrTrustedModel`: with only a hosted model that is not trusted nothing is sent and nothing is in the audit log; with a local model beside it the local one is asked, though the hosted one is the person's default.
+- `go test ./internal/turn`, `TestAGroupIsMarkedSensitiveAndNormalAgain`: a group is marked and its pages read as sensitive, another person's group of the same name is untouched, it is marked normal again, and an export brought in again leaves a label as it is. The contract suite, `set label`, for every store that claims `SetLabel`.
 - `web/app/test/memoryPages.test.ts`: the order and names of the groups, the words for when a page changed, what an import says, the routes, and that every class the screens use is styled from the tokens.
 
 ## Not here yet
@@ -134,5 +149,4 @@ An export's size is bounded by `server.max_body_bytes`, as any request is.
 - **Telling Keystone what to change across pages**, from the list: one sentence that finds its own page, or makes one. Today the box is on a page.
 - **The package for model calls with no chat** (P22-03). `routedAside` is the first such call outside decisions, and lives in `internal/turn`; P22-03 lifts it into a package of its own, adds the kinds `sort` and `brief`, and names it among the guards of fixed rule 3 in `verify`.
 - **Writing the store out** as a folder of Markdown, the other half of the question in decision 0060.
-- **Marking a group sensitive** from the screen.
 - **Pages in a Waymarks store** are read here and changed there.

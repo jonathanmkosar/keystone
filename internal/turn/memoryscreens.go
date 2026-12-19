@@ -44,6 +44,9 @@ type MemoryStore struct {
 	// CanWritePages says the store takes a page the person writes or brings
 	// in, and removes one (P6-09).
 	CanWritePages bool `json:"can_write_pages"`
+	// CanLabel says the person can mark a space of the store normal or
+	// sensitive from the Memory screen (P6-11).
+	CanLabel bool `json:"can_label"`
 	// Note says, for a person, what forgetting does in this store.
 	Note string `json:"note"`
 	// Unavailable says the store could not be read, and why. What the
@@ -169,6 +172,11 @@ func MemoryScreenRoutes(r *Runner) []api.Route {
 			Reply:   MemoryPageGone{},
 		},
 		{
+			Method: "PUT", Path: base + "/spaces/{name}", Handle: r.memorySpaceLabel,
+			Summary: "Mark a space of the person's knowledge store sensitive, or normal again. Content from a sensitive space reaches only models marked local or trusted. Marking takes nothing back that was sent before.",
+			Body:    MemorySpaceLabel{}, Reply: MemorySpaceLabel{},
+		},
+		{
 			Method: "POST", Path: base + "/import", Handle: r.memoryImport,
 			Summary: "Bring in a zip of Markdown pages, such as another assistant's memory export, sent as the request body. Each page goes to the space its folder names; a page already there is replaced and keeps its id.",
 			Reply:   memory.Imported{},
@@ -262,6 +270,7 @@ func (r *Runner) memoryOverview(w http.ResponseWriter, req *http.Request, c api.
 		}
 	}
 	out.Store.CanRemove, out.Store.CanAdd, out.Store.CanWritePages = caps.RemoveSource, caps.AddSource, caps.WritePage
+	out.Store.CanLabel = caps.SetLabel
 	out.Store.Note = storeNote(name, caps)
 
 	titles := map[string]*chat.Chat{}

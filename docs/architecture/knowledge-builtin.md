@@ -26,7 +26,7 @@ The plan describes the built-in store as a Markdown folder with an index. The pa
 
 ## Capabilities
 
-The store claims all six: `AddSource`, `CatalogMarker`, `VectorSearch`, `PageVectors`, `RemoveSource` (P6-07) and `WritePage` (P6-09).
+The store claims all seven: `AddSource`, `CatalogMarker`, `VectorSearch`, `PageVectors`, `RemoveSource` (P6-07), `WritePage` (P6-09) and `SetLabel` (P6-11).
 
 ## Labels
 

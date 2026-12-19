@@ -123,7 +123,7 @@ Other refusals:
 
 `go test ./internal/knowledge/waymarks`. The tests talk only to a fake Waymarks on this machine, served by `httptest` from `fake_test.go`. The fake answers the nine calls above as Waymarks' source says the real one does: the same addresses, JSON, grant checks, sensitive mark and errors, a refusal of an unknown field, and the page of its own rules a fresh instance holds.
 
-- The contract suite passes with all three tokens, with every capability Waymarks has on, and no check skipped but those for calls it does not offer (`remove source`, `write page`). It passes again with the reader and intake tokens, and with the reader alone.
+- The contract suite passes with all three tokens, with every capability Waymarks has on, and no check skipped but those for calls it does not offer (`remove source`, `write page`, `set label`). It passes again with the reader and intake tokens, and with the reader alone.
 - An instance that is down, one that never answers, and seven kinds of answer that are not Waymarks each give `ErrUnavailable` on every call. A redirect is not followed.
 - No error holds a token, even when the instance echoes one.
 - Each call goes out under the token of its role.

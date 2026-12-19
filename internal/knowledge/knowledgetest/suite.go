@@ -117,6 +117,7 @@ var checks = []check{
 	{"page vectors", true, checkPageVectors},
 	{"remove source", true, checkRemoveSource},
 	{"write page", true, checkWritePage},
+	{"set label", true, checkSetLabel},
 }
 
 // runCheck runs one check and returns what it found wrong. The suite's own
@@ -430,6 +431,9 @@ func checkUnsupported(p *probe) {
 		want("WritePage", err)
 		want("RemovePage", s.RemovePage(ctx, noSuchID))
 	}
+	if !caps.SetLabel {
+		want("SetLabel", s.SetLabel(ctx, spaceNotes, knowledge.LabelSensitive))
+	}
 }
 
 func checkCancelled(p *probe) {
@@ -478,6 +482,7 @@ func checkCancelled(p *probe) {
 			return err
 		}},
 		{"RemovePage", caps.WritePage, func() error { return s.RemovePage(ctx, pageID) }},
+		{"SetLabel", caps.SetLabel, func() error { return s.SetLabel(ctx, spaceNotes, knowledge.LabelNormal) }},
 	}
 	for _, c := range calls {
 		err := c.err()
@@ -1163,4 +1168,101 @@ func checkWritePage(p *probe) {
 	if err := s.RemovePage(ctx, page.ID); !errors.Is(err, knowledge.ErrNotFound) {
 		p.errorf("RemovePage of a page removed already: error %v, want ErrNotFound", err)
 	}
+}
+
+// checkSetLabel holds a store that claims SetLabel to it: a label that is
+// neither is refused, a space marked sensitive is sensitive wherever its
+// content is read, the catalog's marker moves, and marking it normal again
+// puts everything back.
+func checkSetLabel(p *probe) {
+	ctx := context.Background()
+	s := p.seeded(base(false))
+	if !s.Capabilities().SetLabel {
+		p.skipped = "the store has no SetLabel"
+		return
+	}
+	garden, _, _, ok := p.ids(s)
+	if !ok {
+		return
+	}
+	page, err := s.ReadPage(ctx, garden)
+	if err != nil {
+		p.errorf("ReadPage of a seeded page: %v", err)
+		return
+	}
+	if page.Label.Sensitive() {
+		p.errorf("the seeded page's space %q is sensitive before anything marked it", page.Space)
+		return
+	}
+	if err := s.SetLabel(ctx, page.Space, knowledge.Label("secret")); !errors.Is(err, knowledge.ErrInvalid) {
+		p.errorf("SetLabel with a label that is neither normal nor sensitive: error %v, want ErrInvalid", err)
+	}
+	if err := s.SetLabel(ctx, "", knowledge.LabelSensitive); !errors.Is(err, knowledge.ErrInvalid) {
+		p.errorf("SetLabel of a space with no name: error %v, want ErrInvalid", err)
+	}
+	marker := func() string {
+		if !s.Capabilities().CatalogMarker {
+			return ""
+		}
+		m, err := s.CatalogMarker(ctx)
+		if err != nil {
+			p.errorf("CatalogMarker: %v", err)
+		}
+		return m
+	}
+	before := marker()
+	// labelled reports what the page's space is said to be in a read, the
+	// catalog and a search, each of which must agree.
+	labelled := func(when string, sensitive bool) {
+		got, err := s.ReadPage(ctx, garden)
+		if err != nil || got.Label.Sensitive() != sensitive {
+			p.errorf("%s, ReadPage gives the label %q, error %v", when, got.Label, err)
+		}
+		entries, err := s.Catalog(ctx)
+		if err != nil {
+			p.errorf("%s, Catalog: %v", when, err)
+		}
+		seen := false
+		for _, e := range entries {
+			if e.Space != page.Space {
+				continue
+			}
+			seen = true
+			if e.Label.Sensitive() != sensitive {
+				p.errorf("%s, the catalog gives %s the label %q", when, e.Path, e.Label)
+			}
+		}
+		if !seen {
+			p.errorf("%s, the catalog lists nothing in %q", when, page.Space)
+		}
+		hits, err := s.Search(ctx, knowledge.Query{Text: page.Title, Space: page.Space})
+		if err != nil {
+			p.errorf("%s, Search: %v", when, err)
+		}
+		for _, h := range hits {
+			if h.Label.Sensitive() != sensitive {
+				p.errorf("%s, a search gives a hit in %q the label %q", when, h.Space, h.Label)
+			}
+		}
+	}
+	if err := s.SetLabel(ctx, page.Space, knowledge.LabelSensitive); err != nil {
+		p.errorf("SetLabel to sensitive: %v", err)
+		return
+	}
+	labelled("after the space is marked sensitive", true)
+	after := marker()
+	if before != "" && after == before {
+		p.errorf("the catalog's marker is %q before and after a space was marked sensitive", before)
+	}
+	if err := s.SetLabel(ctx, page.Space, knowledge.LabelSensitive); err != nil {
+		p.errorf("SetLabel to the label the space has: %v", err)
+	}
+	if again := marker(); again != after {
+		p.errorf("marking a space what it is already moved the catalog's marker from %q to %q", after, again)
+	}
+	if err := s.SetLabel(ctx, page.Space, knowledge.LabelNormal); err != nil {
+		p.errorf("SetLabel back to normal: %v", err)
+		return
+	}
+	labelled("after the space is marked normal again", false)
 }

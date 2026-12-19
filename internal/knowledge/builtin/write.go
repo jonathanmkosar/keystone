@@ -33,6 +33,10 @@ func (s *store) RemovePage(ctx context.Context, id string) error {
 	return RemovePage(ctx, s.t, id)
 }
 
+func (s *store) SetLabel(ctx context.Context, space string, label knowledge.Label) error {
+	return SetLabel(ctx, s.t, space, label)
+}
+
 // NewText is a source to add as it stands: a letter, a note, a file's text.
 type NewText struct {
 	Space  string
