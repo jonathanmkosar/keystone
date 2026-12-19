@@ -551,6 +551,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1033 | [A person's own pages are pages of the store, and an export's folders are its spaces](decisions/1033-a-persons-own-pages-are-pages-of-the-store-and-an-exports-folders-are-its-spaces.md) |
 | 1034 | [A page changed by asking is a call with no chat, and always sensitive](decisions/1034-a-page-changed-by-asking-is-a-call-with-no-chat-and-always-sensitive.md) |
 | 1035 | [A person labels their own groups, and marking takes nothing back](decisions/1035-a-person-labels-their-own-groups-and-marking-takes-nothing-back.md) |
+| 1036 | [The Memory screen's switches are the person's own settings, and sensitivity has no switch](decisions/1036-the-memory-screens-switches-are-the-persons-own-settings.md) |
 | 1022 | [The agent pays with a saved card, on the person's own answer to each payment](decisions/1022-the-agent-pays-with-a-saved-card-on-the-persons-own-answer.md) |
 | 1020 | [Keystone can listen on a second address, for the home network](decisions/1020-keystone-can-listen-on-a-second-address-for-the-home-network.md) |
 | 1019 | [A short reply answers the agent's question, and a look that changes nothing is tried before asking](decisions/1019-a-short-reply-answers-the-agents-question-and-a-look-is-tried-before-asking.md) |

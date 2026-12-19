@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { byTitle, factsOf, groupChoices, groupFrom, groupName, importWords, inOrder, updatedWords } from "../src/memoryPages.ts";
+import { byTitle, factsOf, groupChoices, groupFrom, groupName, importWords, inOrder, memorySwitches, updatedWords } from "../src/memoryPages.ts";
 
 function source(path: string): string {
   return readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
@@ -119,6 +119,39 @@ test("the screens are routed, and every way to change a page asks first or can b
   // The import sends the file as it is, to the import route.
   const calls = source("../src/memoryCalls.ts");
   assert.match(calls, /fetch\(`\$\{memoryPath\}\/import`, \{\s*method: "POST",\s*credentials: "same-origin",\s*headers: \{ Accept: "application\/json", "Content-Type": "application\/zip" \},\s*body: file,/);
+});
+
+test("the switches are the three memory settings, in the screen's order, each one that works", () => {
+  const one = (key: string, over: Record<string, unknown> = {}) => ({ key, title: `Title of ${key}`, summary: `What ${key} does.`, type: "bool", value: "true", changeable: true, ...over });
+  const all = [one("chats.recap", { value: "false" }), one("knowledge.adapter", { type: "string", value: "built-in" }), one("knowledge.memory"), one("knowledge.recall")];
+  assert.deepEqual(memorySwitches(all), [
+    { key: "knowledge.recall", title: "Title of knowledge.recall", summary: "What knowledge.recall does.", on: true },
+    { key: "knowledge.memory", title: "Title of knowledge.memory", summary: "What knowledge.memory does.", on: true },
+    { key: "chats.recap", title: "Title of chats.recap", summary: "What chats.recap does.", on: false },
+  ]);
+  // One the person may not change, one that is no switch, and one the registry lost are left out.
+  const some = [one("knowledge.recall", { changeable: false }), one("knowledge.memory", { type: "string" }), one("chats.recap", { title: "", summary: undefined })];
+  assert.deepEqual(memorySwitches(some), [{ key: "chats.recap", title: "chats.recap", summary: "", on: true }]);
+  assert.deepEqual(memorySwitches([]), []);
+});
+
+test("the switches the Memory screen shows are settings the registry has, on-or-off and the person's own", () => {
+  const registry = [
+    ...(JSON.parse(source("../../../settings/knowledge.json")) as { settings: { key: string; type: string; scope: string }[] }).settings,
+    ...(JSON.parse(source("../../../settings/chats.json")) as { settings: { key: string; type: string; scope: string }[] }).settings,
+  ];
+  for (const key of ["knowledge.recall", "knowledge.memory", "chats.recap"]) {
+    const s = registry.find((one) => one.key === key);
+    assert.ok(s, `${key} is in the registry`);
+    assert.equal(s.type, "bool", `${key} is on or off`);
+    assert.equal(s.scope, "tenant", `${key} is the person's own`);
+  }
+  const memory = source("../src/Memory.tsx");
+  // A switch keeps the setting through the settings route, and says so when it could not.
+  assert.match(memory, /await setSetting\(row\.key, row\.on \? "false" : "true"\)/);
+  assert.match(memory, /could not be changed\. It is as it was\./);
+  assert.match(memory, /role="switch"\s+aria-checked=\{row\.on\}/);
+  assert.match(memory, /<Row to="\/settings\/memory" title="More memory settings"/);
 });
 
 test("every class the Memory screens use is styled, and no colour is written outside the tokens", () => {

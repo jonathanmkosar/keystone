@@ -101,3 +101,30 @@ export function groupFrom(typed: string): string {
   const known = Object.entries(groupNames).find(([, shown]) => shown.toLowerCase() === name.toLowerCase());
   return known ? known[0] : name;
 }
+
+/**
+ * The settings the Memory screen shows as switches, in order (P6-12): what
+ * is kept is used in chats, chats are remembered, and each chat is given a
+ * recap so it is found again. They are the person's own settings, and
+ * Settings shows the same ones.
+ */
+export const memorySwitchKeys = ["knowledge.recall", "knowledge.memory", "chats.recap"] as const;
+
+export type SwitchRow = { key: string; title: string; summary: string; on: boolean };
+
+type SwitchSetting = { key: string; title?: string; summary?: string; type: string; value: string; changeable: boolean };
+
+/**
+ * The switches as rows, in the screen's order. One the registry does not
+ * have, that is not on-or-off, or that this person may not change is left
+ * out, so a switch that is shown is one that works.
+ */
+export function memorySwitches(settings: SwitchSetting[]): SwitchRow[] {
+  const rows: SwitchRow[] = [];
+  for (const key of memorySwitchKeys) {
+    const s = settings.find((one) => one.key === key);
+    if (!s || s.type !== "bool" || !s.changeable) continue;
+    rows.push({ key, title: s.title || key, summary: s.summary ?? "", on: s.value === "true" });
+  }
+  return rows;
+}

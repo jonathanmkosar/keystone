@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { ApiError, setSetting } from "./api";
+import { ApiError, listSettings, setSetting } from "./api";
 import { useChats } from "./chats";
 import { Icon } from "./Icon";
 import { Markdown } from "./Markdown";
@@ -30,7 +30,7 @@ import {
   type MemorySpace,
   type Remembered,
 } from "./memoryCalls";
-import { byTitle, factsOf, groupChoices, groupFrom, groupName, importWords, inOrder, updatedWords } from "./memoryPages";
+import { byTitle, factsOf, groupChoices, groupFrom, groupName, importWords, inOrder, memorySwitches, updatedWords, type SwitchRow } from "./memoryPages";
 import "./memory.css";
 
 type Loaded = { state: "loading" } | { state: "ready"; memory: MemoryOverview } | { state: "failed"; why: string };
@@ -334,6 +334,86 @@ function Failed({ title, back, why, again }: { title: string; back: string; why:
 }
 
 /** The list: every group of pages, with Import and New page. */
+/**
+ * How memory works (P6-12): the person's own on-and-off settings for
+ * memory, each flipped where it is, and the way to the rest of them. The
+ * names and lines are the registry's, so they read as Settings does. When
+ * the settings cannot be read the switches are left out, and the way to
+ * Settings stays.
+ */
+function Switches({ onSignedOut }: { onSignedOut: () => void }) {
+  const [rows, setRows] = useState<SwitchRow[]>([]);
+  const [busy, setBusy] = useState("");
+  const [problem, setProblem] = useState("");
+
+  useEffect(() => {
+    let gone = false;
+    listSettings()
+      .then((d) => {
+        if (!gone) setRows(memorySwitches(d.settings));
+      })
+      .catch((e: unknown) => {
+        if (e instanceof ApiError && e.kind === "signed-out") onSignedOut();
+      });
+    return () => {
+      gone = true;
+    };
+  }, [onSignedOut]);
+
+  async function flip(row: SwitchRow) {
+    setBusy(row.key);
+    setProblem("");
+    try {
+      const now = await setSetting(row.key, row.on ? "false" : "true");
+      setRows((all) => all.map((r) => (r.key === row.key ? { ...r, on: now.value === "true" } : r)));
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === "signed-out") onSignedOut();
+      else setProblem(failure(e, `${row.title} could not be changed. It is as it was.`));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  return (
+    <section className="mem-group" aria-labelledby="group-how">
+      <header className="mem-group-head">
+        <h2 id="group-how" className="mem-group-name">
+          How memory works
+        </h2>
+      </header>
+      {problem && (
+        <p className="mem-problem" role="alert">
+          {problem}
+        </p>
+      )}
+      <ul className="mem-rows">
+        {rows.map((row) => (
+          <li key={row.key} className="mem-row mem-switch-row">
+            <span className="mem-row-text">
+              <span className="mem-row-title" id={`switch-${row.key}`}>
+                {row.title}
+              </span>
+              <span className="mem-row-summary">{row.summary}</span>
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={row.on}
+              aria-labelledby={`switch-${row.key}`}
+              className={row.on ? "mem-switch is-on" : "mem-switch"}
+              disabled={busy !== ""}
+              onClick={() => void flip(row)}
+            >
+              <span className="mem-switch-knob" />
+            </button>
+          </li>
+        ))}
+        <Row to="/settings/memory" title="More memory settings" summary="What is recalled and how much, where what is remembered is kept, and the knowledge store itself." />
+      </ul>
+    </section>
+  );
+}
+
 export function Memory() {
   const { lost } = useChats();
   const { loaded, load } = useOverview();
@@ -488,6 +568,8 @@ export function Memory() {
           <Group key={sp.name} sp={sp} now={now} canLabel={m.store.can_label === true} onLabelled={() => void load()} />
         ))}
         {m.more > 0 && <p className="quiet mem-small">{m.more === 1 ? "1 older source is" : `${m.more} older sources are`} not listed.</p>}
+
+        <Switches onSignedOut={lost} />
 
         <section className="mem-group" aria-labelledby="group-every-chat">
           <header className="mem-group-head">
