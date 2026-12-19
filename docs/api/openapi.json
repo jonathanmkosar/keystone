@@ -27426,7 +27426,13 @@
                                 "path": {
                                   "type": "string"
                                 },
+                                "summary": {
+                                  "type": "string"
+                                },
                                 "title": {
+                                  "type": "string"
+                                },
+                                "updated": {
                                   "type": "string"
                                 }
                               },
@@ -27465,6 +27471,9 @@
                         "can_remove": {
                           "type": "boolean"
                         },
+                        "can_write_pages": {
+                          "type": "boolean"
+                        },
                         "note": {
                           "type": "string"
                         },
@@ -27476,6 +27485,7 @@
                         "adapter",
                         "can_remove",
                         "can_add",
+                        "can_write_pages",
                         "note"
                       ],
                       "type": "object"
@@ -27718,6 +27728,411 @@
           }
         },
         "summary": "Forget one fact the memory pass added. Its source is removed from the store, or withdrawn when the store keeps every source, and the source's other facts are added back as a new source. A profile line that says the fact goes too."
+      }
+    },
+    "/api/v1/memory/import": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "added": {
+                      "type": "integer"
+                    },
+                    "changed": {
+                      "type": "integer"
+                    },
+                    "same": {
+                      "type": "integer"
+                    },
+                    "skipped": {
+                      "items": {
+                        "properties": {
+                          "file": {
+                            "type": "string"
+                          },
+                          "why": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "file",
+                          "why"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "spaces": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "added",
+                    "changed",
+                    "same",
+                    "spaces",
+                    "skipped"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Bring in a zip of Markdown pages, such as another assistant's memory export, sent as the request body. Each page goes to the space its folder names; a page already there is replaced and keeps its id."
+      }
+    },
+    "/api/v1/memory/pages": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "space": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "space",
+                  "title",
+                  "summary",
+                  "body"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "body": {
+                      "type": "string"
+                    },
+                    "can_change": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "sources": {
+                      "type": "integer"
+                    },
+                    "space": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "updated": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "space",
+                    "sensitive",
+                    "path",
+                    "title",
+                    "summary",
+                    "body",
+                    "sources",
+                    "can_change"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Write a new page of the person's own into a space of their knowledge store. Its path is made from its title; a page already there is not replaced."
+      }
+    },
+    "/api/v1/memory/pages/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "removed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "removed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Take a page out of the person's knowledge store for good. The sources it cited stay."
+      },
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "body": {
+                      "type": "string"
+                    },
+                    "can_change": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "sources": {
+                      "type": "integer"
+                    },
+                    "space": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "updated": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "space",
+                    "sensitive",
+                    "path",
+                    "title",
+                    "summary",
+                    "body",
+                    "sources",
+                    "can_change"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "One page of the person's knowledge store, whole: its title, its opening line, the rest of its words, its space and when it last changed."
+      },
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "summary",
+                  "body"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "body": {
+                      "type": "string"
+                    },
+                    "can_change": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "sources": {
+                      "type": "integer"
+                    },
+                    "space": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "updated": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "space",
+                    "sensitive",
+                    "path",
+                    "title",
+                    "summary",
+                    "body",
+                    "sources",
+                    "can_change"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Replace a page's title, opening line and words. Its space, path and the sources it cites stay."
       }
     },
     "/api/v1/models": {

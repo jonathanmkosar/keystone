@@ -143,7 +143,7 @@ type querier interface {
 }
 
 func (s *store) Capabilities() knowledge.Capabilities {
-	return knowledge.Capabilities{AddSource: true, CatalogMarker: true, VectorSearch: true, PageVectors: true, RemoveSource: true}
+	return knowledge.Capabilities{AddSource: true, CatalogMarker: true, VectorSearch: true, PageVectors: true, RemoveSource: true, WritePage: true}
 }
 
 func (s *store) Catalog(ctx context.Context) ([]knowledge.Entry, error) {
@@ -151,7 +151,7 @@ func (s *store) Catalog(ctx context.Context) ([]knowledge.Entry, error) {
 		return nil, err
 	}
 	rows, err := s.t.DB().QueryContext(ctx, `
-		SELECT p.id, p.space, COALESCE(sp.label, ''), p.path, p.title, p.kind
+		SELECT p.id, p.space, COALESCE(sp.label, ''), p.path, p.title, p.kind, p.body, p.updated_at
 		FROM knowledge_pages p LEFT JOIN knowledge_spaces sp ON sp.name = p.space
 		ORDER BY p.space, p.path`)
 	if err != nil {
@@ -162,11 +162,11 @@ func (s *store) Catalog(ctx context.Context) ([]knowledge.Entry, error) {
 	for rows.Next() {
 		var e knowledge.Entry
 		var id int64
-		var label string
-		if err := rows.Scan(&id, &e.Space, &label, &e.Path, &e.Title, &e.Kind); err != nil {
+		var label, body string
+		if err := rows.Scan(&id, &e.Space, &label, &e.Path, &e.Title, &e.Kind, &body, &e.Updated); err != nil {
 			return nil, fail(ctx, err)
 		}
-		e.ID, e.Label = pageID(id), labelOf(label)
+		e.ID, e.Label, e.Summary = pageID(id), labelOf(label), knowledge.Lead(body)
 		out = append(out, e)
 	}
 	if err := rows.Err(); err != nil {
@@ -193,12 +193,12 @@ func readPage(ctx context.Context, q querier, n int64) (knowledge.Page, error) {
 	var label, cites string
 	var revision int64
 	err := q.QueryRowContext(ctx, `
-		SELECT p.space, COALESCE(sp.label, ''), p.path, p.title, p.kind, p.body, p.revision,
+		SELECT p.space, COALESCE(sp.label, ''), p.path, p.title, p.kind, p.body, p.revision, p.updated_at,
 			COALESCE((SELECT group_concat(source_id, ' ') FROM
 				(SELECT source_id FROM knowledge_page_sources WHERE page_id = p.id ORDER BY position)), '')
 		FROM knowledge_pages p LEFT JOIN knowledge_spaces sp ON sp.name = p.space
 		WHERE p.id = ?`, n).
-		Scan(&p.Space, &label, &p.Path, &p.Title, &p.Kind, &p.Body, &revision, &cites)
+		Scan(&p.Space, &label, &p.Path, &p.Title, &p.Kind, &p.Body, &revision, &p.Updated, &cites)
 	if errors.Is(err, sql.ErrNoRows) {
 		return knowledge.Page{}, fmt.Errorf("%w: page %q", knowledge.ErrNotFound, pageID(n))
 	}

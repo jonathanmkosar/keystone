@@ -26,7 +26,7 @@ The plan describes the built-in store as a Markdown folder with an index. The pa
 
 ## Capabilities
 
-The store claims all four: `AddSource`, `CatalogMarker`, `VectorSearch` and `PageVectors`.
+The store claims all six: `AddSource`, `CatalogMarker`, `VectorSearch`, `PageVectors`, `RemoveSource` (P6-07) and `WritePage` (P6-09).
 
 ## Labels
 
@@ -70,7 +70,7 @@ The marker is the count of changes to the catalog, as text. It moves when a page
 
 The `Store` interface writes one thing, a source of facts. `AddSource` turns the facts into a Markdown list, one fact to a line, and stores that as the source's text.
 
-Everything else is a plain function that takes the tenant's handle:
+Since P6-09 it also writes and removes a page through the interface, `WritePage` and `RemovePage`, for a page a person wrote or brought in ([memory-pages.md](memory-pages.md)); they are the first two functions below. Everything else is a plain function that takes the tenant's handle:
 
 | Function | What it does |
 | --- | --- |

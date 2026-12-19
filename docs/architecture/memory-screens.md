@@ -2,7 +2,7 @@
 
 Files: `internal/knowledge/memory/forget.go` and `incognito.go`, `internal/knowledge/withdrawn.go`, `internal/knowledge/builtin/remove.go`, `internal/turn/memoryscreens.go` and `incognito.go`, `web/app/src` (`Memory.tsx`, `Incognito.tsx`, `memoryCalls.ts`, `memory.css`), `tools/verify/memoryscreens.go`
 
-A person can see what their knowledge store remembers, correct a fact and forget one, and start a chat that keeps no record. This is P6-07. The screens are provisional until the memory mockups (P1-06) are approved; the server side is complete.
+A person can see what their knowledge store remembers, correct a fact and forget one, and start a chat that keeps no record. This is P6-07. Since P6-09 the Memory screen is a list of groups of pages, after the owner's reference, and what this file describes is the row "From your chats" of each group: [memory-pages.md](memory-pages.md) has the list, a page of the person's own, and bringing an export in.
 
 Decisions: [0370](decisions/0370-forgetting-a-fact-replaces-its-source.md) for what forgetting and correcting do, [0371](decisions/0371-with-waymarks-a-forgotten-source-is-withdrawn.md) for Waymarks, and [0372](decisions/0372-an-incognito-chat-is-deleted-when-left-or-idle.md) for incognito chats. The memory pass, whose sources these are, is in [memory-pass.md](memory-pass.md), and the store interface in [knowledge.md](knowledge.md).
 
@@ -17,7 +17,7 @@ The Memory screen lists what the memory pass added, from its own ledger, `memory
 | `store` | The adapter, `can_remove` (the store has `RemoveSource`), `can_add` (it has `AddSource`), a note for a person saying what forgetting does in this store, and `unavailable` when the store did not open or its catalog could not be read. |
 | `profile` | The profile as the person wrote it. Edited on Settings → Profile. |
 | `map` | The map of the store, the whole of it: the person's own, shown to them and sent to no model here. |
-| `spaces` | Each space, by name: whether it is sensitive (its catalog label, or the ledger's mark for a space with no page), the sources the memory pass added to it with their facts, the chat each came from (its title, or that it was deleted) and the day, and its pages, at most `knowledge.memory_screen_pages`, with the rest counted. |
+| `spaces` | Each space, by name: whether it is sensitive (its catalog label, or the ledger's mark for a space with no page), the sources the memory pass added to it with their facts, the chat each came from (its title, or that it was deleted) and the day, and its pages, at most `knowledge.memory_screen_pages`, with the rest counted. Each page has its `summary`, the opening line, and `updated`, when the store gives them (P6-09). |
 | `more` | The older sources past the limit, not listed. |
 
 ## Correct and forget

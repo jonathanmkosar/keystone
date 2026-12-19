@@ -22,6 +22,7 @@ Decisions: [0030](decisions/0030-knowledge-store-interface.md) for the shape of 
 | `VectorsNeeded` | Lists the pages with no vector of the embedding model named, or a stale one. A vector of another model counts as none (P6-08). | `PageVectors` |
 | `PutVector` | Stores the vector made from one revision of a page. | `PageVectors` |
 | `RemoveSource` | Takes a source out for good; a page that cited it no longer does. | `RemoveSource` |
+| `WritePage` | Takes a page a person wrote or brought in, and removes one (P6-09). | `WritePage`, `RemovePage` |
 | `Close` | Lets go of the handle. | |
 
 Every call but `Capabilities` and `Close` takes a context, and a supported call whose context is done returns the context's error.
@@ -57,6 +58,7 @@ An adapter reads the label fresh. If a space is made sensitive after the handle 
 | `VectorSearch` | Search with a query vector as well as words. | Recall (P6-08). With the flag off a search is by words alone, and no query vector need be made. |
 | `PageVectors` | List the pages that need a vector, and take one. | The embedding job (P6-08). |
 | `RemoveSource` | Remove a source for good. | The Memory screen (P6-07), to forget a fact. With the flag off, Keystone withdraws the source instead ([memory-screens.md](memory-screens.md)). The built-in store has it; Waymarks does not, because only its owner erases a source. |
+| `WritePage`, `RemovePage` | Write a page, or replace the one at its space and path; remove a page. | The Memory screen (P6-09): a page of the person's own, and an export brought in ([memory-pages.md](memory-pages.md)). The built-in store has them; Waymarks and `none` do not. |
 
 A caller asks the flags and never the adapter's type. A call whose flag is off returns `ErrNotSupported`.
 
@@ -180,4 +182,4 @@ What shaped the interface:
 - The server does not import an adapter's package yet, so the binary has `none` alone. The test that every option of the setting opens is in `internal/knowledge/waymarks`, the one package whose tests have every adapter in their build, until the server has a place for it.
 - Stored per-tenant values of `knowledge.adapter` exist (`internal/tenantsettings`). A turn calls `Open` for the person map and for recall ([knowledge-recall.md](knowledge-recall.md)), and the memory pass opens it after the turn to add a source of facts when the store has the `AddSource` flag ([memory-pass.md](memory-pass.md)). With Waymarks that source goes out under the intake token.
 - Roles. The plan gives Waymarks one token for each Keystone role. The interface has no role: the Waymarks adapter picks the token by the call, so reads go out under the reader token, `AddSource` under the intake token, and page vectors under a third, the embedder (decision [0090](decisions/0090-waymarks-three-tokens.md)). Chat is handed the whole store, and recall and the lookups only read (decision [0213](decisions/0213-the-lookups-are-plain-values.md)).
-- Writing pages, which the wiki upkeep jobs do (P8-06), adds a flag and a call when its item is built. Correcting and forgetting a fact (P6-07) added `RemoveSource` ([memory-screens.md](memory-screens.md)).
+- Writing pages came with a person's own pages (P6-09): `WritePage` and `RemovePage`, and each catalog entry's `Summary` and `Updated` ([memory-pages.md](memory-pages.md)). The wiki upkeep jobs (P8-06) write the built-in store's pages with the store's own function. Correcting and forgetting a fact (P6-07) added `RemoveSource` ([memory-screens.md](memory-screens.md)).

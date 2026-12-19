@@ -20,21 +20,17 @@ var now = time.Now
 
 func stamp() string { return now().UTC().Format("2006-01-02T15:04:05.000Z") }
 
-// NewPage is a page to write.
-type NewPage struct {
-	// Space is where the page goes. A space the store does not hold yet is
-	// made, as a normal space.
-	Space string
-	// Path is where the page sits in its space: words joined by "/", such
-	// as garden/beds.
-	Path  string
-	Title string
-	// Kind is what the page is about, such as project. It may be empty.
-	Kind string
-	// Body is the page's Markdown.
-	Body string
-	// Sources are the ids of the sources the page cites, in order.
-	Sources []string
+// NewPage is a page to write, as the store interface has it.
+type NewPage = knowledge.NewPage
+
+// WritePage and RemovePage are the store's own, for a caller that holds
+// the interface (P6-09).
+func (s *store) WritePage(ctx context.Context, p knowledge.NewPage) (knowledge.Page, error) {
+	return WritePage(ctx, s.t, p)
+}
+
+func (s *store) RemovePage(ctx context.Context, id string) error {
+	return RemovePage(ctx, s.t, id)
 }
 
 // NewText is a source to add as it stands: a letter, a note, a file's text.

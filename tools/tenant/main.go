@@ -55,6 +55,14 @@
 //	go run ./tools/tenant import --check <tenant-id> <copy of workspace.sqlite>
 //	go run ./tools/tenant import <tenant-id> <copy of workspace.sqlite>
 //
+//	go run ./tools/tenant pages check <export.zip>
+//	go run ./tools/tenant pages import <tenant-id> <export.zip>
+//
+// pages brings a zip of Markdown pages, such as another assistant's memory
+// export, into one tenant's knowledge store; check reads the export and says
+// where each page would go, and opens no tenant. See pages.go and
+// docs/architecture/memory-pages.md.
+//
 // import brings one person's chats and routines from New Keystone into one
 // tenant, and import-copy makes the whole copy it reads. See importcmd.go
 // and docs/runbooks/import-new-keystone.md.
@@ -96,6 +104,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "       "+encryptionUsage)
 		fmt.Fprintln(os.Stderr, "       "+connectorUsage)
 		fmt.Fprintln(os.Stderr, "       "+importUsage)
+		fmt.Fprintln(os.Stderr, "       "+pagesUsage)
 		fmt.Fprintln(os.Stderr, "       "+accessUsage)
 		fmt.Fprintln(os.Stderr, "       "+installUsage)
 		os.Exit(2)
@@ -167,6 +176,8 @@ func main() {
 		connectorMain(dir, *keeper, args[1:]) // P7-04: connector.go
 	case "import":
 		importMain(in, args[1:]) // P12-03: importcmd.go
+	case "pages":
+		pagesMain(in, args[1:]) // P6-09: pages.go
 	case "import-copy":
 		importCopyMain(args[1:])
 	case "email", "access":

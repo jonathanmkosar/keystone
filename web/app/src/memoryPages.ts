@@ -1,0 +1,103 @@
+// The Memory screen's rules that need no drawing (P6-09): which group a
+// space is shown as and in what order, the words for when a page last
+// changed, and what an import is said to have done. Tested in
+// test/memoryPages.test.ts.
+
+export type PageRow = { id: string; path: string; title: string; kind?: string; summary?: string; updated?: string };
+
+export type SpaceRows = {
+  name: string;
+  sensitive: boolean;
+  memories: { facts: string[]; added: string }[];
+  pages: PageRow[];
+  more_pages: number;
+};
+
+/** The spaces an export's own folders become, in the order they are shown, first. */
+export const firstGroups = ["you", "topics", "areas", "people"] as const;
+
+const groupNames: Record<string, string> = { you: "You", topics: "Topics", areas: "Areas", people: "People" };
+
+/** A space's name as a heading: the four known groups by their names, any other space as it is. */
+export function groupName(space: string): string {
+  return groupNames[space] ?? space;
+}
+
+/** The spaces in the order they are shown: You, Topics, Areas, People, then the rest by name. */
+export function inOrder<T extends { name: string }>(spaces: T[]): T[] {
+  const rank = (name: string) => {
+    const at = (firstGroups as readonly string[]).indexOf(name);
+    return at < 0 ? firstGroups.length : at;
+  };
+  return [...spaces].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+}
+
+/** A group's pages by title. */
+export function byTitle<T extends { title: string }>(pages: T[]): T[] {
+  return [...pages].sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base", numeric: true }));
+}
+
+/** "Updated 4 months ago": when a page last changed, in a person's words. Empty when the store does not say. */
+export function updatedWords(when: string | undefined, now: Date): string {
+  if (!when) return "";
+  const then = new Date(when).getTime();
+  if (Number.isNaN(then)) return "";
+  const minutes = Math.floor((now.getTime() - then) / 60000);
+  const some = (n: number, one: string, many: string) => `Updated ${n === 1 ? one : `${n} ${many}`} ago`;
+  if (minutes < 1) return "Updated just now";
+  if (minutes < 60) return some(minutes, "a minute", "minutes");
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return some(hours, "an hour", "hours");
+  const days = Math.floor(hours / 24);
+  if (days < 2) return "Updated yesterday";
+  if (days < 7) return `Updated ${days} days ago`;
+  if (days < 14) return "Updated last week";
+  if (days < 30) return `Updated ${Math.floor(days / 7)} weeks ago`;
+  if (days < 60) return "Updated last month";
+  if (days < 365) return `Updated ${Math.floor(days / 30)} months ago`;
+  if (days < 730) return "Updated last year";
+  return `Updated ${Math.floor(days / 365)} years ago`;
+}
+
+/** How many facts the memory pass kept in a space, and when the newest was added. */
+export function factsOf(space: SpaceRows): { count: number; newest: string } {
+  let count = 0;
+  let newest = "";
+  for (const m of space.memories) {
+    count += m.facts.length;
+    if (m.added > newest) newest = m.added;
+  }
+  return { count, newest };
+}
+
+export type ImportDone = { added: number; changed: number; same: number; spaces: string[]; skipped: { file: string; why: string }[] };
+
+function pages(n: number): string {
+  return n === 1 ? "1 page" : `${n} pages`;
+}
+
+/** What an import did, in a sentence or two. */
+export function importWords(d: ImportDone): string {
+  const total = d.added + d.changed + d.same;
+  const parts: string[] = [];
+  if (d.added > 0) parts.push(`${d.added} new`);
+  if (d.changed > 0) parts.push(`${d.changed} changed`);
+  if (d.same > 0) parts.push(`${d.same} already here as ${d.same === 1 ? "it is" : "they are"}`);
+  let said = total === 0 ? "Nothing was brought in." : `Brought in ${pages(total)}: ${parts.join(", ")}.`;
+  if (d.skipped.length > 0) said += ` ${d.skipped.length === 1 ? "1 file was" : `${d.skipped.length} files were`} skipped.`;
+  return said;
+}
+
+/** The groups a new page can go in: the four known ones and every space there is, each once. */
+export function groupChoices(spaces: { name: string }[]): string[] {
+  const seen = new Set<string>(firstGroups);
+  const rest = spaces.map((s) => s.name).filter((n) => !seen.has(n) && (seen.add(n), true));
+  return [...firstGroups, ...rest.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))];
+}
+
+/** A group's name as a person typed it, made fit for a space: no slash, no space at either end. */
+export function groupFrom(typed: string): string {
+  const name = typed.replace(/[\\/]/g, " ").replace(/\s+/g, " ").trim();
+  const known = Object.entries(groupNames).find(([, shown]) => shown.toLowerCase() === name.toLowerCase());
+  return known ? known[0] : name;
+}

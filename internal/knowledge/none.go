@@ -66,4 +66,12 @@ func (none) RemoveSource(context.Context, string) error {
 	return ErrNotSupported
 }
 
+func (none) WritePage(context.Context, NewPage) (Page, error) {
+	return Page{}, ErrNotSupported
+}
+
+func (none) RemovePage(context.Context, string) error {
+	return ErrNotSupported
+}
+
 func (none) Close() error { return nil }

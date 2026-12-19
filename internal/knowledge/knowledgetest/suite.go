@@ -116,6 +116,7 @@ var checks = []check{
 	{"vector search", true, checkVectorSearch},
 	{"page vectors", true, checkPageVectors},
 	{"remove source", true, checkRemoveSource},
+	{"write page", true, checkWritePage},
 }
 
 // runCheck runs one check and returns what it found wrong. The suite's own
@@ -424,6 +425,11 @@ func checkUnsupported(p *probe) {
 	if !caps.RemoveSource {
 		want("RemoveSource", s.RemoveSource(ctx, noSuchID))
 	}
+	if !caps.WritePage {
+		_, err := s.WritePage(ctx, knowledge.NewPage{Space: spaceNotes, Path: "kettle", Title: "The kettle", Body: "Descale it monthly."})
+		want("WritePage", err)
+		want("RemovePage", s.RemovePage(ctx, noSuchID))
+	}
 }
 
 func checkCancelled(p *probe) {
@@ -467,6 +473,11 @@ func checkCancelled(p *probe) {
 			return s.PutVector(ctx, knowledge.PageVector{PageID: pageID, Revision: revision, Model: VectorModel, Vector: vecGarden})
 		}},
 		{"RemoveSource", caps.RemoveSource, func() error { return s.RemoveSource(ctx, sourceID) }},
+		{"WritePage", caps.WritePage, func() error {
+			_, err := s.WritePage(ctx, knowledge.NewPage{Space: spaceNotes, Path: "kettle", Title: "The kettle", Body: "Descale it monthly."})
+			return err
+		}},
+		{"RemovePage", caps.WritePage, func() error { return s.RemovePage(ctx, pageID) }},
 	}
 	for _, c := range calls {
 		err := c.err()
@@ -1037,5 +1048,119 @@ func checkRemoveSource(p *probe) {
 		p.errorf("RemoveSource of an added source: %v", err)
 	} else if _, found := hitFor(p.search(s, knowledge.Query{Text: "hinge"}, baseSensitive), knowledge.HitSource, added.ID); found {
 		p.errorf("a search still finds the added source after it was removed")
+	}
+}
+
+// checkWritePage (P6-09): a written page is in the catalog with its opening
+// line, is read and found, keeps its id when written again, and is gone
+// when removed, while the sources it cited stay.
+func checkWritePage(p *probe) {
+	ctx := context.Background()
+	s := p.seeded(base(false))
+	if !s.Capabilities().WritePage {
+		p.skipped = "the store has no WritePage"
+		return
+	}
+	garden, _, _, ok := p.ids(s)
+	if !ok {
+		return
+	}
+	seeded, err := s.ReadPage(ctx, garden)
+	if err != nil || len(seeded.Sources) != 1 {
+		p.errorf("the raised beds page reads as %+v, error %v: it should cite the seed order", seeded, err)
+		return
+	}
+	order := seeded.Sources[0]
+
+	for name, bad := range map[string]knowledge.NewPage{
+		"no title":             {Space: spaceNotes, Path: "kettle", Body: "Descale it monthly."},
+		"no space":             {Path: "kettle", Title: "The kettle"},
+		"a space with a slash": {Space: "notes/more", Path: "kettle", Title: "The kettle"},
+		"no path":              {Space: spaceNotes, Title: "The kettle"},
+		"a path that climbs":   {Space: spaceNotes, Path: "../kettle", Title: "The kettle"},
+		"a source not held":    {Space: spaceNotes, Path: "kettle", Title: "The kettle", Sources: []string{noSuchID}},
+	} {
+		if _, err := s.WritePage(ctx, bad); !errors.Is(err, knowledge.ErrInvalid) {
+			p.errorf("WritePage of a page with %s: error %v, want ErrInvalid", name, err)
+		}
+	}
+
+	body := "How the kettle is kept.\n\n- Descale it on the first of the month\n- The spare whistle is in the dresser"
+	page, err := s.WritePage(ctx, knowledge.NewPage{Space: spaceNotes, Path: "kitchen/kettle", Title: "The kettle", Kind: "topic", Body: body, Sources: []string{order}})
+	if err != nil {
+		p.errorf("WritePage: %v", err)
+		return
+	}
+	if page.ID == "" || page.Space != spaceNotes || page.Path != "kitchen/kettle" || page.Title != "The kettle" || page.Kind != "topic" ||
+		strings.TrimSpace(page.Body) != body || page.Revision == "" || len(page.Sources) != 1 || page.Sources[0] != order {
+		p.errorf("the written page came back as %+v", page)
+	}
+	if read, err := s.ReadPage(ctx, page.ID); err != nil || strings.TrimSpace(read.Body) != body || read.Title != page.Title || read.Revision != page.Revision {
+		p.errorf("the written page reads as %+v, error %v", read, err)
+	}
+	var listed bool
+	for _, e := range p.catalog(s) {
+		if e.ID != page.ID {
+			continue
+		}
+		listed = true
+		if e.Space != spaceNotes || e.Path != "kitchen/kettle" || e.Title != "The kettle" || e.Kind != "topic" {
+			p.errorf("the catalog lists the written page as %+v", e)
+		}
+		if e.Summary != "" && e.Summary != "How the kettle is kept." {
+			p.errorf("the catalog gives the written page the summary %q, which is not its opening line", e.Summary)
+		}
+	}
+	if !listed {
+		p.errorf("the catalog does not list the written page")
+	}
+	if _, found := hitFor(p.search(s, knowledge.Query{Text: "whistle"}, baseSensitive), knowledge.HitPage, page.ID); !found {
+		p.errorf("a search does not find the written page by its words")
+	}
+
+	// The same page again changes nothing; a changed one keeps its id and
+	// moves its revision on.
+	same, err := s.WritePage(ctx, knowledge.NewPage{Space: spaceNotes, Path: "kitchen/kettle", Title: "The kettle", Kind: "topic", Body: body, Sources: []string{order}})
+	if err != nil || same.ID != page.ID || same.Revision != page.Revision {
+		p.errorf("writing the same page again gave %+v, error %v: it should keep its id and revision", same, err)
+	}
+	changed, err := s.WritePage(ctx, knowledge.NewPage{Space: spaceNotes, Path: "kitchen/kettle", Title: "The kettle", Kind: "topic", Body: "The kettle went to the charity shop."})
+	switch {
+	case err != nil:
+		p.errorf("writing the page again with new words: %v", err)
+	case changed.ID != page.ID:
+		p.errorf("a page written again at the same space and path got the id %q, and had %q", changed.ID, page.ID)
+	case changed.Revision == page.Revision:
+		p.errorf("a page written again with new words keeps its revision %q", changed.Revision)
+	case len(changed.Sources) != 0:
+		p.errorf("a page written again with no sources still cites %v", changed.Sources)
+	}
+	if _, found := hitFor(p.search(s, knowledge.Query{Text: "whistle"}, baseSensitive), knowledge.HitPage, page.ID); found {
+		p.errorf("a search still finds the page by words it no longer holds")
+	}
+
+	if err := s.RemovePage(ctx, noSuchID); !errors.Is(err, knowledge.ErrNotFound) {
+		p.errorf("RemovePage of an id the store does not hold: error %v, want ErrNotFound", err)
+	}
+	if err := s.RemovePage(ctx, page.ID); err != nil {
+		p.errorf("RemovePage: %v", err)
+		return
+	}
+	if _, err := s.ReadPage(ctx, page.ID); !errors.Is(err, knowledge.ErrNotFound) {
+		p.errorf("ReadPage of a removed page: error %v, want ErrNotFound", err)
+	}
+	for _, e := range p.catalog(s) {
+		if e.ID == page.ID {
+			p.errorf("the catalog still lists the removed page")
+		}
+	}
+	if _, found := hitFor(p.search(s, knowledge.Query{Text: "charity"}, baseSensitive), knowledge.HitPage, page.ID); found {
+		p.errorf("a search still finds the removed page")
+	}
+	if got, err := s.ReadSource(ctx, order); err != nil || got.ID != order {
+		p.errorf("the source a removed page cited reads as %+v, error %v: it stays", got, err)
+	}
+	if err := s.RemovePage(ctx, page.ID); !errors.Is(err, knowledge.ErrNotFound) {
+		p.errorf("RemovePage of a page removed already: error %v, want ErrNotFound", err)
 	}
 }

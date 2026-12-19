@@ -41,6 +41,9 @@ type MemoryStore struct {
 	// CanAdd says the store takes new sources, so the facts a change keeps,
 	// and a corrected one, can be put back.
 	CanAdd bool `json:"can_add"`
+	// CanWritePages says the store takes a page the person writes or brings
+	// in, and removes one (P6-09).
+	CanWritePages bool `json:"can_write_pages"`
 	// Note says, for a person, what forgetting does in this store.
 	Note string `json:"note"`
 	// Unavailable says the store could not be read, and why. What the
@@ -68,6 +71,10 @@ type MemoryPage struct {
 	Path  string `json:"path"`
 	Title string `json:"title"`
 	Kind  string `json:"kind,omitempty"`
+	// Summary is the page's opening line, when it opens with plain words.
+	Summary string `json:"summary,omitempty"`
+	// Updated is when the page last changed, when the store says.
+	Updated string `json:"updated,omitempty"`
 }
 
 // MemorySpace is one space of the store: its label, the sources the memory
@@ -135,6 +142,31 @@ func MemoryScreenRoutes(r *Runner) []api.Route {
 			Method: "POST", Path: base + "/correct", Handle: r.memoryCorrect,
 			Summary: "Correct one fact the memory pass added: its source is replaced by one with the fact as given in text. A profile line that says the fact is corrected too.",
 			Body:    MemoryEdit{}, Reply: MemoryChangeReply{},
+		},
+		{
+			Method: "GET", Path: base + "/pages/{id}", Handle: r.memoryPage,
+			Summary: "One page of the person's knowledge store, whole: its title, its opening line, the rest of its words, its space and when it last changed.",
+			Reply:   MemoryPageView{},
+		},
+		{
+			Method: "POST", Path: base + "/pages", Handle: r.memoryPageNew,
+			Summary: "Write a new page of the person's own into a space of their knowledge store. Its path is made from its title; a page already there is not replaced.",
+			Body:    MemoryPageNew{}, Reply: MemoryPageView{},
+		},
+		{
+			Method: "PUT", Path: base + "/pages/{id}", Handle: r.memoryPageChange,
+			Summary: "Replace a page's title, opening line and words. Its space, path and the sources it cites stay.",
+			Body:    MemoryPageDraft{}, Reply: MemoryPageView{},
+		},
+		{
+			Method: "DELETE", Path: base + "/pages/{id}", Handle: r.memoryPageRemove,
+			Summary: "Take a page out of the person's knowledge store for good. The sources it cited stay.",
+			Reply:   MemoryPageGone{},
+		},
+		{
+			Method: "POST", Path: base + "/import", Handle: r.memoryImport,
+			Summary: "Bring in a zip of Markdown pages, such as another assistant's memory export, sent as the request body. Each page goes to the space its folder names; a page already there is replaced and keeps its id.",
+			Reply:   memory.Imported{},
 		},
 	}
 }
@@ -217,14 +249,14 @@ func (r *Runner) memoryOverview(w http.ResponseWriter, req *http.Request, c api.
 				// A label that is not normal reads as sensitive (fixed rule 3).
 				sp.Sensitive = sp.Sensitive || e.Label.Sensitive()
 				if len(sp.Pages) < most {
-					sp.Pages = append(sp.Pages, MemoryPage{ID: e.ID, Path: e.Path, Title: e.Title, Kind: e.Kind})
+					sp.Pages = append(sp.Pages, MemoryPage{ID: e.ID, Path: e.Path, Title: e.Title, Kind: e.Kind, Summary: e.Summary, Updated: e.Updated})
 				} else {
 					sp.MorePages++
 				}
 			}
 		}
 	}
-	out.Store.CanRemove, out.Store.CanAdd = caps.RemoveSource, caps.AddSource
+	out.Store.CanRemove, out.Store.CanAdd, out.Store.CanWritePages = caps.RemoveSource, caps.AddSource, caps.WritePage
 	out.Store.Note = storeNote(name, caps)
 
 	titles := map[string]*chat.Chat{}

@@ -60,7 +60,7 @@ function kindOf(status: number, code: string): ApiErrorKind {
 }
 
 /** Reads the API's error body, {"error","code","request_id"}, from an answer that is not a success. */
-async function errorFrom(res: Response): Promise<ApiError> {
+export async function errorFrom(res: Response): Promise<ApiError> {
   let code = "";
   let said = "";
   try {

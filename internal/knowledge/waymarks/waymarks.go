@@ -220,6 +220,17 @@ func (s *store) RemoveSource(context.Context, string) error {
 	return knowledge.ErrNotSupported
 }
 
+// WritePage and RemovePage are not offered. A Waymarks page is written by
+// Waymarks' own jobs from its sources, and Keystone's token may only read
+// pages and add sources.
+func (s *store) WritePage(context.Context, knowledge.NewPage) (knowledge.Page, error) {
+	return knowledge.Page{}, knowledge.ErrNotSupported
+}
+
+func (s *store) RemovePage(context.Context, string) error {
+	return knowledge.ErrNotSupported
+}
+
 // Close lets go of the connections the handle kept open.
 func (s *store) Close() error {
 	s.http.CloseIdleConnections()

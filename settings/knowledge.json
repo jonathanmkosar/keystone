@@ -492,6 +492,42 @@
       "description": "How often Keystone looks for incognito chats to delete: those you left, and those idle for longer than knowledge.incognito_keep. From 5s to 1h."
     },
     {
+      "key": "knowledge.memory_page_max_chars",
+      "title": "Page length",
+      "summary": "The longest page you can write or bring in.",
+      "type": "int",
+      "default": "20000",
+      "scope": "install",
+      "description": "The longest page a person writes on the Memory screen or brings in with an export, its opening line and its words together, in characters, from 200 to 500000. A longer page in an export is skipped."
+    },
+    {
+      "key": "knowledge.memory_page_title_max_chars",
+      "title": "Page title length",
+      "summary": "The longest title a page of your own may have.",
+      "type": "int",
+      "default": "120",
+      "scope": "install",
+      "description": "The longest title of a page a person writes or brings in, in characters, from 10 to 500."
+    },
+    {
+      "key": "knowledge.memory_import_max_pages",
+      "title": "Pages in one export",
+      "summary": "The most pages one export may bring in.",
+      "type": "int",
+      "default": "500",
+      "scope": "install",
+      "description": "The most pages one export of Markdown pages may hold, from 1 to 10000. A larger export is refused whole."
+    },
+    {
+      "key": "knowledge.memory_import_capitals",
+      "title": "Words with their own capitals",
+      "summary": "Words written their own way in a title made from a file's name.",
+      "type": "string",
+      "default": "AI API AWS CSS HTML iOS LLM MCP PR SQL UI URL",
+      "scope": "tenant",
+      "description": "When an export names a page only by its file, such as mcp-tools, the title is made from that name with each word capitalised. A word listed here, whatever its case in the file's name, is written as it is here. Words are separated by spaces."
+    },
+    {
       "key": "knowledge.memory_screen_memories",
       "title": "Memories shown",
       "summary": "The most remembered sources the Memory screen shows.",

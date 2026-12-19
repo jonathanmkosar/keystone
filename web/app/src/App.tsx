@@ -12,7 +12,7 @@ import { Chats, Missing, Soon } from "./pages";
 import { Settings } from "./Settings";
 import { Scheduled } from "./Scheduled";
 import { LoadingFrame } from "./Loading";
-import { Memory } from "./Memory";
+import { Memory, MemoryFromChats, MemoryNewPage, MemoryPageScreen } from "./Memory";
 import { ProjectPage, Projects } from "./Projects";
 import { Operations } from "./Operations";
 import { useTheme, type ThemeChoice } from "./theme";
@@ -154,6 +154,9 @@ export function App() {
           <Route path="/agents" element={<Soon title="Agents" />} />
           <Route path="/scheduled" element={<Scheduled />} />
           <Route path="/memory" element={<Memory />} />
+          <Route path="/memory/new" element={<MemoryNewPage />} />
+          <Route path="/memory/pages/:id" element={<MemoryPageScreen />} />
+          <Route path="/memory/from-chats/:space" element={<MemoryFromChats />} />
           <Route path="/operations" element={<Operations onSignedOut={check} />} />
           <Route
             path="/settings/*"

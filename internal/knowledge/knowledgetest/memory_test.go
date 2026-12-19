@@ -379,6 +379,13 @@ func (m *memory) PutVector(ctx context.Context, v knowledge.PageVector) error {
 	return nil
 }
 
+// The store of these tests takes no page of a person's own.
+func (m *memory) WritePage(context.Context, knowledge.NewPage) (knowledge.Page, error) {
+	return knowledge.Page{}, knowledge.ErrNotSupported
+}
+
+func (m *memory) RemovePage(context.Context, string) error { return knowledge.ErrNotSupported }
+
 func (m *memory) RemoveSource(ctx context.Context, id string) error {
 	if !m.caps.RemoveSource {
 		return knowledge.ErrNotSupported

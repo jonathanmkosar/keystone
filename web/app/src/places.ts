@@ -27,6 +27,7 @@ export function titleFor(path: string): string {
   if (path === "/") return "New chat";
   if (path === "/settings" || path.startsWith("/settings/")) return "Settings";
   if (path.startsWith("/projects/")) return "Projects";
+  if (path.startsWith("/memory/")) return "Memory";
   if (path === "/chats") return "Recents";
   if (path === "/operations") return "Operations";
   const place = places.find((p) => p.to === path);

@@ -1,0 +1,124 @@
+// The Memory screen's rules (P6-09): the order and names of its groups, the
+// words for when a page changed, what an import is said to have done, and
+// the wiring of its screens, read from the source as other tests here do.
+// Every name here is invented.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { byTitle, factsOf, groupChoices, groupFrom, groupName, importWords, inOrder, updatedWords } from "../src/memoryPages.ts";
+
+function source(path: string): string {
+  return readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
+}
+
+test("the groups come as You, Topics, Areas, People, then the rest by name", () => {
+  const spaces = ["memory", "people", "Boat Shed", "topics", "areas", "allotment", "you"].map((name) => ({ name }));
+  assert.deepEqual(
+    inOrder(spaces).map((s) => groupName(s.name)),
+    ["You", "Topics", "Areas", "People", "allotment", "Boat Shed", "memory"],
+  );
+  assert.equal(spaces[0].name, "memory", "the list given is left as it was");
+});
+
+test("a group's pages come by title, numbers in order", () => {
+  const titles = ["Wine", "coffee", "Week 10", "Week 9", "Cooking"].map((title) => ({ title }));
+  assert.deepEqual(
+    byTitle(titles).map((p) => p.title),
+    ["coffee", "Cooking", "Week 9", "Week 10", "Wine"],
+  );
+});
+
+test("when a page changed is said as a person would", () => {
+  const now = new Date("2026-03-20T12:00:00Z");
+  const ago = (ms: number) => new Date(now.getTime() - ms).toISOString();
+  const minute = 60_000;
+  const hour = 60 * minute;
+  const day = 24 * hour;
+  for (const [when, want] of [
+    [ago(20_000), "Updated just now"],
+    [ago(minute), "Updated a minute ago"],
+    [ago(59 * minute), "Updated 59 minutes ago"],
+    [ago(hour), "Updated an hour ago"],
+    [ago(4 * hour), "Updated 4 hours ago"],
+    [ago(30 * hour), "Updated yesterday"],
+    [ago(3 * day), "Updated 3 days ago"],
+    [ago(8 * day), "Updated last week"],
+    [ago(21 * day), "Updated 3 weeks ago"],
+    [ago(40 * day), "Updated last month"],
+    [ago(125 * day), "Updated 4 months ago"],
+    [ago(400 * day), "Updated last year"],
+    [ago(800 * day), "Updated 2 years ago"],
+    [ago(-5 * minute), "Updated just now"],
+  ] as const) {
+    assert.equal(updatedWords(when, now), want, when);
+  }
+  assert.equal(updatedWords(undefined, now), "");
+  assert.equal(updatedWords("", now), "");
+  assert.equal(updatedWords("not a date", now), "");
+});
+
+test("the facts kept from chats are counted, with the newest", () => {
+  const space = {
+    name: "memory",
+    sensitive: false,
+    pages: [],
+    more_pages: 0,
+    memories: [
+      { facts: ["Keeps two hives.", "Bakes rye on Saturdays."], added: "2026-03-02T09:00:00Z" },
+      { facts: ["Lives by the harbour."], added: "2026-03-09T09:00:00Z" },
+    ],
+  };
+  assert.deepEqual(factsOf(space), { count: 3, newest: "2026-03-09T09:00:00Z" });
+  assert.deepEqual(factsOf({ ...space, memories: [] }), { count: 0, newest: "" });
+});
+
+test("an import says what it did", () => {
+  const none = { added: 0, changed: 0, same: 0, spaces: [], skipped: [] };
+  assert.equal(importWords({ ...none, added: 66 }), "Brought in 66 pages: 66 new.");
+  assert.equal(importWords({ ...none, added: 1 }), "Brought in 1 page: 1 new.");
+  assert.equal(
+    importWords({ ...none, added: 2, changed: 1, same: 5, skipped: [{ file: "notes.txt", why: "not a Markdown file" }] }),
+    "Brought in 8 pages: 2 new, 1 changed, 5 already here as they are. 1 file was skipped.",
+  );
+  assert.equal(importWords({ ...none, same: 1 }), "Brought in 1 page: 1 already here as it is.");
+  assert.equal(importWords({ ...none, skipped: [{ file: "a", why: "x" }, { file: "b", why: "y" }] }), "Nothing was brought in. 2 files were skipped.");
+});
+
+test("a new page's group is one of the four, a space there is, or a name of the person's own", () => {
+  assert.deepEqual(groupChoices([{ name: "people" }, { name: "memory" }, { name: "Boat Shed" }, { name: "memory" }]), ["you", "topics", "areas", "people", "Boat Shed", "memory"]);
+  assert.equal(groupFrom("  Boat   Shed "), "Boat Shed");
+  assert.equal(groupFrom("home/garden"), "home garden");
+  assert.equal(groupFrom("People"), "people");
+  assert.equal(groupFrom("topics"), "topics");
+  assert.equal(groupFrom(" / "), "");
+});
+
+test("the screens are routed, and every way to change a page asks first or can be cancelled", () => {
+  const app = source("../src/App.tsx");
+  for (const path of ["/memory", "/memory/new", "/memory/pages/:id", "/memory/from-chats/:space"]) {
+    assert.ok(app.includes(`<Route path="${path}"`), `App routes ${path}`);
+  }
+  const memory = source("../src/Memory.tsx");
+  // Import and New page are offered only to a store that takes pages.
+  assert.match(memory, /m\.store\.can_write_pages && \(\s*<span className="mem-top-actions">/);
+  // Removing a page is asked about before it is done.
+  assert.match(memory, /Remove this page\? It is taken out of your knowledge store for good\./);
+  assert.match(memory, /onClick=\{\(\) => void remove\(\)\}/);
+  // A sensitive group's rows wait to be shown.
+  assert.match(memory, /useState\(!sp\.sensitive\)/);
+  // The import sends the file as it is, to the import route.
+  const calls = source("../src/memoryCalls.ts");
+  assert.match(calls, /fetch\(`\$\{memoryPath\}\/import`, \{\s*method: "POST",\s*credentials: "same-origin",\s*headers: \{ Accept: "application\/json", "Content-Type": "application\/zip" \},\s*body: file,/);
+});
+
+test("every class the Memory screens use is styled, and no colour is written outside the tokens", () => {
+  const css = source("../src/memory.css");
+  const used = new Set<string>();
+  for (const m of source("../src/Memory.tsx").matchAll(/className=(?:"([^"]+)"|\{[^}]*?"([^"]+)"[^}]*?"([^"]+)"[^}]*\})/g)) {
+    for (const part of m.slice(1)) for (const c of (part ?? "").split(/\s+/)) if (c.startsWith("mem-")) used.add(c);
+  }
+  assert.ok(used.size > 30, `found ${used.size} classes`);
+  for (const c of used) assert.ok(css.includes(`.${c}`), `memory.css styles .${c}`);
+  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/, "colours come from the tokens");
+});

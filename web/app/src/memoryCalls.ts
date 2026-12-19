@@ -3,7 +3,8 @@
 // docs/api/openapi.json. Kept apart from api.ts so the two can change
 // without touching each other.
 
-import { ApiError, call, type OpenChat } from "./api";
+import { ApiError, call, errorFrom, type OpenChat } from "./api";
+import type { ImportDone } from "./memoryPages";
 
 export type MemoryStore = {
   /** none, built-in or waymarks. */
@@ -12,6 +13,8 @@ export type MemoryStore = {
   can_remove: boolean;
   /** The store takes new sources, so kept and corrected facts can be put back. */
   can_add: boolean;
+  /** The store takes a page the person writes or brings in, and removes one. */
+  can_write_pages: boolean;
   /** What forgetting does in this store, for a person. */
   note: string;
   unavailable?: string;
@@ -27,7 +30,24 @@ export type Remembered = {
   added: string;
 };
 
-export type MemoryPage = { id: string; path: string; title: string; kind?: string };
+export type MemoryPage = { id: string; path: string; title: string; kind?: string; summary?: string; updated?: string };
+
+/** One page, whole (P6-09): its opening line apart from the rest of its words. */
+export type MemoryPageView = {
+  id: string;
+  space: string;
+  sensitive: boolean;
+  path: string;
+  title: string;
+  kind?: string;
+  summary: string;
+  body: string;
+  updated?: string;
+  sources: number;
+  can_change: boolean;
+};
+
+export type MemoryDraft = { title: string; summary: string; body: string };
 
 export type MemorySpace = {
   name: string;
@@ -79,6 +99,57 @@ export async function forgetFact(sourceId: string, fact: string): Promise<Memory
 /** Corrects one fact the memory pass added. */
 export async function correctFact(sourceId: string, fact: string, text: string): Promise<MemoryChange> {
   return (await call("POST", `${memoryPath}/correct`, { source_id: sourceId, fact, text })) as MemoryChange;
+}
+
+function pageFrom(data: unknown): MemoryPageView {
+  const d = (data ?? {}) as Partial<MemoryPageView>;
+  if (typeof d.id !== "string" || typeof d.title !== "string") throw new ApiError("not-ready", 200);
+  return { ...(d as MemoryPageView), summary: d.summary ?? "", body: d.body ?? "", sources: d.sources ?? 0, can_change: d.can_change === true };
+}
+
+const pagePath = (id: string) => `${memoryPath}/pages/${encodeURIComponent(id)}`;
+
+/** One page of the store, whole. */
+export async function readMemoryPage(id: string): Promise<MemoryPageView> {
+  return pageFrom(await call("GET", pagePath(id)));
+}
+
+/** Writes a new page of the person's own into a group. */
+export async function newMemoryPage(space: string, draft: MemoryDraft): Promise<MemoryPageView> {
+  return pageFrom(await call("POST", `${memoryPath}/pages`, { space, ...draft }));
+}
+
+/** Replaces a page's title, opening line and words. */
+export async function changeMemoryPage(id: string, draft: MemoryDraft): Promise<MemoryPageView> {
+  return pageFrom(await call("PUT", pagePath(id), draft));
+}
+
+/** Takes a page out of the store for good. */
+export async function removeMemoryPage(id: string): Promise<void> {
+  await call("DELETE", pagePath(id));
+}
+
+/** Brings in a zip of Markdown pages, such as another assistant's memory export. */
+export async function importMemory(file: File): Promise<ImportDone> {
+  let res: Response;
+  try {
+    res = await fetch(`${memoryPath}/import`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { Accept: "application/json", "Content-Type": "application/zip" },
+      body: file,
+    });
+  } catch {
+    throw new ApiError("not-ready", 0);
+  }
+  if (!res.ok) throw await errorFrom(res);
+  let d: Partial<ImportDone>;
+  try {
+    d = (await res.json()) as Partial<ImportDone>;
+  } catch {
+    throw new ApiError("not-ready", res.status);
+  }
+  return { added: d.added ?? 0, changed: d.changed ?? 0, same: d.same ?? 0, spaces: d.spaces ?? [], skipped: d.skipped ?? [] };
 }
 
 /** Makes an incognito chat: no memory, no recap, not found by past-chat search, deleted when left. */

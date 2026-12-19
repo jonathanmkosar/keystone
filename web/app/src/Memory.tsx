@@ -1,16 +1,34 @@
-// The Memory screen (P6-07), provisional on the memory mockups (P1-06),
-// which are not approved: built from the design tokens alone. It shows
-// what the person's knowledge store remembers, by space: the facts the
-// memory pass added, each with the chat it came from, Correct and Forget;
-// the space's pages; and beside them the profile and the map of the
-// store. docs/architecture/memory-screens.md has the server's side.
+// The Memory screens (P6-07, P6-09). The list shows what the person's
+// knowledge store keeps as groups of pages, each with its opening line and
+// when it last changed: You, Topics, Areas, People, then every other space.
+// A page opens whole, to be changed or removed. What the memory pass kept
+// from chats is a row of its group, with Correct and Forget. An export of
+// Markdown pages is brought in from here. The look follows the owner's
+// reference of December 18, 2026; docs/architecture/memory-screens.md and
+// memory-pages.md have the server's side.
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ApiError } from "./api";
 import { useChats } from "./chats";
 import { Icon } from "./Icon";
-import { correctFact, forgetFact, memoryOverview, type MemoryOverview, type MemorySpace, type Remembered } from "./memoryCalls";
+import { Markdown } from "./Markdown";
+import {
+  changeMemoryPage,
+  correctFact,
+  forgetFact,
+  importMemory,
+  memoryOverview,
+  newMemoryPage,
+  readMemoryPage,
+  removeMemoryPage,
+  type MemoryDraft,
+  type MemoryOverview,
+  type MemoryPageView,
+  type MemorySpace,
+  type Remembered,
+} from "./memoryCalls";
+import { byTitle, factsOf, groupChoices, groupFrom, groupName, importWords, inOrder, updatedWords } from "./memoryPages";
 import "./memory.css";
 
 type Loaded = { state: "loading" } | { state: "ready"; memory: MemoryOverview } | { state: "failed"; why: string };
@@ -117,8 +135,8 @@ function Fact({
   );
 }
 
-/** One space: its facts, by the reply they came from, and its pages. */
-function Space({
+/** The facts the memory pass kept in one space, by the reply they came from. */
+function Facts({
   sp,
   editing,
   busy,
@@ -133,85 +151,88 @@ function Space({
   onCorrect: (m: Remembered, fact: string, text: string) => void;
   onForget: (m: Remembered, fact: string) => void;
 }) {
-  // A sensitive space's facts are shown only when asked for.
-  const [shown, setShown] = useState(!sp.sensitive);
-  const facts = sp.memories.reduce((n, m) => n + m.facts.length, 0);
   return (
-    <section className="mem-space" aria-labelledby={`space-${sp.name}`}>
-      <header className="mem-space-head">
-        <h2 id={`space-${sp.name}`} className="mem-space-name">
-          {sp.name}
+    <ul className="mem-sources">
+      {sp.memories.map((m) => (
+        <li key={m.source_id} className="mem-source">
+          <p className="mem-from">
+            From{" "}
+            {m.chat_gone ? <span>a chat since deleted</span> : <Link to={`/chats/${m.chat_id}`}>{m.chat_title || "an untitled chat"}</Link>}
+            <span className="mem-mono"> · {day(m.added)}</span>
+          </p>
+          <ul className="mem-facts">
+            {m.facts.map((f) => (
+              <Fact key={f} m={m} fact={f} editing={editing} busy={busy} onEdit={onEdit} onCorrect={(text) => onCorrect(m, f, text)} onForget={() => onForget(m, f)} />
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One row of a group: a title, a line under it, when it changed, and the way in. */
+function Row({ to, title, summary, updated }: { to: string; title: string; summary?: string; updated?: string }) {
+  return (
+    <li>
+      <Link className="mem-row" to={to}>
+        <span className="mem-row-text">
+          <span className="mem-row-title">{title}</span>
+          {summary && <span className="mem-row-summary">{summary}</span>}
+          {updated && <span className="mem-row-when">{updated}</span>}
+        </span>
+        <span className="mem-row-go">
+          <Icon name="caret" size={18} />
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/** One group: a space of the store, as a card of rows. */
+function Group({ sp, now }: { sp: MemorySpace; now: Date }) {
+  // A sensitive group's rows are shown only when asked for.
+  const [shown, setShown] = useState(!sp.sensitive);
+  const facts = factsOf(sp);
+  const id = `group-${sp.name}`;
+  return (
+    <section className="mem-group" aria-labelledby={id}>
+      <header className="mem-group-head">
+        <h2 id={id} className="mem-group-name">
+          {groupName(sp.name)}
         </h2>
         {sp.sensitive && <span className="mem-badge">Sensitive</span>}
-        <span className="quiet mem-count">
-          {facts === 1 ? "1 fact" : `${facts} facts`} · {sp.pages.length + sp.more_pages === 1 ? "1 page" : `${sp.pages.length + sp.more_pages} pages`}
-        </span>
-      </header>
-      {sp.sensitive && (
-        <p className="quiet mem-small">
-          A sensitive space: its content reaches only models marked local or trusted.{" "}
+        {sp.sensitive && (
           <button type="button" className="mem-link" onClick={() => setShown((s) => !s)}>
             {shown ? "Hide" : "Show"}
           </button>
-        </p>
-      )}
-      {shown && sp.memories.length > 0 && (
-        <ul className="mem-sources">
-          {sp.memories.map((m) => (
-            <li key={m.source_id} className="mem-source">
-              <p className="mem-from">
-                From{" "}
-                {m.chat_gone ? (
-                  <span>a chat since deleted</span>
-                ) : (
-                  <Link to={`/chats/${m.chat_id}`}>{m.chat_title || "an untitled chat"}</Link>
-                )}
-                <span className="mem-mono"> · {day(m.added)}</span>
-              </p>
-              <ul className="mem-facts">
-                {m.facts.map((f) => (
-                  <Fact
-                    key={f}
-                    m={m}
-                    fact={f}
-                    editing={editing}
-                    busy={busy}
-                    onEdit={onEdit}
-                    onCorrect={(text) => onCorrect(m, f, text)}
-                    onForget={() => onForget(m, f)}
-                  />
-                ))}
-              </ul>
-            </li>
+        )}
+      </header>
+      {sp.sensitive && !shown && <p className="quiet mem-small mem-group-note">Kept to models marked local or trusted. Hidden until you ask.</p>}
+      {shown && (
+        <ul className="mem-rows">
+          {byTitle(sp.pages).map((p) => (
+            <Row key={p.id} to={`/memory/pages/${encodeURIComponent(p.id)}`} title={p.title} summary={p.summary} updated={updatedWords(p.updated, now)} />
           ))}
+          {facts.count > 0 && (
+            <Row
+              to={`/memory/from-chats/${encodeURIComponent(sp.name)}`}
+              title="From your chats"
+              summary={facts.count === 1 ? "1 fact kept from a reply, to correct or forget" : `${facts.count} facts kept from replies, to correct or forget`}
+              updated={updatedWords(facts.newest, now)}
+            />
+          )}
+          {sp.more_pages > 0 && <li className="mem-row-more quiet">and {sp.more_pages === 1 ? "1 more page" : `${sp.more_pages} more pages`}</li>}
         </ul>
-      )}
-      {shown && sp.memories.length === 0 && <p className="quiet mem-small">The memory pass has added nothing here.</p>}
-      {shown && sp.pages.length > 0 && (
-        <details className="mem-pages">
-          <summary>Pages in {sp.name}</summary>
-          <ul>
-            {sp.pages.map((p) => (
-              <li key={p.id}>
-                <span>{p.title}</span> <span className="mem-mono quiet">{p.path}</span>
-              </li>
-            ))}
-            {sp.more_pages > 0 && <li className="quiet">and {sp.more_pages} more</li>}
-          </ul>
-          <p className="quiet mem-small">Pages are written in the store itself. To change one, change it there.</p>
-        </details>
       )}
     </section>
   );
 }
 
-export function Memory() {
+/** Reads the overview, and says so while it is read or when it cannot be. */
+function useOverview(): { loaded: Loaded; load: () => Promise<void> } {
   const { lost } = useChats();
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
-  const [editing, setEditing] = useState<Editing>(null);
-  const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState<{ text: string; problem: boolean } | null>(null);
-
   const load = useCallback(async () => {
     try {
       setLoaded({ state: "ready", memory: await memoryOverview() });
@@ -220,10 +241,450 @@ export function Memory() {
       else setLoaded({ state: "failed", why: failure(e, "What is remembered could not be read.") });
     }
   }, [lost]);
-
   useEffect(() => {
     void load();
   }, [load]);
+  return { loaded, load };
+}
+
+/** The bar at the top of a screen inside Memory: the way back, a title, and one action. */
+function Bar({ back, title, children }: { back: string; title: string; children?: ReactNode }) {
+  return (
+    <header className="mem-bar">
+      <Link className="mem-round" to={back} aria-label="Back">
+        <Icon name="back" size={20} />
+      </Link>
+      <h1 className="mem-bar-title">{title}</h1>
+      <span className="mem-bar-end">{children}</span>
+    </header>
+  );
+}
+
+function Waiting({ title, back, words }: { title: string; back: string; words: string }) {
+  return (
+    <div className="mem" aria-busy="true">
+      <div className="mem-col">
+        <Bar back={back} title={title} />
+        <p className="quiet mem-small">{words}</p>
+      </div>
+    </div>
+  );
+}
+
+function Failed({ title, back, why, again }: { title: string; back: string; why: string; again: () => void }) {
+  return (
+    <div className="mem">
+      <div className="mem-col">
+        <Bar back={back} title={title} />
+        <p className="quiet">{why}</p>
+        <p>
+          <button type="button" className="button" onClick={again}>
+            <Icon name="retry" size={16} />
+            Try again
+          </button>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** The list: every group of pages, with Import and New page. */
+export function Memory() {
+  const { lost } = useChats();
+  const { loaded, load } = useOverview();
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState<{ text: string; problem: boolean; skipped?: { file: string; why: string }[] } | null>(null);
+  const [params, setParams] = useSearchParams();
+  const pick = useRef<HTMLInputElement>(null);
+  const now = new Date();
+
+  // A page that was just removed says so once, here.
+  useEffect(() => {
+    if (params.get("removed") === null) return;
+    setSaid({ text: "Removed. The page is gone from your knowledge store.", problem: false });
+    setParams({}, { replace: true });
+  }, [params, setParams]);
+
+  async function bringIn(file: File) {
+    setBusy(true);
+    setSaid(null);
+    try {
+      const done = await importMemory(file);
+      setSaid({ text: importWords(done), problem: false, skipped: done.skipped });
+      await load();
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === "signed-out") lost();
+      else setSaid({ text: failure(e, "The export could not be brought in. Nothing was changed."), problem: true });
+    } finally {
+      setBusy(false);
+      if (pick.current) pick.current.value = "";
+    }
+  }
+
+  if (loaded.state === "loading") {
+    return (
+      <div className="mem" aria-busy="true">
+        <div className="mem-col">
+          <h1 className="page-title">Memory</h1>
+          <p className="quiet mem-small">Reading what is remembered.</p>
+        </div>
+      </div>
+    );
+  }
+  if (loaded.state === "failed") {
+    return (
+      <div className="mem">
+        <div className="mem-col">
+          <h1 className="page-title">Memory</h1>
+          <p className="quiet">{loaded.why}</p>
+          <p>
+            <button type="button" className="button" onClick={() => void load()}>
+              <Icon name="retry" size={16} />
+              Try again
+            </button>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const m = loaded.memory;
+  const groups = inOrder(m.spaces).filter((sp) => sp.pages.length > 0 || sp.memories.length > 0 || sp.more_pages > 0);
+  return (
+    <div className="mem">
+      <div className="mem-col">
+        <header className="mem-top">
+          <h1 className="page-title">Memory</h1>
+          {m.store.can_write_pages && (
+            <span className="mem-top-actions">
+              <input
+                ref={pick}
+                type="file"
+                accept=".zip,application/zip"
+                className="mem-file"
+                aria-label="An export of Markdown pages, as a zip"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void bringIn(file);
+                }}
+              />
+              <button type="button" className="button" disabled={busy} onClick={() => pick.current?.click()}>
+                <Icon name="download" size={16} />
+                {busy ? "Bringing in" : "Import"}
+              </button>
+              <Link className="button button-primary" to="/memory/new">
+                <Icon name="plus" size={16} />
+                New page
+              </Link>
+            </span>
+          )}
+        </header>
+        <p className="quiet mem-store">
+          {storeName(m.store.adapter)}. {m.store.can_write_pages ? "What is kept here is found again in your chats. Open a page to change or remove it." : m.store.note}
+        </p>
+        {m.store.unavailable && (
+          <p className="mem-problem" role="alert">
+            {m.store.unavailable}
+          </p>
+        )}
+        {said && (
+          <div className={said.problem ? "mem-problem" : "mem-said"} role={said.problem ? "alert" : "status"}>
+            <p>{said.text}</p>
+            {said.skipped && said.skipped.length > 0 && (
+              <ul className="mem-skipped">
+                {said.skipped.map((s) => (
+                  <li key={s.file}>
+                    <span className="mem-mono">{s.file}</span>: {s.why}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        {groups.length === 0 && m.store.adapter !== "none" && (
+          <p className="quiet mem-small mem-empty">
+            Nothing is kept here yet.{" "}
+            {m.store.can_write_pages
+              ? "Bring in the memory another assistant exported with Import, or write a page of your own. After each reply, the memory pass also keeps the lasting facts it finds, unless the chat is incognito."
+              : "After each reply, the memory pass keeps the lasting facts it finds, unless the chat is incognito."}
+          </p>
+        )}
+        {groups.map((sp) => (
+          <Group key={sp.name} sp={sp} now={now} />
+        ))}
+        {m.more > 0 && <p className="quiet mem-small">{m.more === 1 ? "1 older source is" : `${m.more} older sources are`} not listed.</p>}
+
+        <section className="mem-group" aria-labelledby="group-every-chat">
+          <header className="mem-group-head">
+            <h2 id="group-every-chat" className="mem-group-name">
+              Every chat starts with
+            </h2>
+          </header>
+          <ul className="mem-rows">
+            <Row to="/settings/profile" title="Profile" summary={m.profile ? m.profile.replace(/\s+/g, " ") : "You have written no profile. It starts every chat, with every model."} />
+            <li>
+              <details className="mem-map-fold">
+                <summary className="mem-row">
+                  <span className="mem-row-text">
+                    <span className="mem-row-title">Map of your store</span>
+                    <span className="mem-row-summary">Built from the pages above and rebuilt when they change. A model that may not read sensitive content gets it without the sensitive groups.</span>
+                  </span>
+                  <span className="mem-row-go">
+                    <Icon name="chevron" size={18} />
+                  </span>
+                </summary>
+                {m.map ? <pre className="mem-map">{m.map}</pre> : <p className="quiet mem-small mem-group-note">There is no map: the store holds no pages yet.</p>}
+              </details>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/** The fields of a page: a title, the line that says what it is, and its words. */
+function PageForm({
+  first,
+  busy,
+  save,
+  onSave,
+  onCancel,
+  children,
+}: {
+  first: MemoryDraft;
+  busy: boolean;
+  save: string;
+  onSave: (d: MemoryDraft) => void;
+  onCancel: () => void;
+  children?: ReactNode;
+}) {
+  const [draft, setDraft] = useState<MemoryDraft>(first);
+  const ready = draft.title.trim() !== "" && (draft.summary.trim() !== "" || draft.body.trim() !== "");
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (ready) onSave({ title: draft.title.trim(), summary: draft.summary.trim(), body: draft.body.trim() });
+  };
+  return (
+    <form className="mem-form" onSubmit={submit}>
+      {children}
+      <label className="mem-field">
+        <span className="mem-field-name">Title</span>
+        <input className="mem-input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} autoComplete="off" />
+      </label>
+      <label className="mem-field">
+        <span className="mem-field-name">What it is, in a line</span>
+        <input className="mem-input" value={draft.summary} onChange={(e) => setDraft({ ...draft, summary: e.target.value })} autoComplete="off" />
+      </label>
+      <label className="mem-field">
+        <span className="mem-field-name">What to remember</span>
+        <textarea className="mem-input mem-words" rows={10} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} placeholder={"- One thing to a line"} />
+      </label>
+      <span className="mem-edit-actions">
+        <button type="submit" className="button button-primary" disabled={busy || !ready}>
+          {save}
+        </button>
+        <button type="button" className="button" disabled={busy} onClick={onCancel}>
+          Cancel
+        </button>
+      </span>
+    </form>
+  );
+}
+
+type PageLoaded = { state: "loading" } | { state: "ready"; page: MemoryPageView } | { state: "failed"; why: string };
+
+/** One page, whole: read, changed or removed. */
+export function MemoryPageScreen() {
+  const { id = "" } = useParams();
+  const { lost } = useChats();
+  const go = useNavigate();
+  const [loaded, setLoaded] = useState<PageLoaded>({ state: "loading" });
+  const [mode, setMode] = useState<"read" | "edit" | "remove">("read");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+
+  const load = useCallback(async () => {
+    setLoaded({ state: "loading" });
+    try {
+      setLoaded({ state: "ready", page: await readMemoryPage(id) });
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === "signed-out") lost();
+      else setLoaded({ state: "failed", why: e instanceof ApiError && e.status === 404 ? "There is no such page. It may have been removed." : failure(e, "The page could not be read.") });
+    }
+  }, [id, lost]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (loaded.state === "loading") return <Waiting title="Memory" back="/memory" words="Reading the page." />;
+  if (loaded.state === "failed") return <Failed title="Memory" back="/memory" why={loaded.why} again={() => void load()} />;
+  const page = loaded.page;
+
+  async function save(d: MemoryDraft) {
+    setBusy(true);
+    setProblem("");
+    try {
+      setLoaded({ state: "ready", page: await changeMemoryPage(page.id, d) });
+      setMode("read");
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === "signed-out") lost();
+      else setProblem(failure(e, "The page could not be changed. Nothing was changed."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    setBusy(true);
+    setProblem("");
+    try {
+      await removeMemoryPage(page.id);
+      go("/memory?removed", { replace: true });
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === "signed-out") lost();
+      else setProblem(failure(e, "The page could not be removed. Nothing was changed."));
+      setBusy(false);
+    }
+  }
+
+  const when = updatedWords(page.updated, new Date());
+  return (
+    <div className="mem">
+      <div className="mem-col">
+        <Bar back="/memory" title={page.title}>
+          {page.can_change && (
+            <button type="button" className="mem-round mem-round-danger" aria-label="Remove this page" disabled={busy} onClick={() => setMode(mode === "remove" ? "read" : "remove")}>
+              <Icon name="trash" size={20} />
+            </button>
+          )}
+        </Bar>
+        {problem && (
+          <p className="mem-problem" role="alert">
+            {problem}
+          </p>
+        )}
+        {mode === "remove" && (
+          <p className="mem-confirm mem-confirm-page" role="alert">
+            <span>Remove this page? It is taken out of your knowledge store for good.</span>
+            <button type="button" className="button mem-danger" disabled={busy} onClick={() => void remove()}>
+              Remove
+            </button>
+            <button type="button" className="button" disabled={busy} onClick={() => setMode("read")}>
+              Keep
+            </button>
+          </p>
+        )}
+        {mode === "edit" ? (
+          <PageForm first={{ title: page.title, summary: page.summary, body: page.body }} busy={busy} save="Save" onSave={(d) => void save(d)} onCancel={() => setMode("read")} />
+        ) : (
+          <article className="mem-page">
+            {page.summary && <p className="mem-page-summary">{page.summary}</p>}
+            <p className="mem-page-when">
+              {[groupName(page.space), when, page.sensitive ? "Sensitive: kept to models marked local or trusted" : ""].filter(Boolean).join(" · ")}
+            </p>
+            {page.body ? <Markdown text={page.body} /> : <p className="quiet mem-small">The page has no more words than its opening line.</p>}
+            {page.sources > 0 && <p className="quiet mem-small">{page.sources === 1 ? "It cites 1 source of your store." : `It cites ${page.sources} sources of your store.`}</p>}
+            {page.can_change ? (
+              <p>
+                <button type="button" className="button" disabled={busy} onClick={() => setMode("edit")}>
+                  <Icon name="pencil" size={16} />
+                  Change this page
+                </button>
+              </p>
+            ) : (
+              <p className="quiet mem-small">Pages are written in the store itself. To change one, change it there.</p>
+            )}
+          </article>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** A new page of the person's own. */
+export function MemoryNewPage() {
+  const { lost } = useChats();
+  const go = useNavigate();
+  const { loaded, load } = useOverview();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const [group, setGroup] = useState("topics");
+  const [other, setOther] = useState("");
+
+  if (loaded.state === "loading") return <Waiting title="New page" back="/memory" words="Reading your groups." />;
+  if (loaded.state === "failed") return <Failed title="New page" back="/memory" why={loaded.why} again={() => void load()} />;
+  if (!loaded.memory.store.can_write_pages) {
+    return (
+      <div className="mem">
+        <div className="mem-col">
+          <Bar back="/memory" title="New page" />
+          <p className="quiet">{loaded.memory.store.adapter === "none" ? loaded.memory.store.note : "Your knowledge store writes its own pages and takes none from here."}</p>
+        </div>
+      </div>
+    );
+  }
+
+  async function save(d: MemoryDraft) {
+    const space = group === "" ? groupFrom(other) : group;
+    if (space === "") {
+      setProblem("Name the group the page goes in.");
+      return;
+    }
+    setBusy(true);
+    setProblem("");
+    try {
+      const made = await newMemoryPage(space, d);
+      go(`/memory/pages/${encodeURIComponent(made.id)}`, { replace: true });
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === "signed-out") lost();
+      else setProblem(failure(e, "The page could not be written."));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mem">
+      <div className="mem-col">
+        <Bar back="/memory" title="New page" />
+        {problem && (
+          <p className="mem-problem" role="alert">
+            {problem}
+          </p>
+        )}
+        <PageForm first={{ title: "", summary: "", body: "" }} busy={busy} save="Save page" onSave={(d) => void save(d)} onCancel={() => go("/memory")}>
+          <label className="mem-field">
+            <span className="mem-field-name">Group</span>
+            <select className="mem-input" value={group} onChange={(e) => setGroup(e.target.value)}>
+              {groupChoices(loaded.memory.spaces).map((g) => (
+                <option key={g} value={g}>
+                  {groupName(g)}
+                </option>
+              ))}
+              <option value="">A new group</option>
+            </select>
+          </label>
+          {group === "" && (
+            <label className="mem-field">
+              <span className="mem-field-name">The new group's name</span>
+              <input className="mem-input" value={other} onChange={(e) => setOther(e.target.value)} autoComplete="off" />
+            </label>
+          )}
+        </PageForm>
+      </div>
+    </div>
+  );
+}
+
+/** What the memory pass kept from chats in one group, to correct or forget. */
+export function MemoryFromChats() {
+  const { space = "" } = useParams();
+  const { lost } = useChats();
+  const { loaded, load } = useOverview();
+  const [editing, setEditing] = useState<Editing>(null);
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState<{ text: string; problem: boolean } | null>(null);
+  const title = `${groupName(space)}: from your chats`;
 
   async function change(work: () => Promise<{ note: string }>) {
     setBusy(true);
@@ -242,87 +703,34 @@ export function Memory() {
     }
   }
 
-  if (loaded.state === "loading") {
-    return (
-      <div className="mem" aria-busy="true">
-        <p className="quiet mem-pad">Reading what is remembered.</p>
-      </div>
-    );
-  }
-  if (loaded.state === "failed") {
-    return (
-      <div className="mem">
-        <div className="mem-pad">
-          <h1 className="page-title">Memory</h1>
-          <p className="quiet">{loaded.why}</p>
-          <button type="button" className="button" onClick={() => void load()}>
-            <Icon name="retry" size={16} />
-            Try again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const m = loaded.memory;
-  const remembered = m.spaces.some((sp) => sp.memories.length > 0);
+  if (loaded.state === "loading") return <Waiting title={title} back="/memory" words="Reading what is remembered." />;
+  if (loaded.state === "failed") return <Failed title={title} back="/memory" why={loaded.why} again={() => void load()} />;
+  const sp = loaded.memory.spaces.find((s) => s.name === space);
   return (
     <div className="mem">
-      <header className="mem-head">
-        <div>
-          <h1 className="page-title">Memory</h1>
-          <p className="quiet mem-store">
-            {storeName(m.store.adapter)}. {m.store.note}
+      <div className="mem-col">
+        <Bar back="/memory" title={title} />
+        <p className="quiet mem-store">{loaded.memory.store.note}</p>
+        {said && (
+          <p className={said.problem ? "mem-problem" : "mem-said"} role={said.problem ? "alert" : "status"}>
+            {said.text}
           </p>
-        </div>
-      </header>
-      {m.store.unavailable && (
-        <p className="mem-problem" role="alert">
-          {m.store.unavailable}
-        </p>
-      )}
-      {said && (
-        <p className={said.problem ? "mem-problem" : "mem-said"} role={said.problem ? "alert" : "status"}>
-          {said.text}
-        </p>
-      )}
-      <div className="mem-body">
-        <div className="mem-main">
-          {!remembered && m.store.adapter !== "none" && (
-            <p className="quiet mem-small">
-              Nothing has been remembered from your chats yet. After each reply, the memory pass adds the lasting facts it finds, unless the chat is incognito.
-            </p>
-          )}
-          {m.spaces.map((sp) => (
-            <Space
-              key={sp.name}
-              sp={sp}
-              editing={editing}
-              busy={busy}
-              onEdit={(e) => {
-                setEditing(e);
-                setSaid(null);
-              }}
-              onCorrect={(mem, fact, text) => void change(() => correctFact(mem.source_id, fact, text))}
-              onForget={(mem, fact) => void change(() => forgetFact(mem.source_id, fact))}
-            />
-          ))}
-          {m.more > 0 && <p className="quiet mem-small">{m.more === 1 ? "1 older source is" : `${m.more} older sources are`} not listed.</p>}
-        </div>
-        <aside className="mem-side">
-          <section className="mem-card">
-            <h2 className="mem-card-title">Profile</h2>
-            {m.profile ? <p className="mem-profile">{m.profile}</p> : <p className="quiet mem-small">You have written no profile.</p>}
-            <p className="quiet mem-small">
-              It starts every chat, with every model, hosted ones too. <Link to="/settings/profile">Edit it in Settings</Link>.
-            </p>
-          </section>
-          <section className="mem-card">
-            <h2 className="mem-card-title">Map of your store</h2>
-            {m.map ? <pre className="mem-map">{m.map}</pre> : <p className="quiet mem-small">There is no map: the store holds no pages yet.</p>}
-            <p className="quiet mem-small">Built from the store's pages and rebuilt when they change. A model that may not read sensitive content is sent it without the sensitive spaces.</p>
-          </section>
-        </aside>
+        )}
+        {sp && sp.memories.length > 0 ? (
+          <Facts
+            sp={sp}
+            editing={editing}
+            busy={busy}
+            onEdit={(e) => {
+              setEditing(e);
+              setSaid(null);
+            }}
+            onCorrect={(mem, fact, text) => void change(() => correctFact(mem.source_id, fact, text))}
+            onForget={(mem, fact) => void change(() => forgetFact(mem.source_id, fact))}
+          />
+        ) : (
+          <p className="quiet mem-small">The memory pass has kept nothing here.</p>
+        )}
       </div>
     </div>
   );

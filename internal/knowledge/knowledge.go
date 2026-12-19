@@ -66,6 +66,11 @@ type Capabilities struct {
 	// RemoveSource (P6-07). A store that keeps every source unchanged, as
 	// Waymarks does for anyone but its owner, does not have it.
 	RemoveSource bool
+	// WritePage: the store takes a page a person wrote or brought in, and
+	// removes one, through WritePage and RemovePage (P6-09). A store whose
+	// pages are written only by its own jobs, as Waymarks' are, does not
+	// have it.
+	WritePage bool
 }
 
 // Entry is one page in the catalog.
@@ -79,6 +84,13 @@ type Entry struct {
 	// Kind is what the page is about, such as project or account, in the
 	// store's own words. It may be empty.
 	Kind string
+	// Summary is the page's opening line, when the page opens with a line
+	// of plain words (Lead). A store that cannot give it cheaply leaves it
+	// empty.
+	Summary string
+	// Updated is when the page last changed, as RFC 3339 in UTC. A store
+	// that does not say leaves it empty.
+	Updated string
 }
 
 // Page is one page, whole.
@@ -95,6 +107,96 @@ type Page struct {
 	Revision string
 	// Sources are the ids of the sources the page cites.
 	Sources []string
+	// Updated is when the page last changed, as RFC 3339 in UTC. A store
+	// that does not say leaves it empty.
+	Updated string
+}
+
+// NewPage is a page to write: one a person wrote or brought in, or one a
+// job compiled from sources.
+type NewPage struct {
+	// Space is where the page goes. A space the store does not hold yet is
+	// made, as a normal space.
+	Space string
+	// Path is where the page sits in its space: words joined by "/", such
+	// as garden/beds.
+	Path  string
+	Title string
+	// Kind is what the page is about, such as project. It may be empty.
+	Kind string
+	// Body is the page's Markdown.
+	Body string
+	// Sources are the ids of the sources the page cites, in order.
+	Sources []string
+}
+
+// Lead is a page's opening line: its first paragraph, when that is plain
+// words and not a heading, a list, a table, a quotation or code. It is what
+// a list of pages shows under each title. A body that opens with anything
+// else has none.
+func Lead(body string) string {
+	lead, _ := SplitLead(body)
+	return lead
+}
+
+// SplitLead gives a page's opening line (Lead) and the rest of its body.
+func SplitLead(body string) (lead, rest string) {
+	body = strings.ReplaceAll(body, "\r\n", "\n")
+	lines := strings.Split(body, "\n")
+	var words []string
+	at := 0
+	for at < len(lines) {
+		t := strings.TrimSpace(lines[at])
+		if t == "" {
+			if len(words) > 0 {
+				break
+			}
+			at++
+			continue
+		}
+		if !plainOpening(t) {
+			if len(words) == 0 {
+				return "", strings.TrimSpace(body)
+			}
+			break
+		}
+		words = append(words, t)
+		at++
+	}
+	return strings.Join(words, " "), strings.TrimSpace(strings.Join(lines[at:], "\n"))
+}
+
+// JoinLead puts an opening line back in front of the rest of a body.
+func JoinLead(lead, rest string) string {
+	lead, rest = strings.Join(strings.Fields(lead), " "), strings.TrimSpace(strings.ReplaceAll(rest, "\r\n", "\n"))
+	switch {
+	case lead == "":
+		return rest
+	case rest == "":
+		return lead
+	}
+	return lead + "\n\n" + rest
+}
+
+// plainOpening reports whether a line is plain words: not a heading, a list
+// item, a table row, a quotation, a rule or the start of code.
+func plainOpening(t string) bool {
+	switch t[0] {
+	case '#', '|', '>', '`', '~':
+		return false
+	case '-', '*', '+':
+		if len(t) == 1 || t[1] == ' ' || t[1] == t[0] {
+			return false
+		}
+	}
+	i := 0
+	for i < len(t) && t[i] >= '0' && t[i] <= '9' {
+		i++
+	}
+	if i > 0 && i+1 < len(t) && (t[i] == '.' || t[i] == ')') && t[i+1] == ' ' {
+		return false
+	}
+	return true
 }
 
 // Source is one thing that was brought into the store and is kept unchanged.
@@ -266,6 +368,17 @@ type Store interface {
 	// page itself stays. It returns ErrNotFound for an id the store does not
 	// hold. Needs RemoveSource.
 	RemoveSource(ctx context.Context, id string) error
+
+	// WritePage adds a page, or replaces the page already at that space
+	// and path, which keeps its id. It returns ErrInvalid for a page with
+	// no title, a bad space or path, or a source the store does not hold.
+	// Needs WritePage.
+	WritePage(ctx context.Context, p NewPage) (Page, error)
+
+	// RemovePage takes a page out of the store for good. The sources it
+	// cited stay. It returns ErrNotFound for an id the store does not
+	// hold. Needs WritePage.
+	RemovePage(ctx context.Context, id string) error
 
 	// Close lets go of whatever the handle holds.
 	Close() error
