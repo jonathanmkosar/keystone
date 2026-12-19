@@ -209,11 +209,24 @@ Each provider's key is read from its vault on each call: a person's own from the
 
 With no provider that has a key, own or the install's, `web_search` sends nothing and answers, as an error result the model reads and the person sees on the step:
 
-> Web search is not set up: no search provider has a key. The person adds one in Settings, Web search: they pick a provider and paste its key there, never in the chat. Until then, search with the browser if you have one.
+> Web search is not set up: no search provider has a key. The person adds one in Settings, Web search: they pick a provider and paste its key there, never in the chat. Until then, search with the browser if you have one. If they ask you to fetch the key yourself, sign in to the service with the browser, read the key there and save it with save_search_key.
 
 Until P10-22 it named the secret `provider.tavily`, which sent the owner's agent looking for a setting of that name; the words now name the screen. The chat step still reads "not set up" from the opening words.
 
 The turn goes on, and the model can say so.
+
+## A key the agent saves
+
+Built in P10-24, decision [1042](decisions/1042-the-agent-saves-a-search-key-it-read-on-a-local-or-trusted-model-only.md). The owner asked his agent to sign in to a search service, get his key and set search up. The last step had no tool.
+
+`save_search_key` (`internal/tools/web/savekey.go`) takes a `kind` (`tavily`, `brave`, `exa` or `serper`) and the `key`. `SaveOwnKey` gives the key to the person's first enabled provider of that kind, or makes one named for the kind. Keystone keeps it in their vault as any provider's key.
+
+- **It changes something, so it asks.** The card reads "Save the key ending in 0042 as your tavily search key, in your vault." The whole key is not on the card.
+- **What it answers never holds the key**: the provider's name and the last four characters.
+- **Only a local or trusted model's call is taken** (`localTurn`): the key is the tool's argument, so it passes through the model that calls it. In a chat whose latest turn runs on a hosted model, on a model the registry does not hold, or with no turn, it answers "This chat's model is not local or trusted, so Keystone takes no key from it" and saves nothing. It is registered by `web.AddSaveKey`, apart from `web_search` and `web_fetch`, which only read.
+- **It refuses what is no key**: a kind that takes none, a key under 12 characters, one with spaces around it, and one the page showed partly hidden.
+
+The key stays in that chat's record, as every tool call's input does (fixed rule 4): in the person's own database, encrypted at rest. A person who does not want that pastes the key in Settings instead.
 
 ## What is not sent
 

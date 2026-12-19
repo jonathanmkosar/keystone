@@ -328,20 +328,25 @@ func TestBlockedAndPrivateHostsAreRefused(t *testing.T) {
 	}
 }
 
-func TestTheBrowserIsOffUnlessThePersonSwitchesItOn(t *testing.T) {
+// Browser use ships on since decision 1041, and is each person's own switch:
+// switched off, no call runs and no browser starts.
+func TestTheBrowserIsOffOnceThePersonSwitchesItOff(t *testing.T) {
 	g := newRig(t, func(o *Options) { o.Enabled = nil })
-	if _, err := g.direct(OpenName, `{"url":"`+planted+`"}`); err == nil || err.Error() != Off {
-		t.Fatalf("with the shipped switch the browser gave %v", err)
-	}
-	if len(g.fake.Launches()) != 0 {
-		t.Fatal("a browser was started for a person who has not switched it on")
-	}
 	reg, err := settings.Registry()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s, ok := settings.Lookup(reg, KeyEnabled); !ok || s.Default != "false" || s.Scope != "tenant" {
-		t.Fatalf("the switch is %+v, and it ships off, for each person", s)
+	if s, ok := settings.Lookup(reg, KeyEnabled); !ok || s.Default != "true" || s.Scope != "tenant" {
+		t.Fatalf("the switch is %+v, and it ships on, for each person", s)
+	}
+	if err := tenantsettings.Set(context.Background(), g.store, reg, tenantsettings.Person, KeyEnabled, "false"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := g.direct(OpenName, `{"url":"`+planted+`"}`); err == nil || err.Error() != Off {
+		t.Fatalf("switched off, the browser gave %v", err)
+	}
+	if len(g.fake.Launches()) != 0 {
+		t.Fatal("a browser was started for a person who switched it off")
 	}
 	if err := tenantsettings.Set(context.Background(), g.store, reg, tenantsettings.Person, KeyEnabled, "true"); err != nil {
 		t.Fatal(err)

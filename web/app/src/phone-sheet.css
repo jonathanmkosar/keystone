@@ -633,8 +633,19 @@ form.composer.is-phone .plus-button {
   order: 3;
 }
 
+/* The chip takes what the +, the microphone and send leave, and its name
+   is cut with an ellipsis: with its own width as the basis a long model
+   name pushed send onto a line of its own. */
 form.composer.is-phone .model-picker {
   order: 4;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+form.composer.is-phone .plus-button,
+form.composer.is-phone .dictation-button,
+form.composer.is-phone .send-button {
+  flex: none;
 }
 
 form.composer.is-phone .dictation-button {

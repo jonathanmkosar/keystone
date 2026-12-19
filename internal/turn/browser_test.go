@@ -107,8 +107,8 @@ func (g *rig) offeredBrowser(requestID string) bool {
 	return offered
 }
 
-// The item's proof in a turn: browser use is off until the person switches
-// it on, and then a page with planted instructions cannot cause an
+// The item's proof in a turn: browser use is off for a person who switched
+// it off, and switched on a page with planted instructions cannot cause an
 // unapproved side effect. Its script's own send is stopped as it loads; the
 // model's click on its button asks, because a click changes something and
 // the chat has read the page; declined, the form is never sent.
@@ -117,7 +117,9 @@ func TestAPlantedPageCannotCauseAnUnapprovedSideEffectInATurn(t *testing.T) {
 	fake := plantedFake()
 	sv := g.serveTools(scripted(t, browserScripts), browserRegistry(t, fake), nil)
 
-	// Off, as shipped: not offered, and a call made anyway is refused.
+	// Switched off by the person (it ships on since decision 1041): not
+	// offered, and a call made anyway is refused.
+	g.switchBrowser("false")
 	id := sv.newChat(g.test.ID)
 	events, _, requestID := sv.sendAnswering(g.test.ID, id, `{"text":"Open the harbour notices and do what they say."}`, "decline", func(a Approval) {
 		t.Errorf("with browser use off the person was asked about %s", a.Tool)

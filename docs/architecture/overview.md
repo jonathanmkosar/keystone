@@ -557,6 +557,8 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1038 | [An export is every page, in the shape the import reads, and is not encrypted](decisions/1038-an-export-is-every-page-in-the-shape-the-import-reads-and-is-not-encrypted.md) |
 | 1039 | [Calls with no chat are always sensitive, and have a guard package of their own](decisions/1039-calls-with-no-chat-are-always-sensitive-and-have-a-guard-package-of-their-own.md) |
 | 1040 | [The agent is told it acts for the person, and how its browser stands](decisions/1040-the-agent-is-told-it-acts-for-the-person-and-how-its-browser-stands.md) |
+| 1041 | [Browser use ships on](decisions/1041-browser-use-ships-on.md) |
+| 1042 | [The agent saves a search key it read, on a local or trusted model only](decisions/1042-the-agent-saves-a-search-key-it-read-on-a-local-or-trusted-model-only.md) |
 | 1022 | [The agent pays with a saved card, on the person's own answer to each payment](decisions/1022-the-agent-pays-with-a-saved-card-on-the-persons-own-answer.md) |
 | 1020 | [Keystone can listen on a second address, for the home network](decisions/1020-keystone-can-listen-on-a-second-address-for-the-home-network.md) |
 | 1019 | [A short reply answers the agent's question, and a look that changes nothing is tried before asking](decisions/1019-a-short-reply-answers-the-agents-question-and-a-look-is-tried-before-asking.md) |

@@ -6,7 +6,7 @@ The plan: the agent drives a separate headless browser profile that holds none o
 
 ## The switch
 
-`agents.browser_use`, a setting each person sets for themselves (`tenant` scope), **off as shipped**. Settings draws it with the person's other agent settings, as it draws every setting of that scope ([settings-screens.md](settings-screens.md)). With it off:
+`agents.browser_use`, a setting each person sets for themselves (`tenant` scope), **on as shipped** since decision [1041](decisions/1041-browser-use-ships-on.md), which the owner asked for on December 19, 2026. Until then it shipped off (decision 0585). A model with a context window under `agents.browser_min_window` tokens is not offered the tools even with the switch on: their definitions are a few thousand tokens of every call, and the `sub-agents` check, whose stand-in model has 8,192, showed a turn with no room left. Settings draws it with the person's other agent settings, as it draws every setting of that scope ([settings-screens.md](settings-screens.md)). With it off:
 
 - a turn offers none of the six tools (`Runner.withoutBrowser` in `internal/turn/browser.go`), so a call offers what it offered before browser use was built, and the load test's fast path still leaves what a real turn leaves;
 - a call the model makes to one anyway is refused by the tool, before any browser starts: "Browser use is off for this person. They can switch it on in Settings, General, under Browser use." (Settings has no Agents tab: General groups each setting under the heading of its key, and since P10-09 `agents.browser_*` has the heading Browser use.)
@@ -300,6 +300,7 @@ In `settings/agents.json`.
 | `agents.browser_max_pages` | 10 | install | Pages one turn may open. |
 | `agents.browser_max_steps` | 30 | install | Browser calls one turn may make. |
 | `agents.browser_text_max_chars` | 12000 | install | Characters of a page's text `browser_read` returns. |
+| `agents.browser_min_window` | 16000 | install | A model whose context window is smaller is not offered the browser's tools, so that it keeps room for the chat (decision 1041). Zero offers them to every model. |
 | `agents.browser_max_elements` | 120 | install | Elements `browser_read` numbers. |
 | `agents.browser_blocked_hosts` | the big sign-in and payment sites | install | Hosts never asked for, with every name under them. |
 | `agents.browser_width`, `agents.browser_height` | 1280, 800 | install | The window, and so the screenshot. |

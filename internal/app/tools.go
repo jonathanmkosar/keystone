@@ -27,6 +27,9 @@ func Tools(c Config) (*tools.Registry, error) {
 	if err := web.Add(r, c.Web); err != nil {
 		return nil, err
 	}
+	if err := web.AddSaveKey(r, c.Web); err != nil { // P10-24: a search key the agent fetched
+		return nil, err
+	}
 	// Background tasks (P8-01): a model may start one. Starting one
 	// changes something, so it asks unless the person sets it to always.
 	// A caller with no task runner, such as a check that makes its own

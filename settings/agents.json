@@ -803,9 +803,9 @@
     {
       "key": "agents.browser_use",
       "title": "Browser use",
-      "summary": "Let the agent use a browser of its own, with none of your sign-ins.",
+      "summary": "The agent uses a browser of its own. Switch it off here.",
       "type": "bool",
-      "default": "false",
+      "default": "true",
       "scope": "tenant",
       "tier": "everyday",
       "description": "Offers the agent a headless browser of its own, with an empty profile in your folder and none of your sign-ins: it can open pages, read them, take screenshots, click and type. Every page it reads is outside content: a click or typing that only browses runs (see Browse freely), anything that buys, books, sends, posts, deletes or types your personal data asks you first, and it never types into a password or payment field."
@@ -958,6 +958,15 @@
       "restart": true,
       "scope": "install",
       "description": "How long the card that asks for a site's user name and password, or for a code the site sent, or for its check, waits for your answer in the chat. After it, the sign-in ends and the agent is told nobody answered."
+    },
+    {
+      "key": "agents.browser_min_window",
+      "title": "Smallest model for the browser",
+      "summary": "The smallest context window a model needs to be offered the browser.",
+      "type": "int",
+      "default": "16000",
+      "scope": "install",
+      "description": "The browser's tools take a few thousand tokens of every call. A model whose context window is smaller than this many tokens is not offered them, so that it keeps room for the chat. Zero offers them to every model."
     },
     {
       "key": "agents.browser_browse_free",

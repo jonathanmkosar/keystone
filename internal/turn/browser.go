@@ -3,7 +3,9 @@ package turn
 import (
 	"context"
 	"strconv"
+	"strings"
 
+	"keystone/internal/models"
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
 	"keystone/internal/tools/browser"
@@ -39,8 +41,8 @@ func (r *Runner) signedInCard(s *tenant.Store, t row, a approvalRow, c seam.Bloc
 // withoutBrowser leaves the browser's tools out of a call's tools unless the
 // person has switched browser use on. With it off a call offers what it
 // offered before browser use was built.
-func (r *Runner) withoutBrowser(ctx context.Context, s *tenant.Store, defs []seam.Tool) []seam.Tool {
-	if r.browserOn(ctx, s) {
+func (r *Runner) withoutBrowser(ctx context.Context, s *tenant.Store, m models.Model, defs []seam.Tool) []seam.Tool {
+	if r.browserOn(ctx, s) && browserFits(r.setting(ctx, s, KeyBrowserMinWindow), m) {
 		return defs
 	}
 	var out []seam.Tool
@@ -50,4 +52,17 @@ func (r *Runner) withoutBrowser(ctx context.Context, s *tenant.Store, defs []sea
 		}
 	}
 	return out
+}
+
+// KeyBrowserMinWindow is the smallest context window a model needs to be
+// offered the browser's tools (decision 1041).
+const KeyBrowserMinWindow = "agents.browser_min_window"
+
+// browserFits says whether a model has room for the browser's tools. Their
+// definitions are a few thousand tokens in every call, and with browser use
+// on as shipped a model with a small window would have no room left for the
+// chat. A setting that does not read, and zero, leave no model out.
+func browserFits(least string, m models.Model) bool {
+	n, err := strconv.Atoi(strings.TrimSpace(least))
+	return err != nil || n <= 0 || m.ContextWindow >= n
 }

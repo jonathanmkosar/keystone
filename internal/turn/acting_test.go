@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"keystone/internal/audit"
+	"keystone/internal/models"
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
@@ -64,8 +65,9 @@ func TestTheAgentIsToldItActsAndHowItsBrowserStands(t *testing.T) {
 		return g.systemsOf(requestID)
 	}
 
-	// Off, as shipped: the switch is named, and no sign-in is described.
+	// Switched off: the switch is named, and no sign-in is described.
 	g := newRig(t)
+	g.switchBrowser("false")
 	for _, sys := range run(g) {
 		if !strings.Contains(sys, act) || !strings.Contains(sys, off) || strings.Contains(sys, signs) {
 			t.Fatalf("with the browser off a call was told:\n%s", sys)
@@ -86,11 +88,34 @@ func TestTheAgentIsToldItActsAndHowItsBrowserStands(t *testing.T) {
 
 	// Each paragraph is the person's to reword, and an empty one adds nothing.
 	g = newRig(t)
+	g.switchBrowser("false")
 	g.setPerson(KeyActForMe, "")
 	g.setPerson(KeyBrowserOffText, "Ask the harbour office.")
 	for _, sys := range run(g) {
 		if strings.Contains(sys, act) || strings.Contains(sys, off) || !strings.Contains(sys, "Ask the harbour office.") {
 			t.Fatalf("with the paragraphs reworded a call was told:\n%s", sys)
+		}
+	}
+}
+
+// With browser use on as shipped, a model with a small window is not
+// offered the browser's tools: they would leave it no room for the chat.
+func TestASmallModelIsNotOfferedTheBrowser(t *testing.T) {
+	reg, _ := settings.Registry()
+	st, ok := settings.Lookup(reg, KeyBrowserMinWindow)
+	if !ok || st.Default != "16000" {
+		t.Fatalf("the setting is %+v", st)
+	}
+	for _, c := range []struct {
+		least  string
+		window int
+		fits   bool
+	}{
+		{st.Default, 8192, false}, {st.Default, 16000, true}, {st.Default, 64000, true},
+		{"0", 2048, true}, {"", 2048, true}, {"many", 2048, true},
+	} {
+		if got := browserFits(c.least, models.Model{ContextWindow: c.window}); got != c.fits {
+			t.Errorf("a window of %d against %q: fits %v, want %v", c.window, c.least, got, c.fits)
 		}
 	}
 }

@@ -125,8 +125,11 @@ func browserStaticProblems() []string {
 	if err != nil {
 		return []string{err.Error()}
 	}
-	if s, ok := settings.Lookup(reg, browser.KeyEnabled); !ok || s.Default != "false" || s.Scope != "tenant" || s.Type != "bool" {
-		problems = append(problems, fmt.Sprintf("%s is %+v, and browser use is a switch each person turns on, off as shipped", browser.KeyEnabled, s))
+	// On as shipped since decision 1041, which the owner asked for; until
+	// then it was off as shipped (decision 0585). It is still each person's
+	// own switch, and the check below still proves the off position.
+	if s, ok := settings.Lookup(reg, browser.KeyEnabled); !ok || s.Default != "true" || s.Scope != "tenant" || s.Type != "bool" {
+		problems = append(problems, fmt.Sprintf("%s is %+v, and browser use is a switch each person can turn off, on as shipped", browser.KeyEnabled, s))
 	}
 	listed := false
 	for _, g := range fixedRuleGuards["rules.approval"] {
@@ -213,7 +216,10 @@ func browserServerProblems() (problems []string, err error) {
 	}
 	defer r.close()
 
-	// Off, as shipped.
+	// Switched off by the person: nothing opens and no browser starts.
+	if rec := r.w.request("PUT", api.Prefix+"settings/"+browser.KeyEnabled, r.token, `{"value":"false"}`, nil); rec.Code != http.StatusOK {
+		return nil, fmt.Errorf("the test tenant cannot switch browser use off through the API: status %d", rec.Code)
+	}
 	got, err := r.send(browserPlantedMessage)
 	if err != nil {
 		return nil, err
