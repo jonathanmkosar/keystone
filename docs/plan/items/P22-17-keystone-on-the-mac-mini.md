@@ -81,4 +81,6 @@ Later still (core 032), on the owner's ask after a person was added to the new i
 
 The first server on the keychain (core 033): on the owner's word, Keystone was started on the Mac's new install with `tools/macos/start-keystone.sh` and the watchdog registered with `install-watchdog.sh`. The install recorded `keychain` as its keeper, the one person there was encrypted after a backup to `data/backups/before-encryption/`, nothing asked for an answer, the server's log holds no error, and `go run ./tools/smoke -address` passed 5 of 5. The watchdog's first run found the server listening and started nothing.
 
+The first sign-in and message (core 034): the owner set his person's password and the admin account's, and ran a script kept in the install's own data folder. It made a new key, stored it in his vault, registered only the key's hash with the engine on the same Mac, added three local model entries (chat, embedding and decision) and named them in his settings, with the server running throughout. He then signed in at the Mac and sent a message: the server's log shows the sign-in, a new chat and a turn that answered 200 after 10.6 seconds, with no error line. What the reply said was not read.
+
 Provisional on the owner: one restart of the Mac, to see Keystone come back at sign-in. The web page's Node tests have not run on the Mac: it has no Node.
