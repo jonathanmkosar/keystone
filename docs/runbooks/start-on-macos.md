@@ -25,6 +25,8 @@ On macOS the master key is kept in **your login keychain**, as the password item
 
 Both passed, `TestKeychainKeeper` in 0.07 s and `TestAVaultUnderTheKeychain` in 0.04 s, so nothing waited for an answer: macOS let `security` make the item and read it back without asking. The run made the master key, and it is the one this Mac's Keystone uses from now on.
 
+**The first server on it, the same day.** Keystone was started on a new install with one person, from a session of the signed-in person with the keychain open. It recorded `keychain` as the install's keeper in `keystone.json`, encrypted the person after a backup, and was listening in under a second. Nothing asked for an answer.
+
 On another Mac, run the same line once before the first start. It makes the master key if there is none, wraps and unwraps an invented key with it, and stores and reads an invented secret in a temporary folder. It never prints, replaces or removes the key. If macOS asks whether `security` may use the keychain, the answer is yours to give.
 
 Two things follow from where the key is:

@@ -79,4 +79,6 @@ Later on December 18, 2026 (core 031):
 
 Later still (core 032), on the owner's ask after a person was added to the new install under a stand-in name: `go run ./tools/tenant rename` and `go run ./tools/tenant remove`, which did not exist (decision 1030). A removal takes the entry first and the folder second, is asked for twice, needs no key, and leaves backups. A save no longer writes back a person another process removed. The stand-in person was removed with the new command, as its first use on a real data folder.
 
-Provisional on the owner: his own person on the new install, which is also the first server on the keychain, and then one restart of the Mac. The web page's Node tests have not run on the Mac: it has no Node.
+The first server on the keychain (core 033): on the owner's word, Keystone was started on the Mac's new install with `tools/macos/start-keystone.sh` and the watchdog registered with `install-watchdog.sh`. The install recorded `keychain` as its keeper, the one person there was encrypted after a backup to `data/backups/before-encryption/`, nothing asked for an answer, the server's log holds no error, and `go run ./tools/smoke -address` passed 5 of 5. The watchdog's first run found the server listening and started nothing.
+
+Provisional on the owner: one restart of the Mac, to see Keystone come back at sign-in. The web page's Node tests have not run on the Mac: it has no Node.
