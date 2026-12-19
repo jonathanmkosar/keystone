@@ -31,7 +31,7 @@ import {
   type MemorySpace,
   type Remembered,
 } from "./memoryCalls";
-import { byTitle, exportWords, factsOf, groupChoices, groupFrom, groupName, hasPages, importWords, inOrder, memorySwitches, revisedWords, updatedWords, type SwitchRow } from "./memoryPages";
+import { byTitle, exportWords, factsOf, groupChoices, groupFrom, groupName, groupShown, hasPages, importWords, inOrder, memorySwitches, revisedWords, updatedWords, type SwitchRow } from "./memoryPages";
 import "./memory.css";
 
 type Loaded = { state: "loading" } | { state: "ready"; memory: MemoryOverview } | { state: "failed"; why: string };
@@ -194,8 +194,15 @@ function Row({ to, title, summary, updated }: { to: string; title: string; summa
 
 /** One group: a space of the store, as a card of rows. */
 function Group({ sp, now, canLabel, onLabelled }: { sp: MemorySpace; now: Date; canLabel: boolean; onLabelled: () => void }) {
-  // A sensitive group's rows are shown only when asked for.
-  const [shown, setShown] = useState(!sp.sensitive);
+  // A sensitive group's rows are shown only when asked for, and the asking
+  // is forgotten when the group's label changes: a group just marked
+  // sensitive hides its rows, and one marked normal shows them. Held as
+  // state from the first label alone, a hidden group marked normal was left
+  // with no rows and no Show (found from the iOS app's work, its decision
+  // 0018).
+  const [revealed, setRevealed] = useState(false);
+  const shown = groupShown(sp.sensitive, revealed);
+  const setShown = (next: (was: boolean) => boolean) => setRevealed(next(shown));
   // Marking a group normal again is asked about first: it lets its pages
   // reach any model. Marking it sensitive only narrows, and is done at once.
   const [asking, setAsking] = useState(false);
@@ -210,6 +217,7 @@ function Group({ sp, now, canLabel, onLabelled }: { sp: MemorySpace; now: Date; 
     setProblem("");
     try {
       await labelMemorySpace(sp.name, sensitive);
+      setRevealed(false);
       setAsking(false);
       onLabelled();
     } catch (e) {

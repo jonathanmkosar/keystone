@@ -64,7 +64,7 @@ Nothing is kept of the sentence but its place in the audit log's entry for the c
 
 ## Marking a group sensitive
 
-Each group's head has **Mark sensitive**, or **Mark normal** on a group that is sensitive. This is P6-11; decision [1035](decisions/1035-a-person-labels-their-own-groups-and-marking-takes-nothing-back.md) says what was weighed.
+Each group's head has **Mark sensitive**, or **Mark normal** on a group that is sensitive. A group's rows follow its label at once: one just marked sensitive hides them, one marked normal shows them, and marking forgets that the rows were asked for (`groupShown` in `memoryPages.ts`; until knowledge 019 the screen held this from the label it opened with). This is P6-11; decision [1035](decisions/1035-a-person-labels-their-own-groups-and-marking-takes-nothing-back.md) says what was weighed.
 
 The store's side is a seventh capability, `SetLabel`, and one call, `SetLabel(ctx, space, label)`. The built-in store has it. Waymarks and `none` do not: a Waymarks space is labelled in Waymarks. The contract suite's `set label` check proves a store that claims it: a label that is neither is refused, a marked space is sensitive in a read, in the catalog and in a search, the catalog's marker moves once and not again for the same label, and marking it normal puts everything back.
 

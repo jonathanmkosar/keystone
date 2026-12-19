@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { byTitle, exportWords, factsOf, groupChoices, groupFrom, groupName, hasPages, importWords, inOrder, memorySwitches, revisedWords, updatedWords } from "../src/memoryPages.ts";
+import { byTitle, exportWords, factsOf, groupChoices, groupFrom, groupName, groupShown, hasPages, importWords, inOrder, memorySwitches, revisedWords, updatedWords } from "../src/memoryPages.ts";
 
 function source(path: string): string {
   return readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
@@ -106,7 +106,10 @@ test("the screens are routed, and every way to change a page asks first or can b
   assert.match(memory, /Remove this page\? It is taken out of your knowledge store for good\./);
   assert.match(memory, /onClick=\{\(\) => void remove\(\)\}/);
   // A sensitive group's rows wait to be shown.
-  assert.match(memory, /useState\(!sp\.sensitive\)/);
+  // A sensitive group starts hidden: nothing is revealed until asked, and
+  // the rows are worked out from the label (groupShown, tested below).
+  assert.match(memory, /const \[revealed, setRevealed\] = useState\(false\)/);
+  assert.match(memory, /groupShown\(sp\.sensitive, revealed\)/);
   // Telling Keystone what to change is offered on a page that can be
   // changed, while it is being read, and posts the words to the page's own route.
   assert.match(memory, /mode === "read" && page\.can_change && \(\s*<form className="mem-tell"/);
@@ -189,4 +192,15 @@ test("every class the Memory screens use is styled, and no colour is written out
   assert.ok(used.size > 30, `found ${used.size} classes`);
   for (const c of used) assert.ok(css.includes(`.${c}`), `memory.css styles .${c}`);
   assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/, "colours come from the tokens");
+});
+
+test("a group's rows follow its label, and a label change forgets that the rows were asked for", () => {
+  assert.equal(groupShown(false, false), true, "a normal group shows its rows");
+  assert.equal(groupShown(false, true), true);
+  assert.equal(groupShown(true, false), false, "a sensitive group hides them until asked");
+  assert.equal(groupShown(true, true), true);
+  const screen = source("../src/Memory.tsx");
+  assert.match(screen, /const shown = groupShown\(sp\.sensitive, revealed\)/, "the rows are worked out from the label each time");
+  assert.match(screen, /await labelMemorySpace\(sp\.name, sensitive\);\s+setRevealed\(false\);/, "marking a group forgets the asking");
+  assert.doesNotMatch(screen, /useState\(!sp\.sensitive\)/, "the rows are not held from the first label");
 });

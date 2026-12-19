@@ -146,6 +146,14 @@ export function revisedWords(was: Words, now: Words): string {
   return `Keystone changed ${said}.`;
 }
 
+/**
+ * Whether a group's rows are drawn: always for a normal group, and for a
+ * sensitive one only once the person asked to see them.
+ */
+export function groupShown(sensitive: boolean, revealed: boolean): boolean {
+  return !sensitive || revealed;
+}
+
 /** Whether there is a page to write out: an export of none is not offered. */
 export function hasPages(spaces: { pages: unknown[]; more_pages: number }[]): boolean {
   return spaces.some((sp) => sp.pages.length > 0 || sp.more_pages > 0);
