@@ -565,6 +565,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1045 | [The agent asks, and the person's answer opens a site the list closes](decisions/1045-the-agent-asks-and-the-persons-answer-opens-a-site-the-list-closes.md) |
 | 1046 | [A password the person wrote in the chat is typed, for the site they named, on a local or trusted model](decisions/1046-a-password-the-person-wrote-in-the-chat-is-typed-for-the-site-they-named.md) |
 | 1047 | [Keystone does not disguise its browser for a service that refuses it, and says so with the next step](decisions/1047-keystone-does-not-disguise-its-browser-for-a-service-that-refuses-it.md) |
+| 1048 | [One answer on a signed-in site's card covers the site for the task](decisions/1048-one-answer-on-a-signed-in-sites-card-covers-the-site-for-the-task.md) |
 | 1022 | [The agent pays with a saved card, on the person's own answer to each payment](decisions/1022-the-agent-pays-with-a-saved-card-on-the-persons-own-answer.md) |
 | 1020 | [Keystone can listen on a second address, for the home network](decisions/1020-keystone-can-listen-on-a-second-address-for-the-home-network.md) |
 | 1019 | [A short reply answers the agent's question, and a look that changes nothing is tried before asking](decisions/1019-a-short-reply-answers-the-agents-question-and-a-look-is-tried-before-asking.md) |

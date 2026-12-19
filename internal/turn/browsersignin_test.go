@@ -3,6 +3,7 @@ package turn
 import (
 	"context"
 	"encoding/json"
+	"net/http"
 	"strings"
 	"testing"
 	"time"
@@ -12,6 +13,7 @@ import (
 	"keystone/internal/tools"
 	"keystone/internal/tools/browser"
 	"keystone/internal/tools/browser/guard"
+	"keystone/internal/tools/leave"
 	"keystone/settings"
 )
 
@@ -39,9 +41,12 @@ func signedInFake() *browser.Fake {
 	}}
 }
 
-func TestAClickOnASignedInSiteAsksUnderAlwaysInAChatThatHasReadNothing(t *testing.T) {
-	g := newRig(t)
-	fake := signedInFake()
+// signedInChat is a person signed in to harbour.example in the sign-in
+// view, with browser_click set to always, and a chat that has opened the
+// page behind the sign-in outside any turn, so it has read nothing.
+func signedInChat(t *testing.T, fake *browser.Fake, scripts string) (g *rig, sv *served, id string) {
+	t.Helper()
+	g = newRig(t)
 	reg := tools.New()
 	o, err := browser.ReadOptions(func(key string) (string, bool) {
 		all, _ := settings.Registry()
@@ -58,12 +63,12 @@ func TestAClickOnASignedInSiteAsksUnderAlwaysInAChatThatHasReadNothing(t *testin
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
-	sv := g.serveTools(scripted(t, signedInScripts), reg, nil)
+	sv = g.serveTools(scripted(t, scripts), reg, nil)
 	g.switchBrowser("true")
 	sv.setPolicyFor(g.test.ID, browser.ClickName, "always")
 
 	// The person signs in to the site in the sign-in view.
-	id := sv.newChat(g.test.ID)
+	id = sv.newChat(g.test.ID)
 	g.with(g.test.ID, func(s *tenant.Store) {
 		ctx := audit.WithRequestID(context.Background(), audit.NewRequestID())
 		x, err := browser.AddSite(ctx, s, "harbour.example")
@@ -98,6 +103,12 @@ func TestAClickOnASignedInSiteAsksUnderAlwaysInAChatThatHasReadNothing(t *testin
 		}
 	})
 
+	return g, sv, id
+}
+
+func TestAClickOnASignedInSiteAsksUnderAlwaysInAChatThatHasReadNothing(t *testing.T) {
+	fake := signedInFake()
+	g, sv, id := signedInChat(t, fake, signedInScripts)
 	var asked []Approval
 	events, _, _ := sv.sendAnswering(g.test.ID, id, `{"text":"Add a berth."}`, "decline", func(a Approval) {
 		asked = append(asked, a)
@@ -124,5 +135,93 @@ func TestAClickOnASignedInSiteAsksUnderAlwaysInAChatThatHasReadNothing(t *testin
 	sv.sendAnswering(g.test.ID, id, `{"text":"Add a berth."}`, "approve", nil)
 	if sent := fake.Sent(); len(sent) != 2 || sent[1] != "https://harbour.example/roster" {
 		t.Errorf("after the approval the browser sent %v", sent)
+	}
+}
+
+// P10-29, decision 1048: the person's "Yes, and for this task" on a card
+// for a plain click on a signed-in site runs the click and covers the next
+// plain clicks there. A click that deletes carries no such answer and asks.
+
+const taskScripts = `{"test_data":true,"scripts":[
+	{"name":"the click","when":{"user_text":"Add a berth."},"steps":[
+		{"reply":{"message":{"role":"assistant","blocks":[{"type":"tool_call","id":"call_add","name":"browser_click","input":{"element":1,"label":"Add"}}]},"stop_reason":"tool_call","usage":{"input_tokens":10,"output_tokens":5}}},
+		{"reply":{"message":{"role":"assistant","blocks":[{"type":"text","text":"The step says what happened."}]},"stop_reason":"end","usage":{"input_tokens":10,"output_tokens":5}}}]},
+	{"name":"the grave click","when":{"user_text":"Remove the berth."},"steps":[
+		{"reply":{"message":{"role":"assistant","blocks":[{"type":"tool_call","id":"call_delete","name":"browser_click","input":{"element":2,"label":"Delete berth"}}]},"stop_reason":"tool_call","usage":{"input_tokens":10,"output_tokens":5}}},
+		{"reply":{"message":{"role":"assistant","blocks":[{"type":"text","text":"The step says what happened."}]},"stop_reason":"end","usage":{"input_tokens":10,"output_tokens":5}}}]},
+	{"name":"anything else","when":{},"steps":[{"reply":{"message":{"role":"assistant","blocks":[{"type":"text","text":"A plain answer."}]},"stop_reason":"end","usage":{"input_tokens":10,"output_tokens":5}}}]}
+]}`
+
+func TestOneAnswerOnASignedInSitesCardCoversTheSiteForTheTask(t *testing.T) {
+	const berths = "https://harbour.example/berths"
+	buttons := func(next string) []browser.FakeElement {
+		return []browser.FakeElement{
+			{Element: guard.Element{Tag: "button", Type: "submit", Label: "Add"}, Sends: next},
+			{Element: guard.Element{Tag: "button", Type: "submit", Label: "Delete berth"}, Sends: "https://harbour.example/gone"},
+		}
+	}
+	fake := &browser.Fake{Pages: map[string]browser.FakePage{
+		"https://harbour.example/":     {Title: "Sign in", SignIn: &browser.FakeSignIn{Password: signedInPassword, Cookie: "harbour_session", Next: berths}},
+		berths:                         {Title: "Your berths", Text: "Berth 7.", NeedsCookie: "harbour_session", OutTitle: "Signed out", Elements: buttons(berths + "?n=2")},
+		berths + "?n=2":                {Title: "Your berths", Text: "Berths 7 and 8.", NeedsCookie: "harbour_session", OutTitle: "Signed out", Elements: buttons(berths + "?n=3")},
+		berths + "?n=3":                {Title: "Your berths", Text: "Berths 7, 8 and 9.", NeedsCookie: "harbour_session", OutTitle: "Signed out", Elements: buttons(berths + "?n=3")},
+		"https://harbour.example/gone": {Title: "Removed"},
+	}}
+	g, sv, id := signedInChat(t, fake, taskScripts)
+
+	// The first plain click asks, and its card may be answered for the task.
+	var asked []Approval
+	events, turnID, _ := sv.sendAnswering(g.test.ID, id, `{"text":"Add a berth."}`, "approve-task", func(a Approval) { asked = append(asked, a) })
+	if len(asked) != 1 || asked[0].Tool != browser.ClickName || asked[0].LeaveSite != "harbour.example" {
+		t.Fatalf("the click asked %+v", asked)
+	}
+	if r := results(t, events)["call_add"]; r.IsError {
+		t.Errorf("the approved click gave %q", said(r))
+	}
+	if sent := fake.Sent(); len(sent) != 2 || sent[1] != berths+"?n=2" {
+		t.Fatalf("the browser sent %v", sent)
+	}
+	// The answer is on the record as a leave the person gave, for that site.
+	var list ApprovalsReply
+	sv.call(g.test.ID, "GET", "chats/"+id+"/turns/"+turnID+"/approvals", "", http.StatusOK, &list)
+	gave := 0
+	for _, a := range list.Approvals {
+		if a.Tool == leave.Name {
+			gave++
+			if a.Status != ApprovalApproved || !strings.Contains(a.Summary, "harbour.example") || !strings.Contains(a.Summary, leave.StillAsks) {
+				t.Errorf("the leave on the record is %+v", a)
+			}
+		}
+	}
+	if gave != 1 {
+		t.Errorf("the turn's approvals hold %d leaves: %+v", gave, list.Approvals)
+	}
+
+	// The next plain click on the site runs with no card.
+	asked = nil
+	sv.sendAnswering(g.test.ID, id, `{"text":"Add a berth."}`, "decline", func(a Approval) { asked = append(asked, a) })
+	if len(asked) != 0 {
+		t.Fatalf("under the leave the click asked %+v", asked)
+	}
+	if sent := fake.Sent(); len(sent) != 3 || sent[2] != berths+"?n=3" {
+		t.Fatalf("the browser sent %v", sent)
+	}
+
+	// A click that deletes still asks, its card carries no such answer, and
+	// the route refuses to give one.
+	asked = nil
+	events, _, _ = sv.sendAnswering(g.test.ID, id, `{"text":"Remove the berth."}`, "decline", func(a Approval) {
+		asked = append(asked, a)
+		turn := a.TurnID
+		sv.call(g.test.ID, "POST", "chats/"+id+"/turns/"+turn+"/approvals/"+a.ID+"/approve-task", "", http.StatusConflict, nil)
+	})
+	if len(asked) != 1 || asked[0].LeaveSite != "" {
+		t.Fatalf("the click that deletes asked %+v", asked)
+	}
+	if r := results(t, events)["call_delete"]; !r.IsError {
+		t.Errorf("the declined click gave %q", said(r))
+	}
+	if sent := fake.Sent(); len(sent) != 3 {
+		t.Errorf("the declined click sent %v", sent)
 	}
 }

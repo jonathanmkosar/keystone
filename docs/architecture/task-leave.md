@@ -38,9 +38,18 @@ A call that runs under a leave is recorded in `tool_approvals` as `standing`, as
 
 - **The rule** is in `internal/tools/approval`, the guard of fixed rule 2, which imports nothing of Keystone's. `Leave` has no exported field, and only `GaveLeave(answer, tools, sites)` makes one that covers anything, from an `Answer` that approved a call of `allow_task`. `Call` gained `Leave`, `Site` and `Grave`. `Decide` reads them after `never` and after reaching other people, and before everything else.
 - **The tool** is `internal/tools/leave`. `Read` checks a call: a task of at most 200 characters, at most five sites and five tools, each site read by `guard.CheckSite` (a main domain, never an address of numbers or a whole country's ending), each tool a name that is not one of the browser's and not `allow_task`. `Run` only says what was allowed. It changes nothing.
-- **The turn** (`internal/turn/leave.go`): `leaveFor` reads the chat's newest `allow_task` row in `tool_approvals` whose status is `approved` and whose `decided_by` is the person, written only by the approval route when the person answers. An answer older than the setting, or from the future, or whose input no longer reads, is no leave. `grave` marks `browser_pay`, and any click or typing the browser's guard did not judge as browsing or as plain work on a signed-in site. `approveStep` forces `allow_task` to `ask`, and the policy route refuses `always` for it.
+- **The turn** (`internal/turn/leave.go`): `leaveFor` reads the chat's `allow_task` rows in `tool_approvals` whose status is `approved` and whose `decided_by` is the person, written only by an approval route when the person answers; every answer still fresh counts, each for its own time (since P10-29; until then the newest alone). An answer older than the setting, or from the future, or whose input no longer reads, is no leave. `grave` marks `browser_pay`, and any click or typing the browser's guard did not judge as browsing or as plain work on a signed-in site. `approveStep` forces `allow_task` to `ask`, and the policy route refuses `always` for it.
 - **No new table.** The leave is the approval's own row, so it is in the audit log and the chat's record like every answer, and deleting the chat deletes it.
 - **What the agent is told:** `agents.act_for_me_text` gained one sentence: when a task needs several steps that each ask, call `allow_task` first.
+
+## One answer on a card
+
+Built in P10-29, decision [1048](decisions/1048-one-answer-on-a-signed-in-sites-card-covers-the-site-for-the-task.md). `allow_task` needs the model to ask. A person's own model may not, and then an errand on a signed-in site is a card a step.
+
+- **The card for a plain click or typing on a signed-in site carries `leave_site`.** `offerLeave` sets it when the card is asked: the reason is the signed-in site, the call is not grave, and a leave lasts at all.
+- **`POST /api/v1/chats/{id}/turns/{turn}/approvals/{approval}/approve-task`** approves the call and writes the leave (`giveLeave`): an approved `allow_task` row for that one site, decided by the person, in the card's turn, with a call id no call has. A card without `leave_site` is refused with 409 `not_for_task`.
+- **Nothing else changed.** `leaveFor` reads the row as any leave, and `approval.Decide` is as it was. A click that pays, buys, sends, posts or deletes, typing of personal data and a call that reaches other people ask as before, with a card that has two answers.
+- **On the screen** the card gains "For this task" between Approve and Not now, and a line: "For this task: this runs, and plain steps on harbour.example run without asking for a while in this chat. Paying, buying, sending, posting and deleting still ask." (`web/app/src/approvalWords.ts`). The leave's own row shows as an answered card: "Allowed. The steps it names run without asking for a while."
 
 ## Fixed rule 2
 

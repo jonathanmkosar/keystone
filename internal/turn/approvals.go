@@ -96,6 +96,11 @@ type Approval struct {
 	Status  string     `json:"status"`
 	Asked   time.Time  `json:"asked"`
 	Decided *time.Time `json:"decided,omitempty"`
+	// LeaveSite is the signed-in site this card may also be answered for:
+	// approved with .../approve-task, the call runs and plain clicks and
+	// typing on the site run without asking for a while in this chat
+	// (P10-29). Empty on a card that has no such answer.
+	LeaveSite string `json:"leave_site,omitempty"`
 }
 
 // ApprovalsReply answers GET .../approvals.
@@ -301,6 +306,9 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 
 				// P10-11: and says in plain words why (browsefree.go).
 				a = r.plainCard(s, t, a, look)
+				if !grave(c.Name, look) {
+					a = r.offerLeave(ctx, s, t, a, site) // P10-29: one answer may cover the site for the task (leave.go)
+				}
 			}
 			if c.Name == browser.SignInName && d.Reason == approval.ReasonPolicy {
 				a = r.signInAskCard(ctx, s, t, a, c) // P10-10: the card says the site is set to ask first (signincards.go)
@@ -505,12 +513,12 @@ type approvalRow struct {
 	used      bool
 }
 
-const approvalColumns = `id, turn_id, chat_id, step, message_id, call_id, tool, input, summary, reason, why, status, asked_at, decided_at, used_at`
+const approvalColumns = `id, turn_id, chat_id, step, message_id, call_id, tool, input, summary, reason, why, status, asked_at, decided_at, used_at, leave_site`
 
 func scanApproval(sc interface{ Scan(...any) error }) (approvalRow, error) {
 	var a approvalRow
 	var input, asked, decided, used string
-	err := sc.Scan(&a.ID, &a.TurnID, &a.ChatID, &a.step, &a.messageID, &a.CallID, &a.Tool, &input, &a.Summary, &a.Reason, &a.Why, &a.Status, &asked, &decided, &used)
+	err := sc.Scan(&a.ID, &a.TurnID, &a.ChatID, &a.step, &a.messageID, &a.CallID, &a.Tool, &input, &a.Summary, &a.Reason, &a.Why, &a.Status, &asked, &decided, &used, &a.LeaveSite)
 	if err != nil {
 		return approvalRow{}, err
 	}

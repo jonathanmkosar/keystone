@@ -82,6 +82,7 @@ In `internal/turn/approvalroutes.go`, added to the one list by `internal/app/app
 | `GET /api/v1/chats/{id}/turns/{turn}/approvals` | `ApprovalsReply`: the approvals the turn asked for, oldest first. A pending one of a turn that has ended reads as `stopped`. |
 | `POST /api/v1/chats/{id}/turns/{turn}/approvals/{approval}/approve` | Approve one call that waits. No body. Answers with the `Approval`. |
 | `POST /api/v1/chats/{id}/turns/{turn}/approvals/{approval}/decline` | Decline one call that waits. No body. |
+| `POST /api/v1/chats/{id}/turns/{turn}/approvals/{approval}/approve-task` | Approve one call that waits, and let plain steps on the card's signed-in site run without asking for a while in the chat (P10-29, [task-leave.md](task-leave.md)). Only for a card that carries `leave_site`; 409 `not_for_task` otherwise. No body. |
 | `GET /api/v1/tools` | `ToolsReply`: every tool a turn may use (the registry's and the three knowledge lookups), each with `read_only`, `inside`, `default`, `policy` and `overridden`, and the three policies. |
 | `PUT /api/v1/tools/{name}/policy` | `{"policy": "always" \| "ask" \| "never"}`. Answers with the tool's row. |
 | `DELETE /api/v1/tools/{name}/policy` | Back to the default. |
@@ -108,6 +109,7 @@ Added to the turn's stream. No existing event changed.
 | `tool`, `summary`, `input` | The tool, what the call will do in a sentence, and its arguments. |
 | `reason`, `why` | `policy` or `outside`, and a sentence: "Asking because this chat read outside content, from read_notice_board." |
 | `status` | `pending`, then `approved`, `declined`, `expired` or `stopped`. |
+| `leave_site` | The signed-in site the card may also be answered for, for the task. Absent on a card with no such answer. |
 | `asked`, `decided` | When. |
 
 It is sent when the call asks, and again when it is answered. A client keeps the newest by id. A turn's stream for a call that asks, then is approved:

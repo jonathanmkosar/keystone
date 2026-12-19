@@ -104,6 +104,13 @@
   cursor: default;
 }
 
+.approval-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .approval-state {
   margin: 0;
   color: var(--muted);

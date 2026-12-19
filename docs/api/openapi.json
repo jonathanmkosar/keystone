@@ -20589,6 +20589,9 @@
                           "type": "string"
                         },
                         "input": {},
+                        "leave_site": {
+                          "type": "string"
+                        },
                         "reason": {
                           "type": "string"
                         },
@@ -20973,6 +20976,9 @@
                             "type": "string"
                           },
                           "input": {},
+                          "leave_site": {
+                            "type": "string"
+                          },
                           "reason": {
                             "type": "string"
                           },
@@ -21085,6 +21091,9 @@
                       "type": "string"
                     },
                     "input": {},
+                    "leave_site": {
+                      "type": "string"
+                    },
                     "reason": {
                       "type": "string"
                     },
@@ -21135,6 +21144,113 @@
           }
         },
         "summary": "Approve one tool call that waits for the person's answer. The turn goes on, and the call runs once. It takes no body. An approval that was already answered, or whose turn has ended, is refused with 409."
+      }
+    },
+    "/api/v1/chats/{id}/turns/{turn}/approvals/{approval}/approve-task": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "approval",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "asked": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "call_id": {
+                      "type": "string"
+                    },
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "decided": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "input": {},
+                    "leave_site": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "tool": {
+                      "type": "string"
+                    },
+                    "turn_id": {
+                      "type": "string"
+                    },
+                    "why": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "turn_id",
+                    "chat_id",
+                    "call_id",
+                    "tool",
+                    "summary",
+                    "input",
+                    "reason",
+                    "why",
+                    "status",
+                    "asked"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Approve one tool call that waits, and let plain clicks and typing on the card's signed-in site run without asking for a while in this chat. Only for a card that carries leave_site; any other is refused with 409. Paying, buying, sending, posting, deleting and typing personal data still ask each time. It takes no body."
       }
     },
     "/api/v1/chats/{id}/turns/{turn}/approvals/{approval}/decline": {
@@ -21189,6 +21305,9 @@
                       "type": "string"
                     },
                     "input": {},
+                    "leave_site": {
+                      "type": "string"
+                    },
                     "reason": {
                       "type": "string"
                     },
@@ -22299,6 +22418,9 @@
                           "type": "string"
                         },
                         "input": {},
+                        "leave_site": {
+                          "type": "string"
+                        },
                         "reason": {
                           "type": "string"
                         },
@@ -24983,6 +25105,9 @@
                           "type": "string"
                         },
                         "input": {},
+                        "leave_site": {
+                          "type": "string"
+                        },
                         "reason": {
                           "type": "string"
                         },
