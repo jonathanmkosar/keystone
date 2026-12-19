@@ -209,7 +209,9 @@ Each provider's key is read from its vault on each call: a person's own from the
 
 With no provider that has a key, own or the install's, `web_search` sends nothing and answers, as an error result the model reads and the person sees on the step:
 
-> Web search is not set up: store a Tavily key as provider.tavily.
+> Web search is not set up: no search provider has a key. The person adds one in Settings, Web search: they pick a provider and paste its key there, never in the chat. Until then, search with the browser if you have one.
+
+Until P10-22 it named the secret `provider.tavily`, which sent the owner's agent looking for a setting of that name; the words now name the screen. The chat step still reads "not set up" from the opening words.
 
 The turn goes on, and the model can say so.
 

@@ -273,6 +273,20 @@ A browser call that asks because the chat read outside content, or because it ac
 
 `agents.ask_when_unsure_text` is a paragraph added to the standing instructions of every call that offers tools (after the instructions on charts, `withAsking` in `browsefree.go`; the load test's fast path adds it the same way): when a step fails twice, or the agent cannot tell what the person wants, it asks one plain question in the chat and ends its turn, rather than trying again or showing an approval card. Before asking it looks in the person's mail or calendar when that could settle the question; a short or dictated message right after its question or offer is taken as the answer; when the likeliest reading needs only a look that changes nothing it does that and says in one line what it took the person to mean; and a question it does ask offers its best guess (decision 1019). Empty sends none. A call with no tools is unchanged, so its start stays the same.
 
+## What the agent is told
+
+Built in P10-22, after the owner asked his agent to sign in to a site and get a key. It answered that it had no browser automation, that he should not give it a password, and that he should sign in himself. Browser use was off for him, so no browser tool was offered, and nothing in the call said a browser existed. Decision [1040](decisions/1040-the-agent-is-told-it-acts-for-the-person-and-how-its-browser-stands.md).
+
+`withActing` in `internal/turn/acting.go` adds up to two paragraphs to the standing instructions of a call that offers tools, before `agents.ask_when_unsure_text`:
+
+1. `agents.act_for_me_text`, always: the agent works for this person, does what they ask with the tools it has, does not send them off to do it themselves, and says in one line what is missing when it cannot.
+2. One paragraph for the browser as it stands:
+   - `agents.browser_sign_in_text` when the call offers `browser_sign_in`: a sign-in goes through the sign-in card, Keystone types the password and the model never sees it, the agent does not ask for a password in the chat, and with no web search set up it searches with the browser.
+   - `agents.browser_off_text` when this install has a browser and the person has it off: the switch is in Settings, General, under Browser use, and the agent never says it has no browser.
+   - Neither on an install with no browser.
+
+The paragraphs change no rule. A call that asks first still asks, the model still cannot type into a password field, and a password still goes only on the card. Each is a setting the person can reword, and an empty one adds nothing. The load test's fast path adds them the same way.
+
 ## Settings
 
 In `settings/agents.json`.
@@ -296,6 +310,9 @@ In `settings/agents.json`.
 | `agents.browser_signin_wait` | 10m | install | How long the sign-in card, the code card or the check card waits for the person before the call ends (P10-10). |
 | `agents.browser_browse_free` | true | tenant | A click or typing that only browses runs without asking, even after outside content. Off: every click and typing asks after outside content, as before P10-11. |
 | `agents.browser_ask_words` | buy, purchase, pay, checkout, place order, book, reserve, subscribe, sign up, register, send, post, publish, submit, delete, remove, drop, cancel, unsubscribe, trade, transfer | install | The words of a button or link that make a click ask, as whole words, ignoring case. Empty is the list as shipped (P10-11). |
+| `agents.act_for_me_text` | the paragraph | tenant | Added to the standing instructions of a call that offers tools: the agent does what the person asks, and says what is missing when it cannot (P10-22). Empty adds nothing. |
+| `agents.browser_off_text` | the paragraph | tenant | Added while Browser use is off for the person: the agent names the switch and never says it has no browser (P10-22). |
+| `agents.browser_sign_in_text` | the paragraph | tenant | Added while the call offers `browser_sign_in`: a sign-in goes through the card (P10-22). |
 | `agents.ask_when_unsure_text` | the paragraph | tenant | Added to the standing instructions of a call that offers tools: ask a plain question when a step fails twice or the agent is unsure. Empty sends none (P10-11). |
 
 ## Checked by

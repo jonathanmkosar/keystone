@@ -39,6 +39,9 @@ func (r *Runner) build(ctx context.Context, s *tenant.Store, t row, step int, m 
 	attached := r.attachedItems(ctx, s, t, step, p, m)                    // the attached chats, the one it continues from first (P5-06, attach.go)
 	attached = append(attached, r.reportItems(ctx, s, t, p, m)...)        // the chat's finished research report (P8-09, followups.go)
 	offered = r.withoutProposal(ctx, s, t, offered)                       // propose_research only where someone can answer its card (P8-08, proposeresearch.go)
+	// That the agent acts for the person, and what its browser can do or
+	// that it is switched off, in a call that offers tools (P10-22, acting.go).
+	opts.SystemText = r.withActing(ctx, s, opts.SystemText, offered)
 	// What the agent does when a step fails twice or it cannot tell what the
 	// person wants, in a call that offers tools (P10-11, browsefree.go).
 	opts.SystemText = r.withAsking(ctx, s, opts.SystemText, offered)

@@ -119,6 +119,33 @@ func (g *rig) templateFrom(ctx context.Context, s *tenant.Store, requestID strin
 			}
 		}
 	}
+	// That the agent acts for the person follows, in a call that offers
+	// tools, and then its browser as it stands: how a sign-in goes when the
+	// call offers one, or the switch that turns the browser on when the real
+	// turn was told it is off (P10-22, turn/acting.go).
+	if len(req.Tools) > 0 {
+		said := ""
+		if len(req.System) > 0 {
+			said = req.System[0].Text
+		}
+		paras := []string{strings.TrimSpace(text(turn.KeyActForMe))}
+		signs, off := strings.TrimSpace(text(turn.KeyBrowserSignsText)), strings.TrimSpace(text(turn.KeyBrowserOffText))
+		switch {
+		case turn.OffersSignIn(req.Tools):
+			paras = append(paras, signs)
+		case off != "" && strings.Contains(said, off):
+			paras = append(paras, off)
+		}
+		for _, words := range paras {
+			switch {
+			case words == "":
+			case opts.SystemText == "":
+				opts.SystemText = words
+			default:
+				opts.SystemText += "\n\n" + words
+			}
+		}
+	}
 	// What the agent does when a step fails twice or it is unsure follows, in
 	// a call that offers tools (P10-11, turn/browsefree.go).
 	if words := strings.TrimSpace(text(turn.KeyAskWhenUnsure)); words != "" && len(req.Tools) > 0 {

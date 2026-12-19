@@ -46,7 +46,7 @@ const (
 
 // NotSetUp is what web_search answers when the person's vault holds no
 // search key. The model reads it, and the person reads it on the step.
-const NotSetUp = "Web search is not set up: store a Tavily key as " + KeyName + "."
+const NotSetUp = "Web search is not set up: no search provider has a key. The person adds one in Settings, Web search: they pick a provider and paste its key there, never in the chat. Until then, search with the browser if you have one."
 
 // Bounds that are part of the tools' shape, not choices an owner makes.
 const (
