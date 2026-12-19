@@ -36,6 +36,7 @@ import (
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
 	"keystone/internal/tools/browser"
+	"keystone/internal/tools/leave"
 	"keystone/internal/tools/web"
 	"keystone/internal/turn"
 	"keystone/internal/unattended"
@@ -89,7 +90,8 @@ type Config struct {
 	// Web is what web_search and web_fetch run with (P7-03): settings in
 	// settings/agents.json. A caller may give Web.Searcher its own search
 	// provider, or point Web.SearchEndpoint somewhere else.
-	Web web.Options
+	Web   web.Options
+	Leave leave.Options // P10-23: the leave for a task
 	// Jobs is what background tasks run with (P8-01), in
 	// settings/agents.json.
 	Jobs jobs.Config
@@ -184,6 +186,10 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	}
 	// The web tools' settings (P7-03), in settings/agents.json.
 	if c.Web, err = web.ReadOptions(get); err != nil {
+		return Config{}, err
+	}
+	// How long a leave for a task lasts (P10-23), in settings/agents.json.
+	if c.Leave, err = leave.ReadOptions(get); err != nil {
 		return Config{}, err
 	}
 	// Background tasks' settings (P8-01), in settings/agents.json.

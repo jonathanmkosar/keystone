@@ -1,12 +1,20 @@
 # P10-23. Leave for a task: one answer, then the agent does it
 
-Status: todo
+Status: provisional: waits on the owner's try in his own chat
 Lane: agents
 Depends on: P10-22
-Owner gate: His answer, asked in `STATE.md`. It changes how fixed rule 2 is kept, so it is not built on a guess.
-Built without the gate: Nothing yet. P10-22 fixed what did not need it.
+Owner gate: None to build, since December 19, 2026: his words "just does what I say" and "it should be more permissible" are taken as his yes to the recommendation below. His try: the errand, in a new chat.
+Built without the gate: Parts 1 and 3. Part 2 is held.
 Scope: The owner's ask of December 19, 2026: "Can we design such that the agent is not bothering me and just does what I say". A design in three parts, each of which can be built alone.
-Proof: To be written with the build. For part 1: a task whose plan the person allowed runs its named clicks with no further card, a click outside the plan asks, and a page that tells the agent to do something not in the plan gets a card, never a run.
+Proof: `go test ./internal/tools/approval ./internal/tools/leave`; `go test ./internal/turn -run TestOneAnswerForATaskLetsItsNamedToolsRun`: a task whose card the person allowed runs its named tool with no further card after the chat read a notice that told the agent to send a postcard, and the postcard still asks. The `approval` check in `verify` holds the leave's edges.
+
+## Built, December 19, 2026 (agents 040, decision 1043)
+
+- **Part 1, one card for a task.** `allow_task` and the leave: [task-leave.md](../../architecture/task-leave.md). The card names sites and tools, not kinds of action: a site and a tool can be checked, a kind the model names cannot.
+- **Part 3, a tool that saves a key.** Built in P10-24 as `save_search_key`.
+- **Part 2, sites he trusts always.** Not built, as recommended.
+
+Not proven here: that his local model calls `allow_task` by itself. The standing words tell it to; the tests script the model.
 
 ## What asks today
 

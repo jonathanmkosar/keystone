@@ -6,6 +6,7 @@ import (
 	"keystone/internal/tools"
 	"keystone/internal/tools/browser"
 	"keystone/internal/tools/builtin"
+	"keystone/internal/tools/leave"
 	"keystone/internal/tools/web"
 	"keystone/internal/turn"
 )
@@ -28,6 +29,9 @@ func Tools(c Config) (*tools.Registry, error) {
 		return nil, err
 	}
 	if err := web.AddSaveKey(r, c.Web); err != nil { // P10-24: a search key the agent fetched
+		return nil, err
+	}
+	if err := leave.Add(r, c.Leave); err != nil { // P10-23: one card for a task
 		return nil, err
 	}
 	// Background tasks (P8-01): a model may start one. Starting one

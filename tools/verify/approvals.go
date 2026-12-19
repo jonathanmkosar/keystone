@@ -151,6 +151,7 @@ func checkApprovalPolicy() (problems []string, err error) {
 	if d := approval.Decide(approval.Call{Tool: logTool, Input: []byte(`{}`), Policy: approval.Always}); d.Verdict != approval.VerdictRun || !d.Approval.Granted() {
 		problems = append(problems, "approval.Decide does not run a tool set to always in a turn that read nothing from outside")
 	}
+	problems = append(problems, leaveRuleProblems()...) // P10-23 (leave.go)
 
 	// 2. On the real server.
 	reg, wrote, read, err := approvalTools()

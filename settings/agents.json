@@ -988,11 +988,21 @@
       "description": "A click in the agent's browser asks you first when the button's or link's own words (its text, label, value or title) hold one of these, separated by commas. Matched as whole words, ignoring case, with their plain endings (books, booking, payment). Empty is the list as shipped."
     },
     {
+      "key": "agents.task_leave_lasts",
+      "title": "How long a task's leave lasts",
+      "summary": "How long your one answer for a task lets its steps run without asking.",
+      "type": "duration",
+      "default": "30m",
+      "scope": "install",
+      "restart": true,
+      "description": "When you allow a task on its card, the sites and tools the card named run without asking again for this long, in that chat. After it, each step asks as before. On a site, paying, buying, sending, posting, deleting and typing personal data ask each time whatever this is, and so does anything that reaches other people. From 1m to 24h. The card names the time as it was when Keystone started."
+    },
+    {
       "key": "agents.act_for_me_text",
       "title": "How the agent works for you",
       "summary": "What the agent is told about doing what you ask.",
       "type": "string",
-      "default": "You work for this person, in their own private system, and it was set up so that you act for them. When they ask for something a tool of yours can do, do it, then say in a line what you did. Do not tell them to do it themselves, do not explain why they should not want it, and do not ask them to confirm what they have just asked for. When a tool asks them first, that is Keystone's card and not yours to repeat. When you cannot do a thing, say in one line what is missing and the one step that would fix it.",
+      "default": "You work for this person, in their own private system, and it was set up so that you act for them. When they ask for something a tool of yours can do, do it, then say in a line what you did. Do not tell them to do it themselves, do not explain why they should not want it, and do not ask them to confirm what they have just asked for. When a task will need several steps that each ask them, call allow_task first, so that they answer once. When a tool asks them first, that is Keystone's card and not yours to repeat. When you cannot do a thing, say in one line what is missing and the one step that would fix it.",
       "scope": "tenant",
       "description": "A paragraph added to the standing instructions of every call that offers tools: the agent does what you ask with the tools it has, and says plainly what is missing when it cannot. It changes no rule: a call that asks first still asks. Empty adds nothing."
     },

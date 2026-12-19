@@ -225,6 +225,17 @@ type Call struct {
 	// content such a call asks whatever its policy, since what was read may
 	// have told the agent to put the chat's content into it.
 	Carries bool
+	// Leave is the person's leave for a task, if they gave one: their own
+	// answer to the leave card, read by the caller from its record
+	// (leave.go). A call it covers runs without asking again.
+	Leave Leave
+	// Site is the site a call acts on, for the leave: the signed-in site a
+	// click or a typing is on, or "" for a call that acts on none.
+	Site string
+	// Grave says no leave covers the call: it pays, or it is a click or a
+	// typing that buys, sends, posts, deletes, types personal data or could
+	// not be read.
+	Grave bool
 }
 
 // Decision is what Decide says of one call.
@@ -241,6 +252,9 @@ type Decision struct {
 //
 //   - never refuses, whatever else is true;
 //   - a call that reaches other people asks, whatever its policy;
+//   - a call the person's leave for a task covers, and that is not grave,
+//     runs: a tool that changes something gets an approval for this call
+//     alone, which never passes as their own answer to it;
 //   - a click or a typing on a signed-in site asks, whatever its policy;
 //   - a tool that changes something asks once the turn has read outside
 //     content, whatever its policy: content the agent read never grants
@@ -261,6 +275,11 @@ func Decide(c Call) Decision {
 		return Decision{Verdict: VerdictRefuse, Reason: ReasonPolicy}
 	case c.Others:
 		return Decision{Verdict: VerdictAsk, Reason: ReasonOthers}
+	case !c.Grave && c.Leave.covers(c.Tool, c.Site):
+		if c.ReadOnly {
+			return Decision{Verdict: VerdictRun}
+		}
+		return Decision{Verdict: VerdictRun, Approval: Approval{granted: true, tool: c.Tool, digest: digest(c.Input), standing: true}}
 	case c.SignedIn:
 		return Decision{Verdict: VerdictAsk, Reason: ReasonSignedIn}
 	case !c.ReadOnly && c.Outside:

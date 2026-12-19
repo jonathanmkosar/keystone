@@ -186,6 +186,12 @@ func (r *Runner) setPolicy(w http.ResponseWriter, req *http.Request, c api.Call)
 		refused(w, req, err.Error())
 		return
 	}
+	if name == approval.LeaveTool && p == approval.Always {
+		// P10-23: the leave card is the person's one answer for a task, so
+		// nothing may answer it for them (leave.go).
+		refused(w, req, "allow_task always asks: its card is your one answer for a task. Set it to ask, or to never so the agent never asks for leave")
+		return
+	}
 	if name == ProposeResearchTool && p == approval.Always {
 		// P8-08: it always asks, with the research card, and starts nothing
 		// itself, so there is nothing for always to allow (proposeresearch.go).

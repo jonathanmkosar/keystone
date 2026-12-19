@@ -166,6 +166,8 @@ Decision [0852](decisions/0852-a-sites-cookies-are-sealed-with-the-files-key-one
 
 Each is a person's own route; none is an admin's, so the shell refuses an admin token on every one.
 
+Since P10-23 a click or typing on a signed-in site runs without asking while the person's leave for a task names that site, unless it pays, buys, sends, posts, deletes, types personal data or could not be read ([task-leave.md](task-leave.md)).
+
 ## Signing in from the chat
 
 Built in P10-10 (`docs/plan/SPEC-browser-sign-in-chat.md`), after the owner tried the sign-in view and asked for the agent to handle the user name and password from the chat. It changes P10-09 in one way: **Keystone itself may type a password the person saved**, on a page of the site it was saved for. The model never sees, types or holds one, and `browser_type` still refuses every password, one-time-code and sign-in field. The sign-in view stays, as the fallback for a bot check. Decisions [0870](decisions/0870-what-of-0850-to-0855-still-holds.md) (what of 0850 to 0855 still holds) to [0875](decisions/0875-a-check-opens-the-sign-in-view-where-the-check-is.md).

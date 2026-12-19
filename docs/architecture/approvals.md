@@ -35,6 +35,10 @@ A tool with no stored policy has its default: `always` for a tool that only read
 
 **An approval is a value only this package makes**, two ways: `Decide` makes one for a changing tool set to `always` in a turn that read nothing from outside, and `Answered` makes one from a person's recorded answer. Its fields are not exported. **It covers one call**: the tool's name and a digest of its input, compared as JSON. `internal/tools` runs a tool that changes something only through `approval.CheckCall`, so an approval given for one call cannot run another tool, or the same tool with other input (decision [0220](decisions/0220-the-rule-decides-each-call-and-an-approval-covers-one-call.md)).
 
+## A leave for a task
+
+Since P10-23 one answer can cover a task. The agent asks with `allow_task`, the card names the sites and tools, and for `agents.task_leave_lasts` in that chat a call the card named runs without asking, after outside content and on a signed-in site too. `Call` carries `Leave`, `Site` and `Grave` for it. A call that reaches other people, a grave call, a tool set to `never` and the leave card itself are decided as with no leave. [task-leave.md](task-leave.md) has all of it; decision [1043](decisions/1043-one-answer-covers-a-task-and-only-the-persons-own-answer-gives-it.md) amends 0220.
+
 ## Outside content
 
 A turn has read outside content when, before the call being decided:
@@ -137,6 +141,7 @@ In `settings/agents.json`.
 | Key | Default | Scope | Meaning |
 | --- | --- | --- | --- |
 | `agents.approval_timeout` | 24h | tenant | How long a call waits for the person's answer before it is answered as not run. From 1s to 720h. |
+| `agents.task_leave_lasts` | 30m | install | How long a person's answer to a task's card lets its named calls run without asking. From 1m to 24h. Read at start. |
 
 ## Checked by
 

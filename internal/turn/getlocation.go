@@ -433,6 +433,9 @@ func whyAsk(tool string, reason approval.Reason, outside string, set, policiesRe
 	if tool == ToolGetLocation && reason == approval.ReasonPolicy && policiesRead && !set {
 		return "Asking because an agent reads your location only once you allow it."
 	}
+	if tool == approval.LeaveTool { // P10-23 (leave.go)
+		return "Asking because this is your one answer for the whole task. Nothing can answer it for you."
+	}
 	return askWhy(reason, outside, set, policiesRead)
 }
 

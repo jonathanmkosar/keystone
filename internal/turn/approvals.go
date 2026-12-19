@@ -20,6 +20,7 @@ import (
 	"keystone/internal/tools"
 	"keystone/internal/tools/approval"
 	"keystone/internal/tools/browser"
+	"keystone/internal/tools/leave"
 )
 
 // The approval policy's part of a turn (P7-02). The rule itself is in
@@ -230,6 +231,7 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 	plans = make([]planned, len(calls))
 	waiting := false
 	browserOn := r.browserOn(ctx, s) // P10-03
+	lv := r.leaveFor(ctx, s, t)      // P10-23: the person's leave for a task, if they gave one (leave.go)
 	for i, c := range calls {
 		tool, known := r.toolFor(t, c.Name)
 		if !known {
@@ -252,6 +254,9 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		if c.Name == ProposeResearchTool && pol != approval.Never {
 			pol, set = approval.Ask, true // P8-08: propose_research always asks, and its asking is the research card (proposeresearch.go)
 		}
+		if c.Name == leave.Name && pol != approval.Never {
+			pol, set = approval.Ask, true // P10-23: the leave card always asks (leave.go)
+		}
 		site := browser.SiteForCall(ctx, r.o.Tools, s, t.ChatID, c.ID, c.Name) // P10-09: a click or typing on a signed-in site asks (browser.go)
 		// P10-11: a click or typing that only browses goes to the rule as a
 		// call that reads, and not as one that acts on a signed-in site.
@@ -260,7 +265,8 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		// An address the agent wrote itself, opened after the chat read
 		// outside content, asks (decision 1021, carries.go).
 		carries := outside && r.carriesOut(ctx, s, t, c)
-		d := approval.Decide(approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: readOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), SignedIn: signedIn, Carries: carries})
+		d := approval.Decide(approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: readOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), SignedIn: signedIn, Carries: carries,
+			Leave: lv, Site: site, Grave: grave(c.Name, look)})
 		got, kept := have[c.ID]
 		switch {
 		case kept && got.used:
