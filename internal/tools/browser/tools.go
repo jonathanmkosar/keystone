@@ -55,7 +55,7 @@ func IsTool(name string) bool {
 			return true
 		}
 	}
-	return name == SignInName || name == PayName // P10-10, decision 1022
+	return name == SignInName || name == PayName || name == AllowSiteName // P10-10, decision 1022, P10-26
 }
 
 // What the tools say when they do not run.
@@ -161,8 +161,9 @@ func (p *Pool) Tools() []tools.Tool {
 			ReadOnly:    true,
 			Run:         p.run(guard.Back, p.back),
 		},
-		p.signInTool(), // P10-10: signing in from the chat (signinchat.go)
-		p.payTool(),    // paying with a saved card (decision 1022, pay.go)
+		p.signInTool(),    // P10-10: signing in from the chat (signinchat.go)
+		p.payTool(),       // paying with a saved card (decision 1022, pay.go)
+		p.allowSiteTool(), // P10-26: the person allows a site the list closes (allowsite.go)
 	}
 }
 
@@ -278,7 +279,7 @@ func (p *Pool) run(a guard.Action, act func(ctx context.Context, c *call) (strin
 			}
 			return err
 		})
-		return out, err
+		return out, withAllowHow(err) // P10-26 (allowsite.go)
 	}
 }
 

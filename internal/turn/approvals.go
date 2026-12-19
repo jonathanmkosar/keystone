@@ -257,6 +257,9 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		if c.Name == leave.Name && pol != approval.Never {
 			pol, set = approval.Ask, true // P10-23: the leave card always asks (leave.go)
 		}
+		if c.Name == browser.AllowSiteName && pol != approval.Never {
+			pol, set = approval.Ask, true // P10-26: only the person's answer opens a site the list closes
+		}
 		site := browser.SiteForCall(ctx, r.o.Tools, s, t.ChatID, c.ID, c.Name) // P10-09: a click or typing on a signed-in site asks (browser.go)
 		// P10-11: a click or typing that only browses goes to the rule as a
 		// call that reads, and not as one that acts on a signed-in site.

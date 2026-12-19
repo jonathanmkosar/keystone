@@ -89,6 +89,10 @@ func cleanHost(h string) string {
 	return strings.TrimSuffix(h, ".")
 }
 
+// BlockedPhrase is how every refusal by the block list says so, so that a
+// caller can tell one and say what the person can do about it.
+const BlockedPhrase = "on the list of sites the browser does not open"
+
 // Blocked reports whether a host is on the block list: the host itself, or
 // any name under it. "bank.example" blocks "bank.example" and
 // "www.bank.example", never "notbank.example".
@@ -140,7 +144,7 @@ func CheckAddress(raw string, blocked []string) (*url.URL, error) {
 	case u.User != nil:
 		return nil, errors.New("the address holds a user name or a password, and the browser never signs in, so it was not opened")
 	case Blocked(u.Hostname(), blocked):
-		return nil, fmt.Errorf("%s is on the list of sites the browser does not open (agents.browser_blocked_hosts)", u.Hostname())
+		return nil, fmt.Errorf("%s is %s (agents.browser_blocked_hosts)", u.Hostname(), BlockedPhrase)
 	}
 	return u, nil
 }
@@ -202,7 +206,7 @@ func CheckRequest(r Request, blocked []string) error {
 	case u.User != nil:
 		return errors.New("the request holds a user name or a password, and the browser never signs in")
 	case Blocked(u.Hostname(), blocked):
-		return fmt.Errorf("%s is on the list of sites the browser does not open", u.Hostname())
+		return fmt.Errorf("%s is %s", u.Hostname(), BlockedPhrase)
 	case !readMethods[method] && !r.Sending:
 		return ErrSends
 	case !readMethods[method] && SiteOf(u.Hostname(), r.Keep) != "":
@@ -391,7 +395,7 @@ func CheckClick(e Element, blocked []string) error {
 	}
 	for _, addr := range []string{e.Href, e.FormAction} {
 		if u, err := url.Parse(strings.TrimSpace(addr)); err == nil && (u.Scheme == "http" || u.Scheme == "https") && Blocked(u.Hostname(), blocked) {
-			return fmt.Errorf("that leads to %s, which is on the list of sites the browser does not open", u.Hostname())
+			return fmt.Errorf("that leads to %s, which is %s", u.Hostname(), BlockedPhrase)
 		}
 	}
 	return nil

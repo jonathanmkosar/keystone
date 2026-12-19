@@ -25,6 +25,7 @@ Registered by `browser.Add`, from `internal/app/tools.go`, with the values `brow
 | `browser_type` | `element`, `label`, `text` | **no**, but a call that only browses (P10-11) | The page after the typing, with a screenshot. No key is pressed: a form is sent by clicking its button. |
 | `browser_screenshot` | none | yes | A screenshot. |
 | `browser_back` | none | yes | The page before, with a screenshot. |
+| `browser_allow_site` | `site` | **no**, and it asks under every policy but `never` (P10-26) | Lists a site the block list closes in the person's Signed-in sites, which opens it for them ("Allowing a site" below). It is `Inside`. |
 
 **None is `Inside`**: every result opens with `tools.OutsideMark`, so the first page a chat opens marks it as having read outside content ([approvals.md](approvals.md)). **Clicking and typing are side effects** (`guard.SideEffect`): the two tools are not read-only, so they ask under the default policy, and always once the chat has read a page, whatever the person has set; since P10-11 a single call that only browses (a link, a tab, a date, a search) goes to the rule as one that reads ("Browsing freely" below). The approval card reads "Click “Submit” (element 2) on the page open in the agent's browser." The label the model gives must be what the element says on the page when the call runs, or nothing is touched (decision [0583](decisions/0583-a-click-names-its-element-and-only-its-label-is-touched.md)).
 
@@ -248,6 +249,20 @@ From then on only step 4 is needed, for any site.
 The first site is not listed by this: its own sign-in lives as long as the browser does, and is made again by step 4.
 
 Not proven: that Google lets this browser sign in. It is a real browser driven over its devtools pipe, and Google refuses some browsers it takes for automated. No test here can reach Google with an account. If it refuses, the card says so by ending in the sign-in view, and the view may be refused the same way.
+
+## Allowing a site
+
+Built in P10-26, decision [1045](decisions/1045-the-agent-asks-and-the-persons-answer-opens-a-site-the-list-closes.md). The owner's agent met the block list, said it had no tool to change it, and sent him to a setting. He asked for a tool.
+
+- **A refusal by the block list says what the agent can do.** Every such refusal carries `guard.BlockedPhrase`, and `withAllowHow` adds: "To open it for this person, call browser_allow_site with the site: they are asked on a card, and their answer opens it."
+- **`browser_allow_site`** takes a site's name. `allowTarget` reads it with `guard.CheckSite` and finds what to list: the block list's own entry when the site is a name under one, since listing a name under an entry leaves the entry closed; or else the site.
+- **The card** reads "Let the agent's browser open paypal.com and every name under it. It is on the list of sites the browser does not open. It is added to your Signed-in sites, where you can forget it." Under it: "Asking because this opens a site the agent's browser was set not to open. Only your answer opens it."
+- **Allowed,** the person's browser is closed, the site is listed with `AddSite`, and the next call starts a browser that opens it (`guard.Unblock`, as for any listed site since P10-09). The agent is told to open the page again. A site the list does not close is not listed, and the tool says so.
+- **It always asks.** `approveStep` makes its policy `ask` whatever the person set, but `never`; the policy route refuses `always`; a leave for a task cannot name it, since `allow_task` reads no tool of the browser's.
+
+The site is opened for that person alone. The install's list is not changed: that is still the admin's setting. A listed site that the person never signed in to is not treated as a signed-in site: its clicks ask or browse as on any site.
+
+**Forget** on the Signed-in sites screen closes it again.
 
 ## Paying with a saved card
 
