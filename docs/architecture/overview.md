@@ -544,6 +544,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1028 | [The smoke test's candidate keeps its master key in a file of its own](decisions/1028-the-smoke-tests-candidate-keeps-its-master-key-in-a-file-of-its-own.md) |
 | 1029 | [On macOS a launchd agent runs the start script, and only this checkout's Keystone is ever stopped](decisions/1029-on-macos-a-launchd-agent-runs-the-start-script-and-only-this-checkouts-keystone-is-stopped.md) |
 | 1030 | [A person is renamed and removed from the command line; a removal takes the entry first, and is asked for twice](decisions/1030-a-person-is-removed-from-the-command-line-entry-first-and-asked-for-twice.md) |
+| 1031 | [On a Mac Keystone has a tunnel of its own, and the host name moves in a step of its own](decisions/1031-on-a-mac-keystone-has-a-tunnel-of-its-own-and-the-host-name-moves-in-a-step-of-its-own.md) |
 | 1022 | [The agent pays with a saved card, on the person's own answer to each payment](decisions/1022-the-agent-pays-with-a-saved-card-on-the-persons-own-answer.md) |
 | 1020 | [Keystone can listen on a second address, for the home network](decisions/1020-keystone-can-listen-on-a-second-address-for-the-home-network.md) |
 | 1019 | [A short reply answers the agent's question, and a look that changes nothing is tried before asking](decisions/1019-a-short-reply-answers-the-agents-question-and-a-look-is-tried-before-asking.md) |

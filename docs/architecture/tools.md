@@ -29,14 +29,14 @@ The steps are plain functions over one HTTP client (`checks.go`); the tests put 
 
 ## macos/
 
-The same four things for a Mac, as shell scripts (decision [1029](decisions/1029-on-macos-a-launchd-agent-runs-the-start-script-and-only-this-checkouts-keystone-is-stopped.md)), with the address as `--address` and the same slots, hold file and smoke tests: [docs/runbooks/start-on-macos.md](../runbooks/start-on-macos.md).
+The same things for a Mac, as shell scripts (decision [1029](decisions/1029-on-macos-a-launchd-agent-runs-the-start-script-and-only-this-checkouts-keystone-is-stopped.md)), with the address as `--address` and the same slots, hold file and smoke tests: [docs/runbooks/start-on-macos.md](../runbooks/start-on-macos.md).
 
 - `start-keystone.sh` starts the live build (`bin/a/keystone`, `bin/b/keystone` or `bin/keystone`) in the background unless its address is in use, logging to `~/Library/Logs/Keystone`; `--watch` is how the watchdog runs it.
 - `install-watchdog.sh` writes a launchd agent for the signed-in person, `local.keystone.watchdog`, to `~/Library/LaunchAgents`, which runs `start-keystone.sh --watch` at sign-in and every two minutes; `--remove` takes it away. The agent's file holds the install's address and the checkout's folder, so it is made on the machine and is not in the repo.
 - `release-keystone.sh` is the release with two kept builds, `--switch-back`, `--restore <folder>` and `--stop-only`. It stops only a Keystone of this checkout, and asks it to stop before it ends it.
 - `slots.sh` is read by the others: which slot is live, what listens on a port, and whether a process is a build of this checkout.
 
-There is no script for the tunnel on a Mac: moving it is the owner's.
+- `install-tunnel.sh` gives Keystone a Cloudflare tunnel of its own (decision [1031](decisions/1031-on-a-mac-keystone-has-a-tunnel-of-its-own-and-the-host-name-moves-in-a-step-of-its-own.md)): it makes a named tunnel if there is none, writes `~/.cloudflared/<name>.yml` with one rule from `--host` to `--address` and 404 for the rest, has `cloudflared` check it, and registers the launchd agent `local.keystone.tunnel`, which runs `cloudflared` at sign-in and starts it again if it stops. `--route-dns` then points the host name at the tunnel and reports what the host answers with no session. `--access-team` with `--access-aud` makes `cloudflared` refuse what has not passed that Cloudflare Access application. `--config-only` starts nothing; `--remove` takes the agent away. It never touches another tunnel's file or agent. Where `route-tunnel-host.ps1` on Windows changes a rule in the tunnel service's one file, this makes a tunnel for Keystone alone.
 
 ## windows/route-tunnel-host.ps1
 

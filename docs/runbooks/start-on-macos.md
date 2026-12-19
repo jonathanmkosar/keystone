@@ -67,7 +67,7 @@ For a Mac that starts with nobody's data: no backup is carried over, and each pe
        go run ./tools/smoke -address 127.0.0.1:9080
        go run ./tools/tenant encryption status
 
-The rest is set again by hand, as on any new install: an admin account (`go run ./tools/admin add <name>`), the install's own settings (`go run ./tools/tenant install set <key> <value>`), sign-in through Cloudflare Access ([cloudflare-access.md](cloudflare-access.md)), Google ([google.md](google.md)), and the tunnel, whose host name must reach this Mac's address.
+The rest is set again by hand, as on any new install: an admin account (`go run ./tools/admin add <name>`), the install's own settings (`go run ./tools/tenant install set <key> <value>`), sign-in through Cloudflare Access ([cloudflare-access.md](cloudflare-access.md)), Google ([google.md](google.md)), and the tunnel, whose host name must reach this Mac's address ("The tunnel" below).
 
 **If another machine ran Keystone for the same person**, stop it and remove its watchdog before this one is given their Google sign-in, their schedules or the tunnel. Two Keystones must never act for one person at once: both would run the schedules and both would write to the mail and the calendar. The other machine's `data` folder can be kept, never started, for as long as its chats may still be wanted; they come across later only by a backup and a restore into an install that does not have that person yet ([backup-and-restore.md](backup-and-restore.md)).
 
@@ -84,6 +84,32 @@ It writes a launchd agent, `local.keystone.watchdog`, to `~/Library/LaunchAgents
 The address is the one the tunnel sends the domain to; without `--address` the scripts use Keystone's own default, `127.0.0.1:7900`. `--every-minutes` changes the two minutes. The agent's file holds this install's address and this checkout's folder, which is why it is written outside the checkout and not kept in the repo.
 
 Tried on the Mac mini with the test person: a server stopped with `kill -9` was listening again 105 seconds later, and a server that was not running was started one second after the agent was loaded.
+
+## The tunnel
+
+For a host name on Cloudflare that should reach this Mac's Keystone. Keystone gets a tunnel of its own: a named tunnel, a file with one rule, and a launchd agent that runs `cloudflared` for the signed-in person (decision [1031](../architecture/decisions/1031-on-a-mac-keystone-has-a-tunnel-of-its-own-and-the-host-name-moves-in-a-step-of-its-own.md)). It needs `cloudflared` on the Mac (`brew install cloudflared`), and the Mac signed in to Cloudflare for tunnels once, with the host name's domain chosen in the browser: `cloudflared tunnel login`. That click is yours.
+
+Two steps. The first changes nothing anyone can see:
+
+    tools/macos/install-tunnel.sh --host <host-name> --address 127.0.0.1:9080 --tunnel <name>
+
+It makes the tunnel if there is none of that name, writes `~/.cloudflared/<name>.yml` with one rule that sends the host name to the address and answers 404 to anything else, has `cloudflared` check the rules, registers the agent `local.keystone.tunnel`, and waits until Cloudflare lists the tunnel as connected. The host name still goes where it went.
+
+The second is the moment people reach this Mac:
+
+    tools/macos/install-tunnel.sh --host <host-name> --address 127.0.0.1:9080 --tunnel <name> --route-dns
+
+It points the host name's DNS record at this tunnel, replacing the record that was there, and then asks the host once with no session and says what answered: Cloudflare Access's sign-in, or something else. If it is something else, Keystone's sign-in card is open to the internet, and the Access application for the host is the thing to check.
+
+- **The name.** A tunnel's credentials stay on the machine that made it. If another machine has a tunnel of the name you give, the script says so and changes nothing: give this Mac another name. Without `--tunnel` the name is `keystone`.
+- **A second lock.** `--access-team <team> --access-aud <audience-tag>`, given together on both steps, make `cloudflared` itself refuse a request that has not passed that Cloudflare Access application, before Keystone sees it. The two values are the ones in [cloudflare-access.md](cloudflare-access.md), step 1; the team is the first part of the team domain. With this on, a path opened to everyone by a bypass rule in Access, such as a share link, is refused at the Mac: take the two options off and run the first step again to let it through.
+- **Pointing it back.** The other machine's tunnel is untouched and still in the Cloudflare account. From any machine signed in to Cloudflare for tunnels, `cloudflared tunnel route dns --overwrite-dns <the other tunnel's name> <host-name>` sends the host name there again.
+- **Another tunnel on the same Mac**, with its own file and its own agent, is not touched. Keystone's rule is not added to another program's tunnel file, because that program may write its file again.
+- `--config-only` writes and checks the file and starts nothing. `--remove` takes the agent away and leaves the tunnel, its file, its credentials and the DNS record.
+
+This is separate from signing people in through Cloudflare Access with no sign-in card ([cloudflare-access.md](cloudflare-access.md)), which is off until switched on.
+
+Done on the Mac mini on December 18, 2026, for the owner's host name, with the second lock: the tunnel connected, the DNS record moved from the tunnel on the PC, and the host answered with Cloudflare Access's sign-in when asked with no session. Another tunnel on the same Mac kept running throughout.
 
 ## After a restart of the Mac
 
@@ -156,6 +182,10 @@ then the restore, then `tools/macos/start-keystone.sh --address 127.0.0.1:9080` 
 
 takes the agent away. A Keystone that is running keeps running; `release-keystone.sh --stop-only` stops it, and leaves the hold file to delete.
 
+    tools/macos/install-tunnel.sh --remove
+
+takes the tunnel's agent away, so the host name stops reaching this Mac. The tunnel and the DNS record stay as they are.
+
 ## Where things are
 
 | What | Where |
@@ -164,5 +194,7 @@ takes the agent away. A Keystone that is running keeps running; `release-keyston
 | Each start the watchdog made | `~/Library/Logs/Keystone/restarts.log` |
 | What the agent itself printed | `~/Library/Logs/Keystone/watchdog.log` |
 | The agent | `~/Library/LaunchAgents/local.keystone.watchdog.plist` |
+| The tunnel's agent, file and credentials | `~/Library/LaunchAgents/local.keystone.tunnel.plist`, `~/.cloudflared/<name>.yml`, `~/.cloudflared/<tunnel-id>.json` |
+| What `cloudflared` printed | `~/Library/Logs/Keystone/tunnel.log` |
 | The builds, the live slot, the hold | `bin/a`, `bin/b`, `bin/live.txt`, `bin/keystone.hold` in the checkout |
 | The install master key | The login keychain, item `keystone` |
