@@ -174,7 +174,7 @@ An export's size is bounded by `server.max_body_bytes`, as any request is.
 ## Not here yet
 
 - **Telling Keystone what to change across pages**, from the list: one sentence that finds its own page, or makes one. Today the box is on a page.
-- **The package for model calls with no chat** (P22-03). `routedAside` is the first such call outside decisions, and lives in `internal/turn`; P22-03 lifts it into a package of its own, adds the kinds `sort` and `brief`, and names it among the guards of fixed rule 3 in `verify`.
+- **The rewrite's call through `aside.Run`.** Since P22-03 its route is chosen by `internal/aside` ([aside-calls.md](aside-calls.md)); the call itself is still made and recorded by the turn runner.
 - **A folder of Markdown kept in step with the store**, the rest of the question in decision 0060. Today the store is written out as a zip when asked.
 - **The export from the iPhone app.**
 - **Pages in a Waymarks store** are read here and changed there.

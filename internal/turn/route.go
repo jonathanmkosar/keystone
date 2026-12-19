@@ -28,6 +28,8 @@ const (
 	KeySummaryModel   = "routing.summary_model"
 	KeyMemoryModel    = "routing.memory_model"
 	KeyEmbeddingModel = "routing.embedding_model"
+	KeySortModel      = "routing.sort_model"
+	KeyBriefModel     = "routing.brief_model"
 	KeyFallbackModels = "routing.fallback_models"
 	KeyMaxFallbacks   = "routing.max_fallbacks"
 	KeyMonthlyCap     = "usage.monthly_cap_usd"
@@ -46,6 +48,8 @@ func (r *Runner) rules(ctx context.Context, s *tenant.Store) routing.Rules {
 			routing.KindSummary:   r.setting(ctx, s, KeySummaryModel),
 			routing.KindMemory:    r.setting(ctx, s, KeyMemoryModel),
 			routing.KindEmbedding: r.setting(ctx, s, KeyEmbeddingModel),
+			routing.KindSort:      r.setting(ctx, s, KeySortModel),
+			routing.KindBrief:     r.setting(ctx, s, KeyBriefModel),
 		},
 		Fallback:     routing.Names(r.setting(ctx, s, KeyFallbackModels)),
 		MaxFallbacks: r.number(ctx, s, KeyMaxFallbacks),

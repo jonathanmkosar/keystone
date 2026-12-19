@@ -16,6 +16,8 @@ The package holds no state and reads no store and no setting. Everything it need
 | `memory` | The memory pass after a turn. | `routing.memory_model` |
 | `embedding` | Text into a vector. | `routing.embedding_model` |
 | `decision` | A decision call: a state and typed questions, answered with probabilities (P14-02). | The model the caller names; the router's `router.decision_model` (P14-03) |
+| `sort` | Sorting one thing that came in, with no chat behind the call (P22-03, [aside-calls.md](aside-calls.md)). Always planned as sensitive. | `routing.sort_model` |
+| `brief` | Writing a brief, with no chat behind the call. Always planned as sensitive. | `routing.brief_model` |
 
 Only `chat` and `title` are called today. The other three have a rule waiting for the items that make those calls (P5-05, P6-06, P6-08).
 
@@ -119,6 +121,8 @@ In `settings/models.json`, with `chats.title_model` in `settings/chats.json`.
 | `routing.summary_model` | empty | tenant | The model that writes summaries. |
 | `routing.memory_model` | empty | tenant | The model that runs the memory pass. |
 | `routing.embedding_model` | empty | tenant | The model that makes vectors. |
+| `routing.sort_model` | empty | tenant | The model that sorts what comes in. Local or trusted, whatever is named. |
+| `routing.brief_model` | empty | tenant | The model that writes a brief. Local or trusted, whatever is named. |
 | `routing.fallback_models` | empty | tenant | Registry names, separated by commas, tried in order after the first model. |
 | `routing.max_fallbacks` | `2` | install | The most other models one call is sent to. |
 

@@ -4,10 +4,9 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"slices"
-	"strings"
 
 	"keystone/internal/api"
+	"keystone/internal/aside"
 	"keystone/internal/audit"
 	"keystone/internal/budget"
 	"keystone/internal/knowledge"
@@ -38,10 +37,10 @@ type MemoryPageAsk struct {
 // routedAside is the route for a model call with no chat behind it. The
 // ask is sensitive, always: routing.Plan keeps only models that may read
 // sensitive content, and the chain is built as a sensitive one, so no
-// fallback can add another. The order is the kind's rule model, the
-// person's default chat model, the fallback chain, and then, when none of
-// those may take it, each model of the registry by name. The test tenant
-// has no route and gets its recorded turns.
+// fallback can add another. internal/aside chooses the route (P22-03): the
+// kind's rule model, the person's default chat model, the fallback chain,
+// and then, when none of those may take it, each model of the registry by
+// name. The test tenant has no route and gets its recorded turns.
 func (r *Runner) routedAside(ctx context.Context, s *tenant.Store, t row, kind routing.Kind) (models.Model, seam.Provider, []string, *TurnError) {
 	none := func(failure *TurnError) (models.Model, seam.Provider, []string, *TurnError) {
 		return models.Model{}, nil, nil, failure
@@ -59,24 +58,11 @@ func (r *Runner) routedAside(ctx context.Context, s *tenant.Store, t row, kind r
 		r.logf("turns: tenant %s: reading the registry: %v", s.TenantID(), err)
 		return none(&TurnError{Code: CodeFailed, Message: "The registry of models could not be read. The reason is in the server's log."})
 	}
-	rules := r.rules(ctx, s)
-	names := []string{r.setting(ctx, s, KeyDefaultModel)}
-	byName := slices.Clone(usable)
-	slices.SortFunc(byName, func(a, b models.Model) int { return strings.Compare(a.Name, b.Name) })
-	for _, m := range byName {
-		names = append(names, m.Name)
-	}
-	var route routing.Route
-	sensitiveOnly := false
-	for _, name := range names {
-		route, err = routing.Plan(rules, routing.Ask{Kind: kind, Model: name, Sensitive: true}, usable)
-		if err == nil {
-			break
-		}
-		sensitiveOnly = sensitiveOnly || errors.Is(err, routing.ErrSensitive)
-	}
+	// aside.Choose plans the route as a sensitive one, and keeps to models
+	// that are local or trusted whatever the rules name.
+	route, err := aside.Choose(kind, r.rules(ctx, s), r.setting(ctx, s, KeyDefaultModel), usable)
 	if err != nil {
-		if sensitiveOnly {
+		if errors.Is(err, routing.ErrSensitive) {
 			return none(&TurnError{Code: CodeSensitive, Message: "A call with no chat behind it goes only to a model that is local or trusted, and you have none. Add a local model, or mark one trusted, in Settings."})
 		}
 		return none(&TurnError{Code: CodeNoModel, Message: "No model in your registry can take this call."})

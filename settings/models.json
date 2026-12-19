@@ -397,6 +397,24 @@
       "description": "The registry name of the model that runs the memory pass after a turn. Empty, or a name that is not in the registry, uses the chat's own model."
     },
     {
+      "key": "routing.sort_model",
+      "title": "Sorting model",
+      "summary": "The model that sorts what comes in, such as a message.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "description": "The registry name of the model that sorts one thing that came in, such as a message, with no chat behind the call. Such a call goes only to a model that is local or trusted, whatever is named here. Empty, or a name that may not take it, uses your default chat model when that is local or trusted, and then the first local or trusted model by name."
+    },
+    {
+      "key": "routing.brief_model",
+      "title": "Brief model",
+      "summary": "The model that writes your brief.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "description": "The registry name of the model that writes a brief, with no chat behind the call. Such a call goes only to a model that is local or trusted, whatever is named here. Empty, or a name that may not take it, uses your default chat model when that is local or trusted, and then the first local or trusted model by name."
+    },
+    {
       "key": "routing.embedding_model",
       "title": "Embedding model",
       "summary": "The model that turns text into vectors for meaning search.",

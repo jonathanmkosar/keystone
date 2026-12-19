@@ -50,11 +50,17 @@ const (
 	// a model takes nothing else. A sensitive decision call is held to the
 	// models that may read sensitive content, as every kind is.
 	KindDecision Kind = "decision"
+	// KindSort is the sorting of one thing that came in, such as a
+	// message, with no chat behind the call (P22-03). KindBrief is the
+	// writing of a brief, the same way. Both are sent as sensitive by
+	// internal/aside, whatever is in them.
+	KindSort  Kind = "sort"
+	KindBrief Kind = "brief"
 )
 
 // Kinds returns every kind of task, in the order the plan lists them.
 func Kinds() []Kind {
-	return []Kind{KindChat, KindTitle, KindSummary, KindMemory, KindEmbedding, KindDecision}
+	return []Kind{KindChat, KindTitle, KindSummary, KindMemory, KindEmbedding, KindDecision, KindSort, KindBrief}
 }
 
 // Rules are the routing rules in force for one tenant. A caller reads
