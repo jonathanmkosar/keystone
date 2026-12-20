@@ -168,6 +168,7 @@ test("on the other screens on a phone, what is pressed is a finger tall", () => 
     ["settings-sections.css", ".sg-chip", "a chip"],
     ["share.css", ".share-address", "a share link's address"],
     ["admin-people.css", ".adm-tab", "the admin's tabs"],
+    ["admin-settings.css", ".as-back", "the way back to all people"],
     ["artifacts.css", ".artifact-page-brand", "the wordmark on an artifact's own page"],
     ["wiki-jobs.css", ".wiki-job-more", "a wiki job's Details"],
   ];

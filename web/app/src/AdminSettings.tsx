@@ -404,7 +404,9 @@ function PersonSettings({ id, onSignedOut }: { id: string; onSignedOut: () => vo
         note="The settings the admin sets for this person, such as the router's policy and the monthly cap. Their own settings are theirs, and are not shown. Each read and each change is in their own log, which they can see in their Settings."
       >
         <p>
-          <a href="/admin/people">All people</a>
+          <a className="as-back" href="/admin/people">
+            All people
+          </a>
         </p>
       </Section>
       {loaded.state !== "ready" ? (
