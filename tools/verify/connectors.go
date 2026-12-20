@@ -133,6 +133,7 @@ func connectorsRecorded() (problems []string, err error) {
 		return nil, err
 	}
 	var offers []map[string]string
+	reviews := 0
 	for _, e := range models {
 		if e.Outcome != audit.OutcomeStarted {
 			continue
@@ -141,14 +142,29 @@ func connectorsRecorded() (problems []string, err error) {
 		if json.Unmarshal([]byte(e.Sent), &req) != nil {
 			return nil, fmt.Errorf("a model call's record does not read")
 		}
+		// P10-31: notes_add is set to always and the chat has read the
+		// connector's outside content, so the step that calls it is
+		// reviewed first, in a model call of its own. That call is
+		// recorded like any other, is given the person's message and the
+		// one call, and is given nothing the chat read.
+		if sent, ok := reviewRequest(req); ok {
+			reviews++
+			if len(sent.PersonMessages) != 1 || sent.PersonMessages[0] != connectorsMessage || len(sent.Calls) != 1 || sent.Calls[0].Tool != "notes_add" {
+				problems = append(problems, fmt.Sprintf("the review of the connector's step was given %d messages and %d calls, want the person's one message and the call to notes_add", len(sent.PersonMessages), len(sent.Calls)))
+			}
+			continue
+		}
 		call := map[string]string{}
 		for _, t := range req.Tools {
 			call[t.Name] = string(t.InputSchema)
 		}
 		offers = append(offers, call)
 	}
+	if reviews != 1 {
+		problems = append(problems, fmt.Sprintf("the step that calls the connector's tool set to always was reviewed %d times after outside content, want once", reviews))
+	}
 	if len(offers) != 4 {
-		return append(problems, fmt.Sprintf("the recorded connector turn made %d model calls, want 4", len(offers))), nil
+		return append(problems, fmt.Sprintf("the recorded connector turn made %d model calls of its own, want 4", len(offers))), nil
 	}
 	if s, ok := offers[0]["notes_search"]; !ok || strings.Contains(s, "query") {
 		problems = append(problems, "the first call was not offered the connector's search by name alone")
@@ -181,6 +197,35 @@ func connectorsRecorded() (problems []string, err error) {
 		}
 	}
 	return problems, nil
+}
+
+// reviewSent is the one message of a review of a step (internal/tools/review).
+type reviewSent struct {
+	PersonMessages []string `json:"person_messages"`
+	Calls          []struct {
+		ID    string          `json:"id"`
+		Tool  string          `json:"tool"`
+		Input json.RawMessage `json:"input"`
+	} `json:"calls"`
+}
+
+// reviewRequest reads a model call's request as a review of a step: no
+// tools are offered, and its one message is the person's and holds the
+// person's messages and the calls as JSON, with no tool's result in it.
+// ok is false for any other request.
+func reviewRequest(req seam.Request) (sent reviewSent, ok bool) {
+	if len(req.Tools) != 0 || len(req.Messages) != 1 || req.Messages[0].Role != seam.RoleUser {
+		return sent, false
+	}
+	for _, b := range req.Messages[0].Blocks {
+		if b.Type != seam.BlockText {
+			return sent, false
+		}
+	}
+	if json.Unmarshal([]byte(seam.Text(req.Messages[0])), &sent) != nil || sent.PersonMessages == nil || len(sent.Calls) == 0 {
+		return sent, false
+	}
+	return sent, true
 }
 
 // keysInConnectors stores value as the token of connectors whose servers

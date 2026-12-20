@@ -1,11 +1,13 @@
 // The Approvals settings screen (P7-02): each tool a turn may use, with the
 // person's policy for it: always, ask or never. Every call is in api.ts.
-// The rule that no policy can change is said on the screen: a tool that
-// changes something asks once the chat has read outside content.
+// What no policy can change is said on the screen: once the chat has read
+// outside content, a tool that changes something runs on Always only when
+// Keystone's review of the step clears it (P10-31), and asks otherwise.
 
 import { useEffect, useState } from "react";
 import { ApiError, listToolPolicies, resetToolPolicy, setToolPolicy, type ToolPolicy } from "./api";
 import { Icon } from "./Icon";
+import { outsideNote } from "./approvalWords";
 import { artifactTools } from "./artifacts";
 import { firstSentence, toolLabel } from "./steps";
 import "./approval.css";
@@ -112,8 +114,7 @@ export function ApprovalSettings({ onSignedOut }: { onSignedOut: () => void }) {
       <div className="set-section-head">
         <h2 className="set-heading">Each tool</h2>
         <p className="set-note">
-          What Keystone may do without asking you. Always runs a tool without asking, Ask shows you a card first, and Never keeps the tool from the model. Whatever is set here, a tool that changes something asks
-          once the chat has read outside content, such as a web page, an email or a source in your knowledge store. So does opening a web address the agent wrote itself, which neither you nor anything it read gave it.
+          What Keystone may do without asking you. Always runs a tool without asking, Ask shows you a card first, and Never keeps the tool from the model. {outsideNote}
         </p>
       </div>
       {state.kind === "loading" && (

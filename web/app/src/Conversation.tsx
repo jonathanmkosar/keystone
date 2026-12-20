@@ -9,7 +9,7 @@ import { useNarrow } from "./PhoneSheet";
 import { useParams } from "react-router";
 import { listSettings, type Block, type TurnRoute } from "./api";
 import { RouteLine, RouteNotice, StrongerButton } from "./AutoParts";
-import { useWaitingFor } from "./Approval";
+import { useAnsweredTag, useWaitingFor } from "./Approval";
 import { ArtifactCard, isArtifactCard } from "./ArtifactCard";
 import { ReplyNotices, SaidMedia } from "./Attachments";
 import { useChatUploads } from "./uploads";
@@ -113,6 +113,9 @@ function ToolStep({ step, spin = false }: { step: Extract<Step, { kind: "tool" }
   const error = step.failed ? errorLabel(step.result, step.problem) : undefined;
   // A call that waits for the person's approval has not started (P7-02).
   const waiting = useWaitingFor(step.id) && step.running;
+  // A call the person approved on a card says so here: its card is gone (interface 036).
+  const approved = useAnsweredTag(step.id);
+  const tagged = (meta: string) => [approved, meta].filter((w) => w !== "").join(" · ");
   // A tool that failed outright: a cross, what could not be done, and why
   // on the right (decision 1014). One that was not run, was declined or was
   // stopped keeps what the model asked for and its plain tag.
@@ -123,11 +126,11 @@ function ToolStep({ step, spin = false }: { step: Extract<Step, { kind: "tool" }
   const end = waiting ? (
     <span className="step-meta">waiting for you</span>
   ) : step.running ? (
-    <span className="step-meta">running</span>
+    <span className="step-meta">{tagged("running")}</span>
   ) : error ? (
     <span className={error.broke ? "step-why" : "step-tag"}>{error.text}</span>
-  ) : line.meta !== "" ? (
-    <span className="step-meta">{line.meta}</span>
+  ) : tagged(line.meta) !== "" ? (
+    <span className="step-meta">{tagged(line.meta)}</span>
   ) : null;
   const body = (
     <>

@@ -1,18 +1,23 @@
 // The approval card (P7-02): a tool call that waits for the person's answer
 // before it runs, drawn under the reply, with what it will do, why it asks,
 // what it will be sent, and Approve and Not now. Built from the approved
-// card in design/screens/MainDark.html and the design tokens.
+// card in design/screens/MainDark.html and the design tokens. A card that
+// may be answered for good has Always between the two (P10-31).
 //
 // The approvals a page has seen are kept here, by chat, outside the screens,
 // as turns.ts keeps the replies that are arriving. They arrive as approval
 // events in a turn's stream (api.ts hands them over), and a chat's are
 // forgotten when its turn ends: the step row then says what became of the
 // call. docs/architecture/approvals.md has the server's side.
+//
+// Only the calls that still wait are drawn as cards (interface 036): an
+// answered card leaves the stack at once, and its call's step, in the
+// reply's work box, wears a tag that says the person approved it.
 
 import { useState, useSyncExternalStore } from "react";
 import { useParams } from "react-router";
 import { answerApproval, ApiError, onApproval, type Approval } from "./api";
-import { answeredWords, taskAnswer } from "./approvalWords"; // P10-30: an answer that covers the task
+import { alwaysAnswered, answeredTag, answeredWords, thirdAnswer, waitingCards, type ThirdRoute } from "./approvalWords"; // P10-30, P10-31: one answer that is remembered
 import { toolTitle } from "./steps";
 import { LocationApprovalCard } from "./LocationApproval"; // P10-08: get_location's card has three answers
 import { locationTool } from "./locationAsk";
@@ -23,6 +28,9 @@ const byChat = new Map<string, Map<string, Approval>>();
 const shots = new Map<string, Approval[]>();
 const listeners = new Set<() => void>();
 const none: Approval[] = [];
+// The third answer a card was given on this page, by the approval's id, so
+// the call's step can say which (interface 036).
+const answeredHow = new Map<string, ThirdRoute>();
 
 function put(a: Approval) {
   const kept = byChat.get(a.chat_id) ?? new Map<string, Approval>();
@@ -34,7 +42,10 @@ function put(a: Approval) {
 
 onApproval(put);
 onEnd((chatId) => {
-  if (!byChat.delete(chatId)) return;
+  const kept = byChat.get(chatId);
+  if (!kept) return;
+  for (const id of kept.keys()) answeredHow.delete(id);
+  byChat.delete(chatId);
   shots.delete(chatId);
   for (const l of listeners) l();
 });
@@ -56,6 +67,13 @@ export function useWaitingFor(callId: string): boolean {
   return list.some((a) => a.call_id === callId && a.status === "pending");
 }
 
+/** The tag for the step of a call the person approved on a card, in the chat on the screen, or "". */
+export function useAnsweredTag(callId: string): string {
+  const { id = "" } = useParams();
+  const a = useApprovals(id).find((x) => x.call_id === callId);
+  return a ? answeredTag(a, answeredHow.get(a.id)) : "";
+}
+
 function pretty(input: unknown): string {
   try {
     return JSON.stringify(input ?? {}, null, 2);
@@ -72,13 +90,17 @@ function ApprovalCard({ approval }: { approval: Approval }) {
   const sends = input !== "{}";
   const pending = approval.status === "pending";
 
-  const forTask = taskAnswer(approval);
+  const third = thirdAnswer(approval);
+  const [forGood, setForGood] = useState(false);
 
-  async function answer(how: "approve" | "decline" | "approve-task") {
+  async function answer(how: "approve" | "decline" | "approve-task" | "approve-always") {
     setBusy(true);
     setProblem("");
     try {
-      put(await answerApproval(approval, how));
+      const got = await answerApproval(approval, how);
+      if (how === "approve-always" || how === "approve-task") answeredHow.set(got.id, how);
+      put(got);
+      setForGood(how === "approve-always");
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) setProblem("This call was already answered, or its reply has ended.");
       else if (e instanceof ApiError && e.kind === "signed-out") setProblem("You are signed out. Sign in, then answer again.");
@@ -109,20 +131,20 @@ function ApprovalCard({ approval }: { approval: Approval }) {
             <button type="button" className="button button-primary approval-button" disabled={busy} onClick={() => void answer("approve")}>
               Approve
             </button>
-            {forTask && (
-              <button type="button" className="button approval-button" disabled={busy} onClick={() => void answer("approve-task")}>
-                {forTask.label}
+            {third && (
+              <button type="button" className="button approval-button" disabled={busy} onClick={() => void answer(third.how)}>
+                {third.label}
               </button>
             )}
             <button type="button" className="approval-later" disabled={busy} onClick={() => void answer("decline")}>
               Not now
             </button>
           </div>
-          {forTask && <p className="approval-hint">{forTask.hint}</p>}
+          {third && <p className="approval-hint">{third.hint}</p>}
         </>
       ) : (
         <p className="approval-state" role="status">
-          {answeredWords(approval)}
+          {forGood && approval.status === "approved" ? alwaysAnswered : answeredWords(approval)}
         </p>
       )}
       {problem && (
@@ -134,9 +156,13 @@ function ApprovalCard({ approval }: { approval: Approval }) {
   );
 }
 
-/** The approval cards of the chat's turn, under its reply. Nothing when there are none. */
+/**
+ * The approval cards of the chat's turn that still wait, under its reply.
+ * Nothing when none waits: an answered card is not kept in a stack, its
+ * call's step in the work box says it was approved (interface 036).
+ */
 export function Approvals({ chatId }: { chatId: string }) {
-  const list = useApprovals(chatId);
+  const list = waitingCards(useApprovals(chatId));
   if (list.length === 0) return null;
   return (
     <div className="approvals">

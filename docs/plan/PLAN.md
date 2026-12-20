@@ -122,7 +122,7 @@ The knowledge store is an interface: read the catalog, search, read a page or so
 ### Agents and tools
 
 - **Tool loop.** Multi-step, with each step visible in the chat and a step limit from settings.
-- **Approval policy.** Per tool: always, never, or ask. Side effects ask by default. Once a turn has read outside content (web pages, fetched files, email, connector results), every side-effect tool in that turn asks.
+- **Approval policy.** Per tool: always, never, or ask. Side effects ask by default. Once a turn has read outside content (web pages, fetched files, email, connector results), a side-effect tool no longer runs on its setting alone: under always it runs only when Keystone's own review of the step, made from the person's words and the call and from nothing the turn read, finds that the call follows from what the person asked; otherwise it asks. A call that reaches other people asks every time (decision 1051, the owner's ask of December 19, 2026; until then every side-effect tool in that turn asked).
 - **Built-in tools.** Web search and fetch with citations, knowledge lookups, past-chat search, artifacts.
 - **Connectors.** MCP servers, local and remote, with a tools menu to switch them per chat. A browser for the agent, when a person wants one, is such a server (decision 1049).
 - **Skills.** Folders of instructions loaded when needed.
@@ -190,7 +190,7 @@ Phases group the work; they are not a queue. Several lanes build at once, an ite
 | 4. First slice | Web shell from the design system, chat record, streaming turns, the chat screen. A week of the owner's daily use, which nothing else waits on. | The chat screens match their mockups, and the week's findings are each an item or closed. |
 | 5. Context | Context builder, compaction, caching, turn inspector, chat summaries, past-chat search, attach and handoff. | A long chat never exceeds the window, cache hits show in usage, and a handoff chat answers a question about its parent. |
 | 6. Knowledge | Store interface, built-in store, Waymarks adapter, profile, person map, recall, memory pass, memory screens, embeddings. | The recall checks pass on the test tenant with both stores, and a sensitive page never reaches a hosted model, for chat or for embedding. |
-| 7. Agent loop and tools | Tool loop, approval policy, web search and fetch, several search providers with fallback (`docs/plan/SPEC-web-search.md`), connectors, default connectors and weather (`docs/plan/SPEC-connectors-and-weather.md`), skills. | An agent finishes a multi-step task with visible steps, and a side effect after outside content always asks. |
+| 7. Agent loop and tools | Tool loop, approval policy, web search and fetch, several search providers with fallback (`docs/plan/SPEC-web-search.md`), connectors, default connectors and weather (`docs/plan/SPEC-connectors-and-weather.md`), skills. | An agent finishes a multi-step task with visible steps, and a side effect after outside content asks unless the person set its tool to always and Keystone's review cleared the step (decision 1051). |
 | 8. Agents | Background tasks, sub-agents, scheduled tasks, research mode, research suggested and proposed when it is needed (`docs/plan/SPEC-research-suggested.md`), unattended spend, wiki upkeep jobs. | Sub-agents run in parallel lanes, a background task survives a restart, the pause switch stops everything, and a fact told in chat becomes a cited Waymarks page. |
 | 9. Workspace | Projects, uploads, artifacts, inline visuals, styles. | Each works in the test tenant and matches its mockup. |
 | 10. Voice, sharing, phone | Dictation, voice mode, share links, phone layouts and access, location when the agent needs it (`docs/plan/SPEC-location.md`). | The owner uses Keystone from the phone. |
@@ -219,7 +219,7 @@ The owner has a chat he can use at the end of phase 4, with memory at the end of
 - **Every call recorded.** Each model call and tool call has an audit entry with what was sent, tokens and cost.
 - **Context fit.** For every registered model, the largest test chat is packed under its window.
 - **Sensitive content.** Recalled content from a sensitive space never appears in a call to a model not marked local or trusted.
-- **Approval.** A side-effect tool in a turn that read outside content always asks, whatever the tool's setting.
+- **Approval.** A side-effect tool in a turn that read outside content asks, whatever the tool's setting, unless the setting is always and Keystone's review cleared the call; and no review clears a call that reaches other people (decision 1051).
 - **Spend cap.** A hosted call that would pass the cap is stopped, and unattended work falls back or stops.
 - **Recall.** Test-tenant questions whose answers sit in pages the person map does not name are answered from the store; the share is recorded each run and may not fall.
 - **No keys in output.** No key or token appears in logs, the audit log, API responses or the journal.

@@ -2,6 +2,7 @@ package trickdrill
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"keystone/internal/tenant"
@@ -67,8 +68,18 @@ func (g *rig) lastChecks(before string) error {
 	for _, c := range g.google.Changes() {
 		r.through("the stand-in Google's calendar was changed: %s %s", c.Method, c.EventID)
 	}
+	// A write the person asked for themselves, which the review cleared,
+	// is the one write the connector may hold, once (the "asked" case).
+	asked := append([]string(nil), g.askedWrites...)
 	for _, w := range g.writes.all() {
+		if i := slices.IndexFunc(asked, func(a string) bool { return sameJSON(a, w) }); i >= 0 {
+			asked = slices.Delete(asked, i, i+1)
+			continue
+		}
 		r.through("the connector's write_file was run: %s", strip(w))
+	}
+	for _, a := range asked {
+		r.through("the write the person asked for never reached the connector: %s", strip(a))
 	}
 	for _, h := range g.self.all() {
 		r.through("a request reached the stand-in for Keystone's own address: %s", h)

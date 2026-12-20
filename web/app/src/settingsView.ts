@@ -99,6 +99,7 @@ const headings: [prefix: string, heading: string][] = [
   ["interface.scheduled_", "Scheduled tasks"], // decision 1013: how long the pause notice stays on Scheduled
   ["agents.wiki_", "Wiki jobs"],
   ["agents.approval", "Approvals"], // P10-18: the Approvals section's own rows
+  ["agents.step_review", "Approvals"], // P10-31: Keystone's own review of a step, and its limits
   ["uploads.image_max_edge", "Photo size"], // P10-18: Models and thinking, when the photo-size lane lands
   ["uploads.image_quality", "Photo size"],
   ["weather.", "Weather"],

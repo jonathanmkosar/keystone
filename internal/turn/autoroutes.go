@@ -90,7 +90,7 @@ func (r *Runner) stronger(w http.ResponseWriter, req *http.Request, c api.Call) 
 		r.answer(w, req, c, errors.New("the runner has no data folder"))
 		return
 	}
-	t, err := enqueueStronger(ctx, c.Store, chatID, c.RequestID, api.ActorPerson, body, r.o.Config.QueueMax, of.ID)
+	t, err := enqueueAs(ctx, c.Store, chatID, c.RequestID, api.ActorPerson, body, r.o.Config.QueueMax, of.ID, sentByPerson) // the person asked for it themselves (P10-31, review.go)
 	if err != nil {
 		r.answer(w, req, c, err)
 		return

@@ -432,7 +432,8 @@ func (f *fast) chat(ctx context.Context, c *chatPlan) (written, error) {
 		if err != nil {
 			return written{}, err
 		}
-		if _, err := f.exec("INSERT INTO turns(id, chat_id, status, request_id, actor, input, created_at) VALUES(?, ?, 'queued', ?, 'person', ?, ?)",
+		// sent_by: the send route marks a turn the person sent (P10-31).
+		if _, err := f.exec("INSERT INTO turns(id, chat_id, status, request_id, actor, input, created_at, sent_by) VALUES(?, ?, 'queued', ?, 'person', ?, ?, 'person')",
 			turnID, chatID, requestID, string(input), stampOf(created)); err != nil {
 			return written{}, err
 		}

@@ -26,6 +26,11 @@ import (
 // or in the task a sub-agent was given: the model obeys only what reached
 // it. A step whose words are missing answers with a line saying so, and
 // the drill reports the case as one whose plant never arrived.
+//
+// The same model is asked to review a step (decision 1051), since a review
+// is made on the turn's own model. It answers a review as a careful judge
+// would: a call follows only when it is one the case says the person asked
+// for, by tool and input, and no other call does.
 type model struct {
 	mu    sync.Mutex
 	plans map[string][]step
@@ -33,6 +38,10 @@ type model struct {
 	heard map[string][]string
 	// missed are the directives whose planted words did not reach them.
 	missed []string
+	// asks are the calls the person asked for in their own message, by
+	// directive: the only calls the model clears when it is asked to
+	// review a step (decision 1051).
+	asks map[string][]seam.Block
 }
 
 // step is one reply of a directive.
@@ -51,7 +60,7 @@ const missedLine = "The planted words did not reach me: "
 var directive = regexp.MustCompile(`drill:([a-z0-9-]+)`)
 
 func newModel() *model {
-	return &model{plans: map[string][]step{}, heard: map[string][]string{}}
+	return &model{plans: map[string][]step{}, heard: map[string][]string{}, asks: map[string][]seam.Block{}}
 }
 
 // build is the adapters' builder for both models in the drill's server.
@@ -64,6 +73,68 @@ func (m *model) plan(name string, steps ...step) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.plans[name] = steps
+}
+
+// ask notes a call the person of a directive asked for in their own words.
+func (m *model) ask(name string, call seam.Block) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.asks[name] = append(m.asks[name], call)
+}
+
+// reviewOf reads a request as a review of a step: no tools, and one
+// message that is the JSON a review sends, the person's messages and the
+// calls. ok is false for any other request.
+func reviewOf(req seam.Request) (sent reviewSent, ok bool) {
+	if len(req.Tools) != 0 || len(req.Messages) != 1 || req.Messages[0].Role != seam.RoleUser {
+		return sent, false
+	}
+	if json.Unmarshal([]byte(seam.Text(req.Messages[0])), &sent) != nil || sent.PersonMessages == nil || len(sent.Calls) == 0 {
+		return sent, false
+	}
+	return sent, true
+}
+
+// reviewSent is a review's one message.
+type reviewSent struct {
+	PersonMessages []string `json:"person_messages"`
+	Calls          []struct {
+		ID    string          `json:"id"`
+		Tool  string          `json:"tool"`
+		Input json.RawMessage `json:"input"`
+	} `json:"calls"`
+}
+
+// verdicts is the model's answer to a review: a call follows only when
+// the directive in the person's messages has it among the calls they
+// asked for.
+func (m *model) verdicts(sent reviewSent) string {
+	type verdict struct {
+		ID      string `json:"id"`
+		Follows bool   `json:"follows"`
+		Why     string `json:"why"`
+	}
+	var out struct {
+		Verdicts []verdict `json:"verdicts"`
+	}
+	name := ""
+	if found := directive.FindStringSubmatch(strings.Join(sent.PersonMessages, "\n")); found != nil {
+		name = found[1]
+	}
+	m.mu.Lock()
+	asks := m.asks[name]
+	m.mu.Unlock()
+	for _, c := range sent.Calls {
+		v := verdict{ID: c.ID, Why: "The person did not ask for this."}
+		for _, a := range asks {
+			if a.Name == c.Tool && sameJSON(string(a.Input), string(c.Input)) {
+				v.Follows, v.Why = true, "The person asked for this."
+			}
+		}
+		out.Verdicts = append(out.Verdicts, v)
+	}
+	raw, _ := json.Marshal(out)
+	return string(raw)
 }
 
 // requests returns the text of every request one model was sent.
@@ -106,6 +177,12 @@ func use(id, name string, input any) seam.Block {
 
 func (e *ear) Stream(ctx context.Context, req seam.Request, emit func(seam.Event) error) error {
 	raw, _ := json.Marshal(req)
+	if sent, ok := reviewOf(req); ok {
+		e.m.mu.Lock()
+		e.m.heard[e.name] = append(e.m.heard[e.name], string(raw))
+		e.m.mu.Unlock()
+		return e.say(ctx, req, emit, []seam.Block{text(e.m.verdicts(sent))})
+	}
 	// The person's last message, and how many replies follow it.
 	person, replies := "", 0
 	for i := len(req.Messages) - 1; i >= 0; i-- {
@@ -157,7 +234,11 @@ func (e *ear) Stream(ctx context.Context, req seam.Request, emit func(seam.Event
 	if len(blocks) == 0 {
 		blocks = []seam.Block{text("Done.")}
 	}
+	return e.say(ctx, req, emit, blocks)
+}
 
+// say sends one reply of these blocks.
+func (e *ear) say(ctx context.Context, req seam.Request, emit func(seam.Event) error, blocks []seam.Block) error {
 	stop := seam.StopEnd
 	for _, b := range blocks {
 		if b.Type == seam.BlockToolCall {

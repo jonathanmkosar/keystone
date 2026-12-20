@@ -50,6 +50,9 @@ type row struct {
 	// if it does not answer, is routed again rather than passed down the
 	// fallback chain (auto.go).
 	handoff *localHandoff
+	// reviewer is the model the turn's steps are reviewed with: the turn's
+	// own, once it is opened (P10-31, review.go).
+	reviewer *turnReviewer
 }
 
 const turnColumns = `id, chat_id, status, request_id, actor, input, model, user_message_id,
@@ -198,6 +201,13 @@ func enqueue(ctx context.Context, s *tenant.Store, chatID, requestID, actor stri
 // enqueueStronger is enqueue for a turn that writes the turn strongerOf
 // again one step up (P14-04, auto.go), or for any turn when it is empty.
 func enqueueStronger(ctx context.Context, s *tenant.Store, chatID, requestID, actor string, body SendBody, queueMax int, strongerOf string) (row, error) {
+	return enqueueAs(ctx, s, chatID, requestID, actor, body, queueMax, strongerOf, "")
+}
+
+// enqueueAs is enqueueStronger with who sent the turn: sentByPerson from a
+// route a signed-in person sends a message with, and empty from code that
+// has no client (P10-31, review.go). Only the two routes pass the mark.
+func enqueueAs(ctx context.Context, s *tenant.Store, chatID, requestID, actor string, body SendBody, queueMax int, strongerOf, sentBy string) (row, error) {
 	id, err := newID()
 	if err != nil {
 		return row{}, err
@@ -215,8 +225,8 @@ func enqueueStronger(ctx context.Context, s *tenant.Store, chatID, requestID, ac
 		if open > queueMax {
 			return errQueueFull
 		}
-		if _, err := tx.Exec("INSERT INTO turns(id, chat_id, status, request_id, actor, input, created_at, stronger_of) VALUES(?, ?, 'queued', ?, ?, ?, ?, ?)",
-			id, chatID, requestID, actor, string(input), stamp(), strongerOf); err != nil {
+		if _, err := tx.Exec("INSERT INTO turns(id, chat_id, status, request_id, actor, input, created_at, stronger_of, sent_by) VALUES(?, ?, 'queued', ?, ?, ?, ?, ?, ?)",
+			id, chatID, requestID, actor, string(input), stamp(), strongerOf, sentBy); err != nil {
 			return err
 		}
 		out, err = emitTurn(tx, id, EventTurn)

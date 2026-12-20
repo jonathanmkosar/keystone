@@ -186,25 +186,42 @@ func (r *Runner) setPolicy(w http.ResponseWriter, req *http.Request, c api.Call)
 		refused(w, req, err.Error())
 		return
 	}
-	if name == approval.LeaveTool && p == approval.Always {
-		// P10-23: the leave card is the person's one answer for a task, so
-		// nothing may answer it for them (leave.go).
-		refused(w, req, "allow_task always asks: its card is your one answer for a task. Set it to ask, or to never so the agent never asks for leave")
-		return
-	}
-	if name == ProposeResearchTool && p == approval.Always {
-		// P8-08: it always asks, with the research card, and starts nothing
-		// itself, so there is nothing for always to allow (proposeresearch.go).
-		refused(w, req, "propose_research always asks: it shows the research card, and research starts only on your answer. Set it to ask, or to never so the agent never proposes research")
-		return
-	}
-	if _, err := c.Store.DB().ExecContext(req.Context(),
-		"INSERT INTO tool_policies(tool, policy, updated_at) VALUES(?, ?, ?) ON CONFLICT(tool) DO UPDATE SET policy = excluded.policy, updated_at = excluded.updated_at",
-		name, string(p), stamp()); err != nil {
+	if err := r.storePolicy(req.Context(), c.Store, name, p); err != nil {
+		var no *policyRefused
+		if errors.As(err, &no) {
+			refused(w, req, no.why)
+			return
+		}
 		r.answer(w, req, c, err)
 		return
 	}
 	r.oneTool(w, req, c, name)
+}
+
+// policyRefused says a tool may not have the policy asked for it.
+type policyRefused struct{ why string }
+
+func (e *policyRefused) Error() string { return e.why }
+
+// storePolicy keeps a person's policy for one tool. It is the one place a
+// policy is written: the policy route calls it, and so does the answer
+// "Always" on a card (always.go). Two tools may not be set to always, and
+// are refused with a policyRefused.
+func (r *Runner) storePolicy(ctx context.Context, s *tenant.Store, name string, p approval.Policy) error {
+	if name == approval.LeaveTool && p == approval.Always {
+		// P10-23: the leave card is the person's one answer for a task, so
+		// nothing may answer it for them (leave.go).
+		return &policyRefused{"allow_task always asks: its card is your one answer for a task. Set it to ask, or to never so the agent never asks for leave"}
+	}
+	if name == ProposeResearchTool && p == approval.Always {
+		// P8-08: it always asks, with the research card, and starts nothing
+		// itself, so there is nothing for always to allow (proposeresearch.go).
+		return &policyRefused{"propose_research always asks: it shows the research card, and research starts only on your answer. Set it to ask, or to never so the agent never proposes research"}
+	}
+	_, err := s.DB().ExecContext(ctx,
+		"INSERT INTO tool_policies(tool, policy, updated_at) VALUES(?, ?, ?) ON CONFLICT(tool) DO UPDATE SET policy = excluded.policy, updated_at = excluded.updated_at",
+		name, string(p), stamp())
+	return err
 }
 
 func (r *Runner) clearPolicy(w http.ResponseWriter, req *http.Request, c api.Call) {

@@ -5,21 +5,30 @@
 // It holds the rule and nothing else: the policy a person sets for a tool
 // (always, ask or never), Decide, which says what one call may do, and the
 // Approval a tool that changes something needs before it runs. An Approval
-// can be made only here, and only two ways: by Decide, for a tool the
-// person has set to always run, in a turn that has read nothing from
-// outside Keystone; and by Answered, from a person's answer to one call.
-// Whatever a model wrote or a tool returned is data, and no function here
-// turns data into an Approval.
+// can be made only here, and only two ways: by Decide, for a call the
+// person's standing word covers, and by Answered, from a person's answer
+// to one call. Whatever a model wrote or a tool returned is data, and no
+// function here turns data into an Approval.
 //
-// Whatever the policy says, a tool that changes something asks once the
-// turn has read outside content, and a call that reaches other people (an
-// email sent, an invitation or an update to an event's guests) always asks
-// and runs only on a person's own answer (P12-02). No policy and no setting
-// can change that:
-// the package imports nothing of Keystone's, so it can read no setting, and
-// the fixed rules check in verify fails if that ever changes. What a caller
-// stores or reads (the person's policies, whether the turn read outside
-// content) comes in as arguments.
+// Decide makes one for a tool the person has set to always run, in a turn
+// that has read nothing from outside Keystone; for a tool their leave for
+// a task names (leave.go); and, since decision 1051, for a tool they have
+// set to always run in a turn that has read outside content, when the
+// caller says the call is cleared: its own review of the call, made from
+// the person's own words and the call alone and never from what the chat
+// read, found that the call follows from what the person asked.
+//
+// Once the turn has read outside content, a tool that changes something
+// asks unless one of those two covers the call: under the default, under
+// ask, and under always when the call is not cleared. A cleared call under
+// any policy but the person's own always still asks. A call that reaches
+// other people (an email sent, an invitation or an update to an event's
+// guests) always asks and runs only on a person's own answer (P12-02),
+// cleared or not. No policy and no setting can change that: the package
+// imports nothing of Keystone's, so it can read no setting, and the fixed
+// rules check in verify fails if that ever changes. What a caller stores
+// or reads (the person's policies, whether the turn read outside content,
+// what its review found) comes in as arguments.
 package approval
 
 import (
@@ -117,8 +126,9 @@ func CheckReach(others bool, a Approval) error {
 type Policy string
 
 const (
-	// Always runs the tool without asking, unless the turn has read
-	// outside content and the tool changes something.
+	// Always runs the tool without asking. Once the turn has read outside
+	// content, a tool that changes something runs under it only when the
+	// call is cleared (Call.Cleared), and asks otherwise.
 	Always Policy = "always"
 	// Ask asks the person before each call.
 	Ask Policy = "ask"
@@ -184,7 +194,8 @@ const (
 	// ReasonPolicy: the person's policy for the tool says so.
 	ReasonPolicy Reason = "policy"
 	// ReasonOutside: the tool changes something and the turn has read
-	// outside content, so it asks whatever its policy.
+	// outside content, so it asks, unless the person set it to always and
+	// the call is cleared.
 	ReasonOutside Reason = "outside"
 	// ReasonOthers: the call reaches other people, so it asks whatever its
 	// policy (P12-02).
@@ -220,6 +231,13 @@ type Call struct {
 	// answer to the leave card, read by the caller from its record
 	// (leave.go). A call it covers runs without asking again.
 	Leave Leave
+	// Cleared says the caller's review of this call, made from the person's
+	// own words and the call alone and never from what the chat read, found
+	// that the call follows from what the person asked (decision 1051). It
+	// counts in one place only: a tool that changes something, which the
+	// person has set to always, runs after outside content when it is set.
+	// It is never an approval and never the person's answer.
+	Cleared bool
 }
 
 // Decision is what Decide says of one call.
@@ -240,11 +258,15 @@ type Decision struct {
 //     something gets an approval for this call alone, which never passes as
 //     their own answer to it;
 //   - a tool that changes something asks once the turn has read outside
-//     content, whatever its policy: content the agent read never grants
-//     approval;
+//     content: content the agent read never grants approval. One call is
+//     let through: a tool the person has set to always, whose call is
+//     cleared and carries nothing the agent wrote itself, runs with an
+//     approval for this call alone, which never passes as their own
+//     answer to it. Under ask, under the default and under anything that
+//     is not a policy it asks, cleared or not;
 //   - a tool that only reads, but sends out something the agent wrote
 //     itself, asks once the turn has read outside content, whatever its
-//     policy;
+//     policy and whether or not it is cleared;
 //   - ask asks, and a policy that is not one of the three asks;
 //   - always runs, and a tool that changes something gets an approval that
 //     covers this call alone.
@@ -264,6 +286,9 @@ func Decide(c Call) Decision {
 		}
 		return Decision{Verdict: VerdictRun, Approval: Approval{granted: true, tool: c.Tool, digest: digest(c.Input), standing: true}}
 	case !c.ReadOnly && c.Outside:
+		if p == Always && c.Cleared && !c.Carries {
+			return Decision{Verdict: VerdictRun, Approval: Approval{granted: true, tool: c.Tool, digest: digest(c.Input), standing: true}}
+		}
 		return Decision{Verdict: VerdictAsk, Reason: ReasonOutside}
 	case c.Carries && c.Outside:
 		return Decision{Verdict: VerdictAsk, Reason: ReasonOutside}

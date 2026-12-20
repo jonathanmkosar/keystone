@@ -14,6 +14,7 @@ import (
 	"keystone/internal/routing"
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
+	"keystone/internal/tools/review"
 	"keystone/internal/usage"
 )
 
@@ -230,6 +231,9 @@ func (r *Runner) used(s *tenant.Store, t row, step int, m models.Model, end audi
 	}
 	if step == stepMemory { // the memory pass after a turn (P6-06)
 		kind = routing.KindMemory
+	}
+	if step == stepReview { // Keystone's review of a step (P10-31, review.go)
+		kind = routing.Kind(review.Kind)
 	}
 	r.record(s, t, kind, m, end, stopped)
 }

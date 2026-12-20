@@ -17,9 +17,10 @@ const ToolName = "start_background_task"
 // Tool returns start_background_task, the tool a model starts a task
 // with from the chat its turn runs in. Starting a task changes something:
 // it starts work that runs tools and spends money without the person, so
-// it asks before it runs unless the person sets it to always, and it
-// always asks once the chat has read outside content. Its result is
-// Keystone's own words.
+// it asks before it runs unless the person sets it to always. Once the
+// chat has read outside content it runs under always only when Keystone's
+// review of the step clears it, and asks otherwise (decision 1051). Its
+// result is Keystone's own words.
 func (r *Runner) Tool() tools.Tool {
 	return tools.Tool{
 		Name: ToolName,

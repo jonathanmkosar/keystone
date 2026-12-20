@@ -368,7 +368,8 @@ func (r *Runner) send(w http.ResponseWriter, req *http.Request, c api.Call) {
 		r.answer(w, req, c, errors.New("the runner has no data folder"))
 		return
 	}
-	t, err := enqueue(req.Context(), c.Store, id, c.RequestID, api.ActorPerson, body, r.o.Config.QueueMax)
+	// The person sent this turn themselves, which a review of its steps asks (P10-31, review.go).
+	t, err := enqueueAs(req.Context(), c.Store, id, c.RequestID, api.ActorPerson, body, r.o.Config.QueueMax, "", sentByPerson)
 	if err != nil {
 		r.answer(w, req, c, err)
 		return

@@ -409,6 +409,8 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 		return failure, ctx.Err() != nil
 	}
 	t.Model = t.media.chatModel(m.Name) // P9-02: the chat keeps its model when a fallback saw an image for it
+	// P10-31: a step is reviewed on the turn's own model (review.go).
+	t.reviewer = &turnReviewer{m: m, p: provider, secrets: secrets}
 	err := inTx(context.Background(), s, func(tx *sql.Tx) error {
 		if _, err := tx.Exec("UPDATE turns SET model = ? WHERE id = ?", t.Model, t.ID); err != nil {
 			return err
@@ -478,6 +480,7 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 			// The turn is now the new step's, so its end and its route name
 			// the model that answers, not the local one.
 			t.Model = t.media.chatModel(m.Name)
+			t.reviewer = &turnReviewer{m: m, p: provider, secrets: secrets}
 			if _, err := s.DB().Exec("UPDATE turns SET model = ? WHERE id = ?", t.Model, t.ID); err != nil {
 				return broke("naming its model", err)
 			}

@@ -20,6 +20,7 @@ import (
 	"keystone/internal/tools"
 	"keystone/internal/tools/approval"
 	"keystone/internal/tools/leave"
+	"keystone/internal/tools/review"
 )
 
 // The approval policy's part of a turn (P7-02). The rule itself is in
@@ -30,7 +31,9 @@ import (
 // it.
 //
 // When a model call stops for tools, every call of the reply is decided
-// before any of them runs. A call that asks gets a row in tool_approvals and
+// before any of them runs. Since P10-31 the calls of a tool set to always,
+// in a chat that has read outside content, are reviewed first (review.go):
+// one the review clears runs, and any other asks. A call that asks gets a row in tool_approvals and
 // an approval event, and the turn waits until each is answered, the person
 // stops the turn, or agents.approval_timeout passes. Nothing of the step has
 // run while it waits, so a server that stops then leaves nothing half done:
@@ -48,8 +51,10 @@ const (
 	ApprovalExpired  = "expired"  // nobody answered within agents.approval_timeout
 	ApprovalStopped  = "stopped"  // the turn was stopped while it waited
 	// approvalStanding is a call of a tool that changes something that ran
-	// under the person's standing policy, always. It is kept so the call is
-	// used once, and is never shown as a card.
+	// under the person's standing word: their policy, always, with
+	// Keystone's review after outside content (P10-31), or their leave for
+	// a task. It is kept so the call is used once, and is never shown as a
+	// card.
 	approvalStanding = "standing"
 )
 
@@ -99,6 +104,11 @@ type Approval struct {
 	// approved with .../approve-task, the call runs and the tools this
 	// sentence names run without asking for a while in this chat (P10-30).
 	TaskLeave string `json:"task_leave,omitempty"`
+	// Always is there on a card that may also be answered for good:
+	// approved with .../approve-always, the call runs and the tools this
+	// sentence names are set to always for the person, in every chat
+	// (P10-31). A card may carry both; a screen then offers this one.
+	Always string `json:"always,omitempty"`
 }
 
 // ApprovalsReply answers GET .../approvals.
@@ -111,7 +121,7 @@ type ApprovalsReply struct {
 func init() {
 	streamEvents = append(streamEvents, api.EventDoc{
 		Name:        EventApproval,
-		Description: "A tool call needs the person's answer before it runs (status pending), or was answered (approved, declined, expired or stopped). It replaces an earlier approval event with the same id. Answer it with POST .../approvals/{approval}/approve or /decline.",
+		Description: "A tool call needs the person's answer before it runs (status pending), or was answered (approved, declined, expired or stopped). It replaces an earlier approval event with the same id. Answer it with POST .../approvals/{approval}/approve or /decline; a card that carries task_leave also takes /approve-task, and one that carries always takes /approve-always.",
 		Data:        Approval{},
 	})
 }
@@ -218,9 +228,30 @@ func (r *Runner) toolFor(t row, name string) (tools.Tool, bool) {
 	return t.connectorTool(name) // a connector's tool (P7-04, connectors.go)
 }
 
+// stepCall is one call of a step as the rule is asked about it.
+type stepCall struct {
+	tool  tools.Tool
+	known bool
+	// call is what approval.Decide is given.
+	call approval.Call
+	// set says the policy is the person's own, and why is the clause a card
+	// gives for outside content, as it stood when this call was reached.
+	set bool
+	why string
+	// rev is what Keystone's review said of the call, when it was reviewed
+	// in this pass or an earlier one (P10-31, review.go).
+	rev reviewed
+}
+
 // approveStep decides every call of one step, asks the person about those
 // that need it, and waits for the answers. closing says the server is
 // stopping: nothing more is written, and the turn is left for Recover.
+//
+// It goes over the calls twice. First it gathers what the rule is asked
+// about each: the tool, the person's policy, whether the chat has read
+// outside content. Then the calls that only a review can let run are
+// reviewed together, in one model call (P10-31, review.go). Then each call
+// is decided, and its row is written.
 func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step int, tail int64, calls []seam.Block, say func(string, any)) (plans []planned, closing bool) {
 	if t.approvals == nil {
 		t.approvals = &turnApprovals{}
@@ -231,14 +262,13 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 	if err != nil {
 		r.logf("turns: %s turn %s: reading the step's approvals: %v", t.requestID, t.ID, err)
 	}
-	plans = make([]planned, len(calls))
-	waiting := false
 	lv := r.leaveFor(ctx, s, t) // P10-23: the person's leave for a task, if they gave one (leave.go)
+	facts := make([]stepCall, len(calls))
+	var judge []review.Call
 	for i, c := range calls {
 		tool, known := r.toolFor(t, c.Name)
 		if !known {
-			plans[i] = planned{verdict: approval.VerdictRun} // the registry answers that there is no such tool
-			continue
+			continue // the registry answers that there is no such tool
 		}
 		pol, set := pols[c.Name]
 		if !polsOK {
@@ -250,11 +280,52 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		if c.Name == leave.Name && pol != approval.Never {
 			pol, set = approval.Ask, true // P10-23: the leave card always asks (leave.go)
 		}
-		readOnly := tool.ReadOnly
 		// An address the agent wrote itself, opened after the chat read
 		// outside content, asks (decision 1021, carries.go).
 		carries := outside && r.carriesOut(ctx, s, t, c)
-		d := approval.Decide(approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: readOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), Carries: carries, Leave: lv})
+		f := stepCall{tool: tool, known: true, set: set, why: why,
+			call: approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: tool.ReadOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), Carries: carries, Leave: lv}}
+		// P10-31: a call asks for a review when it asks as it stands and
+		// would run if the review cleared it. The rule says which those
+		// are, so nothing of it is said twice here. A call that was decided
+		// in an earlier pass is not judged again: one that asked keeps its
+		// card, and one the review cleared keeps that verdict on its row.
+		cleared := f.call
+		cleared.Cleared = true
+		needs := approval.Decide(f.call).Verdict == approval.VerdictAsk && approval.Decide(cleared).Verdict == approval.VerdictRun
+		got, kept := have[c.ID]
+		switch {
+		case !needs || (kept && got.used):
+		case kept && got.Status == approvalStanding && got.review == reviewCleared:
+			f.rev = reviewed{state: reviewCleared, why: got.reviewWhy}
+		case !kept || got.Status == approvalStanding:
+			judge = append(judge, review.Call{ID: c.ID, Tool: c.Name, Input: inputOf(c.Input)})
+		}
+		facts[i] = f
+		// A call after this one in the same step may read what this one
+		// brings in, so it is decided as if the turn had read it.
+		if !tool.Inside && !outside {
+			outside, why = true, fmt.Sprintf("this chat reads outside content, from %s, earlier in the same step", c.Name)
+		}
+	}
+	verdicts, closing := r.reviewStep(ctx, s, t, judge)
+	if closing {
+		return nil, true
+	}
+	plans = make([]planned, len(calls))
+	waiting := false
+	for i, c := range calls {
+		f := facts[i]
+		if !f.known {
+			plans[i] = planned{verdict: approval.VerdictRun} // the registry answers that there is no such tool
+			continue
+		}
+		if v, judged := verdicts[c.ID]; judged {
+			f.rev = v
+		}
+		f.call.Cleared = f.rev.state == reviewCleared
+		tool, readOnly, carries, set := f.tool, f.call.ReadOnly, f.call.Carries, f.set
+		d := approval.Decide(f.call)
 		got, kept := have[c.ID]
 		switch {
 		case kept && got.used:
@@ -271,9 +342,13 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			plans[i] = planned{verdict: approval.VerdictAsk, proposal: true}
 		case d.Verdict == approval.VerdictAsk:
 			// P10-08: get_location's own sentence (getlocation.go).
-			sentence := whyAsk(c.Name, d.Reason, why, set, polsOK)
+			sentence := whyAsk(c.Name, d.Reason, f.why, set, polsOK)
 			if carries && readOnly && d.Reason == approval.ReasonOutside {
 				sentence = WhyCarries
+			}
+			// P10-31: a call the review did not clear says so (review.go).
+			if more := f.rev.sentence(); more != "" && d.Reason == approval.ReasonOutside {
+				sentence += " " + more
 			}
 			a, err := r.ask(s, t, step, tail, c, tool, d.Reason, sentence)
 			if err != nil {
@@ -281,8 +356,12 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 				plans[i] = planned{verdict: approval.VerdictRefuse, refusal: textUnasked}
 				break
 			}
+			if err := noteReview(s, a.ID, f.rev); err != nil {
+				r.logf("turns: %s turn %s: noting the review of the call to %s: %v", t.requestID, t.ID, c.Name, err)
+			}
 			if !(carries && readOnly) {
-				a = r.offerLeave(ctx, s, t, a, c.Name, d.Reason) // P10-30: one answer may cover the task (leave.go)
+				a = r.offerLeave(ctx, s, t, a, c.Name, d.Reason)                // P10-30: one answer may cover the task (leave.go)
+				a = r.offerAlways(ctx, s, t, a, c.Name, d.Reason, pols, polsOK) // P10-31: or stand for good (always.go)
 			}
 			say(EventApproval, a.Approval)
 			plans[i] = planned{verdict: approval.VerdictAsk, row: a.ID}
@@ -290,6 +369,11 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		case !readOnly:
 			// It runs under the person's standing policy, once.
 			id, err := r.standing(s, t, step, tail, c, tool)
+			if err == nil && f.call.Cleared {
+				// A cleared call's row says so, or the call would be judged
+				// again on the next pass: unrecorded, it does not run.
+				err = noteReview(s, id, f.rev)
+			}
 			if err != nil {
 				r.logf("turns: %s turn %s: recording the call to %s: %v", t.requestID, t.ID, c.Name, err)
 				plans[i] = planned{verdict: approval.VerdictRefuse, refusal: textUnasked}
@@ -298,11 +382,6 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			plans[i] = planned{verdict: approval.VerdictRun, grant: d.Approval, row: id}
 		default:
 			plans[i] = planned{verdict: approval.VerdictRun}
-		}
-		// A call after this one in the same step may read what this one
-		// brings in, so it is decided as if the turn had read it.
-		if !tool.Inside && !outside {
-			outside, why = true, fmt.Sprintf("this chat reads outside content, from %s, earlier in the same step", c.Name)
 		}
 	}
 	if waiting {
@@ -483,14 +562,20 @@ type approvalRow struct {
 	// leaveTools are the tools the card's "For this task" would cover,
 	// their names with one space between (P10-30).
 	leaveTools string
+	// alwaysTools are the tools the card's "Always" would set to always,
+	// their names with one space between (P10-31, always.go).
+	alwaysTools string
+	// review is what Keystone's review said of the call, and reviewWhy its
+	// own short reason (P10-31, review.go).
+	review, reviewWhy string
 }
 
-const approvalColumns = `id, turn_id, chat_id, step, message_id, call_id, tool, input, summary, reason, why, status, asked_at, decided_at, used_at, leave_tools, leave_words`
+const approvalColumns = `id, turn_id, chat_id, step, message_id, call_id, tool, input, summary, reason, why, status, asked_at, decided_at, used_at, leave_tools, leave_words, always_tools, always_words, review, review_why`
 
 func scanApproval(sc interface{ Scan(...any) error }) (approvalRow, error) {
 	var a approvalRow
 	var input, asked, decided, used string
-	err := sc.Scan(&a.ID, &a.TurnID, &a.ChatID, &a.step, &a.messageID, &a.CallID, &a.Tool, &input, &a.Summary, &a.Reason, &a.Why, &a.Status, &asked, &decided, &used, &a.leaveTools, &a.TaskLeave)
+	err := sc.Scan(&a.ID, &a.TurnID, &a.ChatID, &a.step, &a.messageID, &a.CallID, &a.Tool, &input, &a.Summary, &a.Reason, &a.Why, &a.Status, &asked, &decided, &used, &a.leaveTools, &a.TaskLeave, &a.alwaysTools, &a.Always, &a.review, &a.reviewWhy)
 	if err != nil {
 		return approvalRow{}, err
 	}
@@ -567,7 +652,7 @@ func (r *Runner) ask(s *tenant.Store, t row, step int, tail int64, c seam.Block,
 	input := string(inputOf(c.Input))
 	_, err = s.DB().Exec(`INSERT INTO tool_approvals(id, turn_id, chat_id, step, message_id, call_id, tool, input, summary, reason, why, status, asked_at)
 		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
-		ON CONFLICT(turn_id, message_id, call_id) DO UPDATE SET status = 'pending', reason = excluded.reason, why = excluded.why, asked_at = excluded.asked_at
+		ON CONFLICT(turn_id, message_id, call_id) DO UPDATE SET status = 'pending', reason = excluded.reason, why = excluded.why, asked_at = excluded.asked_at, review = '', review_why = ''
 		WHERE tool_approvals.status = 'standing' AND tool_approvals.used_at = ''`,
 		id, t.ID, t.ChatID, step, tail, c.ID, c.Name, input, tools.Summary(tool, inputOf(c.Input)), string(reason), why, stamp())
 	if err != nil {

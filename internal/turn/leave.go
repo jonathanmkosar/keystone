@@ -83,12 +83,7 @@ func (r *Runner) offerLeave(ctx context.Context, s *tenant.Store, t row, a appro
 	if err != nil || lasts <= 0 || name == leave.Name || name == ToolGetLocation || (reason != approval.ReasonOutside && reason != approval.ReasonPolicy) {
 		return a
 	}
-	names, what := []string{name}, name+" runs"
-	if _, ok := t.connectorTool(name); ok && r.o.Connectors != nil {
-		if label, all := r.o.Connectors.Family(ctx, s, name); len(all) > 0 {
-			names, what = all, "every tool of "+label+" runs"
-		}
-	}
+	names, what := r.cardTools(ctx, s, t, name)
 	words := "For this task: " + what + " without asking for " + leaveSpan(lasts) + " in this chat, whatever it does. Anything that reaches other people still asks."
 	tools := strings.Join(names, " ")
 	if _, err := s.DB().ExecContext(ctx, "UPDATE tool_approvals SET leave_tools = ?, leave_words = ? WHERE id = ?", tools, words, a.ID); err != nil {
@@ -97,6 +92,20 @@ func (r *Runner) offerLeave(ctx context.Context, s *tenant.Store, t row, a appro
 	}
 	a.leaveTools, a.TaskLeave = tools, words
 	return a
+}
+
+// cardTools are the tools one answer on a call's card may cover, and how
+// the card says it: every tool of the call's connector, as Keystone's own
+// record of the connector lists them, or the call's tool alone when it is
+// no connector's. Nothing a model or a tool's result said is read.
+func (r *Runner) cardTools(ctx context.Context, s *tenant.Store, t row, name string) (names []string, what string) {
+	names, what = []string{name}, name+" runs"
+	if _, ok := t.connectorTool(name); ok && r.o.Connectors != nil {
+		if label, all := r.o.Connectors.Family(ctx, s, name); len(all) > 0 {
+			names, what = all, "every tool of "+label+" runs"
+		}
+	}
+	return names, what
 }
 
 // leaveSpan says how long a leave lasts in plain words.

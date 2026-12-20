@@ -32,6 +32,11 @@ func ApprovalRoutes(r *Runner) []api.Route {
 			Reply:   Approval{},
 		},
 		{
+			Method: "POST", Path: approvals + "/{approval}/approve-always", Handle: r.decideAlways,
+			Summary: "Approve one tool call that waits, and set the person's policy to always for the tools its card names in always, in every chat. Only for a card that carries always; any other is refused with 409. Once a chat has read outside content each step of such a tool is reviewed first, and anything that reaches other people still asks. It takes no body.",
+			Reply:   Approval{},
+		},
+		{
 			Method: "POST", Path: approvals + "/{approval}/decline", Handle: r.decide(ApprovalDeclined),
 			Summary: "Decline one tool call that waits for the person's answer. The turn goes on, and the model is told the call was not run. It takes no body. An approval that was already answered, or whose turn has ended, is refused with 409.",
 			Reply:   Approval{},
@@ -43,7 +48,7 @@ func ApprovalRoutes(r *Runner) []api.Route {
 		},
 		{
 			Method: "PUT", Path: tools + "/{name}/policy", Handle: r.setPolicy,
-			Summary: "Set the person's policy for one tool: always, ask or never. Whatever the policy, a tool that changes something asks once the chat has read outside content.",
+			Summary: "Set the person's policy for one tool: always, ask or never. Once the chat has read outside content, a tool that changes something runs under always only when Keystone's review of the step clears it, and asks otherwise.",
 			Body:    PolicyBody{}, Reply: ToolPolicy{},
 		},
 		{

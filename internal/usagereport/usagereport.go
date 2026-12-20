@@ -109,6 +109,7 @@ var workLabels = map[string]string{
 	"memory":     "Memory pass",
 	"embedding":  "Embeddings",
 	"decision":   "Decisions",
+	"review":     "Reviews of a step",
 	WorkTask:     "Background tasks",
 	WorkSchedule: "Scheduled tasks",
 }

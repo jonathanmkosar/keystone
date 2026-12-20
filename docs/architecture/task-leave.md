@@ -52,6 +52,12 @@ How it is built:
 - `leaveFor` reads that row with every other. A row the turn wrote is read with `leave.Given`, which holds it to no count of tools; the model's own asking keeps its five.
 - The rule in `internal/tools/approval` is unchanged.
 
+## Always, on the same cards
+
+Since P10-31 (decision [1051](decisions/1051-an-always-tool-runs-after-outside-content-when-keystones-review-clears-the-step.md)) a card that may carry `task_leave` also carries `always`, and the web card then shows **Always** in the place of **For this task**: one remembered answer is enough on a card. Answered so, the tools the card named are set to `always` for the person in every chat, with no end, and after outside content Keystone's review of each step is the net. A card whose tools are all `always` already carries only `task_leave`, and shows **For this task**.
+
+Nothing of the leave changed: `task_leave`, `approve-task`, `giveLeave` and `leaveFor` are as they were, and a client that knows only those, as the iPhone app does, works as before. A call covered by a leave is not sent to the review; the leave is the person's own answer. [step-review.md](step-review.md) has the rest.
+
 ## How it is built
 
 - **The rule** is in `internal/tools/approval`, the guard of fixed rule 2, which imports nothing of Keystone's. `Leave` has no exported field, and only `GaveLeave(answer, tools)` makes one that covers anything, from an `Answer` that approved a call of `allow_task`. `Call` gained `Leave`. `Decide` reads it after `never` and after reaching other people, and before everything else.
