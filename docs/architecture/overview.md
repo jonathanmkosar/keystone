@@ -541,6 +541,8 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1051 | [An Always tool runs after outside content when Keystone's review clears the step](decisions/1051-an-always-tool-runs-after-outside-content-when-keystones-review-clears-the-step.md) |
 | 1020 | [Keystone can listen on a second address, for the home network](decisions/1020-keystone-can-listen-on-a-second-address-for-the-home-network.md) |
 | 1019 | [A short reply answers the agent's question, and a look that changes nothing is tried before asking](decisions/1019-a-short-reply-answers-the-agents-question-and-a-look-is-tried-before-asking.md) |
+| 1074 | [The Waymarks relevance bar stays at 0](decisions/1074-the-waymarks-relevance-bar-stays-at-0.md) |
+| 1073 | [Who wrote in Waymarks is read from its own audit log](decisions/1073-who-wrote-in-waymarks-is-read-from-its-own-audit-log.md) |
 | 1072 | [The built-in store crosses to Waymarks as sources](decisions/1072-the-built-in-store-crosses-to-waymarks-as-sources.md) |
 | 1071 | [Waymarks is connected in one step from an address and an administrator's token](decisions/1071-waymarks-is-connected-in-one-step-from-an-address-and-an-administrators-token.md) |
 | 1070 | [Tests meet a real Waymarks only when asked to](decisions/1070-tests-meet-a-real-waymarks-only-when-asked-to.md) |

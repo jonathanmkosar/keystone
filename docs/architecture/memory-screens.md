@@ -133,3 +133,7 @@ The migration is `20261125T193700_memory_screens.sql`: `knowledge_withdrawn`, an
 - **A Waymarks issue or notice for a withdrawn source**, so its own agents know (an owner question; decision 0371).
 - **The facts of a deleted chat** stay until forgotten; the screen says the chat was deleted.
 - **Approved screens.** Both are provisional on the memory mockups.
+
+## Waymarks on the Memory screen (P12-01)
+
+`web/app/src/MemoryWaymarks.tsx`, a card above "How memory works". A person whose store is not Waymarks is offered **Connect Waymarks**: the address, an administrator's token in a password field, and a box for the wiki jobs, sent once to `POST /knowledge/waymarks/connect` ([knowledge-waymarks.md](knowledge-waymarks.md)). The token is cleared from the page as the call goes out. A person whose store is Waymarks sees the card only while the built-in store still holds something that has not gone across, with **Send them to Waymarks** ([knowledge-crossing.md](knowledge-crossing.md)); each item held back or failed is listed with why.

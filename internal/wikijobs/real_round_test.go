@@ -5,11 +5,13 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"mime/multipart"
 	"net"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -608,7 +610,12 @@ func TestTheBuiltInStoreIsSentToARealWaymarks(t *testing.T) {
 			Grant []grantEntry `json:"grant"`
 		}
 		admin.call("GET", "/v1/principals/"+name, nil, &p)
-		admin.call("PUT", "/v1/principals/"+name+"/grant", map[string]any{"grant": append(p.Grant, grantEntry{Space: health, Actions: actions})}, nil)
+		// A standing instance is used again: its grants go back as they were.
+		was := p.Grant
+		t.Cleanup(func() {
+			admin.call("PUT", "/v1/principals/"+name+"/grant", map[string]any{"grant": was}, nil)
+		})
+		admin.call("PUT", "/v1/principals/"+name+"/grant", map[string]any{"grant": append(slices.Clone(was), grantEntry{Space: health, Actions: actions})}, nil)
 	}
 	// And a page changes here.
 	g.builtinStore(func(_ *tenant.Store, store knowledge.Store) {
@@ -648,4 +655,81 @@ func TestTheBuiltInStoreIsSentToARealWaymarks(t *testing.T) {
 	if done.Sent+done.SentAgain != 0 || done.Already != 4 {
 		t.Errorf("the third send: %+v", done)
 	}
+}
+
+// The cutover's proof, on a real Waymarks: its own audit log says who
+// wrote. First only Keystone's agents; then another agent writes, as an
+// older program that was not switched off would, and the check names it.
+func TestWhoWroteIsReadFromARealWaymarks(t *testing.T) {
+	address, adminToken := realInstance(t)
+	admin := asAdmin{t, address, adminToken}
+	stamp := strconv.FormatInt(time.Now().UnixNano(), 36)
+	home := "writers-" + stamp
+
+	// Waymarks' times are whole seconds, and a standing instance was
+	// written to just before by another test: wait for the next second.
+	since := time.Now().UTC().Truncate(time.Second).Add(time.Second)
+	time.Sleep(time.Until(since))
+
+	g := newRig(t)
+	g.set("knowledge.adapter", "built-in")
+	g.kept(home, home+"-health", "Kitchen Notes")
+	g.serve()
+	g.call("POST", "knowledge/waymarks/connect", ConnectBody{Address: address, AdminToken: adminToken}, http.StatusOK, nil)
+	g.call("POST", "knowledge/waymarks/move", nil, http.StatusOK, nil)
+
+	who := func() WritersReport {
+		t.Helper()
+		var out WritersReport
+		g.with(func(s *tenant.Store) {
+			var err error
+			if out, err = Writers(context.Background(), s, adminToken, since); err != nil {
+				t.Fatal(err)
+			}
+		})
+		return out
+	}
+	got := who()
+	if !got.OnlyKeystone() || len(got.Writers) != 1 || got.Writers[0].Name != "keystone-intake" || got.Writers[0].Did["source.add"] != 3 {
+		t.Fatalf("after Keystone alone wrote: %+v", got)
+	}
+
+	older := "older-notes-" + stamp
+	admin.call("POST", "/v1/principals", map[string]any{"name": older, "kind": "agent", "tool": "An older program", "grant": []grantEntry{{Space: "*", Actions: []string{"add_sources"}}}}, nil)
+	var issued struct {
+		Token string `json:"token"`
+	}
+	admin.call("POST", "/v1/principals/"+older+"/tokens", map[string]string{"label": "test"}, &issued)
+	var form bytes.Buffer
+	mw := multipart.NewWriter(&form)
+	for _, f := range [][2]string{{"space", home}, {"name", "left-on.md"}, {"media_type", "text/markdown"}, {"text", "An invented note."}} {
+		_ = mw.WriteField(f[0], f[1])
+	}
+	file, _ := mw.CreateFormFile("file", "left-on.md")
+	_, _ = file.Write([]byte("An invented note."))
+	_ = mw.Close()
+	req, err := http.NewRequest("POST", address+"/v1/sources", &form)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Authorization", "Bearer "+issued.Token)
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusCreated && resp.StatusCode != http.StatusOK {
+		t.Fatalf("the older program's source answered %d", resp.StatusCode)
+	}
+	got = who()
+	if got.OnlyKeystone() || len(got.Writers) != 2 {
+		t.Fatalf("after another agent wrote: %+v", got)
+	}
+	for _, w := range got.Writers {
+		if w.Name == older && (w.Keystone || w.Kind != "agent" || w.Tool != "An older program" || w.Did["source.add"] != 1) {
+			t.Errorf("the other writer is %+v", w)
+		}
+	}
+	admin.call("DELETE", "/v1/principals/"+older+"/tokens", nil, nil)
 }

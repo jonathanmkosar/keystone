@@ -48,7 +48,7 @@ Both are in `internal/wikijobs/move.go`, for the signed-in person's own store.
 - `GET /api/v1/knowledge/waymarks/move` counts what the built-in store holds against what has crossed, in `counts`: `pages`, `sources`, `sent`, `changed` and `waiting`. It says whether a send `can` be tried, and the `problem` when not. It calls no Waymarks.
 - `POST /api/v1/knowledge/waymarks/move` sends. It answers 409 `not_set_up` when the person's store is not Waymarks, 409 `busy` while another send runs, 503 `unavailable` when nothing could be sent, and otherwise the counts and the items.
 
-On the Memory screen the same two are the line "Keystone's own memory holds 3 pages and 2 notes that are not in your Waymarks" and the button **Send them to Waymarks**, shown when the store is Waymarks and something waits.
+On the Memory screen the same two are the line "Keystone's own memory holds 3 pages and 2 notes that are not in your Waymarks" and the button **Send them to Waymarks**, shown when the store is Waymarks and something waits (`web/app/src/MemoryWaymarks.tsx`, its words in `waymarksMove.ts`).
 
 ## The adapter's part
 
@@ -56,6 +56,8 @@ On the Memory screen the same two are the line "Keystone's own memory holds 3 pa
 
 ## Checked by
 
+- `TestASendKeepsCitationsAndIsOneAtATime`, against the fake: a page waits for the source it cites, two sends at once are one, and a page marked sensitive after it went is named.
+- `web/app/test/waymarksMove.test.ts`: what the Memory screen says of each answer.
 - `internal/wikijobs/move_test.go`, against the fake Waymarks: the counts before and after connecting, what goes and what is held and why, the citation carried, the withdrawn source left, the audit entries without a page's words, nothing sent twice, a changed page as a replacement, a sensitive page once its space is sensitive there, the built-in store untouched, and a Waymarks that is down.
 - `internal/wikijobs/real_round_test.go`, `TestTheBuiltInStoreIsSentToARealWaymarks`, the same against a real Waymarks when asked to (decision [1070](decisions/1070-tests-meet-a-real-waymarks-only-when-asked-to.md)), reading back through Waymarks' own routes who added each source, and through Keystone's reader that the sensitive page is found as sensitive.
 - `internal/knowledge/waymarks/send_test.go` and its twin on a real Waymarks: one text as a source, a replacement, and each refusal.

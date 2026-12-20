@@ -4,13 +4,23 @@ Folder: `internal/knowledge/waymarks`
 
 This is the knowledge store adapter for Waymarks, the owner's own wiki product. It is an HTTP client of one Waymarks instance, and it is the adapter named `waymarks`. A tenant chooses it by setting `knowledge.adapter` to `waymarks`. Each tenant has an instance of their own.
 
-It implements `knowledge.Store`, which is described in [knowledge.md](knowledge.md), and it passes the contract suite against a fake Waymarks. It has not been run against a real one: see "Not proven yet".
+It implements `knowledge.Store`, which is described in [knowledge.md](knowledge.md), and it passes the contract suite against a fake Waymarks and, since P12-01, against a real one: see "On a real Waymarks".
 
-Decisions: [0090](decisions/0090-waymarks-three-tokens.md) for the three tokens and what each switches on, [0091](decisions/0091-waymarks-marker-is-a-hash-of-the-catalog.md) for the marker, [0092](decisions/0092-waymarks-labels-from-the-answer.md) for where a label comes from, and [0093](decisions/0093-waymarks-refusals.md) for what each refusal becomes.
+Decisions: [0090](decisions/0090-waymarks-three-tokens.md) for the three tokens and what each switches on, [0091](decisions/0091-waymarks-marker-is-a-hash-of-the-catalog.md) for the marker, [0092](decisions/0092-waymarks-labels-from-the-answer.md) for where a label comes from, and [0093](decisions/0093-waymarks-refusals.md) for what each refusal becomes. From P12-01: [1070](decisions/1070-tests-meet-a-real-waymarks-only-when-asked-to.md) for the tests on a real instance, [1071](decisions/1071-waymarks-is-connected-in-one-step-from-an-address-and-an-administrators-token.md) for connecting, [1072](decisions/1072-the-built-in-store-crosses-to-waymarks-as-sources.md) for the way across from the built-in store, [1073](decisions/1073-who-wrote-in-waymarks-is-read-from-its-own-audit-log.md) for the cutover's proof, and [1074](decisions/1074-the-waymarks-relevance-bar-stays-at-0.md) for relevance. The owner's steps are [docs/runbooks/waymarks-cutover.md](../runbooks/waymarks-cutover.md).
 
 ## Where the API came from
 
-The adapter is written against Waymarks' own source, read on the owner's machine: its API doc, its route list, its handlers and its Go client. Nothing was copied from it but the shape of the calls. No call is guessed. What has not happened is a call to a running Waymarks, so the reading is unproven where the source could be misread.
+The adapter is written against Waymarks' own source, read on the owner's machine: its API doc, its route list, its handlers and its Go client. Nothing was copied from it but the shape of the calls. No call is guessed. P12-01 then held the reading against a running instance.
+
+## Connecting in one step
+
+Since P12-01 a person sets none of what follows by hand. On the Memory screen they give the address of their Waymarks and an administrator's token, once (`POST /api/v1/knowledge/waymarks/connect`, `internal/wikijobs/connect.go`, decision [1071](decisions/1071-waymarks-is-connected-in-one-step-from-an-address-and-an-administrators-token.md)):
+
+1. Waymarks is asked who the token is. Nothing is saved until it answers that the token is an administrator's.
+2. The address is saved, and Keystone makes `keystone-reader` (`*:read,search`), `keystone-intake` (`*:add_sources`) and, with an embedding model, `keystone-embedder` (`*:read,write_pages`), and keeps each one's token in the vault. With `jobs` set the four wiki jobs' agents are made too.
+3. The catalog is read under the new reader, and only then is `knowledge.adapter` set to `waymarks`.
+
+The pasted token is kept nowhere and is in no answer, log line or audit entry. It answers 400 `bad_token` or `bad_address`, 409 `not_admin`, and 502 `waymarks` when nothing answers as Waymarks does. What the built-in store holds is sent across after, by a step of its own ([knowledge-crossing.md](knowledge-crossing.md)). One case is not left as it was: a person already on one Waymarks who connects another, and whose second one fails part way, has the second one's address saved. Connecting again puts it right.
 
 ## What a tenant sets
 
@@ -132,15 +142,31 @@ Other refusals:
 
 `verify` lists the folder in `networkAllowed`, since it imports `net/http`.
 
+## On a real Waymarks
+
+On December 20, 2026 the same tests ran against a real Waymarks, built from its source on this machine and holding invented data only (decision [1070](decisions/1070-tests-meet-a-real-waymarks-only-when-asked-to.md)). They skip unless they are asked for:
+
+    KEYSTONE_WAYMARKS_BIN=<a waymarks binary> go test -count=1 ./internal/knowledge/waymarks ./internal/wikijobs
+
+starts a throwaway instance for each test. For the wiki jobs, the connecting, the way across and the cutover's proof a standing test instance can be named instead, with `KEYSTONE_WAYMARKS_ADDRESS` and `KEYSTONE_WAYMARKS_ADMIN_TOKEN_FILE`. Never name an instance that holds anything real: the tests write in it.
+
+What passed there: the contract suite with all three tokens, with two, and with the reader alone; the token of each call; a sensitive space the grant does not name; each refusal; a search by any word; the marker; the one-step setup, a round of every wiki job and a revoked token put right; connecting in one step; the way across; and who wrote.
+
+What it found:
+
+- **The adapter misread nothing.** No line of it was changed to make a check pass.
+- **Two fakes were wrong.** Waymarks refuses a space whose name is not lower-case letters, digits and hyphens (`Kitchen Notes`), and the adapter's fake took any name. Waymarks makes a space it does not hold yet, as a normal one, on the first source for it, and the wiki jobs' fake refused it. Both are put right, with a test that runs on the fake and on the real one.
+- **Keystone lets a group have a name Waymarks refuses.** A fact for such a group is refused as `ErrInvalid`. The way across holds its pages back and says so.
+- **Scores.** See [1074](decisions/1074-the-waymarks-relevance-bar-stays-at-0.md): a word few pages hold scores above 1, and a word half of them hold about 0.000002, so the bar stays at 0.
+
 ## Not proven yet
 
-- **A real Waymarks.** The item's proof is the contract suite against a Waymarks test tenant. That needs a running instance and three tokens, which only the owner can give. Until then the adapter is proven against the fake alone, and the fake is this lane's reading of the source.
-- **A chat finishes with Waymarks down.** There is no chat turn until P4-03. What is proven is the half this package owns: every call returns `ErrUnavailable` quickly and nothing panics or hangs.
-- **Relevance.** A score is Waymarks' own. Recall's threshold for this adapter is `knowledge.recall_min_score_waymarks`, which ships at 0 until real scores are seen ([knowledge-recall.md](knowledge-recall.md)).
+- **The owner's own Waymarks at the cutover.** It waits on his administrator's token and his word to switch off the older Keystone's wiki writes. `tenant waymarks writers` is the check he runs.
+- **Vectors at size.** The contract's vector checks ran on a real instance with a handful of pages.
+- **Waymarks' newer versions.** What ran is the source as it stood on December 20, 2026.
 
 ## Not here
 
-- The server does not import the package yet, so the binary does not have `waymarks`. `cmd/keystone` belongs to the core lane.
 - A turn opens the store for the person map and for recall. The `recall` and `sensitive content` checks in `verify` run turns against a small fake Waymarks of their own, in `tools/verify/waymarksfake.go`. The memory pass (P6-06) is the next caller.
 - Roles in the interface. The adapter picks the token by the call. A caller that must not add sources is handed a store opened for a tenant with no intake token, or checks the flag. Chat gets the whole store, and recall and the lookups only read (decision [0213](decisions/0213-the-lookups-are-plain-values.md)).
 - A wider search than 100 hits, and paging through a search. The interface has no call for either.

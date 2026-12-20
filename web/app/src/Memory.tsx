@@ -13,6 +13,7 @@ import { ApiError, listSettings, setSetting } from "./api";
 import { useChats } from "./chats";
 import { Icon } from "./Icon";
 import { Markdown } from "./Markdown";
+import { MemoryWaymarks } from "./MemoryWaymarks";
 import {
   changeMemoryPage,
   correctFact,
@@ -583,6 +584,8 @@ export function Memory() {
           <Group key={sp.name} sp={sp} now={now} canLabel={m.store.can_label === true} onLabelled={() => void load()} />
         ))}
         {m.more > 0 && <p className="quiet mem-small">{m.more === 1 ? "1 older source is" : `${m.more} older sources are`} not listed.</p>}
+
+        <MemoryWaymarks adapter={m.store.adapter} onChanged={() => void load()} onSignedOut={lost} />
 
         <Switches onSignedOut={lost} />
 

@@ -10,7 +10,7 @@ What does a person do to connect Waymarks, and in what order does Keystone do th
 
 ## The decision
 
-**On the Memory screen a person pastes the address of their Waymarks and one administrator's token, once. `POST /api/v1/knowledge/waymarks/connect` does the rest, in an order where a failure leaves the person's store as it was.**
+**On the Memory screen a person pastes the address of their Waymarks and one administrator's token, once. `POST /api/v1/knowledge/waymarks/connect` does the rest, in an order where a failure leaves a person who was on another store with that store.**
 
 1. **Nothing is saved until an administrator answers.** The token and the address are checked for shape, then Waymarks is asked who the token is at that address. A token that is not an administrator's (409 `not_admin`), an address that does not answer or is not a Waymarks (502 `waymarks`) and a malformed one (400) each end the call with nothing changed.
 2. **The address is saved** as the person's `knowledge.waymarks_address`.
@@ -39,4 +39,5 @@ The reply says what was made, how many pages the store answered with, and whethe
 ## What follows
 
 - The hand steps in `docs/runbooks/wiki-jobs.md` still work and are no longer needed.
+- A person already on one Waymarks who connects another has the new address saved at step 2. If a later step fails, their store is the new address with a token missing, and connecting again puts it right.
 - An administrator's token is typed into a password field of Keystone's own page and sent to Keystone's own server, which is the person's own machine or their install.

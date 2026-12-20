@@ -200,8 +200,9 @@ func parseGrant(text string) ([]grantEntry, error) {
 	return out, nil
 }
 
-// errNotAdmin says the token given cannot make principals.
-var errNotAdmin = errors.New("that token cannot set the jobs up")
+// errNotAdmin says the token given cannot make principals. Its words are
+// shown by the Memory screen and the Scheduled screen alike.
+var errNotAdmin = errors.New("that token cannot connect Waymarks")
 
 // checkAdmin asks Waymarks whose the token is, and wants administer in its
 // grant.

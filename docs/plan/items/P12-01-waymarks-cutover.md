@@ -1,6 +1,6 @@
 # P12-01. Waymarks cutover
 
-Status: doing (knowledge)
+Status: provisional
 Lane: knowledge
 Depends on: P6-06, P8-06
 Owner gate: Tokens for the owner's real Waymarks, and his go-ahead to switch off New Keystone's wiki writes.
@@ -26,3 +26,16 @@ The owner asked for this to be started, and asked how Keystone gets to a seamles
 Then the write-up: `knowledge-waymarks.md` with "Not proven yet" brought up to date, decisions from 1070, journal knowledge 021, and this item `provisional` on the owner's tokens and go-ahead.
 
 Left for the owner, whatever is built: pasting his administrator's token, switching off the older Keystone's wiki writes, and running the proof on his own Waymarks.
+
+### Result (December 20, 2026)
+
+Provisional on the owner: his administrator's token for his real Waymarks, and his word to switch off the older Keystone's wiki writes. Everything that does not need those is built and was proven on a real Waymarks test instance on this machine.
+
+- **The adapter on a real Waymarks.** The contract suite and the adapter's own tests pass there with all three tokens, with two and with the reader alone. The adapter had misread nothing; two of the fakes had, over which names a space may have and whether a first source makes its space, and both are put right. The one-step setup, a round of each of the four jobs, and a revoked token replaced all pass there too (decision 1070).
+- **Connecting is one step**, on the Memory screen: the address and an administrator's token, once (decision 1071).
+- **The way across** from the built-in store: pages and kept notes go as sources, counted, not twice, a sensitive page only to a sensitive space, and nothing removed (decision 1072).
+- **The proof as a command**: `tenant waymarks writers` reads Waymarks' own audit log and names who wrote (decision 1073). On the test instance it said yes while only Keystone's agents wrote, and no, by name, once another agent had.
+- **The relevance bar stays at 0**, on scores seen there (decision 1074).
+- **The runbook**: `docs/runbooks/waymarks-cutover.md`.
+
+Left for the owner: that runbook, from step 1 to step 6, on his own Waymarks. When step 6 says yes after a day of use, the item is done.
