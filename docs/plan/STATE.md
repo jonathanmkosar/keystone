@@ -25,6 +25,11 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 | Item | Lane | Branch |
 | --- | --- | --- |
+| P15-04 Views and view sets, started December 20, 2026 at the owner's word | core | `core/p15-04-views` |
+| P15-05 The admin isolation drill, after P15-04 and on top of its branch | core | `core/p15-05-admin-isolation` |
+| P10-05 Phone layouts and access | interface | `interface/p10-05-phone` |
+| P10-02 Voice mode | interface + models | `interface/p10-02-voice-mode` |
+| P12-01 Waymarks cutover, as far as a test instance allows | knowledge | `knowledge/p12-01-waymarks-cutover` |
 
 ## Waiting on the owner
 
