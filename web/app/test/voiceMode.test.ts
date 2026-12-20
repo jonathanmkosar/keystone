@@ -147,12 +147,14 @@ const settings: VoiceModeSettings = { mode: true, language: "", interim: true, p
  * world the screen tells the machine about. Voice mode is given only
  * `write`, `send` and `changed`.
  */
-function chat(opts: { settings?: Partial<VoiceModeSettings>; make?: "none"; secure?: boolean; local?: boolean; speaker?: "none"; held?: boolean; text?: string; deaf?: boolean } = {}) {
+function chat(opts: { settings?: Partial<VoiceModeSettings>; make?: "none"; secure?: boolean; local?: boolean; speaker?: "none"; held?: boolean; text?: string; deaf?: boolean; ask?: "later" } = {}) {
   const recs: FakeRecognizer[] = [];
   const speaker = new FakeSpeaker();
   const clock = new FakeClock();
   const box = { text: opts.text ?? "", sent: [] as string[], answered: 0, views: [] as VoiceView[] };
   let world: World = { busy: false, cards: 0, held: opts.held ?? false };
+  /** The questions put to the server, whether the chat is held. It answers at once, unless the test answers for it. */
+  const asked: ((held: boolean | undefined) => void)[] = [];
   const v = createVoiceMode({
     make:
       opts.make === "none"
@@ -163,6 +165,10 @@ function chat(opts: { settings?: Partial<VoiceModeSettings>; make?: "none"; secu
             return r;
           },
     local: () => opts.local ?? false,
+    ask: (answer) => {
+      asked.push(answer);
+      if (opts.ask !== "later") answer(world.held);
+    },
     speaker: opts.speaker === "none" ? null : speaker,
     secure: opts.secure ?? true,
     settings: { ...settings, ...opts.settings },
@@ -183,14 +189,14 @@ function chat(opts: { settings?: Partial<VoiceModeSettings>; make?: "none"; secu
     if (opts.deaf || world.busy || box.text.trim() === "") return;
     box.sent.push(box.text.trim());
     box.text = "";
-    tell({ busy: true, turn: { key: "", text: "", active: true, failed: false } });
+    tell({ busy: true, turn: { key: "", text: "", steps: 0, active: true, failed: false } });
   }
   /** The reply so far. */
-  const reply = (text: string, key = "t1") => tell({ busy: true, turn: { key, text, active: true, failed: false } });
+  const reply = (text: string, key = "t1", steps = 1) => tell({ busy: true, turn: { key, text, steps, active: true, failed: false } });
   /** The turn ends with this reply, and the composer can send again. */
-  const end = (text: string, key = "t1", failed = false) => tell({ busy: false, turn: { key, text, active: false, failed } });
+  const end = (text: string, key = "t1", failed = false) => tell({ busy: false, turn: { key, text, steps: 1, active: false, failed } });
   v.sync(world);
-  return { v, recs, speaker, clock, box, tell, send, reply, end, rec: () => recs[recs.length - 1] };
+  return { v, recs, speaker, clock, box, asked, tell, send, reply, end, rec: () => recs[recs.length - 1] };
 }
 
 test("a spoken turn round-trips: heard, shown, sent by the composer, spoken as it arrives, and listening again", () => {
@@ -427,6 +433,110 @@ test("fixed rule 3: a chat that becomes held stops being listened to, and its re
   // Not held any more (another chat's answer): it listens again by itself.
   c.tell({ held: false });
   assert.equal(c.v.view().phase, "listening");
+});
+
+test("fixed rule 3: it does not listen until the server has said the chat is not held, and one it cannot tell of counts as held", () => {
+  const c = chat({ ask: "later" });
+  c.v.enter();
+  assert.equal(c.recs.length, 0, "nothing is opened while it is asked");
+  assert.equal(c.v.view().message, words.waiting);
+  c.asked[0](false);
+  assert.equal(c.rec().open, true);
+  c.v.leave();
+
+  const held = chat({ ask: "later" });
+  held.v.enter();
+  held.asked[0](true);
+  assert.equal(held.recs.length, 0);
+  assert.equal(held.v.view().message, words.held);
+
+  const lost = chat({ ask: "later" });
+  lost.v.enter();
+  lost.asked[0](undefined);
+  assert.equal(lost.recs.length, 0);
+  assert.equal(lost.v.view().phase, "paused");
+  assert.equal(lost.v.view().message, words.unsure);
+  lost.v.tap(); // it asks again
+  lost.asked[1](false);
+  assert.equal(lost.rec().open, true);
+
+  const slow = chat({ ask: "later" });
+  slow.v.enter();
+  slow.clock.pass(4_000);
+  assert.equal(slow.v.view().message, words.unsure, "an answer that does not come is no answer");
+  slow.asked[0](false);
+  assert.equal(slow.recs.length, 0, "and one that comes too late is not used");
+});
+
+test("fixed rule 3: left or paused while it is asked, it does not listen when the answer comes", () => {
+  for (const stop of ["leave", "tap"] as const) {
+    const c = chat({ ask: "later" });
+    c.v.enter();
+    c.v[stop]();
+    c.asked[0](false);
+    assert.equal(c.recs.length, 0, stop);
+  }
+});
+
+test("fixed rule 3: a reply is not spoken beside the browser maker's recognizer until the server, asked since its last step, says the chat is not held", () => {
+  const c = chat({ ask: "later" });
+  c.v.enter();
+  c.asked[0](false);
+  c.rec().hear(0, "what did the letter say", true);
+  c.clock.pass(1_800);
+  c.reply("It asked for the keys back. ", "t1", 2); // a tool read a page, and the reply began
+  assert.equal(c.asked.length, 2);
+  assert.deepEqual(c.speaker.said, [], "the voice waits for the answer");
+  assert.equal(c.recs.length, 1);
+  c.asked[1](true); // the page was in a sensitive space: the screen has not been told yet
+  assert.deepEqual(c.speaker.said, ["It asked for the keys back."], "it is spoken by the device's voice");
+  assert.equal(c.recs.length, 1, "and nothing listens to it");
+  c.speaker.finish();
+  c.end("It asked for the keys back. ");
+  assert.equal(c.v.view().message, words.held);
+  assert.equal(c.recs.length, 1);
+});
+
+test("fixed rule 3: a later step of the reply is asked about again, and a chat found held stops being listened to", () => {
+  const c = chat({ ask: "later" });
+  c.v.enter();
+  c.asked[0](false);
+  c.rec().hear(0, "look it up", true);
+  c.clock.pass(1_800);
+  c.reply("Looking now. ", "t1", 1);
+  c.asked[1](false);
+  const barge = c.rec();
+  assert.equal(barge.open, true, "it listens for an interruption");
+  c.reply("Looking now. ", "t1", 3); // a tool ran
+  assert.equal(c.asked.length, 3);
+  c.asked[2](true);
+  assert.equal(barge.open, false);
+  barge.hear(0, "read me the private part", true);
+  assert.equal(c.box.text, "", "what a closed recognizer says is not used");
+  assert.equal(c.v.view().phase, "speaking", "the voice goes on");
+  // An older answer does not undo a newer one.
+  const d = chat({ ask: "later" });
+  d.v.enter();
+  d.asked[0](false);
+  d.tell({ turn: { key: "t9", text: "", steps: 1, active: true, failed: false } });
+  d.v.interrupt();
+  d.tell({ turn: { key: "t9", text: "", steps: 2, active: true, failed: false } });
+  d.asked[1](false);
+  assert.equal(d.rec().open && d.recs.length > 1, false, "the answer asked for before the last step is not used");
+  d.asked[2](false);
+  assert.equal(d.rec().open, true);
+});
+
+test("fixed rule 3: an answer that never comes does not keep the reply from being spoken", () => {
+  const c = chat({ ask: "later" });
+  c.v.enter();
+  c.asked[0](false);
+  c.box.text = "read it to me";
+  c.send();
+  c.reply("The letter is two pages long. ");
+  c.clock.pass(4_000);
+  assert.deepEqual(c.speaker.said, ["The letter is two pages long."]);
+  assert.equal(c.rec().open, false);
 });
 
 test("in a held chat it does not listen for an interruption unless on the device", () => {
@@ -677,7 +787,7 @@ test("a reply that failed is said so and it stops, for the person to look", () =
 
 test("started while a reply arrives, it speaks only what comes after", () => {
   const c = chat();
-  c.tell({ busy: true, turn: { key: "t1", text: "The first part was read on the screen. ", active: true, failed: false } });
+  c.tell({ busy: true, turn: { key: "t1", text: "The first part was read on the screen. ", steps: 1, active: true, failed: false } });
   c.v.enter();
   assert.equal(c.v.view().phase, "replying");
   c.end("The first part was read on the screen. The second part is spoken.");

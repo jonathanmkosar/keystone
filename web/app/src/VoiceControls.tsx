@@ -5,12 +5,12 @@
 //
 // The provider is the browser (decision 1065). It hears with its own
 // recognizer, asked to work on the device where it can, and speaks with a
-// voice on the device. Keystone receives no audio and makes no call for
-// voice mode: a spoken message goes through the composer's own send action
-// as an ordinary turn, so its model calls and tool calls are recorded as
-// any other's. This file names no way to send, to reach the network or to
-// answer an approval card; the `voicemode` check in tools/verify reads it
-// for that.
+// voice on the device. Keystone receives no audio; all voice mode asks of it
+// is whether the chat is held (heldSpeech.ts, fixed rule 3). A spoken
+// message goes through the composer's own send action as an ordinary turn,
+// so its model calls and tool calls are recorded as any other's.
+// This file names no way to send, to reach the network or to answer an
+// approval card; the voice mode check in tools/verify reads it for that.
 //
 // One voice mode serves the page, kept here outside the composers, as
 // turns.ts keeps the replies: the new chat's first message moves the person
@@ -24,6 +24,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } fro
 import { useMatch } from "react-router";
 import { listSettings } from "./api";
 import { useApprovals } from "./Approval";
+import { askHeld, askOnDevice, stepsOf } from "./heldSpeech";
 import { Icon } from "./Icon";
 import { usePickEntry } from "./modelPicks";
 import { isActive, useLive } from "./turns";
@@ -48,7 +49,7 @@ export type VoiceControl = {
 type Hands = { write: (words: string) => void; send: () => void };
 
 type LocalRecognizer = Recognizer & { processLocally?: boolean };
-type Made = (new () => LocalRecognizer) & { available?: (o: { langs: string[]; processLocally: boolean }) => Promise<string> };
+type Made = new () => LocalRecognizer;
 type Speech = { SpeechRecognition?: Made; webkitSpeechRecognition?: Made };
 
 function recognizerClass(): Made | undefined {
@@ -132,19 +133,6 @@ function subscribe(fn: () => void): () => void {
   return () => listeners.delete(fn);
 }
 
-/** Asks the browser whether it recognizes the language on the device. One that cannot say does not. */
-function askOnDevice(language: string) {
-  const Made = recognizerClass();
-  if (!Made || !("processLocally" in Made.prototype) || typeof Made.available !== "function" || language === "") return;
-  Made.available({ langs: [language], processLocally: true }).then(
-    (state) => {
-      onDevice = state === "available";
-      machine?.sync(world); // a held chat may now be listened to
-    },
-    () => {},
-  );
-}
-
 // A page put away stops listening; a reply goes on being spoken.
 let watching = false;
 function watchPage() {
@@ -164,6 +152,7 @@ function ensure(settings: VoiceModeSettings) {
   machine = createVoiceMode({
     make: browserRecognizer(),
     local: () => onDevice,
+    ask: (answer) => askHeld(place === "new" ? undefined : place, answer),
     speaker: browserSpeaker(),
     secure: window.isSecureContext,
     settings,
@@ -184,7 +173,10 @@ function ensure(settings: VoiceModeSettings) {
   });
   view = machine.view();
   machine.sync(world);
-  askOnDevice(settings.language || (navigator.language ?? ""));
+  askOnDevice(settings.language || (navigator.language ?? ""), (can) => {
+    onDevice = can;
+    machine?.sync(world); // a held chat may now be listened to
+  });
   watchPage();
   for (const l of listeners) l();
 }
@@ -294,14 +286,15 @@ export function useVoiceMode(
   const turnKey = live?.turnId ?? "";
   const turnText = live ? replyText(live.written, live.draft) : "";
   const turnActive = isActive(live);
+  const turnSteps = stepsOf(live);
   const turnFailed = live?.state === "failed";
   const hasTurn = live !== undefined;
   const ready = v !== undefined;
   useEffect(() => {
     if (!offered) return;
-    world = { busy, cards, held, turn: hasTurn ? { key: turnKey, text: turnText, active: turnActive, failed: turnFailed } : undefined };
+    world = { busy, cards, held, turn: hasTurn ? { key: turnKey, text: turnText, steps: turnSteps, active: turnActive, failed: turnFailed } : undefined };
     machine?.sync(world);
-  }, [offered, ready, busy, cards, held, hasTurn, turnKey, turnText, turnActive, turnFailed]);
+  }, [offered, ready, busy, cards, held, hasTurn, turnKey, turnText, turnSteps, turnActive, turnFailed]);
 
   // A change of the text that voice mode did not make is the person's: it
   // stops listening for them to finish by hand. An emptied box is a message

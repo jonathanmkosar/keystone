@@ -12,11 +12,19 @@
 // There is no mockup of the button (the chat mockups, P1-04, do not draw
 // one), so its place, just before the send button, and its look are built
 // from the tokens and are provisional.
+//
+// Fixed rule 3 holds for dictation too (P10-02, decision 1066): in a chat
+// held for sensitive content it listens only when the browser recognizes on
+// the device, and otherwise says why it does not.
 
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { useMatch } from "react-router";
 import { listSettings } from "./api";
 import { createDictation, insertAt, readVoiceSettings, words, type Dictation, type DictationView, type Recognizer, type VoiceSettings } from "./dictation";
+import { askHeld, askOnDevice, stepsOf } from "./heldSpeech";
 import { Icon } from "./Icon";
+import { usePickEntry } from "./modelPicks";
+import { isActive, useLive } from "./turns";
 import "./dictation.css";
 
 /** What a composer holds of dictation. */
@@ -34,11 +42,16 @@ export type DictationControl = {
 
 type Speech = { SpeechRecognition?: new () => Recognizer; webkitSpeechRecognition?: new () => Recognizer };
 
-/** The browser's recognizer, or null when it has none. */
-function browserRecognizer(): (() => Recognizer) | null {
+/** The browser's recognizer, asked to work on the device when local() says so; null when it has none. */
+function browserRecognizer(local: () => boolean): (() => Recognizer) | null {
   const w = window as unknown as Speech;
   const Made = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-  return Made ? () => new Made() : null;
+  if (!Made) return null;
+  return () => {
+    const r: Recognizer & { processLocally?: boolean } = new Made();
+    if (local()) r.processLocally = true;
+    return r;
+  };
 }
 
 /**
@@ -56,6 +69,16 @@ export function useDictation(area: RefObject<HTMLTextAreaElement | null>, text: 
   const phase = useRef<DictationView["phase"]>("idle");
   now.current = text;
 
+  // Whether the chat is held (fixed rule 3): the model route's newest answer, and what may change it since.
+  const chat = useMatch("/chats/:id")?.params.id;
+  const held = usePickEntry(chat ?? "")?.choice?.held;
+  const live = useLive(chat);
+  const active = isActive(live);
+  const steps = stepsOf(live);
+  const onDevice = useRef(false); // the browser can recognize on the device, in the language asked for
+  const local = useRef(false); // and is asked to: the chat is held, or may be
+  const asks = useRef(0); // the newest question whether the chat is held; an older one's answer is not used
+
   // The settings, read through the settings route each time a composer
   // opens, so a change on Settings → General is used by the next one.
   useEffect(() => {
@@ -72,7 +95,7 @@ export function useDictation(area: RefObject<HTMLTextAreaElement | null>, text: 
   useEffect(() => {
     if (!settings?.dictation) return;
     const d = createDictation({
-      make: browserRecognizer(),
+      make: browserRecognizer(() => local.current),
       secure: window.isSecureContext,
       settings,
       browserLanguage: navigator.language ?? "",
@@ -94,6 +117,9 @@ export function useDictation(area: RefObject<HTMLTextAreaElement | null>, text: 
     });
     machine.current = d;
     setView(d.view());
+    askOnDevice(settings.language || (navigator.language ?? ""), (can) => {
+      onDevice.current = can;
+    });
     // A page put away stops listening, as New Keystone's did.
     const hidden = () => {
       if (document.hidden) d.finish();
@@ -125,6 +151,23 @@ export function useDictation(area: RefObject<HTMLTextAreaElement | null>, text: 
     else d.quiet();
   }, [text, area]);
 
+  /** Asks afresh whether the chat is held. Not held, it goes on; held, or not told, dictation stops and says why. */
+  function check(d: Dictation, go: () => void) {
+    const id = ++asks.current;
+    askHeld(chat, (is) => {
+      if (id !== asks.current || machine.current !== d) return;
+      if (is === false) go();
+      else d.refuse(is ? words.held : words.unsure);
+    });
+  }
+
+  // A step of a reply, or its end, may have made the chat held while dictation listens through the browser's maker.
+  useEffect(() => {
+    const d = machine.current;
+    if (!d || d.view().phase === "idle" || local.current) return;
+    check(d, () => {});
+  }, [chat, held, active, steps]);
+
   // When dictation ends, the focus is left in the box with the caret after
   // the words, for the person to review.
   useEffect(() => {
@@ -150,10 +193,21 @@ export function useDictation(area: RefObject<HTMLTextAreaElement | null>, text: 
         at.current = el ? el.selectionEnd : now.current.length;
         written.current = now.current;
         el?.focus();
+        // In a chat the browser's maker is sent nothing until the server has said the chat is not held.
+        local.current = chat !== undefined && held !== false && onDevice.current;
+        if (chat !== undefined && !local.current && d.view().available) {
+          check(d, () => {
+            if (d.view().phase === "idle") d.start();
+          });
+          return;
+        }
       }
       d.toggle();
     },
-    escape: () => machine.current?.escape() ?? false,
+    escape: () => {
+      asks.current++; // a start that waits for an answer is put away
+      return machine.current?.escape() ?? false;
+    },
     holdsSend: () => machine.current?.holdsSend() ?? false,
   };
 }

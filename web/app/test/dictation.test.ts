@@ -362,3 +362,21 @@ test("settings are read from the route's list, with Go durations", () => {
   assert.equal(readVoiceSettings([...list.slice(0, 3), { key: "voice.max_listen", value: "soon" }, list[4]]), undefined);
   assert.ok(errorWords("language-not-supported", "").includes("that language"));
 });
+
+test("fixed rule 3: refused, it stops at once, drops the words not yet in the box, says why, and nothing is sent", () => {
+  const c = composer({ text: "Dear" });
+  c.d.toggle();
+  c.rec.hear(0, "the letter", true);
+  c.rec.hear(1, "from the clinic", false);
+  c.d.refuse(words.held);
+  assert.ok(c.rec.calls.includes("abort"));
+  assert.equal(c.d.view().phase, "idle");
+  assert.equal(c.d.view().message, words.held);
+  assert.doesNotMatch(c.box.text, /clinic/);
+  assert.deepEqual(c.box.sent, []);
+  // Refused before it started: only the reason.
+  const idle = composer();
+  idle.d.refuse(words.unsure);
+  assert.deepEqual(idle.rec.calls, []);
+  assert.equal(idle.d.view().message, words.unsure);
+});

@@ -164,6 +164,8 @@ export const words = {
   couldNotStart: "Could not start listening.",
   unsupported: "This browser cannot turn speech into text. Try your keyboard's own dictation, or type your message.",
   insecure: "Dictation needs a secure address: https, or this computer's own.",
+  held: "This chat holds sensitive content, and this browser sends speech to its maker to be recognized. Dictation does not listen here: type your message.",
+  unsure: "Keystone could not tell whether this chat holds sensitive content, and this browser sends speech to its maker to be recognized. Try the microphone again, or type your message.",
   maxed: (ms: number) => `Stopped after ${durationWords(ms)}, the longest dictation listens at one go.`,
 };
 
@@ -218,6 +220,8 @@ export type Dictation = {
    * sends nothing. Idle, it answers false and the composer sends.
    */
   holdsSend(): boolean;
+  /** Fixed rule 3 (decision 1066): the chat may not be listened to here. Stops at once, drops the words not yet in the box, and says why. */
+  refuse(why: string): void;
   /** Clears the last message once the person has moved on. */
   quiet(): void;
   /** The composer is going: stop without a word. */
@@ -381,6 +385,15 @@ export function createDictation(o: DictationOptions): Dictation {
       if (!s) return;
       s.pending = ""; // the person is typing: what was still being heard is left out
       end(s, { keep: false, abort: true, message: () => words.typed });
+    },
+    refuse(why) {
+      const s = session;
+      if (!s) {
+        show({ message: why, problem: false });
+        return;
+      }
+      s.pending = "";
+      end(s, { keep: false, abort: true, message: () => why });
     },
     holdsSend() {
       if (!session) return false;

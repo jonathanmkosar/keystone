@@ -1,6 +1,6 @@
 # P10-02. Voice mode
 
-Status: doing (interface)
+Status: provisional
 Lane: interface + models
 Depends on: P10-01
 Owner gate: The owner's choice of voice provider, if the agent's recommendation needs a paid service.
@@ -28,3 +28,10 @@ Branch `interface/p10-02-voice-mode`, cut from `main` at 87ed179, in the worktre
 
 Left for a person with a microphone: every real sound. Left for later: a speech model on the gateway; voice mode on a project's page; the same rule-3 guard for dictation.
 
+### Result (December 20, 2026)
+
+Built as planned: `docs/architecture/voice-mode.md`, decisions 1065 to 1068, journal `docs/journal/2026-12-20-interface-038.md`. A spoken turn round-trips in the tests and in a browser with stand-ins for the recognizer and the voice.
+
+Two things differ from the plan. Whether a chat is held is asked of the server before a recognizer that is not the device's is opened, and again at each step of a reply, because the page's own copy is read only when a turn ends (decision 1066); the file that asks is `web/app/src/heldSpeech.ts`. And the same guard was put on dictation now, not left for later, since it uses the same recognizer in the same chats. The wait setting is `voice.mode_start_wait`.
+
+Provisional until the owner has spoken to it: no real sound was used. No paid provider is wanted for it; his choice is needed only if he ever wants one.

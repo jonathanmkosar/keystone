@@ -13,7 +13,9 @@
 // The provider is the browser, on the device first (decision 1065). Fixed
 // rule 3 holds for speech (decision 1066): in a chat held for sensitive
 // content it listens only when the browser recognizes on the device, and a
-// reply is only ever spoken by a voice on the device.
+// reply is only ever spoken by a voice on the device. A recognizer that sends
+// audio to the browser's maker is opened only once the server has said, since
+// the turn last took a step, that the chat is not held.
 
 /** Where voice mode is. */
 export type VoicePhase = "off" | "listening" | "replying" | "speaking" | "paused";
@@ -368,6 +370,7 @@ export const words = {
   paused: "Paused. Tap the microphone to speak.",
   tap: "Tap the microphone to speak.",
   typed: "Paused because you typed in the box. Send when you are ready, or tap the microphone to speak.",
+  unsure: "Keystone could not tell whether this chat holds sensitive content, and this browser sends speech to its maker to be recognized. Voice mode does not listen here for now: tap the microphone to try again, or type your message.",
   cards: "Keystone needs your answer on the card above. Voice mode never answers a card.",
   cardsAloud: "Keystone needs your answer on the screen.",
   held: "This chat holds sensitive content, and this browser sends speech to its maker to be recognized. Voice mode does not listen here: type your message. Replies are still spoken, by this device's own voice.",
@@ -401,11 +404,16 @@ export function errorWords(code: string, language: string): string {
 export type World = {
   /** The composer cannot send now: a turn is under way, or the chat is opening. */
   busy: boolean;
-  /** The chat's turn this page follows: its id once known, its reply's words so far, whether it has not ended, and whether it failed. */
-  turn?: { key: string; text: string; active: boolean; failed: boolean };
+  /**
+   * The chat's turn this page follows: its id once known, its reply's words so
+   * far, how many steps it has taken (the blocks and tool results so far),
+   * whether it has not ended, and whether it failed. Each step may have made
+   * the chat held, since a tool's result may come from a sensitive space.
+   */
+  turn?: { key: string; text: string; steps: number; active: boolean; failed: boolean };
   /** How many approval cards wait for the person. */
   cards: number;
-  /** The chat holds content from a sensitive space (fixed rule 3). */
+  /** The chat holds content from a sensitive space, as far as the page has read (fixed rule 3). */
   held: boolean;
 };
 
@@ -414,6 +422,11 @@ export type VoiceModeOptions = {
   make: ((local: boolean) => Recognizer) | null;
   /** Whether the browser can recognize speech on the device, in the language asked for, now. */
   local: () => boolean;
+  /**
+   * Asks the server afresh whether the chat holds content from a sensitive
+   * space. The answer is undefined when it cannot be told, which counts as held.
+   */
+  ask: (answer: (held: boolean | undefined) => void) => void;
   /** The browser's voice, or null when it has none. */
   speaker: Speaker | null;
   /** The page is a secure context, which the browser asks for the microphone. */
@@ -506,11 +519,26 @@ export function createVoiceMode(o: VoiceModeOptions): VoiceMode {
   /** The voice did not start for this turn's reply. */
   let voiceBroke = false;
   let quickEnds = 0;
-  const timers: Record<"pause" | "idle" | "await" | "start", (() => void) | null> = { pause: null, idle: null, await: null, start: null };
+  /** The server said the chat is not held, and the turn has taken no step since it was asked. */
+  let clear = false;
+  /** The server's last answer said the chat is held. */
+  let foundHeld = false;
+  /** The server could not be asked: it is taken that the chat may be held. */
+  let unsure = false;
+  let asking = false;
+  let asks = 0;
+  /** It listens as soon as the server has answered. */
+  let listenNext = false;
+  let mark = "";
+  const timers: Record<"pause" | "idle" | "await" | "start" | "ask", (() => void) | null> = { pause: null, idle: null, await: null, start: null, ask: null };
 
   const language = () => o.settings.language || o.browserLanguage;
   const voice = () => (o.speaker ? pickVoice(o.speaker.voices(), o.settings.voice, language()) : undefined);
-  const mayListen = () => !world.held || o.local();
+  const isHeld = () => world.held || foundHeld;
+  const mayListen = () => o.local() || (clear && !isHeld());
+  /** The server's word is needed before listening: the recognizer would not be the device's, and nothing says yet whether the chat is held. */
+  const mustAsk = () => !(o.local() && o.settings.onDevice) && !clear && !isHeld() && !unsure;
+  const heldWords = () => (isHeld() ? words.held : words.unsure);
 
   function actionOf(phase: VoicePhase): VoiceAction {
     return phase === "listening" ? "pause" : phase === "replying" || phase === "speaking" ? "interrupt" : "resume";
@@ -533,6 +561,46 @@ export function createVoiceMode(o: VoiceModeOptions): VoiceMode {
       timers[name] = null;
       fn();
     });
+  }
+
+  /** What was read of the chat is out of date. */
+  function forget() {
+    clear = false;
+    foundHeld = false;
+    unsure = false;
+    asking = false;
+    asks++;
+    cancel("ask");
+  }
+
+  function askHeld() {
+    clear = false;
+    unsure = false;
+    asking = true;
+    const id = ++asks;
+    arm("ask", o.settings.startWaitMs, () => answered(id, undefined));
+    o.ask((held) => answered(id, held));
+  }
+
+  function answered(id: number, held: boolean | undefined) {
+    if (!on || !asking || id !== asks) return;
+    asking = false;
+    cancel("ask");
+    foundHeld = held === true;
+    clear = held === false;
+    unsure = held === undefined;
+    closeIfHeld();
+    if (listenNext) listen();
+    pump();
+  }
+
+  /** Fixed rule 3: a chat that is held, or may be, is listened to on the device or not at all. Words not yet in the box are dropped. */
+  function closeIfHeld() {
+    if (!session || session.local || !(isHeld() || unsure)) return;
+    session.pending = "";
+    closeSession(false);
+    if (view.phase === "listening") pause("held", heldWords(), false);
+    else if (view.phase === "speaking") show({ message: speakingWords() });
   }
 
   /** Closes the recognizer. With keep, a message's words still being heard go in the box as they stand. */
@@ -631,18 +699,25 @@ export function createVoiceMode(o: VoiceModeOptions): VoiceMode {
       return;
     }
     if (!open("message")) {
-      pause("tap", words.tap, false);
+      if (!mustAsk() && mayListen()) {
+        pause("tap", words.tap, false);
+        return;
+      }
+      const sends = timers.pause !== null || heard;
+      listen(); // it asks first whether the chat is held, or says that it is
+      if (sends && view.phase === "listening") arm("pause", o.settings.pauseMs, trySend);
       return;
     }
     if (heard && !timers.pause) arm("pause", o.settings.pauseMs, trySend);
     show({ started: false, interim: "" });
   }
 
-  /** Opens the recognizer. False when it may not or cannot: the chat is held and the browser does not recognize on the device, or the browser refused. */
+  /** Opens the recognizer. False when it may not or cannot: the chat is held, or may be, and the browser does not recognize on the device, or the browser refused. */
   function open(mode: Session["mode"]): boolean {
     if (!o.make) return false;
-    const local = o.local() && (o.settings.onDevice || world.held);
-    if (world.held && !local) return false; // fixed rule 3
+    const sure = clear && !isHeld();
+    const local = o.local() && (o.settings.onDevice || !sure);
+    if (!local && !sure) return false; // fixed rule 3
     let rec: Recognizer;
     try {
       rec = o.make(local);
@@ -699,6 +774,7 @@ export function createVoiceMode(o: VoiceModeOptions): VoiceMode {
     cancel("pause");
     cancel("idle");
     sendWaiting = false;
+    listenNext = false;
     closeSession(true);
     why = because;
     // After a card or in a held chat it listens again by itself when it may; otherwise the person starts it.
@@ -714,16 +790,27 @@ export function createVoiceMode(o: VoiceModeOptions): VoiceMode {
       pause("cards", words.cards, false);
       return;
     }
-    if (!mayListen()) {
-      pause("held", words.held, false);
+    // One already open for an interruption goes on: the answer, if it is being waited for, closes it.
+    const going = session !== null && session.mode === "barge" && (session.local || !(isHeld() || unsure));
+    if (!going && mustAsk()) {
+      closeSession(false);
+      listenNext = true;
+      why = "";
+      show({ phase: "listening", started: false, interim: "", message: words.waiting, problem: false });
+      if (!asking) askHeld();
       return;
     }
-    if (session && session.mode === "barge" && (session.local || !world.held)) {
+    listenNext = false;
+    if (!going && !mayListen()) {
+      pause("held", heldWords(), false);
+      return;
+    }
+    if (session && going) {
       session.mode = "message"; // it was listening for an interruption: it goes on listening for the message
     } else {
       closeSession(false);
       if (!open("message")) {
-        pause(mayListen() ? "tap" : "held", mayListen() ? words.tap : words.held, false);
+        pause("tap", words.tap, false);
         return;
       }
     }
@@ -747,6 +834,7 @@ export function createVoiceMode(o: VoiceModeOptions): VoiceMode {
 
   function sendNow() {
     sendWaiting = false;
+    listenNext = false;
     cancel("pause");
     cancel("idle");
     closeSession(true);
@@ -790,6 +878,7 @@ export function createVoiceMode(o: VoiceModeOptions): VoiceMode {
       o.speaker?.cancel();
     }
     sendWaiting = false;
+    listenNext = false;
     heard = false; // the box went with the message
     spokenTo = fromItsStart ? 0 : turnText.length;
     said = [];
@@ -800,6 +889,18 @@ export function createVoiceMode(o: VoiceModeOptions): VoiceMode {
 
   function speakingWords(): string {
     return session?.mode === "barge" ? words.speakingOpen : words.speaking;
+  }
+
+  /**
+   * Whether the next piece must wait for the server's word on the chat. The
+   * recognizer beside the voice hears the voice too, so no piece is said
+   * beside one that is not the device's until the server, asked after the
+   * piece began to be written, has said the chat is not held.
+   */
+  function askBeforeSaying(): boolean {
+    if (!o.make || !o.settings.interrupt || halfDuplex || cardsHold || !mustAsk()) return false;
+    if (!asking) askHeld();
+    return true;
   }
 
   /** Says one piece. The recognizer is opened beside it, to hear an interruption, where it may be. */
@@ -873,6 +974,7 @@ export function createVoiceMode(o: VoiceModeOptions): VoiceMode {
     if (!skip && voice()) {
       for (let c = nextChunk(turnText, spokenTo, done); c; c = nextChunk(turnText, spokenTo, done)) {
         if (c.say !== "") {
+          if (askBeforeSaying()) return; // its answer comes back here
           say(c.say, c.to);
           return;
         }
@@ -932,13 +1034,15 @@ export function createVoiceMode(o: VoiceModeOptions): VoiceMode {
   function sync(w: World) {
     world = w;
     if (!on) return;
-    // Fixed rule 3: a chat that is held is listened to on the device, or not at all.
-    if (session && !session.local && w.held) {
-      session.pending = "";
-      closeSession(false);
-      if (view.phase === "listening") pause("held", words.held, false);
-      else if (view.phase === "speaking") show({ message: speakingWords() });
+    // Fixed rule 3: a step of the turn may have made the chat held, so what the server said before it no longer counts.
+    const step = w.turn ? `${w.turn.active} ${w.turn.steps}` : "";
+    if (step !== mark) {
+      mark = step;
+      clear = false;
+      unsure = false;
+      if (asking || (session && !session.local && !w.held)) askHeld();
     }
+    closeIfHeld();
     // The turn.
     const t = w.turn;
     const another = turnOn && t !== undefined && ((turnKey !== "" && t.key !== "" && t.key !== turnKey) || t.text.length < Math.min(spokenTo, turnText.length));
@@ -977,13 +1081,15 @@ export function createVoiceMode(o: VoiceModeOptions): VoiceMode {
         }
       }
     }
-    if (why === "held" && view.phase === "paused" && wantListen && !cardsHold && mayListen()) listen();
+    if (why === "held" && view.phase === "paused" && wantListen && !cardsHold && (mayListen() || mustAsk())) listen();
     if (sendWaiting && view.phase === "listening" && !w.busy && !cardsHold) sendNow();
     pump();
   }
 
   function reset() {
     for (const name of Object.keys(timers) as (keyof typeof timers)[]) cancel(name);
+    forget();
+    listenNext = false;
     utterances++;
     utter = null;
     closeSession(false);
@@ -1014,6 +1120,7 @@ export function createVoiceMode(o: VoiceModeOptions): VoiceMode {
         return;
       }
       reset();
+      mark = world.turn ? `${world.turn.active} ${world.turn.steps}` : "";
       on = true;
       wantListen = true;
       halfDuplex = false;
@@ -1047,6 +1154,7 @@ export function createVoiceMode(o: VoiceModeOptions): VoiceMode {
       else if (view.phase === "paused") {
         wantListen = true;
         o.speaker?.prime(); // a press: the browser lets the page speak from here
+        forget(); // and asks again whether the chat is held
         listen();
       } else interrupt();
     },
