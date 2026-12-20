@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -138,6 +139,31 @@ func (p *Pool) ForCall(ctx context.Context, s *tenant.Store, chatID string, mess
 // for, from what each last listed. It reaches no server.
 func (p *Pool) Known(ctx context.Context, s *tenant.Store) []tools.Info {
 	return p.withSharedKnown(ctx, s, Known(ctx, s)) // and the admin's the person gets (P7-10)
+}
+
+// Family is the connector a tool belongs to: its label, and the name a
+// chat offers each of its tools by, from what it last listed. A name that
+// is no connector's tool has none. It reaches no server.
+func (p *Pool) Family(ctx context.Context, s *tenant.Store, name string) (label string, names []string) {
+	kept, _ := List(ctx, s)
+	if p != nil {
+		for _, k := range p.sharedOffered(ctx, s) {
+			kept = append(kept, asKept(k)) // the admin's the person gets (P7-10)
+		}
+	}
+	for _, k := range kept {
+		if !slices.ContainsFunc(k.Tools, func(t Tool) bool { return t.Name == name }) {
+			continue
+		}
+		for _, t := range k.Tools {
+			names = append(names, t.Name)
+		}
+		if label = k.Label; label == "" {
+			label = k.Name
+		}
+		return label, names
+	}
+	return "", nil
 }
 
 // Known is every tool of the person's connectors, from what each last

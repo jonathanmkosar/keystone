@@ -12,6 +12,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { useParams } from "react-router";
 import { answerApproval, ApiError, onApproval, type Approval } from "./api";
+import { answeredWords, taskAnswer } from "./approvalWords"; // P10-30: an answer that covers the task
 import { toolTitle } from "./steps";
 import { LocationApprovalCard } from "./LocationApproval"; // P10-08: get_location's card has three answers
 import { locationTool } from "./locationAsk";
@@ -55,13 +56,6 @@ export function useWaitingFor(callId: string): boolean {
   return list.some((a) => a.call_id === callId && a.status === "pending");
 }
 
-const answered: Record<string, string> = {
-  approved: "Approved. It runs now.",
-  declined: "Declined. It was not run, and the model has been told.",
-  expired: "Nobody answered in time, so it was not run.",
-  stopped: "The reply was stopped, so it was not run.",
-};
-
 function pretty(input: unknown): string {
   try {
     return JSON.stringify(input ?? {}, null, 2);
@@ -78,7 +72,9 @@ function ApprovalCard({ approval }: { approval: Approval }) {
   const sends = input !== "{}";
   const pending = approval.status === "pending";
 
-  async function answer(how: "approve" | "decline") {
+  const forTask = taskAnswer(approval);
+
+  async function answer(how: "approve" | "decline" | "approve-task") {
     setBusy(true);
     setProblem("");
     try {
@@ -108,17 +104,25 @@ function ApprovalCard({ approval }: { approval: Approval }) {
         </>
       )}
       {pending ? (
-        <div className="approval-actions">
-          <button type="button" className="button button-primary approval-button" disabled={busy} onClick={() => void answer("approve")}>
-            Approve
-          </button>
-          <button type="button" className="approval-later" disabled={busy} onClick={() => void answer("decline")}>
-            Not now
-          </button>
-        </div>
+        <>
+          <div className="approval-actions">
+            <button type="button" className="button button-primary approval-button" disabled={busy} onClick={() => void answer("approve")}>
+              Approve
+            </button>
+            {forTask && (
+              <button type="button" className="button approval-button" disabled={busy} onClick={() => void answer("approve-task")}>
+                {forTask.label}
+              </button>
+            )}
+            <button type="button" className="approval-later" disabled={busy} onClick={() => void answer("decline")}>
+              Not now
+            </button>
+          </div>
+          {forTask && <p className="approval-hint">{forTask.hint}</p>}
+        </>
       ) : (
         <p className="approval-state" role="status">
-          {answered[approval.status] ?? approval.status}
+          {answeredWords(approval)}
         </p>
       )}
       {problem && (

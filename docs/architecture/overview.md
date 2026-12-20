@@ -535,6 +535,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1042 | [The agent saves a search key it read, on a local or trusted model only](decisions/1042-the-agent-saves-a-search-key-it-read-on-a-local-or-trusted-model-only.md) |
 | 1043 | [One answer covers a task, and only the person's own answer gives it](decisions/1043-one-answer-covers-a-task-and-only-the-persons-own-answer-gives-it.md) |
 | 1049 | [A browser for the agent comes from a connector](decisions/1049-a-browser-for-the-agent-comes-from-a-connector.md) |
+| 1050 | [A card can be answered for the task, and the answer covers the call's connector](decisions/1050-a-card-can-be-answered-for-the-task-and-covers-the-calls-connector.md) |
 | 1020 | [Keystone can listen on a second address, for the home network](decisions/1020-keystone-can-listen-on-a-second-address-for-the-home-network.md) |
 | 1019 | [A short reply answers the agent's question, and a look that changes nothing is tried before asking](decisions/1019-a-short-reply-answers-the-agents-question-and-a-look-is-tried-before-asking.md) |
 | 1018 | [Keystone asks Waymarks whether it knows its tokens, and the setup replaces a refused one](decisions/1018-keystone-asks-waymarks-whether-it-knows-its-tokens-and-the-setup-replaces-a-refused-one.md) |

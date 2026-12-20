@@ -96,6 +96,14 @@ func (c connectors) Known(ctx context.Context, s *tenant.Store) []tools.Info {
 	return c.inner.Known(ctx, s)
 }
 
+// Family is the person's connectors': a job's tools belong to none.
+func (c connectors) Family(ctx context.Context, s *tenant.Store, name string) (string, []string) {
+	if c.inner == nil {
+		return "", nil
+	}
+	return c.inner.Family(ctx, s, name)
+}
+
 // Close closes the person's connectors' sessions with the runner.
 func (c connectors) Close() {
 	if closer, ok := c.inner.(interface{ Close() }); ok && closer != nil {

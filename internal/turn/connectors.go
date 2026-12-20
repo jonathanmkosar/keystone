@@ -31,6 +31,9 @@ type Connectors interface {
 	// Known is every connector tool the person can set a policy for, from
 	// what their connectors last listed.
 	Known(ctx context.Context, s *tenant.Store) []tools.Info
+	// Family is the connector a tool belongs to: its label, and the names
+	// of every tool it last listed. A name that is no connector's has none.
+	Family(ctx context.Context, s *tenant.Store, name string) (label string, names []string)
 }
 
 // turnConnectors is what the current model call of a turn was given from

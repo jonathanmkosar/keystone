@@ -19406,6 +19406,9 @@
                         "summary": {
                           "type": "string"
                         },
+                        "task_leave": {
+                          "type": "string"
+                        },
                         "tool": {
                           "type": "string"
                         },
@@ -19736,6 +19739,9 @@
                           "summary": {
                             "type": "string"
                           },
+                          "task_leave": {
+                            "type": "string"
+                          },
                           "tool": {
                             "type": "string"
                           },
@@ -19848,6 +19854,9 @@
                     "summary": {
                       "type": "string"
                     },
+                    "task_leave": {
+                      "type": "string"
+                    },
                     "tool": {
                       "type": "string"
                     },
@@ -19889,6 +19898,113 @@
           }
         },
         "summary": "Approve one tool call that waits for the person's answer. The turn goes on, and the call runs once. It takes no body. An approval that was already answered, or whose turn has ended, is refused with 409."
+      }
+    },
+    "/api/v1/chats/{id}/turns/{turn}/approvals/{approval}/approve-task": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "approval",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "asked": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "call_id": {
+                      "type": "string"
+                    },
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "decided": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "input": {},
+                    "reason": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "task_leave": {
+                      "type": "string"
+                    },
+                    "tool": {
+                      "type": "string"
+                    },
+                    "turn_id": {
+                      "type": "string"
+                    },
+                    "why": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "turn_id",
+                    "chat_id",
+                    "call_id",
+                    "tool",
+                    "summary",
+                    "input",
+                    "reason",
+                    "why",
+                    "status",
+                    "asked"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Approve one tool call that waits, and let the tools its card names in task_leave run without asking for a while in this chat. Only for a card that carries task_leave; any other is refused with 409. Anything that reaches other people still asks. It takes no body."
       }
     },
     "/api/v1/chats/{id}/turns/{turn}/approvals/{approval}/decline": {
@@ -19950,6 +20066,9 @@
                       "type": "string"
                     },
                     "summary": {
+                      "type": "string"
+                    },
+                    "task_leave": {
                       "type": "string"
                     },
                     "tool": {
@@ -21060,6 +21179,9 @@
                           "type": "string"
                         },
                         "summary": {
+                          "type": "string"
+                        },
+                        "task_leave": {
                           "type": "string"
                         },
                         "tool": {
@@ -23501,6 +23623,9 @@
                           "type": "string"
                         },
                         "summary": {
+                          "type": "string"
+                        },
+                        "task_leave": {
                           "type": "string"
                         },
                         "tool": {

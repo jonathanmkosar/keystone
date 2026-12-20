@@ -27,6 +27,11 @@ func ApprovalRoutes(r *Runner) []api.Route {
 			Reply:   Approval{},
 		},
 		{
+			Method: "POST", Path: approvals + "/{approval}/approve-task", Handle: r.decideForTask,
+			Summary: "Approve one tool call that waits, and let the tools its card names in task_leave run without asking for a while in this chat. Only for a card that carries task_leave; any other is refused with 409. Anything that reaches other people still asks. It takes no body.",
+			Reply:   Approval{},
+		},
+		{
 			Method: "POST", Path: approvals + "/{approval}/decline", Handle: r.decide(ApprovalDeclined),
 			Summary: "Decline one tool call that waits for the person's answer. The turn goes on, and the model is told the call was not run. It takes no body. An approval that was already answered, or whose turn has ended, is refused with 409.",
 			Reply:   Approval{},
@@ -98,4 +103,47 @@ func (r *Runner) decide(status string) func(http.ResponseWriter, *http.Request, 
 		r.wake(c.Store.TenantID() + "/" + t.ID)
 		api.WriteJSON(w, http.StatusOK, got)
 	}
+}
+
+// decideForTask is the person's "For this task" on a card (P10-30,
+// decision 1050): the call is approved, as approve does it, and their
+// answer is a leave for the tools the card named. A card that offers none
+// is refused, so nothing here gives a leave the turn did not offer.
+func (r *Runner) decideForTask(w http.ResponseWriter, req *http.Request, c api.Call) {
+	t, err := getTurn(req.Context(), c.Store, req.PathValue("id"), req.PathValue("turn"))
+	if err != nil {
+		r.answer(w, req, c, err)
+		return
+	}
+	a, err := getApproval(req.Context(), c.Store, t.ID, req.PathValue("approval"))
+	if err != nil {
+		r.answer(w, req, c, err)
+		return
+	}
+	switch {
+	case ended(t):
+		api.Error(w, req, http.StatusConflict, "turn_ended", "the turn has ended, so its calls can no longer be approved or declined")
+		return
+	case a.Status != ApprovalPending:
+		api.Error(w, req, http.StatusConflict, "answered", "this call was already "+a.Status)
+		return
+	case a.leaveTools == "":
+		api.Error(w, req, http.StatusConflict, "not_for_task", "this card can be approved or declined, and not answered for the task")
+		return
+	}
+	got, settled, err := settleApproval(c.Store, t.ID, a.ID, ApprovalApproved, api.ActorPerson, c.RequestID)
+	switch {
+	case err != nil && !errors.Is(err, errNoTurn):
+		r.answer(w, req, c, err)
+		return
+	case !settled:
+		api.Error(w, req, http.StatusConflict, "answered", "this call was answered a moment ago")
+		return
+	}
+	if _, err := r.giveLeave(req.Context(), c.Store, a, c.RequestID); err != nil {
+		// The call is approved and runs. The next step asks.
+		r.logf("turns: %s turn %s: recording the leave on the card of %s: %v", c.RequestID, t.ID, a.Tool, err)
+	}
+	r.wake(c.Store.TenantID() + "/" + t.ID)
+	api.WriteJSON(w, http.StatusOK, got)
 }

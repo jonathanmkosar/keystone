@@ -40,6 +40,8 @@ type rig struct {
 	ordinary tenant.Tenant // a tenant with no models
 	// extra are adapters a test adds to the fake.
 	extra adapters.Set
+	// connectors are the connectors a test gives serveTools. Nil is none.
+	connectors Connectors
 }
 
 func newRig(t *testing.T) *rig {

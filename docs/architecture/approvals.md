@@ -75,6 +75,7 @@ In `internal/turn/approvalroutes.go`, added to the one list by `internal/app/app
 | --- | --- |
 | `GET /api/v1/chats/{id}/turns/{turn}/approvals` | `ApprovalsReply`: the approvals the turn asked for, oldest first. A pending one of a turn that has ended reads as `stopped`. |
 | `POST /api/v1/chats/{id}/turns/{turn}/approvals/{approval}/approve` | Approve one call that waits. No body. Answers with the `Approval`. |
+| `POST /api/v1/chats/{id}/turns/{turn}/approvals/{approval}/approve-task` | Approve the call, and let the tools its card names in `task_leave` run without asking for a while in that chat ([task-leave.md](task-leave.md), P10-30). Only for a card that carries `task_leave`; any other answers 409 `not_for_task`. No body. |
 | `POST /api/v1/chats/{id}/turns/{turn}/approvals/{approval}/decline` | Decline one call that waits. No body. |
 | `GET /api/v1/tools` | `ToolsReply`: every tool a turn may use (the registry's and the three knowledge lookups), each with `read_only`, `inside`, `default`, `policy` and `overridden`, and the three policies. |
 | `PUT /api/v1/tools/{name}/policy` | `{"policy": "always" \| "ask" \| "never"}`. Answers with the tool's row. |

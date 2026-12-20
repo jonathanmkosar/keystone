@@ -95,6 +95,10 @@ type Approval struct {
 	Status  string     `json:"status"`
 	Asked   time.Time  `json:"asked"`
 	Decided *time.Time `json:"decided,omitempty"`
+	// TaskLeave is there on a card that may also be answered for the task:
+	// approved with .../approve-task, the call runs and the tools this
+	// sentence names run without asking for a while in this chat (P10-30).
+	TaskLeave string `json:"task_leave,omitempty"`
 }
 
 // ApprovalsReply answers GET .../approvals.
@@ -276,6 +280,9 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 				r.logf("turns: %s turn %s: asking about the call to %s: %v", t.requestID, t.ID, c.Name, err)
 				plans[i] = planned{verdict: approval.VerdictRefuse, refusal: textUnasked}
 				break
+			}
+			if !(carries && readOnly) {
+				a = r.offerLeave(ctx, s, t, a, c.Name, d.Reason) // P10-30: one answer may cover the task (leave.go)
 			}
 			say(EventApproval, a.Approval)
 			plans[i] = planned{verdict: approval.VerdictAsk, row: a.ID}
@@ -473,14 +480,17 @@ type approvalRow struct {
 	step      int
 	messageID int64
 	used      bool
+	// leaveTools are the tools the card's "For this task" would cover,
+	// their names with one space between (P10-30).
+	leaveTools string
 }
 
-const approvalColumns = `id, turn_id, chat_id, step, message_id, call_id, tool, input, summary, reason, why, status, asked_at, decided_at, used_at`
+const approvalColumns = `id, turn_id, chat_id, step, message_id, call_id, tool, input, summary, reason, why, status, asked_at, decided_at, used_at, leave_tools, leave_words`
 
 func scanApproval(sc interface{ Scan(...any) error }) (approvalRow, error) {
 	var a approvalRow
 	var input, asked, decided, used string
-	err := sc.Scan(&a.ID, &a.TurnID, &a.ChatID, &a.step, &a.messageID, &a.CallID, &a.Tool, &input, &a.Summary, &a.Reason, &a.Why, &a.Status, &asked, &decided, &used)
+	err := sc.Scan(&a.ID, &a.TurnID, &a.ChatID, &a.step, &a.messageID, &a.CallID, &a.Tool, &input, &a.Summary, &a.Reason, &a.Why, &a.Status, &asked, &decided, &used, &a.leaveTools, &a.TaskLeave)
 	if err != nil {
 		return approvalRow{}, err
 	}

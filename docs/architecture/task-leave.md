@@ -28,6 +28,30 @@ For `agents.task_leave_lasts` (30 minutes as shipped) from the answer, in that c
 
 A call that runs under a leave is recorded in `tool_approvals` as `standing`, as a call under `always` is. It is never recorded as the person's own answer to that call, and the approval it runs with does not pass `approval.CheckReach`.
 
+## For this task, on any card
+
+Built in P10-30, decision [1050](decisions/1050-a-card-can-be-answered-for-the-task-and-covers-the-calls-connector.md). The model does not always ask first, and a person with a connector that clicks and types then met a card at every step.
+
+A card for a call may carry a third answer, **For this task**, with one sentence under the buttons that says what it covers:
+
+> For this task: every tool of Browser runs without asking for 30 minutes in this chat, whatever it does. Anything that reaches other people still asks.
+
+Answered so, the call runs and the person's answer is a leave:
+
+| The call's tool | The leave covers |
+| --- | --- |
+| A connector's | Every tool that connector last listed |
+| The server's own | That tool alone |
+
+No card offers it for a call that reaches other people, for `allow_task`, for `get_location`, or for an address the agent wrote itself after outside content. With `agents.task_leave_lasts` unreadable, no card offers it.
+
+How it is built:
+
+- When a call asks, `offerLeave` (`internal/turn/leave.go`) writes the tools and the sentence on the card's row, in `leave_tools` and `leave_words`. The tools come from `Connectors.Family`, which reads Keystone's record of the connector. The card's `task_leave` is the sentence.
+- `POST .../approvals/{approval}/approve-task` approves the call as `approve` does, then `giveLeave` writes a second row: an approved `allow_task` answer, decided by the person, for those tools. Its call id starts `task:`, which no tool call's does. A card with no `task_leave` answers 409 `not_for_task`.
+- `leaveFor` reads that row with every other. A row the turn wrote is read with `leave.Given`, which holds it to no count of tools; the model's own asking keeps its five.
+- The rule in `internal/tools/approval` is unchanged.
+
 ## How it is built
 
 - **The rule** is in `internal/tools/approval`, the guard of fixed rule 2, which imports nothing of Keystone's. `Leave` has no exported field, and only `GaveLeave(answer, tools)` makes one that covers anything, from an `Answer` that approved a call of `allow_task`. `Call` gained `Leave`. `Decide` reads it after `never` and after reaching other people, and before everything else.
@@ -55,6 +79,7 @@ A call that runs under a leave is recorded in `tool_approvals` as `standing`, as
 - `go test ./internal/tools/approval` (`leave_test.go`): only an approved answer to the leave card gives a leave; it covers the tools it named and no other; under it a named call runs with an approval for that call alone that is not the person's answer; reaching others, `never`, and the card itself are decided as with no leave.
 - `go test ./internal/tools/leave`: what `Read` takes and refuses; the card's words; the tool runs only with an approval.
 - `go test ./internal/turn` (`leave_test.go`, the real HTTP server and the fake provider): the person allows the card, the chat then reads a notice board that tells the agent to send a postcard, and the named tool runs with no card while the postcard still asks; the leave stands in the next turn; it lapses; another chat has none; declined, everything asks; `always` is refused for `allow_task`.
+- `go test ./internal/turn` (`taskleave_test.go`): a connector's first card offers "For this task" and says what it covers; answered so, the connector's other changing tool runs with no card, in that turn and the next; another tool still asks and offers a leave for itself alone; a call that reaches someone and the leave card offer none, and the route refuses them; another chat has none.
 - `verify`, the standing check `approval` (`tools/verify/leave.go`): the same edges on the rule itself, and what `allow_task` refuses to read.
 
 ## Provisional
@@ -65,4 +90,4 @@ A call that runs under a leave is recorded in `tool_approvals` as `standing`, as
 ## Not here yet
 
 - A leave cannot be taken back before it lapses, short of deleting the chat. A Stop on the card would be the place.
-- The iOS app shows the card as any approval card; nothing there was changed.
+- The iOS app shows every card with two answers; "For this task" is in the web app only.

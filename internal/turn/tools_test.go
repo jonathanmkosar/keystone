@@ -59,7 +59,7 @@ func (g *rig) serveTools(provider seam.Provider, reg *tools.Registry, tune func(
 	for name, build := range g.extra {
 		set[name] = build
 	}
-	runner := NewRunner(Options{Install: g.install, Config: cfg, PageLimit: 50, TestProvider: provider, Adapters: set, Tools: reg})
+	runner := NewRunner(Options{Install: g.install, Config: cfg, PageLimit: 50, TestProvider: provider, Adapters: set, Tools: reg, Connectors: g.connectors})
 	runner.Recover()
 	h, err := api.Handler(api.Options{Install: g.install, MaxBodyBytes: 1 << 20, Heartbeat: time.Minute}, append(Routes(runner), ApprovalRoutes(runner)...))
 	if err != nil {

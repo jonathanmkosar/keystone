@@ -87,6 +87,26 @@ func Read(input json.RawMessage) (Scope, error) {
 	return sc, nil
 }
 
+// Given reads the tools of a leave the person gave on another call's card
+// (internal/turn/leave.go): every name that has a tool's shape and is not
+// allow_task. The turn wrote that row itself, from the tools its card
+// named, so it is held to no count.
+func Given(input json.RawMessage) []string {
+	var args struct {
+		Tools []string `json:"tools"`
+	}
+	if json.Unmarshal(input, &args) != nil {
+		return nil
+	}
+	var out []string
+	for _, t := range args.Tools {
+		if toolName.MatchString(t) && t != Name {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
 // list joins names for a sentence: "a", "a and b", "a, b and c".
 func list(names []string) string {
 	switch len(names) {

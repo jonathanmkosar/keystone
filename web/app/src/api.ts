@@ -750,6 +750,8 @@ export type Approval = {
   status: "pending" | "approved" | "declined" | "expired" | "stopped";
   asked: string;
   decided?: string;
+  /** What "For this task" on this card would cover, in a sentence (P10-30). Absent when it has no such answer. */
+  task_leave?: string;
 };
 
 function isApproval(v: unknown): v is Approval {
@@ -780,7 +782,7 @@ function tellApproval(data: string): boolean {
 const approvalPath = (a: Pick<Approval, "chat_id" | "turn_id" | "id">) => `${turnPath(a.chat_id, a.turn_id)}/approvals/${encodeURIComponent(a.id)}`;
 
 /** The person's answer to one call. The stream brings the change too. */
-export async function answerApproval(a: Approval, answer: "approve" | "decline"): Promise<Approval> {
+export async function answerApproval(a: Approval, answer: "approve" | "decline" | "approve-task"): Promise<Approval> {
   const data = await call("POST", `${approvalPath(a)}/${answer}`);
   if (!isApproval(data)) throw new ApiError("not-ready", 200);
   return data;
