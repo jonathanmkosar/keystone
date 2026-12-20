@@ -1,0 +1,205 @@
+/* Voice mode (P10-02): the composer's voice mode button and the panel over
+   the box. There is no mockup of either, so they are built from the tokens
+   beside dictation's (dictation.css), and are provisional. Every colour is
+   a token. Every control is 44px or more across. */
+
+/* The button, after the microphone and before send. Without the
+   microphone it pushes itself and send to the right, as the microphone
+   does. */
+.voice-button {
+  flex: none;
+  margin-left: auto;
+}
+
+.dictation-button + .voice-button,
+.composer-row > :is(.tools-menu, .style-picker, .model-picker) ~ .voice-button {
+  margin-left: 0;
+}
+
+.voice-button.is-on {
+  background: var(--accent);
+  color: var(--on);
+}
+
+.voice-button.is-on:hover {
+  background: var(--c3);
+  color: var(--on);
+}
+
+.voice-button.is-unavailable {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* A wide screen's pill: between the microphone and send (composer-pill.css). */
+form.composer.is-pill .icon-button.voice-button {
+  order: 3;
+  width: 44px;
+  height: 44px;
+  margin-left: 0;
+  border-radius: 50%;
+}
+
+/* A phone: a round button of a thumb's size beside the microphone
+   (phone-sheet.css places the others). */
+form.composer.is-phone .icon-button.voice-button {
+  order: 5;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+form.composer.is-phone .icon-button.voice-button:not(.is-on) {
+  background: var(--sunk);
+  color: var(--ink);
+}
+
+form.composer.is-phone.is-idle .icon-button.voice-button {
+  order: 3;
+  margin-left: 0;
+}
+
+/* While voice mode is on the microphone is put away: the two never listen
+   at once, and the round control is the microphone. */
+form.composer:has(.voice-panel.is-on) .dictation-button {
+  display: none;
+}
+
+form.composer:has(.voice-panel.is-on) .voice-button {
+  margin-left: auto;
+}
+
+form.composer.is-pill:has(.voice-panel.is-on) .voice-button {
+  margin-left: 0;
+}
+
+/* The panel: the round control, what voice mode is doing, and the way out. */
+.voice-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+form.composer.is-pill > .voice-panel {
+  padding: 6px 6px 2px;
+}
+
+form.composer.is-phone > .voice-panel {
+  order: 0;
+}
+
+.voice-panel.is-off {
+  padding: 0 4px;
+}
+
+form.composer.is-pill > .voice-panel.is-off {
+  padding: 5px 10px 1px;
+}
+
+.voice-main {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--sunk);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.voice-main:hover {
+  border-color: var(--strong);
+}
+
+/* Listening: the microphone is open. */
+.voice-panel.is-listening .voice-main {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on);
+  animation: dictation-pulse 1.4s ease-in-out infinite;
+}
+
+/* A reply is on its way or being spoken: the control stops the voice. */
+.voice-main.is-interrupt {
+  border-color: var(--strong);
+  background: var(--raised);
+}
+
+.voice-status {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.voice-message {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.voice-message.is-problem {
+  color: var(--err);
+}
+
+.voice-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--strong);
+}
+
+.voice-dot.is-live {
+  background: var(--accent);
+  animation: working 1.1s ease-in-out infinite;
+}
+
+/* The words still being heard: not in the box yet, so quieter than it. */
+.voice-interim {
+  max-height: 44px;
+  margin: 0;
+  overflow-y: auto;
+  color: var(--muted);
+  font-size: 14px;
+  font-style: italic;
+  line-height: 22px;
+}
+
+.voice-leave {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.voice-leave:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-panel.is-listening .voice-main,
+  .voice-dot.is-live {
+    animation: none;
+  }
+}
