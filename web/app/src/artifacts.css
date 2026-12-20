@@ -415,6 +415,13 @@ a.copy-button {
 }
 
 @media (max-width: 640px) {
+  /* The panel's controls at a finger's size (P10-05). */
+  .artifact-version select,
+  .artifact-against select,
+  .artifact-tab {
+    min-height: 44px;
+  }
+
   .artifact-row {
     flex-wrap: wrap;
   }

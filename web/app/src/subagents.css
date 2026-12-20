@@ -210,6 +210,14 @@
   .lanes {
     margin-left: 0;
   }
+
+  /* A lane's two text links take a finger: 44 pixels of each are pressed,
+     and the lane's lines stay where they were (P10-05). */
+  .lane-toggle,
+  .lane-link {
+    margin: -14px 0;
+    padding: 14px 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

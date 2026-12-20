@@ -613,6 +613,19 @@ html:has(.frame) body {
   .home-greeting {
     font: 600 30px/36px var(--font-serif);
   }
+
+  /* A finger needs 44 pixels (P10-05). A wide screen draws a button, a box
+     and a dropdown 40 tall and an icon's button 36 square; on a phone each
+     is 44. A screen that sets a size of its own says so in its own file. */
+  .button,
+  .input {
+    min-height: 44px;
+  }
+
+  .icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

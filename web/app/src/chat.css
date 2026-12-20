@@ -186,6 +186,13 @@
 }
 
 .chat-scroll {
+  /* The words kept for a screen reader (.offscreen, and a button's name on a
+     phone) are placed out of the flow. Without a place of its own here they
+     were placed against .chat, outside this list: they did not scroll with
+     it, and they made .content, the page around the chat, as tall as the
+     whole conversation. A swipe could then move the page, composer and all,
+     and leave the chat's list where it was (P10-05). */
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -535,8 +542,8 @@
 @media (hover: none), (max-width: 760px) {
   .copy-button {
     justify-content: center;
-    min-width: 40px;
-    min-height: 40px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 
@@ -948,6 +955,10 @@
     padding: 0 10px 10px;
   }
 
+  /* A step that opens is pressed with a finger: 44 pixels (P10-05). */
+  .step-button {
+    min-height: 44px;
+  }
 
   .reply-text {
     font-size: 17px;
