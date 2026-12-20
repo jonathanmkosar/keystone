@@ -58,6 +58,8 @@ var (
 type scripted struct {
 	mu    sync.Mutex
 	calls []seam.Request
+	// play, when set, answers first; false leaves the request to answer.
+	play func(seam.Request) (seam.Message, bool)
 }
 
 func (p *scripted) Stream(ctx context.Context, req seam.Request, emit func(seam.Event) error) error {
@@ -128,6 +130,11 @@ func allText(req seam.Request) string {
 }
 
 func (p *scripted) answer(req seam.Request) seam.Message {
+	if p.play != nil {
+		if msg, ok := p.play(req); ok {
+			return msg
+		}
+	}
 	text := allText(req)
 	got := results(req)
 	switch {
