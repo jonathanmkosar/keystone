@@ -101,6 +101,7 @@ var viewsOpenRoutes = []string{
 	"POST /api/v1/chats/{id}/turns/{turn}/stop",
 	"POST /api/v1/chats/{id}/turns/{turn}/approvals/{approval}/approve",
 	"POST /api/v1/chats/{id}/turns/{turn}/approvals/{approval}/decline",
+	"GET /api/v1/chats/{id}/memory", // says the chat is incognito, which is how the page closes it when it is left
 	"GET /api/v1/models",
 	"GET /api/v1/agents",
 	"POST /api/v1/agents/pause",

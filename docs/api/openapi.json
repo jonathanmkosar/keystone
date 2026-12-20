@@ -11512,8 +11512,7 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The chat's memory: whether it is incognito, and each memory pass its turns queued, with the facts a pass added to the knowledge store and where.",
-        "x-keystone-view": "memory"
+        "summary": "The chat's memory: whether it is incognito, and each memory pass its turns queued, with the facts a pass added to the knowledge store and where."
       }
     },
     "/api/v1/chats/{id}/model": {

@@ -48,11 +48,15 @@ import {
   type Kind,
 } from "./sideMenuRules";
 import { ChatsLoading } from "./Loading";
+import { InView } from "./ViewGuard"; // P15-04
+import { useHasView } from "./viewsCalls";
 import { waymarksLink } from "./waymarksLink";
 import "./side-menu.css";
 
 /** A place at the top of the menu. Shell.tsx lists them, for its titles too. */
 export type Place = { to: string; label: string; icon: IconName };
+
+const noProjects: ReturnType<typeof useProjects>["projects"] = [];
 
 const pinnedOpenKey = "keystone.sidebar.pinned";
 
@@ -198,7 +202,8 @@ export function SideMenu({ person, places, onClose }: { person: Person; places: 
   const location = useLocation();
   const openId = useMatch("/chats/:id")?.params.id;
   const { status, chats, more, running, lost } = useChats();
-  const { projects } = useProjects(lost);
+  const { projects: allProjects } = useProjects(lost);
+  const projects = useHasView("projects") ? allProjects : noProjects; // P15-04: none without the view
   const { seen, since } = useSeenChats();
   const [waymarks, setWaymarks] = useState("");
   const [limit, setLimit] = useState(recentsDefault);
@@ -358,7 +363,7 @@ export function SideMenu({ person, places, onClose }: { person: Person; places: 
           )}
         </div>
       )}
-      <SidebarProjects />
+      <InView id="projects"><SidebarProjects /></InView>
       <div className="nav-group nav-grow">
         {status !== "loading" && <div className="nav-heading">Recents</div>}
         {recents.chats.map(row)}

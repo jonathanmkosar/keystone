@@ -103,8 +103,9 @@ var write = []string{"POST", "PUT", "PATCH", "DELETE"}
 //
 // A route is listed under the view whose screen it serves. A route a chat
 // needs whoever the person is (the model picker's list of models, the
-// tools an approval card names) is left with the chat, and only the
-// routes that change it are the view's.
+// tools an approval card names, whether the chat is incognito, which
+// chats/{id}/memory answers and the page closes an incognito chat by) is
+// left with the chat, and only the routes that change it are the view's.
 var list = []View{
 	{
 		ID: "chat", Label: "Chats", Always: true,
@@ -140,7 +141,7 @@ var list = []View{
 	{
 		ID: "memory", Label: "Memory",
 		Screens:   []string{"/memory"},
-		Routes:    []Rule{{Path: "memory"}, {Path: "chats/{id}/memory"}, {Path: "knowledge/embeddings"}},
+		Routes:    []Rule{{Path: "memory"}, {Path: "knowledge/embeddings"}},
 		ToolKinds: []string{KindLookup},
 		Note:      "What Keystone remembers, the knowledge store's lookups, and the memory pass.",
 	},

@@ -15,6 +15,8 @@ import { AdminSettingsPage, isAdminSettingsPath } from "./AdminSettings";
 import { AdminConnectorsPage, isAdminConnectorsPath } from "./AdminConnectors";
 // The admin's web search providers, for everyone or one person (P7-08).
 import { AdminWebSearchPage, isAdminSearchPath } from "./AdminWebSearch";
+// Views and view sets (P15-04).
+import { AdminViewsPage, isAdminViewsPath } from "./AdminViews";
 import { Icon } from "./Icon";
 import { Mark } from "./Mark";
 import { ThemeSwitch } from "./ThemeSwitch";
@@ -50,7 +52,7 @@ export function AdminApp() {
     try {
       const session = await adminWho();
       setState({ kind: "signed-in", session });
-      if (!isAdminSettingsPath(window.location.pathname) && !isAdminConnectorsPath(window.location.pathname) && !isAdminSearchPath(window.location.pathname)) go("/admin");
+      if (!isAdminSettingsPath(window.location.pathname) && !isAdminConnectorsPath(window.location.pathname) && !isAdminSearchPath(window.location.pathname) && !isAdminViewsPath(window.location.pathname)) go("/admin");
     } catch (e) {
       const person = e instanceof ApiError && e.status === 403;
       if (person || (e instanceof ApiError && e.kind === "signed-out")) {
@@ -104,6 +106,7 @@ export function AdminApp() {
   if (isAdminSettingsPath(window.location.pathname)) return <AdminSettingsPage path={window.location.pathname} onSignedOut={() => void check()} />;
   if (isAdminConnectorsPath(window.location.pathname)) return <AdminConnectorsPage path={window.location.pathname} onSignedOut={() => void check()} />;
   if (isAdminSearchPath(window.location.pathname)) return <AdminWebSearchPage path={window.location.pathname} onSignedOut={() => void check()} />;
+  if (isAdminViewsPath(window.location.pathname)) return <AdminViewsPage path={window.location.pathname} onSignedOut={() => void check()} />;
   async function leave() {
     try {
       await adminSignOut();
@@ -136,6 +139,8 @@ export function AdminApp() {
         <a href="/admin/connectors">Connectors</a> for everyone, and for one person from their page (P7-10).
         {" "}
         <a href="/admin/web-search">Web search providers</a> for everyone, and for one person from their page (P7-08).
+        {" "}
+        <a href="/admin/view-sets">View sets</a>, which say what each person has, chosen for one person on their page (P15-04).
       </p>
       <AdminSections />
     </div>

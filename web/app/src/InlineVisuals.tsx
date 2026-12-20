@@ -28,6 +28,7 @@ import { openArtifact, usePageTheme } from "./artifacts";
 import { chartKind, chartSummary, chartTable, layoutChart, parseChart, tipFor, type Chart, type ChartType, type Scene } from "./chart";
 import { Icon } from "./Icon";
 import { CodeBlock, FenceDrawer, type FencedBlock } from "./Markdown";
+import { InView } from "./ViewGuard"; // P15-04
 import { diagramColours, diagramTitle, drawMessage, planBlock, readFrameMessage, readVisualSettings, type VisualKind, type VisualSettings } from "./visuals";
 import "./visuals.css";
 
@@ -541,7 +542,7 @@ function DiagramFigure({ source, settings, chatId }: { source: string; settings:
       buttons={
         <>
           <PanelButton name="source" label="Source" open={panel === "source"} onClick={() => setPanel((p) => (p === "source" ? "none" : "source"))} />
-          {chatId !== "" && <SaveButton chatId={chatId} title={title} source={source} />}
+          {chatId !== "" && <InView id="artifacts"><SaveButton chatId={chatId} title={title} source={source} /></InView>}
         </>
       }
       panel={

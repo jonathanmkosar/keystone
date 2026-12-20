@@ -34,6 +34,7 @@ import { Suggestions } from "./Suggestions"; // P10-21: the quick buttons under 
 import { ArchivedNote } from "./ChatMenu"; // P10-15: the chat's menu, find and outline
 import { FindBar } from "./FindBar";
 import { Outline } from "./Outline";
+import { InView } from "./ViewGuard"; // P15-04: what a view the person lacks owns is not drawn
 
 /** New chat: the greeting over a composer. The first message makes the chat. */
 export function Start({ person }: { person: Person }) {
@@ -95,11 +96,11 @@ export function Start({ person }: { person: Person }) {
           </p>
         )}
       </div>
-      {narrow && <WaymarksNotice />}
-      {narrow && <OperationsNotice />}
+      {narrow && <InView id="memory"><WaymarksNotice /></InView>}
+      {narrow && <InView id="operations"><OperationsNotice /></InView>}
       <div className="composer-column">
         {narrow && quick}
-        <ResearchHint newChatFor={person.id} />
+        <InView id="tasks"><ResearchHint newChatFor={person.id} /></InView>
         <Composer
           key={unsent.tries}
           busy={busy}
@@ -107,10 +108,10 @@ export function Start({ person }: { person: Person }) {
           initial={unsent.text}
           fill={fill}
           onSend={begin}
-          beside={<ResearchControl newChatFor={person.id} />}
-          settings={<><ConnectorMenu newChatFor={person.id} /><StylePicker newChatFor={person.id} /></>}
+          beside={<InView id="tasks"><ResearchControl newChatFor={person.id} /></InView>}
+          settings={<><InView id="connectors"><ConnectorMenu newChatFor={person.id} /></InView><StylePicker newChatFor={person.id} /></>}
           model={<ModelPicker newChatFor={person.id} />}
-          chips={<ResearchChip newChatFor={person.id} />}
+          chips={<InView id="tasks"><ResearchChip newChatFor={person.id} /></InView>}
         />
         {!narrow && <p className="composer-note">{composerNote(answerer(shown))}</p>}
         {problem && (
@@ -120,8 +121,8 @@ export function Start({ person }: { person: Person }) {
         )}
         {!narrow && quick}
       </div>
-      {!narrow && <WaymarksNotice />}
-      {!narrow && <OperationsNotice />}
+      {!narrow && <InView id="memory"><WaymarksNotice /></InView>}
+      {!narrow && <InView id="operations"><OperationsNotice /></InView>}
     </div>
   );
 }
@@ -293,8 +294,10 @@ function OneChat({ id, name }: { id: string; name: string }) {
           <Conversation items={items} />
         )}
         <Approvals chatId={id} />
-        <Tasks chatId={id} onEnded={() => void load(true)} />
-        <ResearchCards chatId={id} onEnded={() => void load(true)} />
+        <InView id="tasks">
+          <Tasks chatId={id} onEnded={() => void load(true)} />
+          <ResearchCards chatId={id} onEnded={() => void load(true)} />
+        </InView>
       </div>
       <div className="composer-dock">
         <div className="composer-column">
@@ -304,17 +307,17 @@ function OneChat({ id, name }: { id: string; name: string }) {
             </p>
           )}
           {narrow && <AttachedChats chatId={id} />}
-          <ResearchHint chatId={id} />
+          <InView id="tasks"><ResearchHint chatId={id} /></InView>
           <Composer
             busy={busy || loaded.state === "loading"}
             stopping={live?.stopping ?? false}
             focusKey={id}
             onSend={sendHere}
             onStop={busy ? () => stop(id) : undefined}
-            beside={<><AttachChatRow chatId={id} /><ResearchControl chatId={id} /></>}
-            settings={<><ConnectorMenu chatId={id} /><StylePicker chatId={id} /></>}
+            beside={<><AttachChatRow chatId={id} /><InView id="tasks"><ResearchControl chatId={id} /></InView></>}
+            settings={<><InView id="connectors"><ConnectorMenu chatId={id} /></InView><StylePicker chatId={id} /></>}
             model={<ModelPicker chatId={id} initial={loaded.state === "ready" ? loaded.model : undefined} />}
-            chips={<><AttachedChats chatId={id} /><ResearchChip chatId={id} /></>}
+            chips={<><AttachedChats chatId={id} /><InView id="tasks"><ResearchChip chatId={id} /></InView></>}
           />
           {/* A phone has no room for the note: the footnote is at the foot of
               the model's sheet and the model is on its chip. The test
@@ -323,7 +326,7 @@ function OneChat({ id, name }: { id: string; name: string }) {
         </div>
       </div>
       <Inspector chatId={id} />
-      <ArtifactPanel chatId={id} />
+      <InView id="artifacts"><ArtifactPanel chatId={id} /></InView>
       <Outline chatId={id} items={items} name={name} />
     </div>
   );

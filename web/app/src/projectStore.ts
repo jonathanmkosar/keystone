@@ -4,6 +4,7 @@
 // header show the same. docs/architecture/projects.md has the routes.
 
 import { useEffect, useSyncExternalStore } from "react";
+import { useHasView, viewIsOn } from "./viewsCalls"; // P15-04: nothing is asked of a view the person does not have
 import { ApiError, chatProject, listProjects, type Project, type ProjectLimits, type ProjectSummary } from "./api";
 
 export type ProjectList = {
@@ -30,6 +31,7 @@ function subscribe(fn: () => void): () => void {
 
 /** Reads the list of projects from the server again. */
 export function refreshProjects(lost: () => void): Promise<void> {
+  if (!viewIsOn("projects")) return Promise.resolve();
   asked = true;
   return listProjects().then(
     (got) => {
@@ -49,9 +51,10 @@ export function refreshProjects(lost: () => void): Promise<void> {
 /** The person's projects. They are read the first time a screen asks. */
 export function useProjects(lost: () => void): ProjectList {
   const value = useSyncExternalStore(subscribe, () => list);
+  const on = useHasView("projects"); // P15-04: read once the view is the person's
   useEffect(() => {
     if (!asked) void refreshProjects(lost);
-  }, [lost]);
+  }, [lost, on]);
   return value;
 }
 
@@ -65,7 +68,7 @@ export function keepChatProject(chatId: string, project: Project | undefined) {
 export function useChatProject(chatId: string, lost: () => void): Project | null | undefined {
   const value = useSyncExternalStore(subscribe, () => byChat.get(chatId));
   useEffect(() => {
-    if (!chatId) return;
+    if (!chatId || !viewIsOn("projects")) return;
     let live = true;
     chatProject(chatId).then(
       (got) => {

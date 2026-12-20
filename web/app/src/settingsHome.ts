@@ -24,7 +24,7 @@ export const sectionScreens: readonly string[] = [
 ];
 
 /** The pages of their own a section opens, each a route under /settings. */
-export const pageScreens: readonly string[] = ["models", "photos", "styles", "web-search", "connectors", "usage", "sharing", "admin-access"];
+export const pageScreens: readonly string[] = ["menus", "models", "photos", "styles", "web-search", "connectors", "usage", "sharing", "admin-access"];
 
 /** Every screen Settings.tsx has a route for: the sections, What you changed, and the pages. */
 export const builtScreens: readonly string[] = [...sectionScreens, "changed", ...pageScreens];

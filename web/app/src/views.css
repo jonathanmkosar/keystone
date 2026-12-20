@@ -1,0 +1,115 @@
+/* Views (P15-04): Settings, Menus, and the admin's A person, Views and View
+   sets. Drawn like the settings screens, whose cards they share
+   (settings.css). Every colour is a token. No mockup: provisional. */
+
+.vw-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vw-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vw-row:last-child {
+  border-bottom: 0;
+}
+
+.vw-row.is-under {
+  padding-left: 34px;
+}
+
+.vw-row.is-hidden .vw-name {
+  color: var(--muted);
+}
+
+.vw-name {
+  margin: 0;
+  font: 500 15px/20px var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
+.vw-tag {
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--sunk);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.vw-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.vw-acts .icon-button:disabled {
+  opacity: 0.35;
+}
+
+.vw-toggle {
+  min-width: 64px;
+}
+
+.vw-head,
+.vw-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.vw-pick .input {
+  max-width: 260px;
+}
+
+.vw-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vw-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.vw-box input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+}
+
+.vw-note {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+@media (max-width: 760px) {
+  .vw-acts .button,
+  .vw-acts .icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .vw-box {
+    min-height: 44px;
+  }
+}

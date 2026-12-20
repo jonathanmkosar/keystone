@@ -74,6 +74,9 @@ const headings: [prefix: string, heading: string][] = [
   ["share.", "Shared links"],
   ["interface.wait_", "While Keystone works"], // P10-12: waiting words and songs
   ["interface.sidebar_", "Side menu"], // P10-14: how many recents it lists
+  ["views.", "Views"], // P15-04: which views a person has is the admin's
+  ["views.hidden", "Side menu"],
+  ["views.order", "Side menu"],
   ["interface.suggestions", "New chat"], // P10-21: the quick buttons under the new chat's composer
 
   ["routing.", "Models"],
@@ -371,8 +374,8 @@ export const sections: readonly SettingsSection[] = [
     name: "Appearance",
     group: "You",
     icon: "sun",
-    note: "How Keystone looks: the theme, and how much the side menu lists.",
-    pages: [],
+    note: "How Keystone looks: the theme, your menus, and how much the side menu lists.",
+    pages: [{ to: "menus", label: "Menus", line: "What your menus show, and in what order." }],
   },
   {
     id: "chats",
@@ -522,8 +525,8 @@ export function sectionsIn(group: string): SettingsSection[] {
   return sections.filter((s) => s.group === group);
 }
 
-/** Settings no section lists as a row, because a section draws them its own way: the theme is the Appearance tiles (decision 0978). */
-export const drawnApart: readonly string[] = ["appearance.theme"];
+/** Settings no section lists as a row, because a section draws them its own way: the theme is the Appearance tiles (decision 0978), and what the menus hide and their order are the Menus page (P15-04). */
+export const drawnApart: readonly string[] = ["appearance.theme", "views.hidden", "views.order"];
 
 export function inSections(key: string): boolean {
   return !drawnApart.includes(key);

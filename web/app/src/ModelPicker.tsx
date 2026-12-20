@@ -11,6 +11,7 @@ import { allowedByHand, autoRequired, autoRequiredNote, newChatPolicy, notAllowe
 import { sortLevels, thinkingAuto } from "./thinkingWords";
 import { EffortPage, EffortRow, useThinking, type Thinking } from "./ThinkingPicker";
 import { isActive, useLive } from "./turns";
+import { InView } from "./ViewGuard"; // P15-04
 import "./model-picker.css";
 import "./auto.css";
 
@@ -371,9 +372,11 @@ function MenuBody({ isNew, rows, held, foot, choose, close, phone, auto, thinkin
       {foot && <p className="model-menu-note">{foot}</p>}
       {/* The thinking level, as a row of its own that opens the Effort page (P10-20). */}
       <EffortRow thinking={thinking} open={() => setPage("effort")} />
-      <Link className="model-menu-link" to="/settings/models" onClick={close}>
-        Models and keys
-      </Link>
+      <InView id="settings.models">
+        <Link className="model-menu-link" to="/settings/models" onClick={close}>
+          Models and keys
+        </Link>
+      </InView>
       {/* On a phone the note under the composer is gone; its words are here (P10-07). */}
       {phone && <p className="model-menu-note model-menu-foot">{footnote}</p>}
     </>
