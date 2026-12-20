@@ -1,6 +1,6 @@
 # P15-04. Views and view sets
 
-Status: doing (core)
+Status: provisional, on the owner's answers A3 to A5 (built as recommended), on whether the memory pass stops without the Memory view (decision 1056), and on the mockups for the three screens (decision 1057)
 Lane: core + interface
 Depends on: P15-03
 Owner gate: The owner's answers A3, A4 and A5.
@@ -40,4 +40,16 @@ Then the screens, provisional on mockups that do not exist:
 
 Proof: Go tests for the list, the sets and the resolution; the door on the real handler (a person on `simple` is refused every route of a view outside it and none inside it, and the refusal is in their log); the tools (not offered, and refused when named); a held schedule; a person hiding and reordering, and refused `views.add`; and a standing check `views` in `verify` that walks all of it on a throwaway install and holds every route rule to a real route. `verify` green.
 
-What is left when this is written: everything.
+## Result
+
+Built on December 20, 2026 on `core/p15-04-views`. `docs/architecture/views.md` describes it; decisions 1052 to 1057; journal core 037.
+
+- The contract: `GET /api/v1/me/views`, `GET` and `PUT /api/v1/admin/view-sets`, `GET /api/v1/admin/people/{id}/views`, and `x-keystone-view` on every route a view owns.
+- `internal/views` holds thirteen views as data, the sets `full` and `simple`, and how one person's views are worked out. The admin's own sets are in `keystone.json`.
+- A view that is off is refused at the door (403 `view_off`, in the person's own log), its tools are not offered and are refused by the registry, its schedules are held, and without Memory the memory pass does not run.
+- The side menu, the sections and pages of Settings and the parts of other screens are drawn from the person's views. Settings, Appearance, Menus hides and reorders; the admin has A person, Views and View sets.
+- A person with no set chosen is on `full`: the `views` check in `verify` holds that no view is off for them, no tool is withheld, no schedule is held and the memory pass runs, and `views.test.ts` that every place and screen is drawn as before.
+
+Changed from the plan: `GET chats/{id}/memory` is no view's, since the page learns from it that a chat is incognito and deletes it when it is left. Settings keeps its own order; only the side menu's rows move.
+
+Left: the owner's answers; mockups; the iPhone app, which does not read `me/views` yet.

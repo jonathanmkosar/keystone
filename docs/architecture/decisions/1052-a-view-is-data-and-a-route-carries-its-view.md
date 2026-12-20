@@ -13,7 +13,7 @@ P15-04 gives each person the parts of Keystone an admin chooses. A part that is 
 - **One list.** `views.View` holds route rules (a path prefix, and the methods when only some are the view's). `app.markViews` writes `api.Route.View` from `views.OfRoute`. No handler names a view and no lane's route file changes.
 - **The door asks.** `internal/api` gains `Route.View` and `Options.ViewOff`, a function. It reads no setting, as before; `internal/app` hands it `views.Gate.Off`. The answer is 403 `view_off`, before the handler, inside the audit wrap. A view that cannot be read answers 500, never the route.
 - **The contract says it.** A marked route carries `x-keystone-view` in `docs/api/openapi.json`, so a client can tell which of its calls a person may be refused.
-- **A route the chat needs stays with the chat.** `GET models` feeds the model picker and `GET tools` an approval card, whoever the person is. Only the routes that change models, keys and policies are the Settings views'. The agents pause switch is no view's: a person can always stop their own agents.
+- **A route the chat needs stays with the chat.** `GET models` feeds the model picker and `GET tools` an approval card, whoever the person is, and `GET chats/{id}/memory` is how the page knows a chat is incognito: refused to a person without Memory, the chat would wear no mark and would not be deleted when it is left. Only the routes that change models, keys and policies are the Settings views'. The agents pause switch is no view's: a person can always stop their own agents.
 - **Always-on views own nothing.** `chat` and `settings.general` have no route and no tool, so nothing of them can be refused.
 
 ## Why

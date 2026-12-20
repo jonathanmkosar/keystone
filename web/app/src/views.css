@@ -3,7 +3,7 @@
    (settings.css). Every colour is a token. No mockup: provisional. */
 
 .vw-list {
-  margin: 0;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }

@@ -1,8 +1,8 @@
 # Views and view sets
 
-Folders: `internal/views` (the list, the sets, what one person has, and the hooks), `internal/viewsapi` (the person's route), `internal/tenant/viewsets.go` (the file), `internal/api/views.go` (the door), `internal/adminview/views.go` and `internal/adminapi/views.go` (the admin's routes), `internal/app/views.go` (the wiring), `internal/turn/withheld.go` (the tools of a turn). Screens: `web/app/src/views.ts`, `viewsCalls.ts`, `ViewGuard.tsx`, `SettingsMenus.tsx`, `AdminViews.tsx`, `AdminViewSets.tsx` and `views.css`.
+Folders: `internal/views` (the list, the sets, what one person has, and the hooks), `internal/viewsapi` (the person's route), `internal/tenant/viewsets.go` (the file), `internal/api/views.go` (the door), `internal/adminview/views.go` and `internal/adminapi/views.go` (the admin's routes), `internal/app/views.go` (the wiring), `internal/turn/withheld.go` (the tools of a turn). Screens: `web/app/src/views.ts`, `viewsCalls.ts`, `ViewGuard.tsx`, `SettingsMenus.tsx`, `AdminViews.tsx`, `AdminViewSets.tsx`, `adminViewRules.ts`, `adminViewsCalls.ts` and `views.css`.
 
-P15-04. The design is `docs/plan/SPEC-router-and-admin.md`, Part 2, "Views and view sets", with the admin account of [admin.md](admin.md) and the admin's settings of [admin-settings.md](admin-settings.md). Decisions [1052](decisions/1052-a-view-is-data-and-a-route-carries-its-view.md) to [1056](decisions/1056-without-the-memory-view-the-memory-pass-does-not-run.md).
+P15-04. The design is `docs/plan/SPEC-router-and-admin.md`, Part 2, "Views and view sets", with the admin account of [admin.md](admin.md) and the admin's settings of [admin-settings.md](admin-settings.md). Decisions [1052](decisions/1052-a-view-is-data-and-a-route-carries-its-view.md) to [1057](decisions/1057-the-page-draws-everything-until-it-knows-and-hiding-only-tidies.md).
 
 Provisional on three answers the owner has not given (`docs/plan/STATE.md`, A3 to A5), built on the recommended ones: a view that is off has its routes and tools refused, not only hidden (A3); views are given by named sets with additions and removals for one person (A4); a few people use an install, and `simple` is chats, projects, artifacts and general settings (A5).
 
@@ -17,7 +17,7 @@ A part of Keystone a person may or may not have. It is plain data (`views.View`)
 | `artifacts` | | `/artifacts` | `artifacts…`, `chats/{id}/artifacts…`, `chats/{id}/visuals…` | `create_artifact`, `update_artifact`, `read_artifact` |
 | `tasks` | | `/agents` | `chats/{id}/tasks…`, `chats/{id}/subagents…`, `chats/{id}/research…`, `research…` | `start_background_task`, `run_subagents`, `propose_research` |
 | `scheduled` | | `/scheduled` | `schedules…`, `wiki-jobs…` | |
-| `memory` | | `/memory` | `memory…`, `chats/{id}/memory…`, `knowledge/embeddings…` | every knowledge lookup |
+| `memory` | | `/memory` | `memory…`, `knowledge/embeddings…` | every knowledge lookup |
 | `connectors` | | | `GET connectors…`, `chats/{id}/connectors…` | every connector's tools |
 | `settings.general` (always) | | `/settings` | none | none |
 | `settings.models` | Settings | `/settings/models` | a change under `models…`, `secrets…` | |
@@ -31,7 +31,7 @@ Paths are under `/api/v1/`; `…` means the path and everything under it. A rule
 Three things follow from the list being data.
 
 - **A route has at most one view.** `views.OfRoute` gives the first view whose rule covers a route. A route no view owns is open to every person.
-- **A route a chat needs whoever the person is stays with the chat.** The model picker reads `GET models`; an approval card names a tool from `GET tools`. Those are no view's, and only the routes that change models, keys and policies are the Settings views' (decision 1052).
+- **A route a chat needs whoever the person is stays with the chat.** The model picker reads `GET models`; an approval card names a tool from `GET tools`; the page learns that a chat is incognito from `GET chats/{id}/memory`, and closes it by that when it is left. Those are no view's, and only the routes that change models, keys and policies are the Settings views' (decision 1052).
 - **Some routes are left open on purpose**: the session, `me/views`, the person's own settings and profile, the chats and their turns, approvals and files, styles, shares, incognito, the agents pause switch (a person can always stop their own agents), and the Waymarks tokens. `web_search`, `web_fetch` and the built-in tools belong to no view.
 
 `chat` and `settings.general` are always on: without them there is nothing to sign in to and nowhere to sign out. An always-on view owns no route and no tool, so nothing of it can be refused. `verify` holds that.
@@ -88,7 +88,7 @@ A tool is its view's by name (`View.Tools`) or by kind (`View.ToolKinds`: every 
 
 1. **It is not offered.** `turn.Runner.withoutWithheld` takes it out of what a step's model call is sent.
 2. **It is not asked about.** A call of it gets no approval card; it goes straight to the registry.
-3. **The registry refuses it.** `tools.Call.Withheld`, set by the turn, is the first thing `Registry.run` looks at: a withheld call is refused before the tool is looked up, whatever approval it carries, and recorded as refused. The model is told: "The tool X is not part of this person's Keystone. Their admin has not given it to them. Do not try it again; say what you can do without it."
+3. **The registry refuses it.** `tools.Call.Withheld`, set by the turn, is the first thing `Registry.run` looks at: a withheld call is refused before the tool is looked up, whatever approval it carries, and recorded as refused. The model is told (`views.WithheldText`): "The tool X was not run. It is not part of what this person has in Keystone, so it is not available. Do not try it again; say so if the person asked for it."
 
 This touches the agents lane's `internal/tools` in two places (the field and the refusal) and changes nothing of the approval rule, the step review or the fixed rules: a withheld tool only ever runs less.
 
@@ -119,12 +119,12 @@ The shapes are in `docs/api/openapi.json`: `viewsapi.Reply`, `adminapi.ViewSetBo
 
 Provisional on the mockups: there is no drawing of any of these.
 
-- **The person's menus.** `views.ts` reads `GET me/views` once after sign-in and again when the window is looked at again. The side menu, the places on the phone and the Settings home draw only views the person has and has not hidden, in their order. A screen of a view that is off is not drawn: `ViewGuard` says "This is not part of your Keystone", with a way back to the chats. The parts of the chat screen that call a view's routes (the project chip, the connectors menu, the tasks and research panels, the usage ring, the operations notice) are left out with their view.
-- **Settings → Menus** (`/settings/menus`): each view the person has, with Show or Hide and Up or Down. It writes `views.hidden` and `views.order`.
-- **Admin → People → a person → Views** (`/admin/people/{id}/views`): the person's set, and each view with whether the set gives it, and Add, Take away or As the set says.
+- **The person's menus.** `views.ts` reads `GET me/views` once after sign-in and again when the window is looked at again. The side menu, on a computer and on a phone, draws only views the person has and has not hidden, in their order; Settings leaves out the sections and pages whose view is off or hidden, and keeps its own order. A screen of a view that is off is not drawn: `ViewGuard` says "This is not part of your Keystone", with a way back to the chats, and in Settings the sections stay beside it. `InView` leaves out the parts of other screens that call a view's routes: the project chip and the projects in the side menu and the menus of a chat, the connectors menu, the tasks and research panels and controls, the artifact panel and a diagram's Save, the usage ring, the Operations and Waymarks notices, and the links to Models and keys and to Connectors in their pickers. A quick button that leads to a view the person lacks is left out (`Suggestions.tsx`).
+- **Settings → Appearance → Menus** (`/settings/menus`): each view the person has and may hide, with Show or Hide, and Up and Down for a row of the side menu. It writes `views.hidden` and `views.order`, which have no row of their own in Settings (`drawnApart`, `settingsView.ts`).
+- **Admin → People → a person → Views** (`/admin/people/{id}/views`): the person's set, and each view with a switch and whether it stands as the set says, is added or is taken away. A switch changes only `views.add` and `views.remove`, and goes back to the set where that is enough (`adminViewRules.ts`).
 - **Admin → View sets** (`/admin/view-sets`): each set with its views; the admin's own can be made, changed and removed, `simple` changed and put back, `full` only read.
 
-The page hides; the server refuses. If the page's read of the views fails it draws everything, and the routes still answer 403 for what is off.
+The page hides; the server refuses. Until the page has read the views, and if that read fails, it draws everything, and the routes still answer 403 for what is off (decision 1057).
 
 ## Checked by
 
@@ -136,9 +136,14 @@ The page hides; the server refuses. If the page's read of the views fails it dra
 - `go test ./internal/app`, on the real handler: every view's rule covers a served route and every tool it names is a server tool; a person on `simple` refused every route outside it and none inside, with the refusal in their own log; hide and reorder; a person cannot add a view; the admin adds and takes away for one person; the sets made, changed and removed in the admin log; a person on a removed set; schedules held with the view off and not made up; and the tools a turn is offered on `full`, on `simple` and with artifacts taken away.
 - `verify`, the `views` check (`tools/verify/views.go`): the list against the served routes and tools, what ships, and a walk with two people on the real handler, one on `simple`.
 - `verify`, the `admin isolation` check: the new admin routes are refused to a person's token and are in the admin log.
-- `web/app`: `views.test.ts`.
+- `web/app`: `views.test.ts`, with the view list read from `internal/views/views.go` so the two cannot part: on `full`, and before the views are read, every place and screen is drawn as it was before there were views; on `simple` only its own; hiding, order, and what the admin's switch changes.
 
 ## Not here yet
+
+- **Settings' own order.** `views.order` may name a page of Settings, and the route gives the views in that order, but Settings draws its sections and pages in the order it ships.
+- **A setting of a view that is off** is still found by the search in Settings and can be changed: it is the person's own value, and does nothing without the view.
+- **A link from one screen to a view that is off** (Operations to Scheduled, a failed reply's Reconnect) is still drawn, and opens the words that say so.
+- **The first moment after sign-in.** A person on fewer views sees the whole side menu until the views are read.
 
 - **A task that is already running.** Taking the tasks view away refuses its routes and withholds its tools from the next step; a background task or research run already under way is not stopped. The person's pause switch, which no view owns, still stops it.
 - **A schedule's `held` flag** does not say a schedule is held for its view. Nobody can read it while the view is off.

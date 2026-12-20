@@ -142,7 +142,7 @@ The owner's ask of November 29, 2026: General scrolled forever, one page of abou
 | Group | Section | Its own parts and pages | Everyday |
 | --- | --- | --- | --- |
 | You | Profile | About you; Agents may use my location; Admin access | Use my location |
-| You | Appearance | The three theme tiles | Ctrl+F finds in the chat; Recent chats in the side menu |
+| You | Appearance | The three theme tiles; Menus, what the menus show and their order ([views.md](views.md), P15-04) | Ctrl+F finds in the chat; Recent chats in the side menu |
 | Chats | Chats and styles | Styles; Shared links | Title chats automatically; Draw charts and diagrams; Dictation; Dictation language; Default style; While a reply has no words yet |
 | Chats | Approvals | Each tool's policy | Approval wait |
 | Chats | Models and thinking | Models and keys | Default model; and, when the photo-size lane lands, the two photo sizes |

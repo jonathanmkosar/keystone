@@ -450,6 +450,14 @@ func viewsWalk() (problems []string, err error) {
 		defer s.Close()
 		stores[id] = s
 	}
+	// The door's whole question is whether a route's view is off, so a person
+	// with nothing chosen, for whom none is, is refused no route of any
+	// method: the ones the walk above did not call for them included.
+	for _, v := range views.List() {
+		if off, err := gate.Off(ctx, stores[two], v.ID); err != nil || off {
+			fail("the view %s is off for a person with nothing chosen (%v)", v.ID, err)
+		}
+	}
 	type owned struct{ name, kind, view string }
 	var theirs []owned
 	for _, v := range views.List() {
