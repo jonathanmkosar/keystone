@@ -309,10 +309,16 @@ func (f *fakeWaymarks) serve(w http.ResponseWriter, r *http.Request) {
 			refuse(w, http.StatusBadRequest, "invalid", "not a form")
 			return
 		}
+		// A space Waymarks does not hold yet is made by the first source
+		// for it, as a normal one. Until it was held against a real
+		// Waymarks (P12-01) this fake refused it.
 		space := r.FormValue("space")
-		if _, ok := f.spaces[space]; !ok {
-			refuse(w, http.StatusBadRequest, "invalid", "no such space")
+		if space == "" {
+			refuse(w, http.StatusBadRequest, "invalid", "a source needs a space")
 			return
+		}
+		if _, ok := f.spaces[space]; !ok {
+			f.spaces[space] = "normal"
 		}
 		s := fakeSource{ID: int64(len(f.sources) + 1), Space: space, Name: r.FormValue("name"), Origin: r.FormValue("origin"), Dated: r.FormValue("dated"), text: r.FormValue("text")}
 		f.sources = append(f.sources, s)

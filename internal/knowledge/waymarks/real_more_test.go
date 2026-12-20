@@ -322,3 +322,17 @@ func TestTheMarkerOnARealWaymarks(t *testing.T) {
 		t.Error("the marker did not change when an empty space was made sensitive")
 	}
 }
+
+// A space's name is Waymarks' to rule on, and a space it can name and does
+// not hold yet is made by the first source for it.
+func TestASourceForASpaceWaymarksCannotNameOnARealWaymarks(t *testing.T) {
+	s, r := realStore(t)
+	spaceNamesAreWaymarks(t, s)
+	var sources []struct {
+		ID int64 `json:"id"`
+	}
+	r.call("GET", "/v1/sources", r.owner, nil, &sources)
+	if len(sources) != 1 {
+		t.Errorf("the instance holds %d sources, want the one whose space it could name", len(sources))
+	}
+}

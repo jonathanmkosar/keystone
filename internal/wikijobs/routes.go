@@ -141,6 +141,11 @@ func Routes(r *Runner) []api.Route {
 			Reply:   TokensReply{},
 		},
 		{
+			Method: "POST", Path: api.Prefix + "knowledge/waymarks/connect", Handle: r.connect,
+			Summary: "Connect the person's Waymarks in one step. It takes the address of their Waymarks and an administrator's Waymarks token, used for this call only and never kept. Once that Waymarks has answered that the token is an administrator's, Keystone keeps the address, makes the reader, the intake and, with an embedding model, the embedder, each an agent of its own with the least grant its work needs, keeps each token in the person's vault, reads the catalog under the reader, and only then sets the person's knowledge store to Waymarks. With jobs set it sets the four wiki jobs up too. No token is sent back.",
+			Body:    ConnectBody{}, Reply: ConnectReply{},
+		},
+		{
 			Method: "POST", Path: one + "/on", Handle: r.switchOn,
 			Summary: "Switch a wiki job on: it runs on its schedule from its next due time. It takes no body.",
 			Reply:   JobState{},

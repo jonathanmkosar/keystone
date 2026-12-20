@@ -8,6 +8,7 @@ import (
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -613,6 +614,11 @@ func (f *fake) searchHybrid(g *fakeGrant, r *http.Request) (any, bool, *fakeErro
 	return out, sensitive, nil
 }
 
+var (
+	fakeSpaceName    = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
+	fakeReservedName = regexp.MustCompile(`^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$`)
+)
+
 func (f *fake) sourcesAdd(g *fakeGrant, r *http.Request) (any, bool, *fakeError) {
 	if !g.actions[actAddSources] {
 		return nil, false, forbidden("the grant does not allow add_sources anywhere")
@@ -661,6 +667,12 @@ func (f *fake) sourcesAdd(g *fakeGrant, r *http.Request) (any, bool, *fakeError)
 	}
 	if s.space == "" {
 		return nil, false, bad("a source needs a space, sent before the file")
+	}
+	// A space's name is lower-case letters, digits and hyphens, 63 at
+	// most, and none of the names Windows keeps for itself: read from
+	// Waymarks' source and held against a real instance (P12-01).
+	if !fakeSpaceName.MatchString(s.space) || fakeReservedName.MatchString(s.space) {
+		return nil, false, bad("space %q must be lower-case letters, digits, and hyphens", s.space)
 	}
 	if _, ok := f.spaces[s.space]; !ok {
 		f.spaces[s.space] = "normal"

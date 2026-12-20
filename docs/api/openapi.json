@@ -25988,6 +25988,197 @@
         "summary": "Refresh the person's page vectors now, as the background refresh does: the pages with no vector of the embedding model's, or a stale one, get one, a page in a sensitive space only from a local or trusted model. It takes no body."
       }
     },
+    "/api/v1/knowledge/waymarks/connect": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "admin_token": {
+                    "type": "string"
+                  },
+                  "jobs": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "address",
+                  "admin_token",
+                  "jobs"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "adapter": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "type": "string"
+                    },
+                    "jobs": {
+                      "items": {
+                        "properties": {
+                          "made": {
+                            "type": "boolean"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "principal": {
+                            "type": "string"
+                          },
+                          "problem": {
+                            "type": "string"
+                          },
+                          "said": {
+                            "type": "string"
+                          },
+                          "stored": {
+                            "type": "boolean"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "title",
+                          "principal",
+                          "made",
+                          "stored",
+                          "said"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "roles": {
+                      "items": {
+                        "properties": {
+                          "made": {
+                            "type": "boolean"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "principal": {
+                            "type": "string"
+                          },
+                          "problem": {
+                            "type": "string"
+                          },
+                          "said": {
+                            "type": "string"
+                          },
+                          "stored": {
+                            "type": "boolean"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "title",
+                          "principal",
+                          "made",
+                          "stored",
+                          "said"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "search": {
+                      "properties": {
+                        "model": {
+                          "type": "string"
+                        },
+                        "principal": {
+                          "type": "string"
+                        },
+                        "problem": {
+                          "type": "string"
+                        },
+                        "said": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "type": "integer"
+                        },
+                        "stored": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "stored",
+                        "said"
+                      ],
+                      "type": "object"
+                    },
+                    "store": {
+                      "properties": {
+                        "answers": {
+                          "type": "boolean"
+                        },
+                        "pages": {
+                          "type": "integer"
+                        },
+                        "problem": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "answers",
+                        "pages"
+                      ],
+                      "type": "object"
+                    },
+                    "switched": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "address",
+                    "roles",
+                    "jobs",
+                    "store",
+                    "adapter",
+                    "switched"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Connect the person's Waymarks in one step. It takes the address of their Waymarks and an administrator's Waymarks token, used for this call only and never kept. Once that Waymarks has answered that the token is an administrator's, Keystone keeps the address, makes the reader, the intake and, with an embedding model, the embedder, each an agent of its own with the least grant its work needs, keeps each token in the person's vault, reads the catalog under the reader, and only then sets the person's knowledge store to Waymarks. With jobs set it sets the four wiki jobs up too. No token is sent back."
+      }
+    },
     "/api/v1/knowledge/waymarks/tokens": {
       "get": {
         "responses": {

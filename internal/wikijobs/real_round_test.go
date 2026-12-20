@@ -453,3 +453,65 @@ func TestEveryJobRunsARoundOnARealWaymarksFromTheOneStepSetup(t *testing.T) {
 	}
 	round(JobLint)
 }
+
+// Connecting in one step, on a real Waymarks (decision 1071): a person
+// with no store, no address and no token gives the address and an
+// administrator's token, and is on Waymarks with a reader and an intake
+// that hold the least grant each needs.
+func TestOneStepConnectsARealWaymarks(t *testing.T) {
+	address, adminToken := realInstance(t)
+	admin := asAdmin{t, address, adminToken}
+	space := "connect-" + strconv.FormatInt(time.Now().Unix(), 36)
+
+	g := newRig(t)
+	g.set("knowledge.memory_space", space)
+	g.serve()
+
+	var got ConnectReply
+	raw := g.call("POST", "knowledge/waymarks/connect", ConnectBody{Address: address + "/", AdminToken: adminToken}, http.StatusOK, &got)
+	if strings.Contains(raw, adminToken) || strings.Contains(raw, "wm_") {
+		t.Fatal("the answer holds a token")
+	}
+	if got.Address != address || got.Adapter != StoreWaymarks || !got.Switched || !got.Store.Answers || got.Store.Pages < 1 {
+		t.Fatalf("the reply is %s", raw)
+	}
+	for _, role := range got.Roles {
+		if !role.Stored || role.Problem != "" {
+			t.Errorf("%s: %+v", role.Name, role)
+		}
+	}
+	if len(got.Roles) != 2 || len(got.Jobs) != 0 {
+		t.Errorf("%d roles and %d jobs", len(got.Roles), len(got.Jobs))
+	}
+	if kept := g.waymarksSecrets(); len(kept) != 2 {
+		t.Errorf("the vault holds %v", kept)
+	}
+	for name, want := range map[string]string{"keystone-reader": "read search", "keystone-intake": "add_sources"} {
+		var p struct {
+			Kind  string       `json:"kind"`
+			Grant []grantEntry `json:"grant"`
+		}
+		admin.call("GET", "/v1/principals/"+name, nil, &p)
+		if p.Kind != "agent" || len(p.Grant) != 1 || p.Grant[0].Space != "*" || strings.Join(p.Grant[0].Actions, " ") != want {
+			t.Errorf("in Waymarks %s is a %s that may %+v, want %s in every normal space", name, p.Kind, p.Grant, want)
+		}
+	}
+	// The store works at once, each call under its own token.
+	g.tell(beehiveMessage)
+	var sources []struct {
+		AddedBy string `json:"added_by"`
+	}
+	g.waitFor("the memory pass to add the fact", func() bool {
+		admin.call("GET", "/v1/sources?space="+space, nil, &sources)
+		return len(sources) == 1
+	})
+	if sources[0].AddedBy != "keystone-intake" {
+		t.Errorf("the source was added by %s", sources[0].AddedBy)
+	}
+	// A token that is not an administrator's changes nothing there.
+	var tokens TokensReply
+	g.call("GET", "knowledge/waymarks/tokens", nil, http.StatusOK, &tokens)
+	if tokens.Refused != 0 || len(tokens.Tokens) != 2 {
+		t.Errorf("the tokens stand as %v", tokenStates(tokens))
+	}
+}
