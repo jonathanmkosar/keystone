@@ -1,14 +1,12 @@
 package waymarks
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"mime/multipart"
 	"net/http"
 	"net/url"
 	"sort"
@@ -268,42 +266,15 @@ func (s *store) AddSource(ctx context.Context, n knowledge.NewSource) (knowledge
 		text.WriteString("- " + strings.TrimSpace(f.Text) + "\n")
 	}
 
-	// Waymarks reads the fields first and the file last.
-	var body bytes.Buffer
-	form := multipart.NewWriter(&body)
-	for _, field := range [][2]string{
-		{"space", n.Space}, {"name", n.Name}, {"media_type", factsMediaType},
-		{"origin", n.Origin}, {"dated", n.Dated}, {"text", text.String()},
-	} {
-		if field[1] == "" {
-			continue
-		}
-		if err := form.WriteField(field[0], field[1]); err != nil {
-			return knowledge.Source{}, fmt.Errorf("%w: %v", knowledge.ErrInvalid, err)
-		}
-	}
-	file, err := form.CreateFormFile("file", "facts.md")
-	if err == nil {
-		_, err = file.Write([]byte(text.String()))
-	}
-	if err == nil {
-		err = form.Close()
-	}
-	if err != nil {
-		return knowledge.Source{}, fmt.Errorf("%w: %v", knowledge.ErrInvalid, err)
-	}
-
 	// The intake token reads nothing, so the source as stored is put
 	// together from the record Waymarks answers with and the text sent. The
 	// answer is about one space, and its mark is that space's label.
-	var row sourceRow
-	r, err := s.into(ctx, request{token: s.intake, method: http.MethodPost, path: "/v1/sources",
-		body: body.Bytes(), contentType: form.FormDataContentType()}, &row)
+	row, r, err := s.postSource(ctx, [][2]string{
+		{"space", n.Space}, {"name", n.Name}, {"media_type", factsMediaType},
+		{"origin", n.Origin}, {"dated", n.Dated}, {"text", text.String()},
+	}, "facts.md", text.String())
 	if err != nil {
 		return knowledge.Source{}, settle(err, false)
-	}
-	if row.ID < 1 {
-		return knowledge.Source{}, unavailable("answered a new source with no id")
 	}
 	return knowledge.Source{
 		ID: idOf(row.ID), Space: row.Space, Label: labelOf(r.sensitive), Name: row.Name,

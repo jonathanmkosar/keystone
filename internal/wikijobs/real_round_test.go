@@ -15,8 +15,11 @@ import (
 	"testing"
 	"time"
 
+	"keystone/internal/knowledge"
+	"keystone/internal/knowledge/crossing"
 	"keystone/internal/schedules"
 	"keystone/internal/seam"
+	"keystone/internal/tenant"
 )
 
 // One round of every Waymarks job on a real Waymarks, from the one-step
@@ -513,5 +516,136 @@ func TestOneStepConnectsARealWaymarks(t *testing.T) {
 	g.call("GET", "knowledge/waymarks/tokens", nil, http.StatusOK, &tokens)
 	if tokens.Refused != 0 || len(tokens.Tokens) != 2 {
 		t.Errorf("the tokens stand as %v", tokenStates(tokens))
+	}
+}
+
+// The way across, on a real Waymarks (decision 1072): what the built-in
+// store holds goes as sources under the intake's own token, a sensitive
+// page only once Waymarks marks its space sensitive and lets Keystone in,
+// and a changed page as a source that replaces the first.
+func TestTheBuiltInStoreIsSentToARealWaymarks(t *testing.T) {
+	address, adminToken := realInstance(t)
+	admin := asAdmin{t, address, adminToken}
+	stamp := strconv.FormatInt(time.Now().Unix(), 36)
+	home, health := "cross-"+stamp+"-home", "cross-"+stamp+"-health"
+
+	g := newRig(t)
+	g.set("knowledge.adapter", "built-in")
+	cited := g.kept(home, health, "Kitchen Notes")
+	g.serve()
+	g.call("POST", "knowledge/waymarks/connect", ConnectBody{Address: address, AdminToken: adminToken}, http.StatusOK, nil)
+
+	type realSource struct {
+		ID         int64  `json:"id"`
+		Name       string `json:"name"`
+		Space      string `json:"space"`
+		Origin     string `json:"origin"`
+		AddedBy    string `json:"added_by"`
+		Replaces   int64  `json:"replaces"`
+		ReplacedBy int64  `json:"replaced_by"`
+	}
+	in := func(space string) map[string]realSource {
+		t.Helper()
+		var list []realSource
+		admin.call("GET", "/v1/sources?space="+space, nil, &list)
+		out := map[string]realSource{}
+		for _, s := range list {
+			if s.ReplacedBy == 0 {
+				out[s.Name] = s
+			}
+			if s.AddedBy != "keystone-intake" {
+				t.Errorf("the source %d was added by %s", s.ID, s.AddedBy)
+			}
+		}
+		return out
+	}
+	textOf := func(id int64) string {
+		t.Helper()
+		var got struct {
+			Text string `json:"text"`
+		}
+		admin.call("GET", "/v1/sources/"+strconv.FormatInt(id, 10)+"/text", nil, &got)
+		return got.Text
+	}
+
+	var done crossing.Report
+	raw := g.call("POST", "knowledge/waymarks/move", nil, http.StatusOK, &done)
+	if strings.Contains(raw, "wm_") {
+		t.Fatal("the answer holds a token")
+	}
+	if done.Sent != 3 || done.Held != 2 || done.Failed != 0 || len(done.Items) != 2 {
+		t.Fatalf("the first send: %s", raw)
+	}
+	for _, it := range done.Items {
+		switch {
+		case it.Title == "Sleep notes" && strings.Contains(it.Why, "sensitive here"):
+		case it.Title == "Kettle" && strings.Contains(it.Why, "Waymarks would not take it"):
+			t.Logf("Waymarks on a space it cannot name: %s", it.Why)
+		default:
+			t.Errorf("held: %+v", it)
+		}
+	}
+	there := in(home)
+	order, page := there["seed-order"], there["garden/beds.md"]
+	if len(there) != 3 || order.ID == 0 || page.ID == 0 {
+		t.Fatalf("Waymarks holds %+v in %s", there, home)
+	}
+	want := "# Raised beds\n\nThe raised beds get tomatoes and basil [[source:" + strconv.FormatInt(order.ID, 10) + "]]. The fence is new.\n"
+	if got := textOf(page.ID); got != want {
+		t.Errorf("the page there is %q, want %q", got, want)
+	}
+	var none []realSource
+	admin.call("GET", "/v1/sources?space="+health, nil, &none)
+	if len(none) != 0 {
+		t.Errorf("the sensitive page went to a space Waymarks does not mark sensitive: %+v", none)
+	}
+
+	// The owner makes the sensitive space in Waymarks and lets Keystone's
+	// reader and intake into it, by name.
+	admin.call("PUT", "/v1/spaces/"+health, map[string]string{"label": "sensitive", "title": "Health"}, nil)
+	for name, actions := range map[string][]string{"keystone-reader": {"read", "search"}, "keystone-intake": {"add_sources"}} {
+		var p struct {
+			Grant []grantEntry `json:"grant"`
+		}
+		admin.call("GET", "/v1/principals/"+name, nil, &p)
+		admin.call("PUT", "/v1/principals/"+name+"/grant", map[string]any{"grant": append(p.Grant, grantEntry{Space: health, Actions: actions})}, nil)
+	}
+	// And a page changes here.
+	g.builtinStore(func(_ *tenant.Store, store knowledge.Store) {
+		if _, err := store.WritePage(context.Background(), knowledge.NewPage{Space: home, Path: "garden/beds", Title: "Raised beds", Kind: "project",
+			Body: "The raised beds get tomatoes, basil and beans [[source:" + cited + "]].", Sources: []string{cited}}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	done = crossing.Report{}
+	raw = g.call("POST", "knowledge/waymarks/move", nil, http.StatusOK, &done)
+	if done.SentAgain != 1 || done.Sent != 1 || done.Already != 2 || done.Held != 1 || len(done.Items) != 1 {
+		t.Fatalf("the second send: %s", raw)
+	}
+	again := in(home)["garden/beds.md"]
+	if again.ID == page.ID || again.Replaces != page.ID || !strings.Contains(textOf(again.ID), "beans") {
+		t.Errorf("the changed page there is %+v, replacing %d", again, page.ID)
+	}
+	if sleep := in(health)["sleep.md"]; sleep.ID == 0 || !strings.Contains(textOf(sleep.ID), "insomnia") {
+		t.Errorf("the sensitive page there: %+v", sleep)
+	}
+	// Keystone reads it back as sensitive, which is what holds it to a
+	// local or trusted model.
+	g.with(func(s *tenant.Store) {
+		store, err := knowledge.Open(context.Background(), "waymarks", s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer store.Close()
+		hits, err := store.Search(context.Background(), knowledge.Query{Text: "insomnia", Space: health})
+		if err != nil || len(hits) != 1 || hits[0].Label != knowledge.LabelSensitive {
+			t.Errorf("recall finds %+v, error %v, want the one sensitive source", hits, err)
+		}
+	})
+
+	done = crossing.Report{}
+	g.call("POST", "knowledge/waymarks/move", nil, http.StatusOK, &done)
+	if done.Sent+done.SentAgain != 0 || done.Already != 4 {
+		t.Errorf("the third send: %+v", done)
 	}
 }

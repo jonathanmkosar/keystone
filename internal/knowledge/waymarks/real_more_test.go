@@ -336,3 +336,22 @@ func TestASourceForASpaceWaymarksCannotNameOnARealWaymarks(t *testing.T) {
 		t.Errorf("the instance holds %d sources, want the one whose space it could name", len(sources))
 	}
 }
+
+// A whole text goes to a real Waymarks as a source, unchanged, and a
+// corrected one replaces it once.
+func TestADocumentIsSentAsASourceOnARealWaymarks(t *testing.T) {
+	r := startReal(t, realBinary(t))
+	ts := newTenant(t)
+	setSetting(t, ts, SettingAddress, r.address)
+	for _, name := range []string{realReader, realIntake} {
+		if err := ts.Secrets().Set(realSecretOf[name], r.tokens[name]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	documentsAreSent(t, ts)
+	for _, row := range r.audit() {
+		if row.Action == "source.add" && row.Actor != realIntake {
+			t.Errorf("a source was added by %s", row.Actor)
+		}
+	}
+}

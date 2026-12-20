@@ -14,6 +14,7 @@ import (
 	"keystone/internal/api"
 	"keystone/internal/embedding"
 	"keystone/internal/knowledge"
+	"keystone/internal/knowledge/crossing"
 	"keystone/internal/knowledge/waymarks"
 	"keystone/internal/schedules"
 	"keystone/internal/tenant"
@@ -144,6 +145,16 @@ func Routes(r *Runner) []api.Route {
 			Method: "POST", Path: api.Prefix + "knowledge/waymarks/connect", Handle: r.connect,
 			Summary: "Connect the person's Waymarks in one step. It takes the address of their Waymarks and an administrator's Waymarks token, used for this call only and never kept. Once that Waymarks has answered that the token is an administrator's, Keystone keeps the address, makes the reader, the intake and, with an embedding model, the embedder, each an agent of its own with the least grant its work needs, keeps each token in the person's vault, reads the catalog under the reader, and only then sets the person's knowledge store to Waymarks. With jobs set it sets the four wiki jobs up too. No token is sent back.",
 			Body:    ConnectBody{}, Reply: ConnectReply{},
+		},
+		{
+			Method: "GET", Path: api.Prefix + "knowledge/waymarks/move", Handle: r.moveState,
+			Summary: "What Keystone's built-in memory holds, its pages and the sources kept from chats, against what has been sent to the person's Waymarks: sent and unchanged, changed since, and waiting. It says whether a send would be tried, and why not. It calls no Waymarks.",
+			Reply:   MoveState{},
+		},
+		{
+			Method: "POST", Path: api.Prefix + "knowledge/waymarks/move", Handle: r.move,
+			Summary: "Send what Keystone's built-in memory holds to the person's Waymarks. Each page and each source kept from chats goes as a Waymarks source, unchanged, under the intake token. What went before and has not changed is not sent again; what changed goes as a source that replaces the first. A sensitive page goes only to a space Waymarks marks sensitive, and is held back otherwise. The answer counts what went and what did not, each with why. Nothing is taken out of the built-in memory. It takes no body.",
+			Reply:   crossing.Report{},
 		},
 		{
 			Method: "POST", Path: one + "/on", Handle: r.switchOn,

@@ -75,6 +75,15 @@
       "description": "The most pages Keystone asks Waymarks for at once when it lists the pages needing a vector, from 1 to 1000."
     },
     {
+      "key": "knowledge.crossing_max_items",
+      "title": "Memory sent to Waymarks at once",
+      "summary": "The most pages and sources one send to Waymarks sends.",
+      "type": "int",
+      "default": "2000",
+      "scope": "install",
+      "description": "When you send what Keystone's built-in memory holds to your Waymarks, the most pages and sources one send sends, from 1 to 100000. When there is more, the answer says so, and sending again takes the next ones."
+    },
+    {
       "key": "knowledge.waymarks_reply_max_mb",
       "title": "Waymarks answer size",
       "summary": "The largest answer Keystone reads from Waymarks.",

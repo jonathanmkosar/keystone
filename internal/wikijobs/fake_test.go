@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -21,6 +22,10 @@ import (
 // that names the principal of every call. Every name and token in it is
 // invented.
 type fakeWaymarks struct {
+	// adding is asked before a source is kept, by its name: false answers
+	// with a fault. Nil keeps every source.
+	adding func(name string) bool
+
 	t      *testing.T
 	server *httptest.Server
 
@@ -45,13 +50,17 @@ type fakePrincipal struct {
 }
 
 type fakeSource struct {
-	ID     int64  `json:"id"`
-	Space  string `json:"space"`
-	Name   string `json:"name"`
-	Origin string `json:"origin"`
-	Dated  string `json:"dated"`
-	text   string
+	ID         int64  `json:"id"`
+	Space      string `json:"space"`
+	Name       string `json:"name"`
+	Origin     string `json:"origin"`
+	Dated      string `json:"dated"`
+	Replaces   int64  `json:"replaces,omitempty"`
+	ReplacedBy int64  `json:"replaced_by,omitempty"`
+	text       string
 }
+
+var fakeSpaceName = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
 
 type fakePage struct {
 	ID         int64             `json:"id"`
@@ -317,13 +326,40 @@ func (f *fakeWaymarks) serve(w http.ResponseWriter, r *http.Request) {
 			refuse(w, http.StatusBadRequest, "invalid", "a source needs a space")
 			return
 		}
+		// A space's name is lower-case letters, digits and hyphens.
+		if !fakeSpaceName.MatchString(space) {
+			refuse(w, http.StatusBadRequest, "invalid", fmt.Sprintf("space %q must be lower-case letters, digits, and hyphens", space))
+			return
+		}
+		if f.adding != nil && !f.adding(r.FormValue("name")) {
+			refuse(w, http.StatusInternalServerError, "internal", "an invented fault")
+			return
+		}
 		if _, ok := f.spaces[space]; !ok {
 			f.spaces[space] = "normal"
 		}
 		s := fakeSource{ID: int64(len(f.sources) + 1), Space: space, Name: r.FormValue("name"), Origin: r.FormValue("origin"), Dated: r.FormValue("dated"), text: r.FormValue("text")}
+		// A source may replace one other, in the same space, once.
+		if text := r.FormValue("replaces"); text != "" {
+			n, _ := strconv.ParseInt(text, 10, 64)
+			switch {
+			case n < 1 || int(n) > len(f.sources):
+				refuse(w, http.StatusNotFound, "not_found", "no such source to replace")
+				return
+			case f.sources[n-1].Space != space || f.sources[n-1].ReplacedBy != 0:
+				refuse(w, http.StatusBadRequest, "invalid", "that source is in another space, or was already replaced")
+				return
+			}
+			s.Replaces = n
+			f.sources[n-1].ReplacedBy = s.ID
+		}
 		f.sources = append(f.sources, s)
 		target = fmt.Sprintf("source:%d", s.ID)
-		ok200(201, s)
+		// An answer about a sensitive space is marked.
+		f.audit = append(f.audit, fakeEntry{Actor: p.name, Action: action, Outcome: "ok", Target: target})
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(201)
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": s, "sensitive": f.spaces[space] == "sensitive"})
 	case r.Method == "GET" && parts[0] == "search":
 		action = "search"
 		if !need("search") {
