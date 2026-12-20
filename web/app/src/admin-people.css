@@ -114,7 +114,29 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* The links to the admin's other pages, in line with the head above them.
+   They had no rule and sat against the screen's edge (P10-05). */
+.adm-links {
+  margin: 12px 20px 0;
+}
+
 .adm-who {
   flex: 1 1 280px;
   margin: 0;
+}
+
+/* On a phone (P10-05): a tab is a finger tall, and a person's Open and
+   Disable stay in view at the right of the table while its columns scroll
+   under them. They were 660 pixels to the right of a 390 pixel screen. */
+@media (max-width: 760px) {
+  .adm-tab {
+    min-height: 44px;
+  }
+
+  .ops-table td:has(> .adm-actions) {
+    position: sticky;
+    right: 0;
+    background: var(--page);
+    box-shadow: -1px 0 0 var(--line);
+  }
 }

@@ -216,3 +216,11 @@
     flex: 1 1 140px;
   }
 }
+
+/* On a phone a chat's link in a table is pressed over 44 pixels while its
+   row stays as tall as it was (P10-05). */
+@media (max-width: 760px) {
+  .use-table a {
+    padding: 13px 0;
+  }
+}

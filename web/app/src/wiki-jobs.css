@@ -332,3 +332,17 @@
 .wiki-connect-says.is-bad {
   color: var(--err);
 }
+
+/* On a phone the fold's heading and a job's Details take a finger (P10-05):
+   44 pixels of the heading are pressed and its bar stays as tall as it was. */
+@media (max-width: 760px) {
+  .wiki-fold-button {
+    margin: -10px 0;
+    padding: 10px 0;
+  }
+
+  .wiki-job-more {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

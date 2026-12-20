@@ -469,4 +469,16 @@ a.menu-item {
     right: 12px;
     width: auto;
   }
+
+  /* What is pressed is a finger tall (P10-05): the project's name, a
+     card's button, and the way back, whose line stays where it was. */
+  .project-title,
+  .project-small {
+    min-height: 44px;
+  }
+
+  .project-crumb {
+    margin: -10px 0;
+    padding: 10px 0;
+  }
 }

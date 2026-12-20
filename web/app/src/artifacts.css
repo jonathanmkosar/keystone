@@ -415,6 +415,33 @@ a.copy-button {
 }
 
 @media (max-width: 640px) {
+  /* The card in a reply keeps its whole title: the way in goes under the
+     words, in line with them (P10-05). */
+  .artifact-card {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .artifact-card-open {
+    flex-basis: 100%;
+    padding-left: 48px;
+  }
+
+  /* A row of the Artifacts screen: its name and "its chat" are pressed
+     over 44 pixels, and the row stays as tall as it was (P10-05). */
+  .artifact-row .list-title,
+  .artifact-row-chat {
+    margin-top: -10px;
+    margin-bottom: -10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .artifact-row-chat {
+    margin-left: -1px;
+    padding-left: 1px;
+  }
+
   /* The panel's controls at a finger's size (P10-05). */
   .artifact-version select,
   .artifact-against select,

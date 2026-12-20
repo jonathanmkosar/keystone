@@ -496,3 +496,10 @@
   min-height: 56px;
   padding: 10px 6px;
 }
+
+/* On a phone the outline's box is a finger tall (P10-05). */
+@media (max-width: 760px) {
+  .outline-box {
+    min-height: 44px;
+  }
+}

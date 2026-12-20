@@ -296,12 +296,12 @@
 
   .share-address {
     flex: none;
-    min-height: 40px;
+    min-height: 44px;
   }
 
   .share-made .copy-button {
     justify-content: center;
-    min-height: 40px;
+    min-height: 44px;
     border: 1px solid var(--strong);
     background: var(--raised);
     color: var(--ink);
@@ -312,5 +312,12 @@
     align-items: flex-start;
     max-width: none;
     text-align: left;
+  }
+
+  /* A link's chat, on Settings' list of links, is pressed over 44 pixels
+     and its line stays where it was (P10-05). */
+  .share-chat-title {
+    margin: -10px 0;
+    padding: 10px 0;
   }
 }

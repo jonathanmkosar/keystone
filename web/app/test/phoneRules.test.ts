@@ -151,3 +151,54 @@ test("a text link in a card is pressed over a finger's height and its line does 
   assert.ok(pressed(sheet("subagents.css"), ".lane-link", 17) >= finger, "Open its chat, under a lane");
   assert.ok(pressed(sheet("tasks.css"), ".task-note-link", 24) >= finger, "Open its chat, on a task's note");
 });
+
+test("on the other screens on a phone, what is pressed is a finger tall", () => {
+  const tall: [string, string, string][] = [
+    ["chat.css", ".menu-item", "a row of a menu"],
+    ["chat-tools.css", ".outline-box", "the outline's search box"],
+    ["styles.css", ".theme-option", "Light, Dark and System"],
+    ["styles.css", ".sidebar-head .brand", "the wordmark, the way home"],
+    ["side-menu.css", ".side-heading-button", "the heading that folds Pinned"],
+    ["projects.css", ".project-title", "a project's name"],
+    ["projects.css", ".project-small", "Edit, Add files, Change"],
+    ["manage-chats.css", ".manage-check.manage-check-all", "Select all shown"],
+    ["settings.css", ".set-small", "a small button in Settings"],
+    ["settings.css", ".set-details", "Details"],
+    ["settings.css", ".set-check", "a tick box's row"],
+    ["settings-sections.css", ".sg-chip", "a chip"],
+    ["share.css", ".share-address", "a share link's address"],
+    ["admin-people.css", ".adm-tab", "the admin's tabs"],
+    ["wiki-jobs.css", ".wiki-job-more", "a wiki job's Details"],
+  ];
+  for (const [file, selector, what] of tall) assert.equal(onPhone(sheet(file), selector, "min-height"), finger, what);
+  assert.equal(onPhone(sheet("manage-chats.css"), ".manage-search", "height"), finger, "the Recents search box");
+});
+
+test("a text link on the other screens is pressed over a finger's height and its line does not move", () => {
+  // The lines are what the browser measured at 390 pixels.
+  assert.ok(pressed(sheet("memory.css"), ".mem-link", 17) >= finger, "Mark sensitive");
+  assert.ok(pressed(sheet("projects.css"), ".project-crumb", 24) >= finger, "back to Projects");
+  assert.ok(pressed(sheet("scheduled.css"), ".sched-open", 20) >= finger, "a run's Open");
+  assert.ok(pressed(sheet("settings.css"), ".set-switch", 24) >= finger, "a switch");
+  assert.ok(pressed(sheet("share.css"), ".share-chat-title", 24) >= finger, "a link's chat");
+  assert.ok(pressed(sheet("wiki-jobs.css"), ".wiki-fold-button", 24) >= finger, "a fold's heading");
+});
+
+test("no tag, label or table heading is under 12 pixels on a phone", () => {
+  const words: [string, string][] = [
+    ["styles.css", ".nav-heading"],
+    ["operations.css", ".ops-over"],
+    ["operations.css", ".ops-tag"],
+    ["operations.css", ".ops-table thead th"],
+    ["model-picker.css", ".model-tag"],
+    ["settings.css", ".set-where"],
+  ];
+  for (const [file, selector] of words) assert.equal(onPhone(sheet(file), selector, "font-size"), 12, selector);
+});
+
+test("a long address and a pair of boxes stay inside a phone's screen", () => {
+  const settings = rules(sheet("settings.css")).find((r) => /max-width/.test(r.media) && r.selectors.includes(".set-hint .set-mono"));
+  assert.match(settings?.body ?? "", /overflow-wrap:\s*anywhere;/, "the address on Admin access breaks");
+  const boxes = rules(sheet("admin-connectors.css")).find((r) => /max-width/.test(r.media) && r.selectors.includes(".ac-fields"));
+  assert.match(boxes?.body ?? "", /minmax\(0, 1fr\) minmax\(0, 1fr\)/, "two boxes share the row and neither pushes it wider");
+});

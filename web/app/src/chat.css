@@ -955,8 +955,10 @@
     padding: 0 10px 10px;
   }
 
-  /* A step that opens is pressed with a finger: 44 pixels (P10-05). */
-  .step-button {
+  /* A step that opens, and a row of a menu, are pressed with a finger:
+     44 pixels (P10-05). */
+  .step-button,
+  .menu-item {
     min-height: 44px;
   }
 

@@ -626,6 +626,27 @@ html:has(.frame) body {
     min-width: 44px;
     min-height: 44px;
   }
+
+  .theme-option,
+  .sidebar-head .brand {
+    min-height: 44px;
+  }
+
+  /* No words under 12 pixels on a phone. */
+  .nav-heading {
+    font-size: 12px;
+  }
+
+  /* "For the admin" opens with a finger: 44 pixels of it are pressed and
+     its line stays where it was. */
+  .for-admin > summary {
+    margin: -12px 0;
+    padding: 12px 0;
+  }
+
+  .for-admin[open] > summary {
+    margin-bottom: -4px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

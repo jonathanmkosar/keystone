@@ -174,8 +174,8 @@
    what the padding adds, so the row keeps its height. */
 @media (hover: none), (max-width: 760px) {
   button.sg-open {
-    margin: -9px 0;
-    padding: 9px 0;
+    margin: -11px 0;
+    padding: 11px 0;
   }
 }
 
@@ -781,6 +781,10 @@
   }
 
   .sg-act {
+    min-height: 44px;
+  }
+
+  .sg-chip {
     min-height: 44px;
   }
 

@@ -620,3 +620,14 @@
     padding: 10px;
   }
 }
+
+/* On a phone the search box and "Select all shown" are a finger tall (P10-05). */
+@media (max-width: 760px) {
+  .manage-search {
+    height: 44px;
+  }
+
+  .manage-check.manage-check-all {
+    min-height: 44px;
+  }
+}
