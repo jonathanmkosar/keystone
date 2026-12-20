@@ -442,10 +442,12 @@ a.copy-button {
     padding-left: 1px;
   }
 
-  /* The panel's controls at a finger's size (P10-05). */
+  /* The panel's controls, and the wordmark on an artifact's own page, at a
+     finger's size (P10-05). */
   .artifact-version select,
   .artifact-against select,
-  .artifact-tab {
+  .artifact-tab,
+  .artifact-page-brand {
     min-height: 44px;
   }
 
