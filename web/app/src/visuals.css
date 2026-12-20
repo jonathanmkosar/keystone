@@ -98,6 +98,9 @@
 .visual-panel th[scope="row"] {
   border-bottom-color: var(--line);
   font-weight: 500;
+  /* A row's label may be several words: it wraps between them, where a
+     column's heading stays on one line (chat.css). */
+  white-space: normal;
 }
 
 /* A block that is not drawn: a note, then its source. */

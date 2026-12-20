@@ -251,6 +251,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- Tables in a reply on a phone, done: a cell no longer breaks a word between letters, a heading stays on one line, a table too wide scrolls sideways in its own box; a recorded turn in the test tenant shows two tables. Not released: the owner decides when. Interface 035.
 - P0-01, repo layout and settings registry, and P0-02, project scripts and docs skeleton. `verify` is green, 8 of 8.
 - P0-03, the five stack decision records (0002 to 0006) and the Windows check. `rebuild` and `verify` are green on Windows 11 with Go 1.26, and `keystone serve` serves the page compiled into the binary.
 - P2-01, tenant folders and databases. A tenant is a folder under `data/tenants/` with its own SQLite database, and a store handle for one tenant cannot read another's rows or files. `tools/tenant` adds and lists tenants, and `rebuild` now opens the data folder.

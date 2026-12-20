@@ -682,6 +682,11 @@
 .md table {
   border-collapse: collapse;
   font: 14px/22px var(--font-sans);
+  /* A reply's text may break anywhere, and a cell would inherit that: the
+     browser then sizes a column as if a word could be cut between any two
+     letters. break-word keeps a column as wide as its longest word, so a
+     table too wide for the page scrolls inside .table-wrap. */
+  overflow-wrap: break-word;
 }
 
 .md th,
@@ -695,6 +700,7 @@
 .md th {
   border-bottom-color: var(--strong);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 /* The mark at the end of text that is still arriving. */
@@ -946,6 +952,12 @@
   .reply-text {
     font-size: 17px;
     line-height: 28px;
+  }
+
+  .md th,
+  .md td {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 
   .start {

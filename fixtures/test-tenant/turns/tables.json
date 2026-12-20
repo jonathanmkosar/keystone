@@ -1,0 +1,31 @@
+{
+  "test_data": true,
+  "scripts": [
+    {
+      "name": "tables",
+      "when": {
+        "user_text": "Show me the berths and the ferries as tables."
+      },
+      "steps": [
+        {
+          "reply": {
+            "message": {
+              "role": "assistant",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "The harbour's berths, then the week's ferries. The long address is https://harbour.example/notices/berths/north-quay/2026/a-very-long-path-with-no-space-in-it-at-all-so-that-it-must-wrap-somewhere-inside-a-paragraph-on-a-narrow-page/index.html and it still wraps.\n\n| Berth | Status | Note |\n| --- | --- | --- |\n| North quay one | Conflicting | The harbour board lists it as free on Thursday while the ferry office has it taken until the weekend, so ask before mooring. |\n| Lighthouse pier | Free | Nothing booked. |\n| Fishmarket steps | Unavailable | Closed for repainting through the month. |\n\n| Ferry | Monday | Tuesday | Wednesday | Thursday | Friday |\n| --- | --- | --- | --- | --- | --- |\n| Northbound morning | Lighthouse pier | Lighthouse pier | Fishmarket steps | Cancelled | Lighthouse pier |\n| Southbound evening | North quay one | Rescheduled | North quay one | North quay one | Unconfirmed |\n\nThat is every berth and every sailing."
+                }
+              ]
+            },
+            "stop_reason": "end",
+            "usage": {
+              "input_tokens": 20,
+              "output_tokens": 180
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
