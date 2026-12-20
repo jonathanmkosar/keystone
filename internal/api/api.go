@@ -104,6 +104,12 @@ type Route struct {
 	// admin's sign-in.
 	Admin bool
 
+	// View is the id of the view the route is the own route of (P15-04,
+	// views.go). The route is refused, 403 view_off, to a person who does
+	// not have that view. Empty means the route is open to every person.
+	// Only a person's route that needs a session has one.
+	View string
+
 	// MaxBodyBytes is the most this route's body may hold, for a route that
 	// takes more than Options.MaxBodyBytes, as an upload does (P9-02). Zero,
 	// or anything less, means the handler's limit.
@@ -137,6 +143,12 @@ type Options struct {
 	// Admin is what admin sessions are checked with: admin.session_for and
 	// admin.idle_for (P15-01). The admin database is in the data folder.
 	Admin adminaccount.Options
+	// ViewOff reports whether a view is off for the person whose store it
+	// is given (P15-04, views.go). Nil means no view is ever off. It is
+	// asked for a route that has a View, after the session is resolved and
+	// the call is in the person's audit log, and before the route's
+	// handler. An error refuses the call.
+	ViewOff func(ctx context.Context, s *tenant.Store, view string) (bool, error)
 }
 
 var (
@@ -166,6 +178,8 @@ func Check(routes []Route) error {
 			return fmt.Errorf("api: %s needs a session, so it has Handle and no Open", name)
 		case IsAdminPath(rt.Path) != rt.Admin:
 			return fmt.Errorf("api: %s: a route is marked Admin when, and only when, its path starts with %s", name, AdminPrefix)
+		case rt.View != "" && (rt.Door || rt.Admin || !viewShape.MatchString(rt.View)):
+			return fmt.Errorf("api: %s: only a person's route that needs a session has a view, and a view's id is lower-case letters and dots", name)
 		}
 		seen[name] = true
 	}
@@ -228,6 +242,7 @@ func Handler(o Options, routes []Route) (http.Handler, error) {
 			continue
 		}
 		handle, admin := rt.Handle, rt.Admin
+		view := rt.View // P15-04: views.go
 		inside.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
 			h := heldOf(r.Context())
 			if admin {
@@ -237,6 +252,9 @@ func Handler(o Options, routes []Route) (http.Handler, error) {
 			if h == nil || h.store == nil {
 				// Not reachable: audit.Wrap has refused the call by now.
 				Error(w, r, http.StatusUnauthorized, "no_session", "sign in first")
+				return
+			}
+			if view != "" && viewRefused(w, r, o, h, view) { // P15-04: views.go
 				return
 			}
 			handle(w, r, Call{Store: h.store, Session: h.session, RequestID: audit.RequestID(r.Context())})

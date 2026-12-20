@@ -48,6 +48,13 @@ type Options struct {
 	// check sets it to stand for time that passed while the server was
 	// stopped.
 	Now func() time.Time
+	// Hold says a person's schedules are held for a reason that is neither
+	// of their two switches (P15-04: they do not have the scheduled view).
+	// It is asked beside the switches (unattended.go): while it answers
+	// true no schedule of theirs starts a run, and the due times that pass
+	// are moved on and not made up. An error holds them. Nil means nothing
+	// else holds them.
+	Hold func(ctx context.Context, s *tenant.Store) (bool, error)
 }
 
 // Scheduler keeps the schedules and starts their runs. It keeps nothing a

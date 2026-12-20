@@ -66,6 +66,9 @@ func Document(routes []Route, version string) ([]byte, error) {
 				op["security"] = []object{{"admin": []string{}}}
 			}
 		}
+		if rt.View != "" { // P15-04: the view the route is the own route of
+			op["x-keystone-view"] = rt.View
+		}
 		item, _ := paths[rt.Path].(object)
 		if item == nil {
 			item = object{}
@@ -78,7 +81,7 @@ func Document(routes []Route, version string) ([]byte, error) {
 		"info": object{
 			"title":       "Keystone",
 			"version":     version,
-			"description": "Every client of Keystone uses this API. A call carries its session in the keystone_session cookie, and the session alone says whose data the call reaches. A route marked x-keystone-door is served before sign-in. A route marked x-keystone-admin is an admin account's: it carries the admin session in the keystone_admin cookie, a person's session is refused there (403 not_admin), and an admin's session is refused on every other route (403 admin_account). Every answer carries an X-Request-Id header.",
+			"description": "Every client of Keystone uses this API. A call carries its session in the keystone_session cookie, and the session alone says whose data the call reaches. A route marked x-keystone-door is served before sign-in. A route marked x-keystone-admin is an admin account's: it carries the admin session in the keystone_admin cookie, a person's session is refused there (403 not_admin), and an admin's session is refused on every other route (403 admin_account). A route marked x-keystone-view is the own route of that view, and is refused (403 view_off) to a person who does not have the view; GET /api/v1/me/views says which views the signed-in person has. Every answer carries an X-Request-Id header.",
 		},
 		"paths":    paths,
 		"security": []object{{"session": []string{}}},

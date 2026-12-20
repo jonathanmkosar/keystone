@@ -180,6 +180,13 @@ type Options struct {
 	// smaller room than a chat, so one call's worst cost fits the budget).
 	// Zero, or nil, keeps chats.turn_max_output_tokens.
 	ReplyRoom ReplyRoom
+	// Withheld says which tools are withheld from a person (P15-04,
+	// withheld.go): asked once for a model call or a step, it returns the
+	// function that gives, for a tool by name, what a model reads in place
+	// of its result, or "" for a tool that is theirs to use. lookup and
+	// connector say the tool is a knowledge lookup or a connector's. Nil
+	// means no tool is withheld from anyone. The server gives the views'.
+	Withheld func(ctx context.Context, s *tenant.Store) func(name string, lookup, connector bool) string
 	// SkipMemory says a chat's turns run no memory pass (P8-06: a wiki
 	// upkeep job's run, wikijobs.SkipMemory, so a job's report never comes
 	// back to the store as a source). Nil skips none.

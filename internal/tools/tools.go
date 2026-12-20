@@ -268,6 +268,14 @@ type Call struct {
 	// MaxResultChars is the most characters of a result that are kept.
 	// Zero means all of them.
 	MaxResultChars int
+
+	// Withheld says the tool is withheld from this person, and is what the
+	// model reads in place of a result (P15-04: the tool belongs to a view
+	// the person does not have). A withheld call is refused before
+	// anything else is asked, whatever the tool is and whatever approval
+	// the call carries. Empty means it is not withheld. The caller says
+	// so: this package reads no setting and knows no view.
+	Withheld string
 }
 
 // Status says how a tool call went.
@@ -440,6 +448,10 @@ func record(c Call, do func() Result) Result {
 
 // run is Run without the audit log.
 func (r *Registry) run(ctx context.Context, c Call, input json.RawMessage) Result {
+	// P15-04: a tool withheld from the person is not run.
+	if c.Withheld != "" {
+		return Result{Block: failed(c.ID, c.Withheld), Status: StatusRefused}
+	}
 	var t Tool
 	known := false
 	if r != nil {

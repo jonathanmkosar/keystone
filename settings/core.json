@@ -52,6 +52,51 @@
       "description": "How long a one-time setup code an admin makes works, for a new person or one who needs a new password, before it expires. It works once either way."
     },
     {
+      "key": "views.set",
+      "title": "View set",
+      "summary": "The named set of views the person has.",
+      "type": "string",
+      "default": "full",
+      "scope": "tenant-admin",
+      "description": "The name of the view set the person is on. A view set is a named list of views, kept for the install; full is every view, and simple is chats, projects, artifacts and general settings. A view the person does not have is off for them: its screens are not drawn, its routes are refused with view_off, and its tools are not offered. A name that is no set's gives the always-on views alone."
+    },
+    {
+      "key": "views.add",
+      "title": "Views added",
+      "summary": "Views this person has on top of their set.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant-admin",
+      "description": "View ids, separated by commas, that this person has as well as the views of their set, such as scheduled, memory. An id that names no view is passed over."
+    },
+    {
+      "key": "views.remove",
+      "title": "Views taken away",
+      "summary": "Views this person does not have, whatever their set gives.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant-admin",
+      "description": "View ids, separated by commas, that this person does not have even when their set or Views added gives them. Chats and Settings are always on and cannot be taken away. A person without scheduled keeps their schedules, held, until the view returns."
+    },
+    {
+      "key": "views.hidden",
+      "title": "Hidden menu items",
+      "summary": "The views you have and do not want in your menus.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "description": "View ids, separated by commas, that are left out of your menus. Hiding a view only tidies the menu: its screen still opens from a link, and everything it does goes on. Chats and Settings cannot be hidden. It is set on Settings, Appearance, Menus."
+    },
+    {
+      "key": "views.order",
+      "title": "Menu order",
+      "summary": "The order your menus list your views in.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "description": "View ids, separated by commas, in the order your menus list them. A view you have that is not named comes after, in Keystone's own order; a view you do not have is passed over, so this cannot add one. It is set on Settings, Appearance, Menus."
+    },
+    {
       "key": "server.secure_cookie",
       "title": "HTTPS-only cookie",
       "summary": "Marks the sign-in cookie for HTTPS only.",

@@ -33,7 +33,10 @@ func (sc *Scheduler) heldAll(ctx context.Context, s *tenant.Store) (bool, error)
 		return true, err
 	}
 	paused, err := unattended.Paused(ctx, s)
-	return held || paused, err
+	if err != nil || held || paused || sc.o.Hold == nil {
+		return held || paused, err
+	}
+	return sc.o.Hold(ctx, s) // P15-04: held for a reason that is neither switch (Options.Hold)
 }
 
 // Rearm moves on, past now, the next due time of each of the person's

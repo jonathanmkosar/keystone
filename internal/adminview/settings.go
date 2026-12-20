@@ -216,6 +216,13 @@ func (v *View) ChangePersonSetting(ctx context.Context, a Asker, id, key, value 
 	if err != nil {
 		return Setting{}, Change{}, err
 	}
+	// P15-04: a view set that is not there, or a view that is not one, is
+	// refused as a bad value (views.go).
+	if !reset {
+		if err := v.checkViewsValue(key, value); err != nil {
+			return Setting{}, Change{}, err
+		}
+	}
 	c := Change{By: acc.Name, Person: id, Key: key, New: value}
 	if reset {
 		c.New = settings.DefaultFor(st)
