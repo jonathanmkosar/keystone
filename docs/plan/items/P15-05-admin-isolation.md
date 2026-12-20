@@ -1,6 +1,6 @@
 # P15-05. The admin isolation drill
 
-Status: doing (core)
+Status: done
 Lane: core
 Depends on: P15-02, P15-03, P15-04, P15-06
 Owner gate: None.
@@ -21,3 +21,13 @@ Branch `core/p15-05-admin-isolation`, cut from `core/p15-04-views` on December 2
 - `tools/verify`: the drill as the last part of `admin isolation`.
 
 A leak it finds is fixed where it leaks. Proof: the drill's own test plants a mark in a reply and in the log and wants both found; and each kind of failure is tried by hand once, by making the server leak, and written in the journal.
+
+## Result
+
+Built on December 20, 2026 on `core/p15-05-admin-isolation`. `docs/architecture/admin.md` describes it; decisions 1058 and 1059; journal core 038.
+
+- The drill is the last part of `admin isolation`: 311 tries. No mark is in a reply of any admin route.
+- It found a real leak in the server's log: five lines printed a provider's message, which may quote the person. The log now cuts those words out of every line (decision 1058).
+- The check was seen to fail, with a title planted in the admin's list of people and a message planted in a line of the log.
+
+Left: the passkey routes are called and refused, since passkeys are off as shipped. Names of connectors, secrets and models are in the log's paths.

@@ -19,7 +19,6 @@ import (
 	"io"
 	"net/http"
 	"regexp"
-	"strings"
 	"sync"
 	"time"
 
@@ -439,6 +438,9 @@ func (s *statusWriter) Unwrap() http.ResponseWriter { return s.ResponseWriter }
 type Log struct {
 	mu sync.Mutex
 	w  io.Writer
+	// said is what providers said of late, which no line repeats (P15-05,
+	// logwords.go).
+	said []withheld
 }
 
 // NewLog returns a log that writes to w.
@@ -449,7 +451,7 @@ func (l *Log) Printf(format string, args ...any) {
 	if l == nil || l.w == nil {
 		return
 	}
-	text := audit.Scrub(strings.ReplaceAll(fmt.Sprintf(format, args...), "\n", " "))
+	text := l.cut(audit.Scrub(oneLine(fmt.Sprintf(format, args...))), args) // P15-05: logwords.go
 	at := time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
 	l.mu.Lock()
 	defer l.mu.Unlock()

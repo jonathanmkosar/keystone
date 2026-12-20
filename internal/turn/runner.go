@@ -838,6 +838,7 @@ func (r *Runner) call(ctx context.Context, s *tenant.Store, t row, step int, m m
 		entry.Outcome, entry.Received = audit.OutcomeOK, string(received)
 	case errors.As(out.err, &modelErr):
 		out.failure = &TurnError{Code: string(modelErr.Kind), Message: audit.Scrub(modelErr.Message, secrets...), Retryable: modelErr.Retryable}
+		r.o.Log.Withhold(modelErr.Kind, out.failure.Message) // P15-05: the provider's words are the person's, never the server's log's
 		received, _ := json.Marshal(modelErr)
 		entry.Outcome, entry.Received = audit.OutcomeError, string(received)
 		if modelErr.Kind == seam.ErrTooLong || modelErr.Kind == seam.ErrSpendCap {

@@ -159,6 +159,8 @@ One line for each call, on standard error: the time, the request id, the method,
 
 A call with no session is in no tenant's audit log, because it has no tenant. This log is where it is recorded.
 
+**No line repeats what a provider said** (P15-05, decision [1058](decisions/1058-the-servers-log-cuts-out-what-a-provider-said.md)). A provider that refuses a call may quote what it was sent. `Log.Withhold` is told each failed call's message by the turn runner, and `Log.Printf` cuts it out of every later line, along with the message of any `seam.Error` among the line's own arguments. The line says the kind of failure in its place: `(invalid; what the provider said is in the person's own audit log)`. Keystone's own refusals at a spending limit stay. The code is `internal/api/logwords.go`.
+
 ## Settings
 
 All in `settings/core.json`, all for the whole install. `app.ReadConfig` reads them, with the sign-in settings.

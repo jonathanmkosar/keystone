@@ -94,6 +94,7 @@ None. The drill's waits are constants in the code, as the other checks' are.
 
 - `go test ./internal/isolationdrill`: `TestTheSecondPersonReachesNothing` runs the drill and fails on any way in, or on a part that tried nothing.
 - The standing check `isolation drill` in `verify` runs it again.
+- The admin's drill (P15-05, `admin.go`) stands on the same rig and first person, and is part of the check `admin isolation`: see [admin.md](admin.md).
 - `go test ./internal/settingsapi`: `TestACACertPathIsRefusedThroughTheAPI`.
 
 ## Adding to it

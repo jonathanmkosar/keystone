@@ -147,6 +147,7 @@ func (r *Runner) embedTexts(ctx context.Context, s *tenant.Store, who embedCalle
 				se = &seam.Error{Kind: seam.ErrUnavailable, Message: "the call was stopped: " + cerr.Error()}
 			}
 		}
+		r.o.Log.Withhold(se.Kind, se.Message) // P15-05: logwords.go in internal/api
 		finish(audit.OutcomeError, se, seam.Usage{}, 0, took)
 		return nil, err
 	}
