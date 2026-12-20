@@ -162,6 +162,7 @@ test("on the other screens on a phone, what is pressed is a finger tall", () => 
     ["projects.css", ".project-title", "a project's name"],
     ["projects.css", ".project-small", "Edit, Add files, Change"],
     ["manage-chats.css", ".manage-check.manage-check-all", "Select all shown"],
+    ["manage-chats.css", ".manage-chip", "a filter in Recents"],
     ["settings.css", ".set-small", "a small button in Settings"],
     ["settings.css", ".set-details", "Details"],
     ["settings.css", ".set-check", "a tick box's row"],
@@ -174,6 +175,7 @@ test("on the other screens on a phone, what is pressed is a finger tall", () => 
   ];
   for (const [file, selector, what] of tall) assert.equal(onPhone(sheet(file), selector, "min-height"), finger, what);
   assert.equal(onPhone(sheet("manage-chats.css"), ".manage-search", "height"), finger, "the Recents search box");
+  assert.equal(onPhone(sheet("manage-chats.css"), ".manage-select", "height"), finger, "the order of Recents");
 });
 
 test("a text link on the other screens is pressed over a finger's height and its line does not move", () => {
