@@ -253,6 +253,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P22-04 notices on the phone, the server's half, merged and released on December 20, 2026, provisional on the owner's Apple key: `internal/notify`, the `/me/devices` routes, the three events, `tenant notify key`, the `notices` check, `docs/runbooks/notices.md` (core 039, decisions 1078 to 1082). A held or incognito chat never sends its title. Next: the iPhone app's half, in its own repo, and a Notices heading on the web settings screen so `notify.on` and `notify.titles` can be everyday.
 - Five items merged into `main` and released on December 20, 2026, at the owner's word ("merge all the other blocks into main and release"):
   - P15-04 views and view sets, provisional on A3 to A5 and on mockups for its three screens; a person with no set chosen sees and runs everything as before (core 037, decisions 1052 to 1057).
   - P15-05 the admin isolation drill, done: 311 tries, no admin reply leaks, and the server's log no longer repeats what a provider said (core 038, decisions 1058 and 1059).
