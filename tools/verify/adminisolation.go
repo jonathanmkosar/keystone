@@ -123,11 +123,11 @@ func forbidden(path string) bool {
 // the rest, walked with the real handler: a person's token is refused on
 // every admin route and an admin's on every person's route, and every admin
 // call is in the admin audit log, and in each person's log it read.
-// P15-05 adds the drill: marker words in a second person's content, looked
-// for in every admin reply and in the server's log.
+// The last part is the drill (P15-05, admindrill.go): marker words in a
+// person's content, looked for in every admin reply and in the server's log.
 func checkAdminIsolation(root string) error {
 	var problems []string
-	for _, p := range []func(string) ([]string, error){adminImports, adminNoLogReads, adminWriters, adminNoMark, adminDoorWalk} {
+	for _, p := range []func(string) ([]string, error){adminImports, adminNoLogReads, adminWriters, adminNoMark, adminDoorWalk, adminDrill} {
 		got, err := p(root)
 		if err != nil {
 			return fmt.Errorf("the admin isolation check could not run: %w", err)
@@ -713,4 +713,24 @@ func (a *adminWalk) refusedEverywhere(paths []struct{ method, path, name string 
 	if after, err := a.logLens(); err != nil || after != before {
 		a.fail("calls with %s wrote to a log (%v before, %v after)", what, before, after)
 	}
+}
+
+// drillAdmin makes the admin account of the admin's drill (P15-05,
+// admindrill.go) as the command line makes one. It is here because this file
+// and the command line are the only ones adminWriters lets make an account.
+func drillAdmin(dir, password string) (string, error) {
+	o, err := signin.Defaults()
+	if err != nil {
+		return "", err
+	}
+	db, err := adminaccount.Open(dir)
+	if err != nil {
+		return "", err
+	}
+	defer db.Close()
+	acc, err := db.AddAccount("Drill Admin")
+	if err != nil {
+		return "", err
+	}
+	return acc.ID, db.SetPassword(acc.ID, password, o)
 }

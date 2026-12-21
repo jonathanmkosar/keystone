@@ -545,6 +545,8 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1055 | [Without the scheduled view a person's schedules are held, and nothing is made up](decisions/1055-without-the-scheduled-view-schedules-are-held-not-removed.md) (provisional) |
 | 1056 | [Without the memory view the memory pass does not run](decisions/1056-without-the-memory-view-the-memory-pass-does-not-run.md) (provisional) |
 | 1057 | [The page draws everything until it knows, and hiding only tidies](decisions/1057-the-page-draws-everything-until-it-knows-and-hiding-only-tidies.md) (provisional) |
+| 1058 | [The server's log cuts out what a provider said](decisions/1058-the-servers-log-cuts-out-what-a-provider-said.md) |
+| 1059 | [The admin's drill stands on the tenant drill's rig](decisions/1059-the-admins-drill-stands-on-the-tenant-drills-rig.md) |
 | 1020 | [Keystone can listen on a second address, for the home network](decisions/1020-keystone-can-listen-on-a-second-address-for-the-home-network.md) |
 | 1019 | [A short reply answers the agent's question, and a look that changes nothing is tried before asking](decisions/1019-a-short-reply-answers-the-agents-question-and-a-look-is-tried-before-asking.md) |
 | 1018 | [Keystone asks Waymarks whether it knows its tokens, and the setup replaces a refused one](decisions/1018-keystone-asks-waymarks-whether-it-knows-its-tokens-and-the-setup-replaces-a-refused-one.md) |

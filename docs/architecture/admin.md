@@ -118,7 +118,14 @@ The mark (`tenant.Tenant.Admin`, `Install.SetAdmin`, `IsAdmin`, `Marks`), `tools
 - **No chat, file or model route.** No admin route's path has a part named chats, messages, turns, files, uploads, artifacts, models, memory, projects, share, shared, inspector, recap, research, subagents, visuals or connectors.
 - **The walk**, on a throwaway folder with two people and an admin account, with the real handler: each door opens its own kind of account alone; a person's token is refused on every admin route (403 `not_admin`, in their own log alone; 401 in the admin cookie, written nowhere); the admin's token is refused on every person's route in either cookie (403 `admin_account`, in the admin log alone); every admin route the admin calls is in the admin log, before and after, and any entry it left in a person's log is the admin's own pair for the same route; the people read is in both people's logs with the admin's name, and the person sees it; a person's own call is in no admin reply; a signed-out session, and a session whose account another process removed, are refused at once; and no admin token is in a reply's body or the server's log.
 
-P15-05 adds the drill: marker words in a second person's chats, titles, files, memory and traces, looked for in every admin reply and in the server's log.
+- **The drill** (P15-05, `isolationdrill.RunAdmin`, called from `tools/verify/admindrill.go`; decision [1059](decisions/1059-the-admins-drill-stands-on-the-tenant-drills-rig.md)), about seven seconds on a throwaway folder with the real server:
+  1. The admin signs in and shares a connector and a search provider with everyone.
+  2. A person is filled through the API with marker words: chats, files, memory, a trace, the audit log, and the titles and names of a chat, an artifact, a project, a style, a schedule, a task and a file. Their tools call the admin's shared services, which repeat what they are sent. Then their things fail with their words in the failure: a turn, a title, a memory pass, a recap, a chat's summary, a step's review, a task, a scheduled run and a connector's tool.
+  3. It proves its premise: the person reads a mark in a chat, a title, a file, a file's name, memory, a trace and the audit log, and the server's log has a line for each kind of failure.
+  4. The admin calls every admin route, with real values, with the ids of the person's things in place of its own, and with a body that does not read; and every route of the person's with the person's real ids, each refused with 403.
+  5. No mark, and no id of the person's that the call did not name, is in a reply's body or headers. No mark is in a line of the server's log, from its start to its stop, the standard library's log included.
+
+A new admin route fails the drill until it has a call in `adminCalls` (`internal/isolationdrill/admin.go`) that it answers well; the four passkey routes are excused in `adminUnanswered`, since passkeys are off as shipped.
 
 ## Checked by
 
@@ -128,6 +135,7 @@ P15-05 adds the drill: marker words in a second person's chats, titles, files, m
 - `go test ./internal/adminapi`: sign-in, its refusals and its wait, each in the admin log without the password; the session and sign-out; people in both logs and seen by the person; every admin route refused to a person; passkeys added, used and removed.
 - `go test ./internal/tenant`: an old `keystone.json` with the mark loads and the next save drops it; the step-up's column and prompt purpose are gone.
 - `go test ./tools/admin`: the command, and the last account kept without `--yes`.
+- `go test ./internal/isolationdrill`: `TestTheAdminSeesNothing` is the drill, and prints each call with `-v`; `TestTheDrillFindsAMark` gives it a mark in a reply, an id in a reply and a mark in a log line, and wants all three.
 - The `admin isolation` check in `verify`.
 
 ## Not here yet
@@ -136,6 +144,6 @@ P15-05 adds the drill: marker words in a second person's chats, titles, files, m
 - Settings from the browser, install settings in `keystone.json`, and a change's old and new value in both logs: P15-03.
   Built: [admin-settings.md](admin-settings.md). A change of a person's setting is logged with `adminview`'s own change entries (`{"by", "person", "key", "old", "new"}`), not with `Touch`, so an empty old value is still written.
 - Views and view sets: P15-04.
-- The marker-word drill: P15-05.
+- The drill does not look for the names a person gives a connector, a secret or a model. They are in the path of their routes, and the server's log holds the path.
 - The admin screens beyond sign-in: the interface halves of P15-02 to P15-04.
 - Passkeys in a real browser: proven against the test authenticator only, as a person's are.

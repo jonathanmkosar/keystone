@@ -38,6 +38,9 @@ type model struct {
 	facts map[string][]string
 	// keys are the keys the model was opened with, as the vault gave them.
 	keys []string
+	// broken, when set, is asked before every call with all it was sent, and
+	// may fail it or answer it in words of its own (admin.go).
+	broken func(all string) (string, error)
 	// calls counts the requests, for the tool calls' ids.
 	calls atomic.Int64
 }
@@ -70,6 +73,13 @@ func (m *model) plan(name string, steps ...[]seam.Block) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.plans[name] = steps
+}
+
+// breakWith sets what is asked before every call, or with nil takes it away.
+func (m *model) breakWith(f func(all string) (string, error)) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.broken = f
 }
 
 // openedWith returns the keys the model was opened with.
@@ -118,7 +128,19 @@ func (m *model) Stream(ctx context.Context, req seam.Request, emit func(seam.Eve
 
 	var blocks []seam.Block
 	m.mu.Lock()
+	broken := m.broken
+	m.mu.Unlock()
+	said := ""
+	if broken != nil {
+		var err error
+		if said, err = broken(all.String()); err != nil {
+			return err
+		}
+	}
+	m.mu.Lock()
 	switch {
+	case said != "":
+		blocks = []seam.Block{text(said)}
 	case strings.Contains(system.String(), memoryPhrase):
 		facts := []string{}
 		for phrase, found := range m.facts {
