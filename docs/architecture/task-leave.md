@@ -28,13 +28,13 @@ For `agents.task_leave_lasts` (30 minutes as shipped) from the answer, in that c
 
 A call that runs under a leave is recorded in `tool_approvals` as `standing`, as a call under `always` is. It is never recorded as the person's own answer to that call, and the approval it runs with does not pass `approval.CheckReach`.
 
-## For this task, on any card
+## Skip the review (called "For this task" until decision 1083), on any card
 
 Built in P10-30, decision [1050](decisions/1050-a-card-can-be-answered-for-the-task-and-covers-the-calls-connector.md). The model does not always ask first, and a person with a connector that clicks and types then met a card at every step.
 
-A card for a call may carry a third answer, **For this task**, with one sentence under the buttons that says what it covers:
+A card for a call may carry a third answer, **Skip the review** (decision [1083](decisions/1083-a-connectors-tools-are-set-together-and-the-tasks-answer-is-called-skip-the-review.md); it was called "For this task"), with one sentence under the buttons that says what it covers:
 
-> For this task: every tool of Browser runs without asking for 30 minutes in this chat, whatever it does. Anything that reaches other people still asks.
+> Skip the review: every tool of Browser runs without asking in this chat for the next 30 minutes, whatever it does. Anything that reaches other people still asks.
 
 Answered so, the call runs and the person's answer is a leave:
 
@@ -54,7 +54,7 @@ How it is built:
 
 ## Always, on the same cards
 
-Since P10-31 (decision [1051](decisions/1051-an-always-tool-runs-after-outside-content-when-keystones-review-clears-the-step.md)) a card that may carry `task_leave` also carries `always`, and the web card then shows **Always** in the place of **For this task**: one remembered answer is enough on a card. Answered so, the tools the card named are set to `always` for the person in every chat, with no end, and after outside content Keystone's review of each step is the net. A card whose tools are all `always` already carries only `task_leave`, and shows **For this task**.
+Since P10-31 (decision [1051](decisions/1051-an-always-tool-runs-after-outside-content-when-keystones-review-clears-the-step.md)) a card that may carry `task_leave` also carries `always`, and the web card then shows **Always** in the place of **For this task**: one remembered answer is enough on a card. Answered so, the tools the card named are set to `always` for the person in every chat, with no end, and after outside content Keystone's review of each step is the net. A card whose tools are all `always` already carries only `task_leave`, and shows **Skip the review**.
 
 Nothing of the leave changed: `task_leave`, `approve-task`, `giveLeave` and `leaveFor` are as they were, and a client that knows only those, as the iPhone app does, works as before. A call covered by a leave is not sent to the review; the leave is the person's own answer. [step-review.md](step-review.md) has the rest.
 

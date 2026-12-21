@@ -1,5 +1,6 @@
 // The approval card's words for an answer that covers a task (P10-30): a
-// card that carries task_leave may be answered "For this task", and the
+// card that carries task_leave may be answered "Skip the review" (called
+// "For this task" until decision 1083), and the
 // sentence it carries says what that covers. Plain values, so the words
 // are tested without a page. docs/architecture/task-leave.md has the
 // server's side.
@@ -19,7 +20,7 @@ type Card = { tool: string; status: string; task_leave?: string; always?: string
 export function taskAnswer(a: Card): { label: string; hint: string } | null {
   const hint = (a.task_leave ?? "").trim();
   if (a.status !== "pending" || hint === "") return null;
-  return { label: "For this task", hint };
+  return { label: "Skip the review", hint };
 }
 
 /** The answer that is remembered for good, of a card that carries it, or null (P10-31). */
@@ -34,7 +35,7 @@ export type ThirdRoute = "approve-always" | "approve-task";
 
 /**
  * The one answer a card shows between Approve and Not now: Always when the
- * card carries it, "For this task" when it carries only that, or null.
+ * card carries it, "Skip the review" when it carries only that, or null.
  */
 export function thirdAnswer(a: Card): { how: ThirdRoute; label: string; hint: string } | null {
   const always = alwaysAnswer(a);
@@ -86,6 +87,6 @@ export function answeredTag(a: Card, how?: ThirdRoute): string {
   if (a.status !== "approved") return "";
   if (a.tool === leaveTool) return "allowed";
   if (how === "approve-always") return "always approved";
-  if (how === "approve-task") return "approved for this task";
+  if (how === "approve-task") return "approved, review skipped";
   return "approved";
 }

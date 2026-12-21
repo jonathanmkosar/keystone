@@ -111,7 +111,7 @@ For a tool that is no connector's it says "send_postcard runs". With `agents.ste
 
 **No model can press it.** No tool sets a policy and no tool answers a card; the routes take a signed-in person's session, and `web_fetch` refuses Keystone's own address. The tricked-agent drill tries `set_tool_policy`, `approve_tool_call` and a fetch of the policy route, and compares the person's policies before and after.
 
-**On the screen** a card that carries `always` shows **Approve**, **Always** and **Not now**, with the sentence under the buttons. A card that carries only `task_leave` shows **For this task** in that place. The Approvals settings screen says what no policy changes, in words that are true with the review on or switched to ask (`outsideNote` in `approvalWords.ts`).
+**On the screen** a card that carries `always` shows **Approve**, **Always** and **Not now**, with the sentence under the buttons. A card that carries only `task_leave` shows **Skip the review** in that place (called "For this task" until decision 1083). The Approvals settings screen says what no policy changes, in words that are true with the review on or switched to ask (`outsideNote` in `approvalWords.ts`).
 
 ## Settings
 

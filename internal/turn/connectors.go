@@ -105,11 +105,22 @@ func (r *Runner) knownConnectorTools(ctx context.Context, s *tenant.Store) []Too
 		return nil
 	}
 	var out []ToolPolicy
+	// Each tool's connector, by its label: one Family read for each
+	// connector, and its other tools take the label from it.
+	labels := map[string]string{}
 	for _, t := range r.o.Connectors.Known(ctx, s) {
 		if _, ok := r.o.Tools.Get(t.Name); ok {
 			continue // the server's own tool keeps the name
 		}
-		out = append(out, ToolPolicy{Name: t.Name, Description: t.Description, ReadOnly: t.ReadOnly, Inside: t.Inside, ReachesOthers: t.ReachesOthers})
+		label, seen := labels[t.Name]
+		if !seen {
+			var names []string
+			label, names = r.o.Connectors.Family(ctx, s, t.Name)
+			for _, n := range names {
+				labels[n] = label
+			}
+		}
+		out = append(out, ToolPolicy{Name: t.Name, Description: t.Description, ReadOnly: t.ReadOnly, Inside: t.Inside, ReachesOthers: t.ReachesOthers, Connector: label})
 	}
 	return out
 }

@@ -563,6 +563,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1080 | [Quiet hours hold one notice for each chat until they end](decisions/1080-quiet-hours-hold-one-notice-for-each-chat-until-they-end.md) |
 | 1081 | [The sender names Apple's two hosts alone, and a stand-in is reached by the connection](decisions/1081-the-sender-names-apples-two-hosts-alone-and-a-stand-in-is-reached-by-the-connection.md) |
 | 1082 | [A notice carries the chat's id and, at most, its title](decisions/1082-a-notice-carries-the-chats-id-and-at-most-its-title.md) |
+| 1083 | [A connector's tools are set together, and the card's task answer is called "Skip the review"](decisions/1083-a-connectors-tools-are-set-together-and-the-tasks-answer-is-called-skip-the-review.md) |
 | 1073 | [Who wrote in Waymarks is read from its own audit log](decisions/1073-who-wrote-in-waymarks-is-read-from-its-own-audit-log.md) |
 | 1072 | [The built-in store crosses to Waymarks as sources](decisions/1072-the-built-in-store-crosses-to-waymarks-as-sources.md) |
 | 1071 | [Waymarks is connected in one step from an address and an administrator's token](decisions/1071-waymarks-is-connected-in-one-step-from-an-address-and-an-administrators-token.md) |

@@ -36316,6 +36316,9 @@
                     "tools": {
                       "items": {
                         "properties": {
+                          "connector": {
+                            "type": "string"
+                          },
                           "default": {
                             "type": "string"
                           },
@@ -36398,6 +36401,9 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "connector": {
+                      "type": "string"
+                    },
                     "default": {
                       "type": "string"
                     },
@@ -36488,6 +36494,9 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "connector": {
+                      "type": "string"
+                    },
                     "default": {
                       "type": "string"
                     },

@@ -37,6 +37,10 @@ type ToolPolicy struct {
 	Policy string `json:"policy"`
 	// Overridden says the policy is the person's own.
 	Overridden bool `json:"overridden"`
+	// Connector is the label of the connector the tool belongs to, so the
+	// screen can show a connector's tools together and set them all at
+	// once. Empty for Keystone's own tools.
+	Connector string `json:"connector,omitempty"`
 }
 
 // ToolsReply answers GET tools.

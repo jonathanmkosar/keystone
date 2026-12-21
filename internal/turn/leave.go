@@ -84,7 +84,7 @@ func (r *Runner) offerLeave(ctx context.Context, s *tenant.Store, t row, a appro
 		return a
 	}
 	names, what := r.cardTools(ctx, s, t, name)
-	words := "For this task: " + what + " without asking for " + leaveSpan(lasts) + " in this chat, whatever it does. Anything that reaches other people still asks."
+	words := "Skip the review: " + what + " without asking in this chat for the next " + leaveSpan(lasts) + ", whatever it does. Anything that reaches other people still asks."
 	tools := strings.Join(names, " ")
 	if _, err := s.DB().ExecContext(ctx, "UPDATE tool_approvals SET leave_tools = ?, leave_words = ? WHERE id = ?", tools, words, a.ID); err != nil {
 		r.logf("turns: %s turn %s: offering a leave on the card of %s: %v", t.requestID, t.ID, name, err)

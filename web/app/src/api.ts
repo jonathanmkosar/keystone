@@ -750,7 +750,7 @@ export type Approval = {
   status: "pending" | "approved" | "declined" | "expired" | "stopped";
   asked: string;
   decided?: string;
-  /** What "For this task" on this card would cover, in a sentence (P10-30). Absent when it has no such answer. */
+  /** What "Skip the review" on this card would cover, in a sentence (P10-30). Absent when it has no such answer. */
   task_leave?: string;
   /** What "Always" on this card would set, in a sentence (P10-31). Absent when it has no such answer. */
   always?: string;
@@ -802,6 +802,8 @@ export type ToolPolicy = {
   default: string;
   policy: string;
   overridden: boolean;
+  /** The label of the connector the tool belongs to; absent for Keystone's own (decision 1083). */
+  connector?: string;
 };
 
 function toolPolicyFrom(data: unknown): ToolPolicy {

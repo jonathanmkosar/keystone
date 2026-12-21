@@ -278,5 +278,22 @@ func TestConnectorToolsHavePolicies(t *testing.T) {
 	if search := byName["notes_search"]; !search.ReadOnly || search.Default != "always" {
 		t.Errorf("the search is listed as %+v", search)
 	}
+	// Each connector tool names its connector, so the screen can show them
+	// together and set them all at once; Keystone's own tools name none.
+	for _, tp := range list.Tools {
+		want := ""
+		if tp.Name == "notes_add" || tp.Name == "notes_search" {
+			want = "Notes"
+		}
+		if tp.Name != "notes_add" && tp.Name != "notes_search" && tp.Connector != "" && tp.Connector != "Notes" {
+			t.Errorf("%s names the connector %q", tp.Name, tp.Connector)
+		}
+		if want != "" && tp.Connector != want {
+			t.Errorf("%s names the connector %q, not %q", tp.Name, tp.Connector, want)
+		}
+	}
+	if own := byName["load_tools"]; own.Connector != "" {
+		t.Errorf("load_tools names the connector %q", own.Connector)
+	}
 	sv.setPolicyFor(g.test.ID, "notes_add", "always")
 }

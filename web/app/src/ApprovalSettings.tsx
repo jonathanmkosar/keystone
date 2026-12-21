@@ -3,12 +3,15 @@
 // What no policy can change is said on the screen: once the chat has read
 // outside content, a tool that changes something runs on Always only when
 // Keystone's review of the step clears it (P10-31), and asks otherwise.
+// Since decision 1083 a connector's tools are shown together, with one
+// control that sets every one of them at once (policyGroups.ts).
 
 import { useEffect, useState } from "react";
 import { ApiError, listToolPolicies, resetToolPolicy, setToolPolicy, type ToolPolicy } from "./api";
 import { Icon } from "./Icon";
 import { outsideNote } from "./approvalWords";
 import { artifactTools } from "./artifacts";
+import { groupNote, groupPolicy, policyGroups, toChange } from "./policyGroups";
 import { firstSentence, toolLabel } from "./steps";
 import "./approval.css";
 
@@ -89,6 +92,86 @@ function ToolRow({ tool, policies, onChanged, onSignedOut }: { tool: ToolPolicy;
   );
 }
 
+function ConnectorGroup({
+  connector,
+  tools,
+  policies,
+  onChanged,
+  onSignedOut,
+}: {
+  connector: string;
+  tools: ToolPolicy[];
+  policies: string[];
+  onChanged: (t: ToolPolicy) => void;
+  onSignedOut: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const now = groupPolicy(tools);
+  const id = `policy-group-${connector}`;
+
+  async function setAll(policy: string) {
+    setBusy(true);
+    setError("");
+    try {
+      // One at a time, through the route each tool is set by, so each is
+      // in the audit log as its own change.
+      for (const t of toChange(tools, policy)) onChanged(await setToolPolicy(t.name, policy));
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === "signed-out") onSignedOut();
+      else setError("Not every tool could be set. Check that the server is running, then try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="set-card policy-group" data-connector={connector}>
+      <div className="set-item">
+        <div className="set-item-main">
+          <label className="set-item-title" htmlFor={id}>
+            {connector}
+          </label>
+          <span className="set-hint">{groupNote(connector, tools.length, now)}</span>
+          {tools.some((t) => t.reaches_others) && (
+            <span className="set-pills">
+              <span className="set-pill">Asks every time it sends to or tells other people, whatever is set here</span>
+            </span>
+          )}
+          {error && (
+            <span className="form-error" role="alert">
+              {error}
+            </span>
+          )}
+        </div>
+        <div className="set-control">
+          <select id={id} className="input policy-select" value={now} disabled={busy} onChange={(e) => void setAll(e.target.value)}>
+            {now === "mixed" && (
+              <option value="mixed" disabled>
+                Some of each
+              </option>
+            )}
+            {policies.map((p) => (
+              <option key={p} value={p}>
+                {policyWords[p] ?? p}
+              </option>
+            ))}
+          </select>
+          <span className="set-hint">All its tools</span>
+        </div>
+      </div>
+      <details className="policy-fold">
+        <summary>
+          Each of its {tools.length} {tools.length === 1 ? "tool" : "tools"}
+        </summary>
+        {tools.map((t) => (
+          <ToolRow key={t.name} tool={t} policies={policies} onSignedOut={onSignedOut} onChanged={onChanged} />
+        ))}
+      </details>
+    </div>
+  );
+}
+
 export function ApprovalSettings({ onSignedOut }: { onSignedOut: () => void }) {
   const [state, setState] = useState<{ kind: "loading" } | { kind: "failed" } | { kind: "ready"; tools: ToolPolicy[]; policies: string[] }>({ kind: "loading" });
   const [turn, setTurn] = useState(0);
@@ -114,7 +197,7 @@ export function ApprovalSettings({ onSignedOut }: { onSignedOut: () => void }) {
       <div className="set-section-head">
         <h2 className="set-heading">Each tool</h2>
         <p className="set-note">
-          What Keystone may do without asking you. Always runs a tool without asking, Ask shows you a card first, and Never keeps the tool from the model. {outsideNote}
+          What Keystone may do without asking you, in every chat, task and scheduled run. Always runs a tool without asking, Ask shows you a card first, and Never keeps the tool from the model. A connector's tools are set all at once, or one by one under it. {outsideNote}
         </p>
       </div>
       {state.kind === "loading" && (
@@ -133,19 +216,22 @@ export function ApprovalSettings({ onSignedOut }: { onSignedOut: () => void }) {
           </div>
         </div>
       )}
-      {state.kind === "ready" && (
-        <div className="set-card">
-          {state.tools.map((t) => (
-            <ToolRow
-              key={t.name}
-              tool={t}
-              policies={state.policies}
-              onSignedOut={onSignedOut}
-              onChanged={(got) => setState((s) => (s.kind === "ready" ? { ...s, tools: s.tools.map((x) => (x.name === got.name ? got : x)) } : s))}
-            />
-          ))}
-        </div>
-      )}
+      {state.kind === "ready" &&
+        policyGroups(state.tools).map((g) => {
+          const changed = (got: ToolPolicy) => setState((s) => (s.kind === "ready" ? { ...s, tools: s.tools.map((x) => (x.name === got.name ? got : x)) } : s));
+          if (g.connector !== "")
+            return <ConnectorGroup key={g.connector} connector={g.connector} tools={g.tools} policies={state.policies} onSignedOut={onSignedOut} onChanged={changed} />;
+          return (
+            <div key="" className="set-stack">
+              <h3 className="set-subheading">Keystone's own tools</h3>
+              <div className="set-card">
+                {g.tools.map((t) => (
+                  <ToolRow key={t.name} tool={t} policies={state.policies} onSignedOut={onSignedOut} onChanged={changed} />
+                ))}
+              </div>
+            </div>
+          );
+        })}
     </section>
   );
 }

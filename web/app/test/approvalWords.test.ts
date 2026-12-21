@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { alwaysAnswer, alwaysAnswered, answeredTag, answeredWords, leaveTool, outsideNote, taskAnswer, thirdAnswer, waitingCards } from "../src/approvalWords.ts";
 
 const words =
-  "For this task: every tool of Harbour runs without asking for 30 minutes in this chat, whatever it does. Anything that reaches other people still asks.";
+  "Skip the review: every tool of Harbour runs without asking in this chat for the next 30 minutes, whatever it does. Anything that reaches other people still asks.";
 
 test("only a waiting card that carries the sentence is answered for the task", () => {
   const got = taskAnswer({
@@ -15,7 +15,7 @@ test("only a waiting card that carries the sentence is answered for the task", (
     status: "pending",
     task_leave: words,
   });
-  assert.equal(got?.label, "For this task");
+  assert.equal(got?.label, "Skip the review");
   assert.equal(got?.hint, words);
   assert.equal(
     taskAnswer({ tool: "harbour_add_berth", status: "pending" }),
@@ -79,7 +79,7 @@ test("a card shows one remembered answer: Always when it carries it, else the ta
   const both = thirdAnswer({ tool: "harbour_add_berth", status: "pending", task_leave: words, always });
   assert.deepEqual(both, { how: "approve-always", label: "Always", hint: always });
   const task = thirdAnswer({ tool: "harbour_add_berth", status: "pending", task_leave: words });
-  assert.deepEqual(task, { how: "approve-task", label: "For this task", hint: words });
+  assert.deepEqual(task, { how: "approve-task", label: "Skip the review", hint: words });
   // A card for a call that reaches other people carries neither.
   assert.equal(thirdAnswer({ tool: "send_letter", status: "pending" }), null);
   assert.equal(thirdAnswer({ tool: "harbour_add_berth", status: "declined", task_leave: words, always }), null);
@@ -106,7 +106,7 @@ test("only the cards that still wait are drawn, and an approved call's step says
   assert.deepEqual(waitingCards([]), []);
 
   assert.equal(answeredTag({ tool: "harbour_add_berth", status: "approved" }), "approved");
-  assert.equal(answeredTag({ tool: "harbour_add_berth", status: "approved" }, "approve-task"), "approved for this task");
+  assert.equal(answeredTag({ tool: "harbour_add_berth", status: "approved" }, "approve-task"), "approved, review skipped");
   assert.equal(answeredTag({ tool: "harbour_add_berth", status: "approved" }, "approve-always"), "always approved");
   assert.equal(answeredTag({ tool: leaveTool, status: "approved" }), "allowed");
   // A call that waits, or was not approved, wears no tag: its step says the rest.
