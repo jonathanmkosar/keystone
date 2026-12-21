@@ -287,8 +287,12 @@ export function ApprovalSettings({ onSignedOut }: { onSignedOut: () => void }) {
       <div className="set-section-head">
         <h2 className="set-heading">Each tool</h2>
         <p className="set-note">
-          What Keystone may do without asking you, in every chat, task and scheduled run. Always runs a tool without asking, Ask shows you a card first, and Never keeps the tool from the model. Each group is set all at once, or one tool at a time under it. {outsideNote}
+          What Keystone may do without asking you, in every chat, task and scheduled run. Always runs without asking, Ask shows you a card first, and Never keeps the tool from the model. Set a whole group at once, or one tool at a time under it.
         </p>
+        <details className="policy-fold policy-still-asks">
+          <summary>What still asks, whatever is set here</summary>
+          <p className="set-note">{outsideNote}</p>
+        </details>
       </div>
       {state.kind === "loading" && (
         <p className="quiet" aria-busy="true">
