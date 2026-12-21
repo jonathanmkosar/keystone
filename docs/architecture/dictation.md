@@ -23,6 +23,8 @@ P10-01. Speech into the composer, for the person to review before sending. Borro
 | `language-not-supported` | This browser cannot transcribe the language “xx”. Change voice.language on Settings → General. |
 | `network` | The speech service could not be reached. |
 | `service-not-allowed` | This browser blocked speech recognition. |
+| The chat holds sensitive content, and the browser does not recognize on the device | This chat holds sensitive content, and this browser sends speech to its maker to be recognized. Dictation does not listen here: type your message. |
+| The server could not say whether it does | Keystone could not tell whether this chat holds sensitive content, and this browser sends speech to its maker to be recognized. Try the microphone again, or type your message. |
 | Any other code | Listening stopped. |
 | The recognizer will not start | Could not start listening. |
 | Stopped, with words heard | Review the words before sending. |
@@ -49,6 +51,10 @@ The recognizer is always asked for interim results, so Escape and the finishing 
 
 To the browser. In Chrome and Edge, the browser sends it to its maker's speech service; Safari uses Apple's recognizer. Keystone receives no audio: the words reach it only in a message the person sends. Every answer of the server carries `Permissions-Policy: microphone=(self)` (`cmd/keystone/serve.go`), so only Keystone's own pages may ask for the microphone; the content security policy is unchanged. Decision [0500](decisions/0500-dictation-uses-the-browsers-speech-recognition.md).
 
+### In a chat held for sensitive content
+
+Since P10-02 (decision [1066](decisions/1066-speech-obeys-fixed-rule-three.md), fixed rule 3), dictation in a held chat listens only when the browser recognizes the language on the device, and is then asked to; otherwise it says why and opens no microphone. Whether the chat is held is the server's answer (`heldSpeech.ts`, shared with voice mode). It is asked first, each time the microphone is pressed in a chat; the new chat and a project's page have no chat to ask about. While it listens, each step of a reply is asked about again. The machine's part is `refuse`: stop at once, drop the words not yet in the box, say why.
+
 ## Settings
 
 In `settings/voice.json`, lane `voice`, read by the screen through `GET /api/v1/settings` each time a composer opens. The four a person may change are drawn on Settings → General.
@@ -72,5 +78,4 @@ In `settings/voice.json`, lane `voice`, read by the screen through `GET /api/v1/
 
 - A local transcriber (decision 0500).
 - Dictation into other boxes than the composer.
-- Voice mode, spoken replies (P10-02).
 - Seen with a real microphone and a real speech service.

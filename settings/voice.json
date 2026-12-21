@@ -47,6 +47,78 @@
       "default": "5s",
       "scope": "install",
       "description": "How long dictation waits for the browser's last words after it is stopped, before it stops waiting and keeps what it has."
+    },
+    {
+      "key": "voice.mode",
+      "title": "Voice mode",
+      "summary": "Shows the voice mode button, to talk and hear replies aloud.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "description": "Whether the composer has the voice mode button. In voice mode you speak, your message is sent after a pause, and the reply is spoken by a voice on this device. Where the browser cannot recognize speech on the device, what you say goes to the browser maker's speech service, and Keystone receives only the words. In a chat that holds sensitive content it listens only on the device. Off, the button is not drawn."
+    },
+    {
+      "key": "voice.mode_pause",
+      "title": "Voice mode pause",
+      "summary": "How long a pause in your speech sends the message.",
+      "type": "duration",
+      "default": "1.8s",
+      "scope": "tenant",
+      "description": "How long voice mode waits after the last word it heard before it sends the message, such as 1.8s. Longer gives you room to think; shorter answers sooner."
+    },
+    {
+      "key": "voice.mode_interrupt",
+      "title": "Interrupt by speaking",
+      "summary": "Speaking over a spoken reply stops the voice and listens to you.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "description": "Whether voice mode listens while it speaks a reply, so that speaking over it stops the voice. The reply's own sound in the microphone is told apart by its words. Off, only the button interrupts. A browser that cannot speak while it listens is spoken to without listening."
+    },
+    {
+      "key": "voice.mode_idle",
+      "title": "Voice mode silence",
+      "summary": "How long voice mode listens to silence before it pauses.",
+      "type": "duration",
+      "default": "2m",
+      "scope": "tenant",
+      "description": "How long voice mode listens without hearing a word before it pauses and closes the microphone, such as 2m. 0s listens until you pause it or leave."
+    },
+    {
+      "key": "voice.mode_on_device",
+      "title": "Listen on this device",
+      "summary": "Asks the browser to recognize speech on the device where it can.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "description": "Whether voice mode asks the browser to recognize speech on the device where the browser can, so the audio goes nowhere. Off leaves it to the browser. In a chat that holds sensitive content voice mode listens on the device or not at all, whatever this says."
+    },
+    {
+      "key": "voice.speak_voice",
+      "title": "Voice",
+      "summary": "The voice replies are spoken in; empty is this device's own.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "description": "The name of the voice replies are spoken in, as the device names it. Empty uses the device's own voice for the language. Only a voice on the device is used, so a reply's words go nowhere else."
+    },
+    {
+      "key": "voice.speak_rate",
+      "title": "Speaking speed",
+      "summary": "How fast replies are spoken; 1 is the voice's own speed.",
+      "type": "float",
+      "default": "1",
+      "scope": "tenant",
+      "description": "How fast voice mode speaks a reply, from 0.5 to 2. 1 is the voice's own speed."
+    },
+    {
+      "key": "voice.mode_start_wait",
+      "title": "Voice mode start wait",
+      "summary": "How long voice mode waits for its voice or a sent message to start.",
+      "type": "duration",
+      "default": "4s",
+      "scope": "install",
+      "description": "How long voice mode waits for the voice to start speaking, before it tries once more without listening and then shows the reply unspoken; and how long it waits for a sent message's turn to begin before it says the message was not sent."
     }
   ]
 }

@@ -7,6 +7,7 @@ import { LocationButton, LocationChip, useLocation } from "./LocationControl";
 import type { SentPosition } from "./location";
 import { mayTakeFocus, Sheet, useNarrow } from "./PhoneSheet";
 import { PlusMenu } from "./PlusMenu";
+import { VoiceButton, VoicePanel, useVoiceMode } from "./VoiceControls"; // P10-02: voice mode
 import "./composer-pill.css";
 import { loadWaitSettings, wakeWaitSound } from "./WaitLine"; // P10-12: the send wakes the waiting tune
 
@@ -74,6 +75,7 @@ export function Composer({
   const attach = useAttachments(); // the files that go with the message (P9-02, Attachments.tsx)
   const dictation = useDictation(area, text, setText); // speech into the box, never sent by itself (P10-01, DictationControls.tsx)
   const location = useLocation(); // the position that goes with the next message only, on a tap (P10-06, LocationControl.tsx)
+  const voice = useVoiceMode(area, text, setText, { busy, send: () => send(), quiet: () => void dictation.escape() }); // a spoken conversation, sent by send() below (P10-02, VoiceControls.tsx)
 
   // A phone: one pill row while idle, the card once focused or holding
   // anything (P10-07, decision 0610). The focus counts while it is anywhere
@@ -85,7 +87,7 @@ export function Composer({
   const phase = dictation.view?.phase;
   // A location waiting to be sent, being found, or refused counts as something held (P10-06), so its chip or its words show.
   const held = attach.files.length + (location.place || location.asking || location.problem ? 1 : 0);
-  const expanded = !narrow || composerExpanded({ focused: focusIn, text, files: held, dictating: phase !== undefined && phase !== "idle" });
+  const expanded = !narrow || composerExpanded({ focused: focusIn, text, files: held, dictating: (phase !== undefined && phase !== "idle") || voice.on });
 
   function focused() {
     window.clearTimeout(fold.current);
@@ -188,6 +190,7 @@ export function Composer({
       <AttachChips attach={attach} />
       <LocationChip location={location} />
       {!narrow && <div className="composer-chips">{chips}</div>}
+      <VoicePanel voice={voice} />
       <label className="offscreen" htmlFor="composer-message">
         Message
       </label>
@@ -215,6 +218,7 @@ export function Composer({
           </button>
           {model}
           <DictationButton dictation={dictation} />
+          <VoiceButton voice={voice} />
           {sendButton}
           <Sheet open={sheet} label="Add to your message" onClose={closeSheet} opener={plus}>
             <AttachButton attach={attach} />
@@ -237,6 +241,7 @@ export function Composer({
             {model}
           </PlusMenu>
           <DictationButton dictation={dictation} />
+          <VoiceButton voice={voice} />
           {sendButton}
         </div>
       )}
