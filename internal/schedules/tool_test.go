@@ -6,9 +6,11 @@ import (
 	"strings"
 	"testing"
 
+	"keystone/internal/chat"
 	"keystone/internal/jobs"
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
+	"keystone/internal/turn"
 )
 
 // runTool runs one of the scheduler's tools for a person, as a turn's tool
@@ -203,4 +205,67 @@ func TestTheToolsSayWhichIsForATimeAndWhichForNow(t *testing.T) {
 	if err := json.Unmarshal(create.InputSchema, &schema); err != nil {
 		t.Fatalf("create_schedule's schema does not read: %v", err)
 	}
+}
+
+// A schedule a model made keeps the chat it was made in: each run's chat
+// knows it, for read_artifact, and carries its marks, as a background task
+// carries those of the chat it was started from. A schedule made on the
+// screen has none (decision 1084).
+func TestARunOfAModelsScheduleKnowsAndCarriesTheChatItWasMadeIn(t *testing.T) {
+	g := newRig(t, utc(t, "2026-12-21T03:19:00Z"))
+	sv := g.serve(harbourScripts(t))
+	ctx := context.Background()
+	var made string
+	g.with(g.test.ID, func(s *tenant.Store) {
+		c, err := chat.Create(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		made = c.ID
+		// The chat read a web page before the schedule was made in it.
+		if _, err := s.DB().Exec("INSERT INTO turns(id, chat_id, status, request_id, actor, input, created_at) VALUES('turn-read', ?, 'done', 'req', 'person', '{}', '2026-12-21T03:00:00.000Z')", made); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.DB().Exec("INSERT INTO tool_outside(turn_id, chat_id, tool, why, at) VALUES('turn-read', ?, 'web_fetch', 'this chat read outside content, from web_fetch', '2026-12-21T03:00:00.000Z')", made); err != nil {
+			t.Fatal(err)
+		}
+		tool := sv.sched.createTool()
+		raw, _ := json.Marshal(map[string]any{"name": "Harbour briefing", "prompt": harbourPrompt, "recurrence": map[string]any{"kind": "daily", "time": "08:00"}})
+		if _, err := tool.Run(ctx, tools.Input{Store: s, Args: raw, ChatID: made}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	onScreen := sv.make(g.test.ID, daily("Screen note", harbourPrompt, "09:00"))
+	var list SchedulesReply
+	sv.call(g.test.ID, "GET", "schedules", nil, 200, &list)
+	var byModel Schedule
+	for _, sch := range list.Schedules {
+		if sch.Name == "Harbour briefing" {
+			byModel = sch
+		}
+	}
+	var runs [2]Run
+	for i, id := range []string{byModel.ID, onScreen.ID} {
+		sv.call(g.test.ID, "POST", "schedules/"+id+"/run", nil, 201, nil)
+		runs[i] = sv.settle(g.test.ID, id, 1).Runs[0]
+	}
+	g.with(g.test.ID, func(s *tenant.Store) {
+		switch {
+		case MadeIn(ctx, s, runs[0].ChatID) != made:
+			t.Errorf("the run of the model's schedule was made in %q, want %q", MadeIn(ctx, s, runs[0].ChatID), made)
+		case MadeIn(ctx, s, runs[1].ChatID) != "":
+			t.Errorf("the run of a schedule made on the screen was made in %q", MadeIn(ctx, s, runs[1].ChatID))
+		case MadeIn(ctx, s, made) != "":
+			t.Error("the chat a schedule was made in is taken for a run's chat")
+		case !turn.ChatReadOutside(ctx, s, runs[0].ChatID):
+			t.Error("the run of a schedule made in a chat that read outside content does not carry the mark")
+		case turn.ChatReadOutside(ctx, s, runs[1].ChatID):
+			t.Error("the run of a schedule made on the screen is marked as having read outside content")
+		}
+	})
+	g.with(g.ordinary.ID, func(s *tenant.Store) {
+		if got := MadeIn(ctx, s, runs[0].ChatID); got != "" {
+			t.Errorf("another person's store says the run's chat was made in %q", got)
+		}
+	})
 }

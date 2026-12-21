@@ -503,6 +503,12 @@ func (sc *Scheduler) Get(ctx context.Context, s *tenant.Store, id string) (Sched
 // Create makes a schedule. Its first due time is the first after now: a
 // time that has passed today is not run late.
 func (sc *Scheduler) Create(ctx context.Context, s *tenant.Store, body ScheduleBody) (Schedule, error) {
+	return sc.createFrom(ctx, s, body, "")
+}
+
+// createFrom makes a schedule, as Create does. fromChat is the chat
+// create_schedule was called in, or empty (decision 1084).
+func (sc *Scheduler) createFrom(ctx context.Context, s *tenant.Store, body ScheduleBody, fromChat string) (Schedule, error) {
 	z, now := sc.zone(ctx, s), sc.now()
 	b, err := sc.check(ctx, s, body, z, now)
 	if err != nil {
@@ -526,8 +532,8 @@ func (sc *Scheduler) Create(ctx context.Context, s *tenant.Store, body ScheduleB
 		if n >= sc.o.Config.MaxSchedules {
 			return fmt.Errorf("%w: you have %d, the most one person may have", errTooMany, n)
 		}
-		_, err := tx.ExecContext(ctx, "INSERT INTO schedules("+scheduleColumns+") VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-			id, b.name, b.prompt, kind, hour, minute, days, onDate, b.model, body.Incognito, enabled, z.Name, nextText(next), format(now), format(now))
+		_, err := tx.ExecContext(ctx, "INSERT INTO schedules("+scheduleColumns+") VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+			id, b.name, b.prompt, kind, hour, minute, days, onDate, b.model, body.Incognito, enabled, z.Name, nextText(next), format(now), format(now), fromChat)
 		if err != nil {
 			return err
 		}

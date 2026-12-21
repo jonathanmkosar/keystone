@@ -1,12 +1,15 @@
 package artifacts
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
 	"slices"
 	"strconv"
 	"strings"
+
+	"keystone/internal/tenant"
 )
 
 // Options are the install's limits on artifacts, from
@@ -31,6 +34,14 @@ type Options struct {
 	// interface, with sandbox/react.js and sandbox/mermaid.js. It is not a
 	// setting. Nil means the files compiled into the binary.
 	Runtime fs.FS `json:"-"`
+
+	// From says, for the chat a turn runs in, the one other chat whose
+	// artifacts read_artifact may read there too: the chat a background
+	// task working in it was started from, or the chat a scheduled run's
+	// schedule was made in (decision 1084). It is not a setting. refused,
+	// when not empty, says why that chat's artifacts may not be read now.
+	// Nil, or "", means none: a turn reads its own chat's alone.
+	From func(ctx context.Context, s *tenant.Store, chatID string) (from, refused string) `json:"-"`
 }
 
 // The settings ReadOptions reads.

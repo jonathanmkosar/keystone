@@ -29,6 +29,7 @@ type row struct {
 	id, name, prompt string
 	rule             rule
 	model            string
+	fromChat         string // the chat create_schedule was called in; empty for none (decision 1084)
 	incognito        bool
 	enabled          bool
 	zone             string
@@ -36,13 +37,13 @@ type row struct {
 	created, updated time.Time
 }
 
-const scheduleColumns = `id, name, prompt, kind, hour, minute, days, on_date, model, incognito, enabled, zone, next_at, created_at, updated_at`
+const scheduleColumns = `id, name, prompt, kind, hour, minute, days, on_date, model, incognito, enabled, zone, next_at, created_at, updated_at, from_chat_id`
 
 func scanSchedule(sc interface{ Scan(...any) error }) (row, error) {
 	var r row
 	var kind, days, onDate, next, created, updated string
 	var hour, minute int
-	err := sc.Scan(&r.id, &r.name, &r.prompt, &kind, &hour, &minute, &days, &onDate, &r.model, &r.incognito, &r.enabled, &r.zone, &next, &created, &updated)
+	err := sc.Scan(&r.id, &r.name, &r.prompt, &kind, &hour, &minute, &days, &onDate, &r.model, &r.incognito, &r.enabled, &r.zone, &next, &created, &updated, &r.fromChat)
 	if errors.Is(err, sql.ErrNoRows) {
 		return row{}, errNoSchedule
 	}

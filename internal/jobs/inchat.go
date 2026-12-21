@@ -164,3 +164,20 @@ func inPlaceNote(j row) string {
 	}
 	return fmt.Sprintf("“%s” did not finish. %s", j.Title, why)
 }
+
+// StartedFrom returns, for the chat a background task works in, the chat
+// the task was started from, or "" when the chat is no task's work chat or
+// the task works in the chat it was started from (decision 1084: its
+// read_artifact reads that chat's artifacts too). It reads the store it is
+// given, one person's, and nothing else. A row that cannot be read gives
+// "".
+func StartedFrom(ctx context.Context, s *tenant.Store, workChatID string) string {
+	if workChatID == "" {
+		return ""
+	}
+	var from string
+	if err := s.DB().QueryRowContext(ctx, "SELECT chat_id FROM jobs WHERE work_chat_id = ? AND chat_id <> work_chat_id ORDER BY seq DESC LIMIT 1", workChatID).Scan(&from); err != nil {
+		return ""
+	}
+	return from
+}

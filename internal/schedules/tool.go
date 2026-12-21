@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"keystone/internal/tenant"
 	"keystone/internal/tools"
 )
 
@@ -97,7 +98,7 @@ func (sc *Scheduler) createTool() tools.Tool {
 			if err := json.Unmarshal(in.Args, &args); err != nil {
 				return "", errors.New("the input does not read: give name, prompt and recurrence, with model if you like")
 			}
-			got, err := sc.Create(ctx, in.Store, ScheduleBody{Name: args.Name, Prompt: args.Prompt, Recurrence: args.Recurrence, Model: args.Model})
+			got, err := sc.createFrom(ctx, in.Store, ScheduleBody{Name: args.Name, Prompt: args.Prompt, Recurrence: args.Recurrence, Model: args.Model}, in.ChatID)
 			if err != nil {
 				return "", toolError("the schedule was not made", err)
 			}
@@ -239,4 +240,22 @@ func clipRunes(s string, most int) string {
 		return s
 	}
 	return strings.TrimSpace(string(r[:most-1])) + "…"
+}
+
+// MadeIn returns, for a scheduled run's chat, the chat its schedule was
+// made in by create_schedule, or "" when the chat is no run's, or its
+// schedule was made on the screen (decision 1084). It reads the store it is
+// given, one person's, and nothing else. A row that cannot be read gives
+// "".
+func MadeIn(ctx context.Context, s *tenant.Store, chatID string) string {
+	if chatID == "" {
+		return ""
+	}
+	var from string
+	err := s.DB().QueryRowContext(ctx, `SELECT sc.from_chat_id FROM schedule_runs r JOIN schedules sc ON sc.id = r.schedule_id
+		WHERE r.chat_id = ? AND sc.from_chat_id <> '' AND sc.from_chat_id <> r.chat_id ORDER BY r.seq DESC LIMIT 1`, chatID).Scan(&from)
+	if err != nil {
+		return ""
+	}
+	return from
 }

@@ -46,6 +46,8 @@ They run through `Registry.Run`, so each call is recorded in the audit log befor
 
 The chat screen reads "(artifact <id>, version <n>" and "the artifact “title”" out of a result to draw the card, so those words are kept.
 
+**A task reads the artifacts of the chat it came from** (decision [1084](decisions/1084-a-model-makes-a-schedule-with-a-tool-that-asks.md)). `Options.From`, which `internal/app` sets (`artifactSource` in `tools.go`), names one other chat for the chat a turn runs in: for a background task's chat, the chat the task was started from (`jobs.StartedFrom`); for a scheduled run's chat, the chat its schedule was made in by `create_schedule` (`schedules.MadeIn`). Both are read from the person's own store, so the other chat is always theirs. There, `read_artifact` lists that chat's artifacts after its own and reads them by id or exact title, saying they cannot be changed from here; `update_artifact` still changes only its own chat's. An artifact of that chat that is sensitive is left out of the list, and refused, unless the reading chat is held too (fixed rule 3). While that chat has read outside content and the reading chat has not (it read more after the task's first round carried its marks), its artifacts are refused with the reason, so nothing from outside reaches the task unmarked (fixed rule 2).
+
 ## The routes
 
 | Route | What it does |

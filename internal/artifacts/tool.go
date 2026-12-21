@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"keystone/internal/audit"
+	"keystone/internal/knowledge/recall"
+	"keystone/internal/tenant"
 	"keystone/internal/tools"
 )
 
@@ -59,7 +61,8 @@ const updateDescription = "Change an artifact of this chat by writing a new vers
 	"Give artifact_id (its id, or its exact title), and either content, the whole new document, or old_text and new_text, to replace one exact piece of text that appears once in the newest version. title, when given, renames it."
 
 const readDescription = "Read the artifacts of this chat. With no artifact_id, lists them: each one's id, title, type and newest version. " +
-	"With artifact_id, gives the newest version's content, or the version you name. Use it before changing an artifact whose content you no longer have."
+	"With artifact_id, gives the newest version's content, or the version you name. Use it before changing an artifact whose content you no longer have. " +
+	"In a background task's chat, or a scheduled run's, it also lists and reads the artifacts of the chat the task came from; those it reads but does not change."
 
 func kindList() string {
 	names := make([]string, len(Kinds))
@@ -173,28 +176,27 @@ func readTool(o Options) tools.Tool {
 			if err := json.Unmarshal(in.Args, &args); err != nil {
 				return "", errors.New("the input does not read: give artifact_id, or nothing to list")
 			}
+			src := sourceOf(ctx, o, in)
 			id, err := resolve(ctx, in, args.ID)
+			if errors.Is(err, ErrNotFound) && src.chat != "" {
+				id, err = resolveIn(ctx, in.Store, src.chat, args.ID)
+			}
 			if err != nil {
 				return "", forModel("the artifact could not be read", err)
 			}
 			if id == "" {
-				list, err := List(ctx, in.Store, in.ChatID)
-				if err != nil {
-					return "", forModel("the artifacts could not be listed", err)
-				}
-				if len(list) == 0 {
-					return "This chat has no artifacts.", nil
-				}
-				var b strings.Builder
-				fmt.Fprintf(&b, "This chat's artifacts, the oldest first:\n")
-				for _, a := range list {
-					fmt.Fprintf(&b, "- “%s”: artifact %s, type %s%s, version %d\n", a.Title, a.ID, a.Type, languageOf(a), a.Latest)
-				}
-				return strings.TrimRight(b.String(), "\n"), nil
+				return listText(ctx, in, src)
 			}
 			a, err := Get(ctx, in.Store, id)
 			if err == nil && a.ChatID != in.ChatID {
-				err = fmt.Errorf("artifact %s is not of this chat: %w", id, ErrNotFound)
+				switch {
+				case src.chat == "" || a.ChatID != src.chat:
+					err = fmt.Errorf("artifact %s is not of this chat: %w", id, ErrNotFound)
+				case src.refused != "":
+					return "", fmt.Errorf("the artifact could not be read: it is of the chat this task came from, and %s", src.refused)
+				case a.Sensitive && !src.held:
+					return "", errors.New("the artifact could not be read: it is of the chat this task came from, which holds content from a sensitive space, and this chat is not held for it")
+				}
 			}
 			if err != nil {
 				return "", forModel("the artifact could not be read", err)
@@ -207,9 +209,86 @@ func readTool(o Options) tools.Tool {
 			if err != nil {
 				return "", forModel("the artifact could not be read", err)
 			}
-			return fmt.Sprintf("“%s”: artifact %s, type %s%s, version %d of %d.\n\n%s", v.Title, a.ID, a.Type, languageOf(a), v.Version, a.Latest, content), nil
+			from := ""
+			if a.ChatID != in.ChatID {
+				from = fmt.Sprintf(" It is of chat %s, the chat this task came from: read it, but it cannot be changed from here.", a.ChatID)
+			}
+			return fmt.Sprintf("“%s”: artifact %s, type %s%s, version %d of %d.%s\n\n%s", v.Title, a.ID, a.Type, languageOf(a), v.Version, a.Latest, from, content), nil
 		},
 	}
+}
+
+// source is the other chat whose artifacts a turn's read_artifact may read
+// (Options.From, decision 1084).
+type source struct {
+	chat    string // "" for none
+	refused string // why its artifacts may not be read now; "" when they may
+	held    bool   // the reading chat is held for sensitive content
+}
+
+func sourceOf(ctx context.Context, o Options, in tools.Input) source {
+	if o.From == nil || in.Store == nil || in.ChatID == "" {
+		return source{}
+	}
+	from, refused := o.From(ctx, in.Store, in.ChatID)
+	if from == "" || from == in.ChatID {
+		return source{}
+	}
+	held, err := recall.Held(ctx, in.Store, in.ChatID)
+	return source{chat: from, refused: refused, held: held && err == nil}
+}
+
+// listText is read_artifact's list: this chat's artifacts, then those of
+// the chat the task came from that this chat may read.
+func listText(ctx context.Context, in tools.Input, src source) (string, error) {
+	list, err := List(ctx, in.Store, in.ChatID)
+	if err != nil {
+		return "", forModel("the artifacts could not be listed", err)
+	}
+	var b strings.Builder
+	if len(list) == 0 {
+		b.WriteString("This chat has no artifacts.")
+	} else {
+		fmt.Fprintf(&b, "This chat's artifacts, the oldest first:\n")
+		for _, a := range list {
+			fmt.Fprintf(&b, "- “%s”: artifact %s, type %s%s, version %d\n", a.Title, a.ID, a.Type, languageOf(a), a.Latest)
+		}
+	}
+	if src.chat == "" {
+		return strings.TrimRight(b.String(), "\n"), nil
+	}
+	if src.refused != "" {
+		fmt.Fprintf(&b, "\nThe artifacts of chat %s, the chat this task came from, cannot be read now: %s.", src.chat, src.refused)
+		return strings.TrimRight(b.String(), "\n"), nil
+	}
+	theirs, err := List(ctx, in.Store, src.chat)
+	if errors.Is(err, ErrNotFound) {
+		return strings.TrimRight(b.String(), "\n"), nil // the chat it came from was deleted
+	}
+	if err != nil {
+		return "", forModel("the artifacts could not be listed", err)
+	}
+	var shown []Artifact
+	left := 0
+	for _, a := range theirs {
+		if a.Sensitive && !src.held {
+			left++
+			continue
+		}
+		shown = append(shown, a)
+	}
+	if len(shown) == 0 && left == 0 {
+		fmt.Fprintf(&b, "\nThe chat this task came from, chat %s, has no artifacts.", src.chat)
+		return strings.TrimRight(b.String(), "\n"), nil
+	}
+	fmt.Fprintf(&b, "\nThe artifacts of chat %s, the chat this task came from, the oldest first. Read them with read_artifact; they cannot be changed from here:\n", src.chat)
+	for _, a := range shown {
+		fmt.Fprintf(&b, "- “%s”: artifact %s, type %s%s, version %d\n", a.Title, a.ID, a.Type, languageOf(a), a.Latest)
+	}
+	if left > 0 {
+		fmt.Fprintf(&b, "%d more are left out: they hold content from a sensitive space, and this chat is not held for it.\n", left)
+	}
+	return strings.TrimRight(b.String(), "\n"), nil
 }
 
 // resolve finds the artifact a model names in this chat: by its id, or by
@@ -217,11 +296,16 @@ func readTool(o Options) tools.Tool {
 // the id was summarised away. Two artifacts of the chat with that title are
 // refused, so the model gives the id.
 func resolve(ctx context.Context, in tools.Input, ref string) (string, error) {
+	return resolveIn(ctx, in.Store, in.ChatID, ref)
+}
+
+// resolveIn is resolve in one chat.
+func resolveIn(ctx context.Context, s *tenant.Store, chatID, ref string) (string, error) {
 	ref = strings.TrimSpace(ref)
 	if IsID(ref) || ref == "" {
 		return ref, nil
 	}
-	list, err := List(ctx, in.Store, in.ChatID)
+	list, err := List(ctx, s, chatID)
 	if err != nil {
 		return "", err
 	}

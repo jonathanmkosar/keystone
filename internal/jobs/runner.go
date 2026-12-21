@@ -54,6 +54,12 @@ type Options struct {
 	// whether a notice goes to the person's phone (P22-04). Nil tells
 	// nothing.
 	Notify notify.Func
+	// CarryFrom says, for a task that works in the chat it was started
+	// from (StartIn: a scheduled run), another chat whose marks its first
+	// round carries, as a task started from a chat carries that chat's: the
+	// chat its schedule was made in by create_schedule (decision 1084).
+	// "" or nil carries nothing more.
+	CarryFrom func(ctx context.Context, s *tenant.Store, workChatID string) string
 }
 
 // Runner starts and works background tasks. It keeps nothing a restart
@@ -446,9 +452,17 @@ func (r *Runner) send(ctx context.Context, s *tenant.Store, j row, why string, r
 	}
 	var carry turn.Carry
 	if why == whyTask {
-		carry = r.bound().Carried(ctx, s, j.ChatID)
+		from, what := j.ChatID, "the chat this task was started from had read outside content"
+		if from == j.WorkChatID && r.o.CarryFrom != nil {
+			// A scheduled run made by create_schedule carries the marks of
+			// the chat it was made in (decision 1084).
+			from, what = r.o.CarryFrom(ctx, s, j.WorkChatID), "the chat this scheduled task was made in had read outside content"
+		}
+		if from != "" {
+			carry = r.bound().Carried(ctx, s, from)
+		}
 		if carry.Outside != "" {
-			carry.Outside = "the chat this task was started from had read outside content"
+			carry.Outside = what
 		}
 	}
 	t, err := r.bound().Send(ctx, s, j.WorkChatID, j.requestID, j.actor, turn.SendBody{Text: text, Model: j.model}, carry)

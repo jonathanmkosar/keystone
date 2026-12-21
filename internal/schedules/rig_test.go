@@ -222,7 +222,7 @@ func (g *rig) serve(provider seam.Provider) *served {
 	if err != nil {
 		g.t.Fatal(err)
 	}
-	runner := jobs.NewRunner(jobs.Options{Install: g.install, Config: jc, Turns: cfg})
+	runner := jobs.NewRunner(jobs.Options{Install: g.install, Config: jc, Turns: cfg, CarryFrom: MadeIn}) // as internal/app makes it (decision 1084)
 	reg := tools.New()
 	if err := builtin.Add(reg, builtin.Options{Limits: cfg.Limits, ReadChatMessages: cfg.ToolLoop.ReadChatMessages}); err != nil {
 		g.t.Fatal(err)
