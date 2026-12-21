@@ -25,6 +25,7 @@ One folder per part. Each lane owns its own folders, listed in `docs/plan/PARALL
 | `budget` | models | Counts a call's tokens and refuses one that cannot fit the model's window |
 | `adapters/responses` | models | The adapter for the OpenAI Responses API, over HTTP with the standard library |
 | `knowledge/waymarks` | knowledge | The Waymarks adapter: a client of one Waymarks instance for each tenant |
+| `knowledge/crossing` | knowledge | The way across: what the built-in store holds, sent to a person's Waymarks as sources |
 | `adapters/chatcompletions` | models | The adapter for OpenRouter, LiteLLM, Ollama and the Mac mini gateway |
 | `turn` | chats | Runs a turn: the message, the model call, the stream, stop and restart |
 | `knowledge/personmap` | knowledge | The person's profile and the map of their knowledge store, in the two versions fixed rule 3 needs |

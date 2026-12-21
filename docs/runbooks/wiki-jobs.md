@@ -12,6 +12,8 @@ The agents it makes cover your normal spaces only. To let a job read a sensitive
 
 The rest of this page is the same work by hand.
 
+If Keystone is not on Waymarks yet, start with [waymarks-cutover.md](waymarks-cutover.md): its one step does this page's too.
+
 ## Before you start
 
 - Keystone already reads your Waymarks: `knowledge.adapter` is `waymarks`, `knowledge.waymarks_address` says where it is, and the reader and intake tokens are stored ([knowledge-waymarks.md](../architecture/knowledge-waymarks.md)).

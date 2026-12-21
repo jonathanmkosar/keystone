@@ -668,3 +668,31 @@ func TestTheWordsOfASearch(t *testing.T) {
 		}
 	}
 }
+
+// A space's name is Waymarks' to rule on: lower-case letters, digits and
+// hyphens. A source for a space named otherwise is refused as invalid, and
+// nothing is added. The fake took any name until it was held against a
+// real Waymarks (P12-01); real_more_test.go has this test's twin.
+func TestASourceForASpaceWaymarksCannotName(t *testing.T) {
+	s, f := allTokens(t)
+	spaceNamesAreWaymarks(t, s)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if len(f.sources) != 1 {
+		t.Errorf("the fake holds %d sources, want the one whose space it could name", len(f.sources))
+	}
+}
+
+func spaceNamesAreWaymarks(t *testing.T, s knowledge.Store) {
+	t.Helper()
+	facts := []knowledge.Fact{{Text: "The kettle is descaled in March."}}
+	for _, space := range []string{"Kitchen Notes", "Kitchen", "kitchen_notes", "kitchen/notes", "-kitchen", "con", strings.Repeat("k", 64)} {
+		if _, err := s.AddSource(bg, knowledge.NewSource{Space: space, Name: "chat-facts", Facts: facts}); !errors.Is(err, knowledge.ErrInvalid) {
+			t.Errorf("AddSource in the space %q: error %v, want ErrInvalid", space, err)
+		}
+	}
+	got, err := s.AddSource(bg, knowledge.NewSource{Space: "kitchen-notes-2", Name: "chat-facts", Facts: facts})
+	if err != nil || got.Space != "kitchen-notes-2" || got.Label != knowledge.LabelNormal {
+		t.Errorf("AddSource in a space Waymarks can name and does not hold yet: %+v, error %v; the space is made, as a normal one", got, err)
+	}
+}

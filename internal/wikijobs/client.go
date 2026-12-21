@@ -71,6 +71,18 @@ func dial(ctx context.Context, s *tenant.Store, token string) (*client, error) {
 	if err != nil {
 		return nil, err
 	}
+	return dialAt(ctx, s, address, token)
+}
+
+// dialAt is dial for an address the caller names, which the person's
+// settings may not hold yet (connect.go). The timeout and the largest
+// answer are still the person's settings.
+func dialAt(ctx context.Context, s *tenant.Store, address, token string) (*client, error) {
+	reg, err := settings.Registry()
+	if err != nil {
+		return nil, err
+	}
+	get := func(key string) (string, error) { return tenantsettings.Get(ctx, s, reg, key) }
 	base, err := checkAddress(address)
 	if err != nil {
 		return nil, err

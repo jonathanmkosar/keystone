@@ -63,6 +63,12 @@
 // where each page would go, and opens no tenant. See pages.go and
 // docs/architecture/memory-pages.md.
 //
+//	pbpaste | go run ./tools/tenant waymarks writers <tenant-id> [since]
+//
+// waymarks writers reads the audit log of a tenant's Waymarks, under an
+// administrator's token from standard input that is not kept, and says who
+// wrote there. See waymarks.go and docs/runbooks/waymarks-cutover.md.
+//
 // import brings one person's chats and routines from New Keystone into one
 // tenant, and import-copy makes the whole copy it reads. See importcmd.go
 // and docs/runbooks/import-new-keystone.md.
@@ -106,6 +112,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "       "+importUsage)
 		fmt.Fprintln(os.Stderr, "       "+pagesUsage)
 		fmt.Fprintln(os.Stderr, "       "+accessUsage)
+		fmt.Fprintln(os.Stderr, "       "+waymarksUsage)
 		fmt.Fprintln(os.Stderr, "       "+installUsage)
 		os.Exit(2)
 	}
@@ -178,6 +185,8 @@ func main() {
 		importMain(in, args[1:]) // P12-03: importcmd.go
 	case "pages":
 		pagesMain(in, args[1:]) // P6-09: pages.go
+	case "waymarks":
+		waymarksMain(in, args[1:]) // P12-01: waymarks.go
 	case "import-copy":
 		importCopyMain(args[1:])
 	case "email", "access":

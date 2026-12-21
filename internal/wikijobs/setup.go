@@ -200,8 +200,9 @@ func parseGrant(text string) ([]grantEntry, error) {
 	return out, nil
 }
 
-// errNotAdmin says the token given cannot make principals.
-var errNotAdmin = errors.New("that token cannot set the jobs up")
+// errNotAdmin says the token given cannot make principals. Its words are
+// shown by the Memory screen and the Scheduled screen alike.
+var errNotAdmin = errors.New("that token cannot connect Waymarks")
 
 // checkAdmin asks Waymarks whose the token is, and wants administer in its
 // grant.
@@ -300,8 +301,18 @@ func (r *Runner) setup(w http.ResponseWriter, req *http.Request, c api.Call) {
 		api.Error(w, req, http.StatusBadGateway, "waymarks", admin.scrub(err.Error()))
 		return
 	}
-	out := SetupReply{Roles: []SetupJob{}, Jobs: []SetupJob{}}
-	failed := false
+	out, _ := r.setUpWith(ctx, c, admin, true)
+	r.forgetTokens(c.Store.TenantID())
+	r.o.Schedules.Wake()
+	api.WriteJSON(w, http.StatusOK, out)
+}
+
+// setUpWith is the one step itself, under an administrator's caller: the
+// knowledge store's reader and intake, then each Waymarks job when jobs is
+// set, then search by meaning. It stops at the first that fails, and
+// failed says one did.
+func (r *Runner) setUpWith(ctx context.Context, c api.Call, admin *client, jobs bool) (out SetupReply, failed bool) {
+	out = SetupReply{Roles: []SetupJob{}, Jobs: []SetupJob{}}
 	// The knowledge store's own reader and intake first: without the
 	// reader nothing of Waymarks is read, a job's pages included.
 	for _, k := range roles() {
@@ -313,7 +324,7 @@ func (r *Runner) setup(w http.ResponseWriter, req *http.Request, c api.Call) {
 		}
 	}
 	for _, j := range Jobs() {
-		if failed || j.Store != StoreWaymarks || j.Secret == "" {
+		if !jobs || failed || j.Store != StoreWaymarks || j.Secret == "" {
 			continue
 		}
 		got, changed := r.setUpOrKeep(ctx, c.Store, admin, j)
@@ -333,7 +344,5 @@ func (r *Runner) setup(w http.ResponseWriter, req *http.Request, c api.Call) {
 	if !failed {
 		out.Search = r.setUpSearch(ctx, c.Store, admin, c.RequestID)
 	}
-	r.forgetTokens(c.Store.TenantID())
-	r.o.Schedules.Wake()
-	api.WriteJSON(w, http.StatusOK, out)
+	return out, failed
 }

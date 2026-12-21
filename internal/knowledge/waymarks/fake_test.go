@@ -8,6 +8,7 @@ import (
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -61,6 +62,7 @@ type fakeSource struct {
 	id                                int64
 	space, name, origin, dated, text  string
 	mediaType, fileName, fileContents string
+	replaces, replacedBy              int64
 }
 
 type fakeVector struct {
@@ -613,6 +615,11 @@ func (f *fake) searchHybrid(g *fakeGrant, r *http.Request) (any, bool, *fakeErro
 	return out, sensitive, nil
 }
 
+var (
+	fakeSpaceName    = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
+	fakeReservedName = regexp.MustCompile(`^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$`)
+)
+
 func (f *fake) sourcesAdd(g *fakeGrant, r *http.Request) (any, bool, *fakeError) {
 	if !g.actions[actAddSources] {
 		return nil, false, forbidden("the grant does not allow add_sources anywhere")
@@ -652,6 +659,12 @@ func (f *fake) sourcesAdd(g *fakeGrant, r *http.Request) (any, bool, *fakeError)
 			s.dated = value
 		case "text":
 			s.text = value
+		case "replaces":
+			n, err := strconv.ParseInt(value, 10, 64)
+			if err != nil {
+				return nil, false, bad("replaces must be a source id")
+			}
+			s.replaces = n
 		default:
 			return nil, false, bad("unknown field %q", part.FormName())
 		}
@@ -662,11 +675,35 @@ func (f *fake) sourcesAdd(g *fakeGrant, r *http.Request) (any, bool, *fakeError)
 	if s.space == "" {
 		return nil, false, bad("a source needs a space, sent before the file")
 	}
+	// A space's name is lower-case letters, digits and hyphens, 63 at
+	// most, and none of the names Windows keeps for itself: read from
+	// Waymarks' source and held against a real instance (P12-01).
+	if !fakeSpaceName.MatchString(s.space) || fakeReservedName.MatchString(s.space) {
+		return nil, false, bad("space %q must be lower-case letters, digits, and hyphens", s.space)
+	}
+	// A source may replace one other: in the same space, there, and not
+	// replaced already. Waymarks keeps both and marks the old one.
+	if s.replaces != 0 {
+		old := f.source(s.replaces)
+		switch {
+		case s.replaces < 0:
+			return nil, false, bad("source %d cannot be replaced", s.replaces)
+		case old == nil:
+			return nil, false, notFound("source %d to replace", s.replaces)
+		case old.space != s.space:
+			return nil, false, bad("source %d is in space %q, its replacement must be too", old.id, old.space)
+		case old.replacedBy != 0:
+			return nil, false, bad("source %d was already replaced by source %d", old.id, old.replacedBy)
+		}
+	}
 	if _, ok := f.spaces[s.space]; !ok {
 		f.spaces[s.space] = "normal"
 	}
 	s.id = int64(len(f.sources) + 1)
 	f.sources = append(f.sources, s)
+	if s.replaces != 0 {
+		f.source(s.replaces).replacedBy = s.id
+	}
 	return sourceRecord(s), f.sensitive(s.space), nil
 }
 

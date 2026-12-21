@@ -26466,6 +26466,358 @@
         "x-keystone-view": "memory"
       }
     },
+    "/api/v1/knowledge/waymarks/connect": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "admin_token": {
+                    "type": "string"
+                  },
+                  "jobs": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "address",
+                  "admin_token",
+                  "jobs"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "adapter": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "type": "string"
+                    },
+                    "jobs": {
+                      "items": {
+                        "properties": {
+                          "made": {
+                            "type": "boolean"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "principal": {
+                            "type": "string"
+                          },
+                          "problem": {
+                            "type": "string"
+                          },
+                          "said": {
+                            "type": "string"
+                          },
+                          "stored": {
+                            "type": "boolean"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "title",
+                          "principal",
+                          "made",
+                          "stored",
+                          "said"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "roles": {
+                      "items": {
+                        "properties": {
+                          "made": {
+                            "type": "boolean"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "principal": {
+                            "type": "string"
+                          },
+                          "problem": {
+                            "type": "string"
+                          },
+                          "said": {
+                            "type": "string"
+                          },
+                          "stored": {
+                            "type": "boolean"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "title",
+                          "principal",
+                          "made",
+                          "stored",
+                          "said"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "search": {
+                      "properties": {
+                        "model": {
+                          "type": "string"
+                        },
+                        "principal": {
+                          "type": "string"
+                        },
+                        "problem": {
+                          "type": "string"
+                        },
+                        "said": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "type": "integer"
+                        },
+                        "stored": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "stored",
+                        "said"
+                      ],
+                      "type": "object"
+                    },
+                    "store": {
+                      "properties": {
+                        "answers": {
+                          "type": "boolean"
+                        },
+                        "pages": {
+                          "type": "integer"
+                        },
+                        "problem": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "answers",
+                        "pages"
+                      ],
+                      "type": "object"
+                    },
+                    "switched": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "address",
+                    "roles",
+                    "jobs",
+                    "store",
+                    "adapter",
+                    "switched"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Connect the person's Waymarks in one step. It takes the address of their Waymarks and an administrator's Waymarks token, used for this call only and never kept. Once that Waymarks has answered that the token is an administrator's, Keystone keeps the address, makes the reader, the intake and, with an embedding model, the embedder, each an agent of its own with the least grant its work needs, keeps each token in the person's vault, reads the catalog under the reader, and only then sets the person's knowledge store to Waymarks. With jobs set it sets the four wiki jobs up too. No token is sent back."
+      }
+    },
+    "/api/v1/knowledge/waymarks/move": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "address": {
+                      "type": "string"
+                    },
+                    "can": {
+                      "type": "boolean"
+                    },
+                    "counts": {
+                      "properties": {
+                        "changed": {
+                          "type": "integer"
+                        },
+                        "pages": {
+                          "type": "integer"
+                        },
+                        "sent": {
+                          "type": "integer"
+                        },
+                        "sources": {
+                          "type": "integer"
+                        },
+                        "waiting": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "pages",
+                        "sources",
+                        "sent",
+                        "changed",
+                        "waiting"
+                      ],
+                      "type": "object"
+                    },
+                    "problem": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "counts",
+                    "can"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "What Keystone's built-in memory holds, its pages and the sources kept from chats, against what has been sent to the person's Waymarks: sent and unchanged, changed since, and waiting. It says whether a send would be tried, and why not. It calls no Waymarks."
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "address": {
+                      "type": "string"
+                    },
+                    "already": {
+                      "type": "integer"
+                    },
+                    "failed": {
+                      "type": "integer"
+                    },
+                    "held": {
+                      "type": "integer"
+                    },
+                    "items": {
+                      "items": {
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "outcome": {
+                            "type": "string"
+                          },
+                          "space": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "why": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "space",
+                          "title",
+                          "outcome",
+                          "why"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "left": {
+                      "type": "integer"
+                    },
+                    "more": {
+                      "type": "boolean"
+                    },
+                    "sent": {
+                      "type": "integer"
+                    },
+                    "sent_again": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "address",
+                    "sent",
+                    "sent_again",
+                    "already",
+                    "held",
+                    "failed",
+                    "left",
+                    "items",
+                    "more"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Send what Keystone's built-in memory holds to the person's Waymarks. Each page and each source kept from chats goes as a Waymarks source, unchanged, under the intake token. What went before and has not changed is not sent again; what changed goes as a source that replaces the first. A sensitive page goes only to a space Waymarks marks sensitive, and is held back otherwise. The answer counts what went and what did not, each with why. Nothing is taken out of the built-in memory. It takes no body."
+      }
+    },
     "/api/v1/knowledge/waymarks/tokens": {
       "get": {
         "responses": {
