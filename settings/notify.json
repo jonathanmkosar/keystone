@@ -8,7 +8,6 @@
       "type": "bool",
       "default": "true",
       "scope": "tenant",
-      "tier": "everyday",
       "description": "Whether Keystone sends a short notice to the phones you added in the Keystone app, through Apple's push service, when something wants you while you are not looking: a card that waits for your answer, a reply that finished, a scheduled task or research that finished. Nothing is sent until a phone is added and the install has its Apple key. Off, no notice is sent to any of your phones."
     },
     {
@@ -63,7 +62,6 @@
       "type": "bool",
       "default": "true",
       "scope": "tenant",
-      "tier": "everyday",
       "description": "Whether a notice shows the chat's title under its kind, such as Your reply is ready. Apple's push service carries it, and a lock screen shows it. A chat that holds content from a sensitive space, and an incognito chat, never send their title, whatever this says. Off, a notice says only what happened."
     },
     {
