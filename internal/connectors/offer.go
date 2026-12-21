@@ -124,7 +124,7 @@ func (p *Pool) ForCall(ctx context.Context, s *tenant.Store, chatID string, mess
 		return nil, nil
 	}
 	if !taken(LoadName) {
-		lt := p.loadTool(run, kept, inside)
+		lt := p.loadTool(run, kept, inside, taken)
 		run[LoadName] = lt
 		if unloaded {
 			offer = append(offer, seam.Tool{Name: lt.Name, Description: lt.Description, InputSchema: lt.InputSchema})
@@ -266,7 +266,13 @@ func Loaded(messages []seam.Message) map[string]bool {
 // chat are sent, which is the chat's own record. Its result holds the
 // servers' own words, so it is outside content unless every connector it
 // could name is marked otherwise.
-func (p *Pool) loadTool(run map[string]tools.Tool, kept []Kept, inside bool) tools.Tool {
+//
+// own says a name is one the call already offers or the server's own (the
+// call's taken): such a tool needs no loading, and a model that asks for
+// one is told so plainly, not that it is no tool at all (P8-12: a task's
+// model asked load_tools for web_search after the person had set it never
+// to run, and was told it was no tool of the connectors).
+func (p *Pool) loadTool(run map[string]tools.Tool, kept []Kept, inside bool, own func(string) bool) tools.Tool {
 	type def struct {
 		from string
 		t    Tool
@@ -294,9 +300,13 @@ func (p *Pool) loadTool(run map[string]tools.Tool, kept []Kept, inside bool) too
 			}
 			var b strings.Builder
 			found := 0
-			var missing []string
+			var missing, keystones []string
 			for _, name := range args.Names {
 				d, ok := defs[name]
+				if !ok && own != nil && own(name) {
+					keystones = append(keystones, name)
+					continue
+				}
 				if !ok {
 					missing = append(missing, name)
 					continue
@@ -308,12 +318,27 @@ func (p *Pool) loadTool(run map[string]tools.Tool, kept []Kept, inside bool) too
 				}
 				fmt.Fprintf(&b, "\n\n%s, from the %s connector (%s).\n%s\nArguments, as a JSON schema: %s", name, d.from, acts, strings.TrimSpace(d.t.Description), compact(d.t.Schema))
 			}
+			ownWords := ""
+			if len(keystones) > 0 {
+				ownWords = strings.Join(quoteAll(keystones), ", ") + " is Keystone's own, not a connector's, and needs no loading. " +
+					"If it is among the tools you were offered, call it by its name. If it is not, it is not available in this chat now: the person may have set it never to run, " +
+					"so say in one line that it is switched off and they can turn it back on in Settings, Approvals."
+			}
 			if found == 0 {
-				return "", fmt.Errorf("none of those is a tool of your connectors: %s. Use the names you were offered", strings.Join(quoteAll(missing), ", "))
+				if len(missing) == 0 {
+					return "", errors.New(ownWords)
+				}
+				if ownWords != "" {
+					ownWords = " " + ownWords
+				}
+				return "", fmt.Errorf("none of those is a tool of your connectors: %s. Use the names you were offered.%s", strings.Join(quoteAll(missing), ", "), ownWords)
 			}
 			head := fmt.Sprintf("The full definitions of %d tools follow. Each is offered with them from now on in this chat: call it by its name with arguments that fit.", found)
 			if len(missing) > 0 {
 				head += " Not a tool of your connectors: " + strings.Join(quoteAll(missing), ", ") + "."
+			}
+			if ownWords != "" {
+				head += " " + ownWords
 			}
 			text := head + b.String()
 			if !inside {

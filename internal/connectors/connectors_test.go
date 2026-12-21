@@ -277,6 +277,19 @@ func TestOfferAndCallOverHTTP(t *testing.T) {
 		t.Error("load_tools of no tool of the connectors did not fail")
 	}
 
+	// A model that asks load_tools for one of Keystone's own tools (one the
+	// call offers already, or one the person set never to run) is told it is
+	// Keystone's own and needs no loading, not that it is no tool (P8-12).
+	_, ownRun := p.ForCall(bg(), s, c.ID, nil, func(name string) bool { return name == "web_search" })
+	_, err = ownRun[LoadName].Run(bg(), tools.Input{Store: s, Args: json.RawMessage(`{"names":["web_search"]}`)})
+	if err == nil || strings.Contains(err.Error(), "none of those") || !strings.Contains(err.Error(), `"web_search" is Keystone's own, not a connector's, and needs no loading`) || !strings.Contains(err.Error(), "Settings, Approvals") {
+		t.Errorf("load_tools of Keystone's own web_search answered %v", err)
+	}
+	mixed, err := ownRun[LoadName].Run(bg(), tools.Input{Store: s, Args: json.RawMessage(`{"names":["notes_search","web_search"]}`)})
+	if err != nil || !strings.Contains(mixed, `"query"`) || !strings.Contains(mixed, "is Keystone's own") || strings.Contains(mixed, "Not a tool of your connectors") {
+		t.Errorf("load_tools of a connector's tool and Keystone's own gave %q, %v", mixed, err)
+	}
+
 	// Once loaded in the branch, the search is offered whole, and load_tools
 	// is still offered for the rest.
 	branch := []seam.Message{
