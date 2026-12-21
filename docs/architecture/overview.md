@@ -556,6 +556,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1020 | [Keystone can listen on a second address, for the home network](decisions/1020-keystone-can-listen-on-a-second-address-for-the-home-network.md) |
 | 1019 | [A short reply answers the agent's question, and a look that changes nothing is tried before asking](decisions/1019-a-short-reply-answers-the-agents-question-and-a-look-is-tried-before-asking.md) |
 | 1074 | [The Waymarks relevance bar stays at 0](decisions/1074-the-waymarks-relevance-bar-stays-at-0.md) |
+| 1077 | [Notices go through Apple's push service to the iPhone app first](decisions/1077-notices-go-through-apples-push-service-to-the-iphone-app-first.md) |
 | 1073 | [Who wrote in Waymarks is read from its own audit log](decisions/1073-who-wrote-in-waymarks-is-read-from-its-own-audit-log.md) |
 | 1072 | [The built-in store crosses to Waymarks as sources](decisions/1072-the-built-in-store-crosses-to-waymarks-as-sources.md) |
 | 1071 | [Waymarks is connected in one step from an address and an administrator's token](decisions/1071-waymarks-is-connected-in-one-step-from-an-address-and-an-administrators-token.md) |
