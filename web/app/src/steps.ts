@@ -100,6 +100,18 @@ const known: Record<string, (args: Args, result: string | undefined) => ToolLine
       meta: "",
     };
   },
+  // Scheduled tasks a model makes and lists (decision 1084): the schedule's name.
+  create_schedule: (args) => {
+    const n = quoted(args.name);
+    return {
+      icon: "scheduled",
+      running: n ? `Making a scheduled task, ${n}` : "Making a scheduled task",
+      asked: n ? `Make a scheduled task, ${n}` : "Make a scheduled task",
+      done: n ? `Made a scheduled task, ${n}` : "Made a scheduled task",
+      meta: "",
+    };
+  },
+  list_schedules: () => ({ icon: "scheduled", running: "Reading your scheduled tasks", asked: "Read your scheduled tasks", done: "Read your scheduled tasks", meta: "" }),
   // Research proposed in the middle of a reply (P8-08): the card after the
   // step asks; the step is never an approval card.
   propose_research: (args) => {

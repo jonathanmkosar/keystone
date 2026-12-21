@@ -320,6 +320,9 @@ func routes(c Config, log *api.Log) []api.Route {
 	if c.research == nil {
 		c.research = c.newResearch(log) // research mode (P8-04), after the sub-agents' runner and before the turn runner
 	}
+	if c.schedules == nil {
+		c.schedules = c.newSchedules(log) // scheduled tasks (P8-03), after the task runner and before the turn runner and its tools
+	}
 	runner := c.runner
 	if runner == nil {
 		runner = turn.NewRunner(c.turnOptions(log))
@@ -349,10 +352,7 @@ func routes(c Config, log *api.Log) []api.Route {
 	all = append(all, turn.AutoRoutes(runner)...)         // Auto in the turn: try a stronger model (P14-04)
 	all = append(all, connectors.Routes(c.Connectors)...) // the connectors' (P7-04)
 	all = append(all, settingsapi.Routes()...)
-	all = append(all, jobs.Routes(c.jobs)...) // background tasks' (P8-01)
-	if c.schedules == nil {
-		c.schedules = c.newSchedules(log) // scheduled tasks (P8-03), after the task runner
-	}
+	all = append(all, jobs.Routes(c.jobs)...)           // background tasks' (P8-01)
 	all = append(all, schedules.Routes(c.schedules)...) // scheduled tasks' (P8-03)
 	// The switch that pauses every agent and schedule (P8-05).
 	all = append(all, unattended.Routes(unattended.Options{Config: c.Unattended, Log: log,
@@ -439,6 +439,9 @@ func Handler(c Config) (http.Handler, error) {
 	if c.research == nil {
 		c.research = c.newResearch(log) // research mode (P8-04), after the sub-agents' runner and before the turn runner
 	}
+	if c.schedules == nil {
+		c.schedules = c.newSchedules(log) // scheduled tasks (P8-03), after the task runner and before the turn runner and its tools
+	}
 	if c.runner == nil {
 		c.runner = turn.NewRunner(c.turnOptions(log))
 	}
@@ -466,7 +469,6 @@ func Handler(c Config) (http.Handler, error) {
 	c.research.Recover()
 	// Then the scheduler starts, and a run missed while the server was
 	// stopped starts once (P8-03).
-	c.schedules = c.newSchedules(log)
 	c.schedules.Start(c.runner)
 	// Then the wiki upkeep jobs keep their schedules and write their runs'
 	// answers (P8-06).
@@ -562,7 +564,8 @@ func Open(c Config) (http.Handler, func(), error) {
 
 	// Sub-agents (P8-02): their supervisors are closed with the turn runner.
 	c.subagents = c.newSubagents(api.NewLog(c.Log))
-	c.research = c.newResearch(api.NewLog(c.Log)) // research mode (P8-04): closed with the turn runner
+	c.research = c.newResearch(api.NewLog(c.Log))   // research mode (P8-04): closed with the turn runner
+	c.schedules = c.newSchedules(api.NewLog(c.Log)) // scheduled tasks (P8-03): its tools go in the turn runner's registry
 	c.runner = turn.NewRunner(c.turnOptions(api.NewLog(c.Log)))
 	h, err := Handler(c)
 	if err != nil {

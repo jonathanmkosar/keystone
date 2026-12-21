@@ -16,6 +16,7 @@ import (
 	"keystone/internal/artifacts"
 	"keystone/internal/audit"
 	"keystone/internal/jobs"
+	"keystone/internal/schedules"
 	"keystone/internal/signin"
 	"keystone/internal/subagents"
 	"keystone/internal/tenant"
@@ -162,7 +163,8 @@ func viewsList() (problems []string, err error) {
 	if err != nil {
 		return nil, err
 	}
-	known := map[string]bool{jobs.ToolName: true, subagents.ToolName: true, turn.ProposeResearchTool: true, artifacts.CreateName: true}
+	known := map[string]bool{jobs.ToolName: true, subagents.ToolName: true, turn.ProposeResearchTool: true, artifacts.CreateName: true,
+		schedules.CreateToolName: true, schedules.ListToolName: true}
 	for _, t := range reg.List() {
 		known[t.Name] = true
 	}

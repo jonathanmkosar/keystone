@@ -26,6 +26,7 @@ func (r *Runner) Tool() tools.Tool {
 		Name: ToolName,
 		Description: "Start a background task: work that goes on by itself, in a chat of its own with the same tools, while the person carries on. " +
 			"Use it when the person asks for something to be done in the background, or for long work of many steps that need not be answered now. " +
+			"It runs once, starting now: it cannot wait for a time or repeat. Anything that should run at a set time or again and again, such as a daily briefing, is a scheduled task: make it with create_schedule, not with this. " +
 			"Write the task so it stands alone, with everything it needs, because its chat does not see this conversation. " +
 			"When the task ends, its result is written in this chat; do not wait for it.",
 		InputSchema: json.RawMessage(`{"type":"object","properties":{` +

@@ -59,6 +59,8 @@ const toolWords: Record<string, [IconName, string]> = {
   create_artifact: ["artifacts", "Made an artifact"],
   update_artifact: ["artifacts", "Changed an artifact"],
   start_background_task: ["agents", "Started a background task"],
+  create_schedule: ["scheduled", "Made a scheduled task"],
+  list_schedules: ["scheduled", "Read the scheduled tasks"],
   load_tools: ["plug", "Loaded tools"],
   gmail_search: ["mail", "Searched email"],
   gmail_read: ["mail", "Read an email"],

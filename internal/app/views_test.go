@@ -169,6 +169,7 @@ func TestEveryViewRuleCoversARealRoute(t *testing.T) {
 	log := api.NewLog(nil)
 	c.jobs, c.subagents = c.newJobs(log), c.newSubagents(log)
 	c.research = c.newResearch(log)
+	c.schedules = c.newSchedules(log)
 	reg, err := Tools(c)
 	if err != nil {
 		t.Fatal(err)

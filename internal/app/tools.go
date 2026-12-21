@@ -42,6 +42,15 @@ func Tools(c Config) (*tools.Registry, error) {
 			return nil, err
 		}
 	}
+	// Scheduled tasks a model makes (decision 1084): create_schedule
+	// changes something, so it asks unless the person sets it to always;
+	// list_schedules only reads. A caller with no scheduler, such as a
+	// check that makes its own registry from Defaults, gets neither.
+	if c.schedules != nil {
+		if err := c.schedules.AddTools(r); err != nil {
+			return nil, err
+		}
+	}
 	// Artifacts (P9-03): a model makes, changes and reads the artifacts of
 	// its chat. They change nothing outside Keystone, so they run without
 	// asking unless the person sets them to (decision 0420).
