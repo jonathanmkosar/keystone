@@ -386,6 +386,7 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		}
 	}
 	if waiting {
+		r.noticeCard(s, t) // P22-04: a card that waits sends a notice (notify.go)
 		if r.waitForAnswers(ctx, s, t, tail) {
 			return nil, true
 		}

@@ -145,6 +145,7 @@ func (r *Runner) deliverInPlace(ctx context.Context, s *tenant.Store, j row) boo
 		return true
 	}
 	r.wake(s.TenantID() + "/" + j.ID + "/events")
+	r.notice(s, j) // P22-04
 	return true
 }
 

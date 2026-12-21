@@ -348,6 +348,7 @@ func (r *Runner) runTurn(s *tenant.Store, t row) {
 	if r.isClosing() {
 		return // left as it is, for Recover
 	}
+	watched := r.readers(key) > 0 // P22-04: read before the end event lets a page go (notify.go)
 	status := StatusDone
 	switch {
 	case stopped:
@@ -358,6 +359,8 @@ func (r *Runner) runTurn(s *tenant.Store, t row) {
 	if _, err := finish(s, t.ID, status, failure); err != nil && !errors.Is(err, errNoTurn) {
 		r.logf("turns: %s closing turn %s: %v", t.requestID, t.ID, err)
 	}
+	// P22-04: a reply that ended while nobody looked (notify.go).
+	r.noticeReply(s, t, status, watched)
 	t.Model = ranOn(s, t)       // what follows is told the model that answered, not the one the message named
 	r.memoryLater(s, t, status) // P6-06: the memory pass, queued as the turn ends and run beside it (memory.go)
 	r.recapLater(s, t, status)  // P5-05: the chat's recap, once it is due and has rested (recap.go)

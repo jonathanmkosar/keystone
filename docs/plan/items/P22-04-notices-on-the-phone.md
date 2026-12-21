@@ -1,6 +1,6 @@
 # P22-04. Notices on the phone
 
-Status: doing (core)
+Status: provisional
 Lane: core, interface (and the iPhone app's repo)
 Depends on: nothing
 Owner gate: A paid Apple Developer account, and from it an APNs key (a `.p8` file, its key id and the team id), stored in the install's secrets by command. Until then, everything is built and proven against a stand-in push service.
@@ -35,6 +35,10 @@ Core lane, branch `core/p22-04-notices`: steps 1 to 5, 7 and 8. Step 6, the iPho
 - Hooks in the turn runner (a waiting card, a reply that ended), the task runner and research (a result delivered), each nil when no notifier is given.
 - `tools/tenant notify key` and `notify key --check`; `settings/notify.json`; the runbook; the doc; a standing check `notices` in `tools/verify`.
 - Proof: against a stand-in APNs, an `httptest` HTTP/2 TLS server on this machine, with invented data only.
+
+## Where it stands
+
+December 20, 2026, core 039: steps 1 to 5, 7 and 8 are built on the server and proven against a stand-in for Apple's service (`internal/notify/apnstest`), in the tests and the standing check `notices`. Provisional on the owner gate: no key exists, so nothing has met Apple's real hosts or a phone. Step 6, the app, is built in its own repo against the contract in `docs/architecture/notify.md`. The app's word that it is open is `PUT /api/v1/me/devices/{id}/state` (decision 1078).
 
 ## Questions for the owner, each with the answer built until he says otherwise
 

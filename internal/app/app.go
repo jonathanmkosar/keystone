@@ -24,6 +24,7 @@ import (
 	"keystone/internal/connectors"
 	"keystone/internal/debugfile"
 	"keystone/internal/jobs"
+	"keystone/internal/notify"
 	"keystone/internal/operations"
 	"keystone/internal/research"
 	"keystone/internal/schedules"
@@ -150,6 +151,17 @@ type Config struct {
 	// (access.go). A check gives its own, whose client trusts a stand-in
 	// team served on this machine.
 	AccessVerifier *access.Verifier
+	// Notify is what notices on the phone are sent with (P22-04): the
+	// install's settings in settings/notify.json.
+	Notify notify.Config
+	// NotifyReach is how Apple's push service is reached. It is not a
+	// setting: nil means the network; a check gives a stand-in's
+	// (notify/apnstest).
+	NotifyReach *notify.Reach
+	// notifier decides and sends notices. Handler, Open and routes make it
+	// before the task runner, research and the turn runner, which are
+	// given its Func (notify.go).
+	notifier *notify.Notifier
 }
 
 // Defaults returns the configuration as the settings registry ships it,
@@ -232,6 +244,10 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	if c.Access, err = access.ReadOptions(get); err != nil {
 		return Config{}, err
 	}
+	// Notices on the phone (P22-04), in settings/notify.json.
+	if c.Notify, err = notify.ReadConfig(get); err != nil {
+		return Config{}, err
+	}
 	read := func(key string, parse func(string) error) {
 		if err != nil {
 			return
@@ -292,6 +308,9 @@ func routes(c Config, log *api.Log) []api.Route {
 	// The admin's connectors and the install's shared service ledger are
 	// kept in data/admin/ (P7-10).
 	c.Connectors.Install = c.Install
+	if c.notifier == nil {
+		c.notifier = c.newNotifier(log) // notices on the phone (P22-04), before the runners that tell it
+	}
 	if c.jobs == nil {
 		c.jobs = c.newJobs(log) // background tasks (P8-01), before the turn runner and its tools
 	}
@@ -367,6 +386,9 @@ func routes(c Config, log *api.Log) []api.Route {
 	// Research mode (P8-04): what a task would run with, a chat's tasks, one,
 	// and its stop.
 	all = append(all, research.Routes(c.research)...)
+	// Notices on the phone (P22-04): the person's phones, the app's word
+	// that it is open, and a test notice.
+	all = append(all, notify.Routes(c.notifier)...)
 	// The admin account's routes (P15-01), behind the admin door. They are
 	// given the one view of people, and never the install (decision 0644).
 	all = append(all, adminapi.Routes(adminapi.Options{View: adminview.New(c.Install), Open: c.openAdmin, Accounts: c.Admin, SecureCookie: c.SecureCookie, Log: log})...)
@@ -405,6 +427,9 @@ func routes(c Config, log *api.Log) []api.Route {
 // Handler returns the handler for everything under /api/.
 func Handler(c Config) (http.Handler, error) {
 	log := api.NewLog(c.Log)
+	if c.notifier == nil {
+		c.notifier = c.newNotifier(log) // notices on the phone (P22-04), before the runners that tell it
+	}
 	if c.jobs == nil {
 		c.jobs = c.newJobs(log) // background tasks (P8-01), before the turn runner and its tools
 	}
@@ -520,6 +545,7 @@ func (c Config) turnOptions(log *api.Log) turn.Options {
 		// memory view has no memory pass.
 		o.Withheld = c.withheld()
 		o.SkipMemory = c.skipMemoryWithoutTheView(o.SkipMemory)
+		o.Notify = c.notifier.Func() // P22-04: a card that waits and a reply that ended (notify.go)
 		return o
 	}
 	return turn.Options{Install: c.Install, Log: log, Config: c.Turns, PageLimit: c.PageLimit, Adapters: c.Adapters}
@@ -531,7 +557,8 @@ func (c Config) turnOptions(log *api.Log) turn.Options {
 // A caller that removes the data folder afterwards, as a check does, calls
 // it first.
 func Open(c Config) (http.Handler, func(), error) {
-	c.jobs = c.newJobs(api.NewLog(c.Log)) // background tasks (P8-01): closed with the turn runner
+	c.notifier = c.newNotifier(api.NewLog(c.Log)) // notices on the phone (P22-04): closed after the turn runner
+	c.jobs = c.newJobs(api.NewLog(c.Log))         // background tasks (P8-01): closed with the turn runner
 
 	// Sub-agents (P8-02): their supervisors are closed with the turn runner.
 	c.subagents = c.newSubagents(api.NewLog(c.Log))
@@ -540,7 +567,8 @@ func Open(c Config) (http.Handler, func(), error) {
 	h, err := Handler(c)
 	if err != nil {
 		c.runner.Close()
+		c.notifier.Close()
 		return nil, nil, err
 	}
-	return h, c.runner.Close, nil
+	return h, func() { c.runner.Close(); c.notifier.Close() }, nil
 }

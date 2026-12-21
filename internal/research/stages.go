@@ -9,6 +9,7 @@ import (
 
 	"keystone/internal/artifacts"
 	"keystone/internal/chat"
+	"keystone/internal/notify"
 	"keystone/internal/research/cite"
 	"keystone/internal/seam"
 	"keystone/internal/subagents"
@@ -583,6 +584,9 @@ func (r *Runner) deliver(ctx context.Context, s *tenant.Store, j row) {
 				r.logf("research: %s noting the note of task %s: %v", j.requestID, j.ID, err)
 			}
 			return
+		}
+		if r.o.Notify != nil { // P22-04: the note is in the chat, once
+			r.o.Notify(s, notify.Event{Kind: notify.KindJob, ChatID: j.ChatID, RequestID: j.requestID})
 		}
 	}
 	if j.report == "" || j.ArtifactID != "" {

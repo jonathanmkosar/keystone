@@ -15,6 +15,7 @@ import (
 	"keystone/internal/audit"
 	"keystone/internal/chat"
 	"keystone/internal/knowledge/memory"
+	"keystone/internal/notify"
 	"keystone/internal/subagents"
 	"keystone/internal/tenant"
 	"keystone/internal/tenantsettings"
@@ -51,6 +52,10 @@ type Options struct {
 	// PartChars is the most characters of each part's findings that go to
 	// the report step: agents.subagent_result_max_chars.
 	PartChars int
+	// Notify is told of a task whose note was written in its chat, and
+	// decides whether a notice goes to the person's phone (P22-04). Nil
+	// tells nothing.
+	Notify notify.Func
 }
 
 // Runner starts and works research tasks. It keeps nothing a restart would

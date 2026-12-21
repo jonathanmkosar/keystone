@@ -26889,6 +26889,381 @@
         "summary": "Whether Waymarks still knows each token Keystone keeps for it: the knowledge store's reader, intake and embedder, and each wiki job's. Keystone asks Waymarks who each token is; one Waymarks refused stops what it serves until the setup issues a new one. An answer stands for knowledge.waymarks_token_check_every. No token is sent back."
       }
     },
+    "/api/v1/me/devices": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "devices": {
+                      "items": {
+                        "properties": {
+                          "address": {
+                            "type": "string"
+                          },
+                          "created": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "environment": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "last_outcome": {
+                            "type": "string"
+                          },
+                          "last_sent": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "open": {
+                            "type": "boolean"
+                          },
+                          "open_chat": {
+                            "type": "string"
+                          },
+                          "platform": {
+                            "type": "string"
+                          },
+                          "seen": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "token_end": {
+                            "type": "string"
+                          },
+                          "topic": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "platform",
+                          "environment",
+                          "topic",
+                          "name",
+                          "address",
+                          "token_end",
+                          "open",
+                          "created",
+                          "seen"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "ready": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "devices",
+                    "ready",
+                    "on"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The signed-in person's phones that take notices, each with its last six token digits, the address it was added from, whether the app is open and on which chat, and how its last notice went; whether the install has its APNs key; and the person's notify.on."
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "environment": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "platform": {
+                    "type": "string"
+                  },
+                  "replaces": {
+                    "type": "string"
+                  },
+                  "token": {
+                    "type": "string"
+                  },
+                  "topic": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token",
+                  "platform",
+                  "environment",
+                  "topic"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "device": {
+                      "properties": {
+                        "address": {
+                          "type": "string"
+                        },
+                        "created": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "environment": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "last_outcome": {
+                          "type": "string"
+                        },
+                        "last_sent": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "open": {
+                          "type": "boolean"
+                        },
+                        "open_chat": {
+                          "type": "string"
+                        },
+                        "platform": {
+                          "type": "string"
+                        },
+                        "seen": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "token_end": {
+                          "type": "string"
+                        },
+                        "topic": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "platform",
+                        "environment",
+                        "topic",
+                        "name",
+                        "address",
+                        "token_end",
+                        "open",
+                        "created",
+                        "seen"
+                      ],
+                      "type": "object"
+                    },
+                    "ready": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "device",
+                    "ready"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The Keystone app adds its phone, or refreshes its token: the device token Apple gave it in hex, ios, the push service it was built for (production or development), its bundle id, and a name. The same token, or replaces naming the row it takes the place of, refreshes that row (200); otherwise a row is added (201). The address the call came to is kept with it."
+      }
+    },
+    "/api/v1/me/devices/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Takes one of the person's phones away: it takes no more notices. Answers 204."
+      }
+    },
+    "/api/v1/me/devices/{id}/state": {
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "chat_id": {
+                    "type": "string"
+                  },
+                  "open": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "open"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The Keystone app says it came to the front (open true, with the chat on screen, if any), again every minute while it stays there, and that it went to the background (open false). A chat open on a phone sends no notice; the word holds for notify.open_for. Answers 204."
+      }
+    },
+    "/api/v1/me/devices/{id}/test": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "outcome": {
+                      "properties": {
+                        "device": {
+                          "type": "string"
+                        },
+                        "outcome": {
+                          "type": "string"
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "device",
+                        "outcome"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "outcome"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Sends one test notice to one of the person's phones now, whatever their rules, and answers with how Apple's push service took it. 409 not_ready when the install has no APNs key yet."
+      }
+    },
     "/api/v1/me/views": {
       "get": {
         "responses": {

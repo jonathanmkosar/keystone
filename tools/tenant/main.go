@@ -69,6 +69,13 @@
 // administrator's token from standard input that is not kept, and says who
 // wrote there. See waymarks.go and docs/runbooks/waymarks-cutover.md.
 //
+//	go run ./tools/tenant notify key <path-to-.p8> <key-id> <team-id>
+//	go run ./tools/tenant notify key --check [<bundle-id>]
+//
+// notify key keeps the install's APNs key for notices on the phone in the
+// install's secrets; --check asks Apple's sandbox whether it is accepted,
+// sending no notice. See notify.go and docs/runbooks/notices.md.
+//
 // import brings one person's chats and routines from New Keystone into one
 // tenant, and import-copy makes the whole copy it reads. See importcmd.go
 // and docs/runbooks/import-new-keystone.md.
@@ -114,6 +121,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "       "+accessUsage)
 		fmt.Fprintln(os.Stderr, "       "+waymarksUsage)
 		fmt.Fprintln(os.Stderr, "       "+installUsage)
+		fmt.Fprintln(os.Stderr, "       "+notifyUsage)
 		os.Exit(2)
 	}
 	dir, err := dataDir(*data)
@@ -191,6 +199,8 @@ func main() {
 		importCopyMain(args[1:])
 	case "email", "access":
 		accessMain(in, args) // P2-06: access.go
+	case "notify":
+		notifyMain(dir, *keeper, args[1:]) // P22-04: notify.go
 	default:
 		fmt.Fprintf(os.Stderr, "tenant: %q is not a command\n", args[0])
 		os.Exit(2)

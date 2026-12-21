@@ -1,0 +1,90 @@
+{
+  "lane": "notify",
+  "settings": [
+    {
+      "key": "notify.on",
+      "title": "Notices on your phone",
+      "summary": "Keystone tells your phone when something wants you.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "Whether Keystone sends a short notice to the phones you added in the Keystone app, through Apple's push service, when something wants you while you are not looking: a card that waits for your answer, a reply that finished, a scheduled task or research that finished. Nothing is sent until a phone is added and the install has its Apple key. Off, no notice is sent to any of your phones."
+    },
+    {
+      "key": "notify.kinds",
+      "title": "What sends a notice",
+      "summary": "Which events send a notice to your phone.",
+      "type": "string",
+      "default": "approval,reply,job",
+      "scope": "tenant",
+      "description": "The events that send a notice, separated by commas: approval for a card that waits for your answer, reply for a reply that finished, and job for a scheduled task, a background task or research that finished. Leaving one out stops its notices. A word that is none of these is ignored."
+    },
+    {
+      "key": "notify.after",
+      "title": "Notify of replies after",
+      "summary": "Only a reply that took at least this long sends a notice.",
+      "type": "duration",
+      "default": "30s",
+      "scope": "tenant",
+      "description": "How long a reply must have taken, from your message to its end, before its end sends a notice, such as 30s. A quick reply is one you were still waiting for, so it sends none. 0s sends one for every reply you were not looking at."
+    },
+    {
+      "key": "notify.gap",
+      "title": "Least time between notices",
+      "summary": "At most one notice for each chat in this time.",
+      "type": "duration",
+      "default": "2m",
+      "scope": "tenant",
+      "description": "The least time between two notices for the same chat, such as 2m. A second event in that time sends nothing: the first notice already opens the chat. 0s sends one for every event."
+    },
+    {
+      "key": "notify.quiet_hours",
+      "title": "Quiet hours for notices",
+      "summary": "The hours when notices wait until the morning.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "description": "The hours, in your time zone, when no notice is sent, as two times of day such as 21:00-07:00. A reply or a finished task in those hours sends one notice for its chat when they end, if Keystone is still running then; a waiting card is sent at once when the next setting allows it. Empty means no quiet hours. A value that does not read as two times is taken as empty."
+    },
+    {
+      "key": "notify.cards_in_quiet",
+      "title": "Waiting cards in quiet hours",
+      "summary": "A card that waits for you is sent even in quiet hours.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "description": "Whether a card that waits for your answer sends its notice in quiet hours too: work is held until you answer. Off, it waits until the quiet hours end, as replies and tasks do."
+    },
+    {
+      "key": "notify.titles",
+      "title": "Chat titles in notices",
+      "summary": "A notice shows the chat's title under what happened.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "Whether a notice shows the chat's title under its kind, such as Your reply is ready. Apple's push service carries it, and a lock screen shows it. A chat that holds content from a sensitive space, and an incognito chat, never send their title, whatever this says. Off, a notice says only what happened."
+    },
+    {
+      "key": "notify.open_for",
+      "title": "How long the app counts as open",
+      "summary": "How long the app's word that it is open holds.",
+      "type": "duration",
+      "default": "90s",
+      "scope": "install",
+      "restart": true,
+      "description": "How long the Keystone app's word that it is open on a chat holds, such as 90s. The app says so when it comes to the front and again every minute while it stays there, and says it went to the background when it does; a phone that stopped saying so is taken as away after this time, so a notice is not lost to an app that was closed without a word."
+    },
+    {
+      "key": "notify.send_timeout",
+      "title": "Wait for Apple's push service",
+      "summary": "How long one notice waits for Apple's answer.",
+      "type": "duration",
+      "default": "10s",
+      "scope": "install",
+      "restart": true,
+      "description": "How long Keystone waits for Apple's push service to answer one notice, such as 10s, before it counts the notice as not sent."
+    }
+  ]
+}

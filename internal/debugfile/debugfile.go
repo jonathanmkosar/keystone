@@ -175,6 +175,8 @@ var leftOut = map[string]string{
 	"message_locations": "where the person was when they sent a message is not needed to debug a chat",
 	"location_answers":  "where the person was when the agent asked is not needed to debug a chat",
 	"imports":           "an import from another app is not a chat's",
+	"notify_chats":      "when a chat last sent a notice to the phone is not needed to debug a chat (P22-04)",
+	"notify_held":       "a notice quiet hours held for the phone is not needed to debug a chat (P22-04)",
 	"import_sources":    "a chat imported from another app is not a Keystone chat",
 	"imported_chats":    "a chat imported from another app is not a Keystone chat",
 }

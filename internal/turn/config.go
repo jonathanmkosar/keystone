@@ -11,6 +11,7 @@ import (
 	"keystone/internal/api"
 	"keystone/internal/budget"
 	"keystone/internal/chat"
+	"keystone/internal/notify"
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
@@ -201,4 +202,8 @@ type Options struct {
 	// share the person's research.local_slots on the local machine
 	// (researchslots.go). Nil: no chat is research's.
 	ResearchChat func(ctx context.Context, s *tenant.Store, chatID string) bool
+	// Notify is told of a card that waits and of a person's reply that
+	// ended, and decides whether a notice goes to their phone (P22-04,
+	// notify.go). Nil tells nothing.
+	Notify notify.Func
 }

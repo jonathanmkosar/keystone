@@ -10,5 +10,5 @@ import (
 // goroutines run under the turn runner, and closing the turn runner stops
 // them and waits for them.
 func (c Config) newJobs(log *api.Log) *jobs.Runner {
-	return jobs.NewRunner(jobs.Options{Install: c.Install, Log: log, Config: c.Jobs, Turns: c.Turns})
+	return jobs.NewRunner(jobs.Options{Install: c.Install, Log: log, Config: c.Jobs, Turns: c.Turns, Notify: c.notifier.Func()})
 }

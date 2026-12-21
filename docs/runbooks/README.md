@@ -6,3 +6,4 @@ Starting Keystone at sign-in, the watchdog and a release are in [start-at-sign-i
 
 Moving what Keystone remembers into your own Waymarks, and proving that nothing else writes there, is in [waymarks-cutover.md](waymarks-cutover.md).
 Opening Keystone on a phone, at home and from outside, is in [phone.md](phone.md).
+Notices on the iPhone, from the Apple Developer key to a test notice, are in [notices.md](notices.md).

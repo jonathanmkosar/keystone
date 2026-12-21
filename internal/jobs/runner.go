@@ -14,6 +14,7 @@ import (
 	"keystone/internal/audit"
 	"keystone/internal/chat"
 	"keystone/internal/knowledge/memory"
+	"keystone/internal/notify"
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
 	"keystone/internal/turn"
@@ -49,6 +50,10 @@ type Options struct {
 	// many events it reads at a time, how long a stop waits, and the chat
 	// record's limits.
 	Turns turn.Config
+	// Notify is told of a task whose result was delivered, and decides
+	// whether a notice goes to the person's phone (P22-04). Nil tells
+	// nothing.
+	Notify notify.Func
 }
 
 // Runner starts and works background tasks. It keeps nothing a restart
@@ -624,6 +629,14 @@ func (r *Runner) deliver(ctx context.Context, s *tenant.Store, j row) {
 		r.logf("tasks: %s noting the result of task %s: %v", j.requestID, j.ID, err)
 	}
 	r.wake(key + "/events")
+	r.notice(s, j) // P22-04
+}
+
+// notice tells of a task whose result is in its chat (P22-04).
+func (r *Runner) notice(s *tenant.Store, j row) {
+	if r.o.Notify != nil {
+		r.o.Notify(s, notify.Event{Kind: notify.KindJob, ChatID: j.ChatID, RequestID: j.requestID})
+	}
 }
 
 // noteText is what a task's note says in the chat it was started from.
