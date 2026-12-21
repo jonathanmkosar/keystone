@@ -317,3 +317,17 @@
     padding: 24px 16px 64px;
   }
 }
+
+/* On a phone (P10-05): no words under 12 pixels, and a link in a table is
+   pressed over 44 pixels while its row stays as tall as it was. */
+@media (max-width: 760px) {
+  .ops-over,
+  .ops-tag,
+  .ops-table thead th {
+    font-size: 12px;
+  }
+
+  .ops-table td a {
+    padding: 14px 0;
+  }
+}

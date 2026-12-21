@@ -41,6 +41,20 @@ export function useChatTools(chatId: string): ChatTools {
   return value.chatId === chatId ? value : closed(chatId);
 }
 
+/** What is open now, for whichever chat asked last. */
+export function openNow(): ChatTools {
+  return now;
+}
+
+/**
+ * A chat's screen goes away on a phone: its sheets go with it. Swiping back
+ * with the outline up left it open, and it covered the chat the next time
+ * the chat was opened (P10-05). Another chat's sheets are not touched.
+ */
+export function leaveSheets(chatId: string) {
+  if (now.chatId === chatId && (now.menu !== "" || now.outline)) setChatTools(chatId, { menu: "", outline: false });
+}
+
 /** Opens the find bar and puts the focus in its box. */
 export function openFind(chatId: string) {
   const from = now.chatId === chatId ? now.findFocus : 0;

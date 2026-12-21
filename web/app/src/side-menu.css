@@ -525,3 +525,10 @@ nav.sidebar {
     animation: none;
   }
 }
+
+/* On a phone the heading that folds Pinned is a finger tall (P10-05). */
+@media (max-width: 760px) {
+  .side-heading-button {
+    min-height: 44px;
+  }
+}

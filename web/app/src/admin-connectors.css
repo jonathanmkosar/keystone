@@ -65,10 +65,18 @@
   grid-column: 1 / -1;
 }
 
+/* Each column may be narrower than the box inside it wants to be: a text
+   box asks for about 250 pixels, and two of them pushed the form, and the
+   page with it, 86 pixels past a 390 pixel screen (P10-05). */
 @media (max-width: 560px) {
   .ac-limits,
   .ac-fields {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .ac-limits .input,
+  .ac-fields .input {
+    min-width: 0;
   }
 }
 

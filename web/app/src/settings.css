@@ -544,3 +544,31 @@
     transition: none;
   }
 }
+
+/* On a phone a small button is a finger tall, and a switch and a tick box
+   are pressed over 44 pixels with their lines where they were (P10-05). */
+@media (max-width: 760px) {
+  .set-small,
+  .set-details {
+    min-height: 44px;
+  }
+
+  .set-switch {
+    margin: -10px 0;
+    padding: 10px 0;
+  }
+
+  .set-check {
+    min-height: 44px;
+  }
+
+  .set-where {
+    font-size: 12px;
+  }
+
+  /* An address in a line of facts breaks where it must: one with no break
+     in it ran 14 pixels past a 360 pixel screen, on Admin access. */
+  .set-hint .set-mono {
+    overflow-wrap: anywhere;
+  }
+}

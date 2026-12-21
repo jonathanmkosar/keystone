@@ -511,3 +511,13 @@
     animation: none;
   }
 }
+
+/* On a phone a run's Open takes a finger (P10-05): 44 pixels of it are
+   pressed and the row stays as tall as it was. */
+@media (max-width: 760px) {
+  .sched-open {
+    display: inline-block;
+    margin: -13px -6px;
+    padding: 13px 6px;
+  }
+}

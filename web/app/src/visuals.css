@@ -33,7 +33,7 @@
 @media (hover: none), (max-width: 760px) {
   .visual-head {
     height: auto;
-    min-height: 40px;
+    min-height: 44px;
   }
 }
 

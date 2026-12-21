@@ -5,3 +5,4 @@ Step-by-step instructions for the owner: back up, restore, add a person, add a m
 Starting Keystone at sign-in, the watchdog and a release are in [start-at-sign-in.md](start-at-sign-in.md) for Windows and [start-on-macos.md](start-on-macos.md) for a Mac. Moving an install to another machine is in [backup-and-restore.md](backup-and-restore.md).
 
 Moving what Keystone remembers into your own Waymarks, and proving that nothing else writes there, is in [waymarks-cutover.md](waymarks-cutover.md).
+Opening Keystone on a phone, at home and from outside, is in [phone.md](phone.md).

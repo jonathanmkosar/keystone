@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { findIn, holds } from "./chatFind";
 import { letterOf, lineFor, narrow, outlineEntries, timeWords } from "./chatOutline";
-import { setChatTools, showItem, useChatTools } from "./chatTools";
+import { leaveSheets, setChatTools, showItem, useChatTools } from "./chatTools";
 import type { Item } from "./Conversation";
 import { Icon } from "./Icon";
 import { Mark } from "./Mark";
@@ -29,6 +29,11 @@ export function Outline({ chatId, items, name }: { chatId: string; items: Item[]
   useEffect(() => {
     if (open && mayTakeFocus()) box.current?.focus();
   }, [open]);
+  // On a phone the outline and the chat's menu are sheets over the whole
+  // screen, so they close with the chat's screen (P10-05).
+  useEffect(() => {
+    if (phone) return () => leaveSheets(chatId);
+  }, [phone, chatId]);
   const entries = useMemo(() => outlineEntries(items), [items]);
   const shown = useMemo(() => narrow(entries, (text) => holds(text, words)), [entries, words]);
   const close = () => setChatTools(chatId, { outline: false });

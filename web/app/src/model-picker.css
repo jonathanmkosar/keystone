@@ -270,3 +270,10 @@
   padding: 10px 14px;
   font-size: 16px;
 }
+
+/* On a phone no words under 12 pixels (P10-05). */
+@media (max-width: 760px) {
+  .model-tag {
+    font-size: 12px;
+  }
+}

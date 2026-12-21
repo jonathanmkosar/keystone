@@ -100,7 +100,7 @@ Tenant A's passkey is not in tenant B's database, so it cannot sign in to B. A's
 
 Passkeys are behind `signin.passkeys`, which is off. The code is proven against an authenticator written in the tests, which builds its answers from the WebAuthn rules. No real browser has used it yet. The sign-in screen (P4-01) proves it in a browser and then the setting can go on.
 
-A browser allows passkeys only on `localhost` or over HTTPS. `keystone serve` prints `http://127.0.0.1:7900`, which is not `localhost` to a browser: passkeys need `http://localhost:7900`. A phone on the home network reaches Keystone by a number, over plain HTTP, and cannot use a passkey until phone access is decided (P10-05).
+A browser allows passkeys only on `localhost` or over HTTPS. `keystone serve` prints `http://127.0.0.1:7900`, which is not `localhost` to a browser: passkeys need `http://localhost:7900`. A phone on the home network reaches Keystone by a number, over plain HTTP, and cannot use a passkey; at the tunnel's address, which is HTTPS, a browser allows one ([phone.md](../runbooks/phone.md)).
 
 ## Admin accounts sign in under the same rules
 

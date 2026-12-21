@@ -620,3 +620,22 @@
     padding: 10px;
   }
 }
+
+/* On a phone the search box, "Select all shown", and the filters and the
+   order behind "Sort and filters" are a finger tall (P10-05). */
+@media (max-width: 760px) {
+  .manage-search {
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .manage-select {
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .manage-check.manage-check-all,
+  .manage-chip {
+    min-height: 44px;
+  }
+}

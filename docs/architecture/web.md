@@ -784,6 +784,22 @@ The owner asked for the interface to be more like another app's phone screens (f
 
 Seen in the desktop app's browser pane on November 27, 2026, against the server built from the branch on port 9181 with a scratch data folder, as the test tenant: at 390 by 844 in dark and light, the new chat (idle, focused, incognito on), a chat in a project (idle, focused, with text and the focus gone, the title's menu, renaming, the `+` sheet, the model's sheet with the footnote, a message sent, a person's message tapped), the drawer and the Chats page; at 320 by 700 a chat. By a script: nothing wider than the screen, no target under 44 pixels in the header, the composer or under the messages, the box 16 pixels, nothing focused after a load. At 1280 by 800 the header, the composer, the note, the Incognito pill and the worded actions were as before. Not seen: a real phone, so not the keyboard, the blur on Safari or the safe areas; the spinner during a real turn (the test tenant's replies are too quick; it was drawn by hand in the page to check its place).
 
+### The phone pass (P10-05)
+
+Every screen looked at in a browser at 390 pixels wide, and again at 360 and 430, in dark and light, on December 20, 2026. The list of screens, with what was seen on each, is in the item (`docs/plan/items/P10-05-phone.md`). How a phone reaches Keystone, at home and from outside, is in [phone.md](../runbooks/phone.md). The rules it left, which a new screen keeps to:
+
+- **Pressed with a finger: 44 pixels.** At 760 pixels and under `.button`, `.input` and `.icon-button` are at least 44 (`src/styles.css`). A control with a size of its own says its phone's size in its own stylesheet.
+- **A text link alone on its line is pressed over 44 pixels and does not move.** Padding above and below makes the press taller, and the same margin, negative, takes the room back (`.approval-toggle`, `.lane-link`, `.mem-link`, `.sched-open` and others). A link in a table's cell has the padding alone, which adds no height to its row. A link inside a sentence is left as the sentence draws it: taller, it would cover the lines above and below.
+- **No words under 12 pixels.**
+- **Nothing is wider than the screen.** A grid's columns are `minmax(0, 1fr)`, since a text box asks for about 250 pixels of its own, and a long address breaks (`overflow-wrap: anywhere`). A table too wide scrolls in its own box; on the admin's People, Open and Disable stay in view at its right.
+- **What scrolls holds its own off-screen words.** `.offscreen` words are placed out of the flow, against the nearest placed box. The chat's list was not one, so they made the page around it as tall as the conversation, and a swipe could move the composer away and leave the list still. `.chat-scroll` is now `position: relative`. This may be what was left of the chat locking on the owner's iPhone (decision 1005).
+- **A sheet goes with its screen.** The chat's menu and the outline close when the chat's screen goes (`leaveSheets` in `src/chatTools.ts`, from `src/Outline.tsx`). Swiping back with the outline up had left it open, over the chat, the next time. On a wide screen the outline is a panel and stays.
+- **The home indicator and the keyboard.** The page does not ask for the whole screen (`viewport-fit` is not set in `index.html`), so the browser keeps it clear of the home indicator and the `env(safe-area-inset-*)` in the stylesheets are 0; they are there for the day it is set. A sheet follows `visualViewport`, so it stands above the keyboard.
+
+`test/phoneRules.test.ts` holds the sizes as each stylesheet says them, and `test/chatTools.test.ts` the closing of the sheets. Node draws no page, so a size as drawn is not tested.
+
+Not seen: a real phone. The browser's keyboard was stood in for by a shorter `visualViewport`. The browser pane was hidden and drew nothing inside a frame, so an artifact's preview and a drawing in a reply were measured by their boxes and not looked at.
+
 ## The chat's menu, find and outline (P10-15)
 
 The spec's section 4 (`docs/plan/SPEC-menus-and-settings.md`), after the owner's screenshots of another app's chat menu and conversation outline (November 29, 2026), in Keystone's own words, tokens and icons. No mockup draws any of it: provisional on the owner's look on his phone. Decisions [0970](decisions/0970-one-chat-menu-the-same-rows-on-desktop-and-phone.md) to [0974](decisions/0974-star-becomes-pin-and-a-messages-pin-becomes-keep-in-context.md).

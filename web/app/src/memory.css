@@ -668,3 +668,19 @@ summary.mem-row:hover {
 .mem-group-head .mem-link + .mem-group-mark {
   margin-left: 0;
 }
+
+/* On a phone a switch and a group's text link take a finger (P10-05): 44
+   pixels are pressed, and nothing moves. The switch is 24 tall, so what is
+   pressed reaches 10 above and below it. */
+@media (max-width: 760px) {
+  .mem-switch::after {
+    content: "";
+    position: absolute;
+    inset: -11px -2px;
+  }
+
+  .mem-link {
+    margin: -14px 0;
+    padding: 14px 0;
+  }
+}

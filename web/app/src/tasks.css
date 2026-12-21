@@ -147,3 +147,13 @@
     animation: none;
   }
 }
+
+/* On a phone the note's link takes a finger: 44 pixels of it are pressed,
+   and the head's line stays as tall as it was (P10-05). */
+@media (max-width: 760px) {
+  .task-note-link {
+    margin-top: -12px;
+    margin-bottom: -12px;
+    padding: 12px 0 12px 12px;
+  }
+}

@@ -64,3 +64,13 @@
   background: var(--raised);
   font-size: 14px;
 }
+
+/* On a phone the way back to everyone is a finger tall: a link alone in its
+   paragraph (P10-05). */
+@media (max-width: 760px) {
+  .as-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
