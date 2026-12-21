@@ -131,6 +131,8 @@ A restart of the Mac has not been tried: it needs your password.
 
 Before it, the quick gate must be green: `go run ./tools/verify -quick`. After it, run every check: `go run ./tools/verify`.
 
+When the watchdog is registered, the release uses the watchdog's address if the ports agree: a watchdog that keeps Keystone on `0.0.0.0:9080`, for phones on the home network, would otherwise stop a release on `127.0.0.1:9080` a minute later and start it again, cutting every open connection a second time. The smoke tests ask `127.0.0.1` for a server on `0.0.0.0`.
+
 Two builds are kept, `bin/a/keystone` and `bin/b/keystone`, and `bin/live.txt` names the live one. Only one build ever runs on the data folder. The release:
 
 1. Builds into `bin/next/` while the live server keeps serving.

@@ -63,13 +63,32 @@ hold="$bin/keystone.hold"
 live_file="$bin/live.txt"
 [ -n "$data" ] || data="$repo/data"
 port="${address##*:}"
-again="tools/macos/release-keystone.sh --address $address"
 logs="$HOME/Library/Logs/Keystone"
 
 die() {
     echo "$1" >&2
     exit 1
 }
+
+# The watchdog keeps Keystone on the address it was installed with. A
+# release on the same port and another host (127.0.0.1 where the watchdog
+# has 0.0.0.0) would be stopped and started again by the watchdog a minute
+# later, cutting every open connection a second time. So the release takes
+# the watchdog's address when the ports agree.
+watchdog_plist="$HOME/Library/LaunchAgents/local.keystone.watchdog.plist"
+if [ -f "$watchdog_plist" ]; then
+    watched=$(plutil -extract ProgramArguments json -o - "$watchdog_plist" 2>/dev/null |
+        tr ',' '\n' | tr -d '[]"' | sed 's#\\/#/#g' | grep -A1 -x -- '--address' | tail -1)
+    if [ -n "$watched" ] && [ "${watched##*:}" = "$port" ] && [ "$watched" != "$address" ]; then
+        echo "The watchdog keeps Keystone on $watched, so the release uses that address, not $address."
+        address="$watched"
+    fi
+fi
+again="tools/macos/release-keystone.sh --address $address"
+# The smoke test asks only this machine's own address: a server listening on
+# every address (0.0.0.0) is asked at 127.0.0.1.
+ask="$address"
+case "$address" in 0.0.0.0:*) ask="127.0.0.1:$port" ;; esac
 
 case "$port" in
     ''|*[!0-9]*) die "The address $address has no port." ;;
@@ -226,7 +245,7 @@ if [ "$switch_back" = 1 ]; then
         switch_slot "$other" || die "The switch back to slot $other failed. Look at what is running on $address."
     fi
     # The earlier build's page is its own, not this checkout's.
-    if ! run_go run ./tools/smoke -address "$address" -any-page; then
+    if ! run_go run ./tools/smoke -address "$ask" -any-page; then
         die "Switched back to slot $other, and the server failed its smoke test. Slot $live is still on disk: $again --switch-back"
     fi
     if [ -n "$restore" ]; then
@@ -290,13 +309,13 @@ fi
 [ "$first" = 1 ] && rm -f "$legacy"
 
 # 5. Smoke-test the live server.
-if ! run_go run ./tools/smoke -address "$address"; then
+if ! run_go run ./tools/smoke -address "$ask"; then
     [ -n "$live" ] || die 'The live server failed its smoke test on the new build, and there is no build before it to start.'
     if [ -n "$copy" ]; then
         die "The live server failed its smoke test on the new build, which carries a migration, so it was left running. To go back to the build and the databases before it: $again --switch-back --restore \"$copy\""
     fi
     switch_slot "$live"
-    if run_go run ./tools/smoke -address "$address" -any-page; then
+    if run_go run ./tools/smoke -address "$ask" -any-page; then
         die "The live server failed its smoke test on the new build, so the build before it, slot $live, was started again, and it answers."
     fi
     die "The live server failed its smoke test on the new build. The build before it, slot $live, was started again and does not answer either: look at the newest logs in $logs."
