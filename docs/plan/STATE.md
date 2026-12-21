@@ -25,11 +25,6 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 | Item | Lane | Branch |
 | --- | --- | --- |
-| P15-04 Views and view sets, started December 20, 2026 at the owner's word | core | `core/p15-04-views` |
-| P15-05 The admin isolation drill, after P15-04 and on top of its branch | core | `core/p15-05-admin-isolation` |
-| P10-05 Phone layouts and access | interface | `interface/p10-05-phone` |
-| P10-02 Voice mode | interface + models | `interface/p10-02-voice-mode` |
-| P12-01 Waymarks cutover, as far as a test instance allows | knowledge | `knowledge/p12-01-waymarks-cutover` |
 
 ## Waiting on the owner
 
@@ -257,6 +252,12 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- Five items merged into `main` and released on December 20, 2026, at the owner's word ("merge all the other blocks into main and release"):
+  - P15-04 views and view sets, provisional on A3 to A5 and on mockups for its three screens; a person with no set chosen sees and runs everything as before (core 037, decisions 1052 to 1057).
+  - P15-05 the admin isolation drill, done: 311 tries, no admin reply leaks, and the server's log no longer repeats what a provider said (core 038, decisions 1058 and 1059).
+  - P12-01 the Waymarks cutover, provisional on the owner's administrator token and go-ahead: Connect Waymarks and Send them to Waymarks on Memory, `tenant waymarks writers`, and the runbook `docs/runbooks/waymarks-cutover.md` (knowledge 021, decisions 1070 to 1074).
+  - P10-02 voice mode, provisional on the owner's spoken try. Dictation in a held chat now refuses where the browser does not recognize on the device (interface 038, decisions 1065 to 1068).
+  - P10-05 phone layouts, provisional on a day of use on the phone and on the phone mockups (interface 037, `docs/runbooks/phone.md`).
 - Tables in a reply on a phone, done: a cell no longer breaks a word between letters, a heading stays on one line, a table too wide scrolls sideways in its own box; a recorded turn in the test tenant shows two tables. Not released: the owner decides when. Interface 035.
 - Answered approval cards fold away, done (interface 036), asked for by the owner on December 20, 2026: only a card that still waits is drawn under the reply, an answered one leaves at once, and the call's step in the work box says it was approved. Seen in a browser at 390 px on a scratch server with the test tenant.
 - P0-01, repo layout and settings registry, and P0-02, project scripts and docs skeleton. `verify` is green, 8 of 8.
