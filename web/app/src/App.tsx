@@ -16,6 +16,8 @@ import { Memory, MemoryFromChats, MemoryNewPage, MemoryPageScreen } from "./Memo
 import { ProjectPage, Projects } from "./Projects";
 import { Operations } from "./Operations";
 import { useTheme, type ThemeChoice } from "./theme";
+import { ViewGuard } from "./ViewGuard"; // P15-04: a screen of a view the person does not have says so
+import { useViewsOf } from "./viewsCalls";
 
 // The setting that holds a person's theme, so it follows them to another
 // browser. The browser's own copy is what the page wears before sign-in.
@@ -84,6 +86,7 @@ export function App() {
   // At sign-in, a theme the person chose on any browser replaces this
   // browser's. A person who never chose one keeps what this browser has.
   const signedIn = session.state === "signed-in";
+  useViewsOf(signedIn); // P15-04: the menus and screens the person has
   useEffect(() => {
     if (!signedIn) return;
     let live = true;
@@ -137,11 +140,12 @@ export function App() {
   }
 
   // An artifact's publish link shows it alone, outside the frame (P9-03).
-  if (alone) return <ArtifactPage />;
+  if (alone) return <ViewGuard><ArtifactPage /></ViewGuard>;
 
   return (
     <ChatsProvider onSignedOut={check}>
       <Shell person={session.person} onSignOut={leave}>
+        <ViewGuard>
         <Routes>
           <Route path="/" element={<Start person={session.person} />} />
           <Route path="/signin" element={<Navigate to="/" replace />} />
@@ -164,6 +168,7 @@ export function App() {
           />
           <Route path="*" element={<Missing />} />
         </Routes>
+        </ViewGuard>
       </Shell>
     </ChatsProvider>
   );

@@ -11,6 +11,9 @@ import { IncognitoButton, IncognitoPill } from "./Incognito";
 import { ChatProjectChip } from "./Projects";
 import { SideMenu } from "./SideMenu";
 import { UsageButton } from "./UsageRing";
+import { InView } from "./ViewGuard"; // P15-04: what a view the person lacks owns is not drawn
+import { placesFor } from "./views";
+import { useViews } from "./viewsCalls";
 
 /** The frame every signed-in screen sits in: sidebar, header, main area. */
 export function Shell({
@@ -24,6 +27,7 @@ export function Shell({
 }) {
   const location = useLocation();
   const openChat = useMatch("/chats/:id")?.params.id;
+  const views = useViews(); // P15-04: the menu's places, as the person has them
   const [open, setOpen] = useState(true);
   const [drawer, setDrawer] = useState(false);
   const narrow = useNarrow(); // a phone: the chat's actions are behind one ... button (decision 0590)
@@ -69,7 +73,7 @@ export function Shell({
     <div className={frame}>
       <nav className="sidebar" aria-label="Keystone" ref={side}>
         {/* The side menu (P10-14). The theme is chosen in Settings, not here (the owner, November 27, 2026). */}
-        <SideMenu person={person} places={places} onClose={toggle} />
+        <SideMenu person={person} places={placesFor(places, views)} onClose={toggle} />
       </nav>
       <button type="button" className="scrim" aria-label="Close sidebar" tabIndex={-1} onClick={() => setDrawer(false)} />
       <main className={main} inert={drawerOpen}>
@@ -87,7 +91,7 @@ export function Shell({
               {openChat && (
                 <div className="float-pill float-actions">
                   {/* A turn's working mark is in its reply, not here; the ring is the month's usage (the owner, November 27, 2026). */}
-                  <UsageButton chatId={openChat} />
+                  <InView id="usage"><UsageButton chatId={openChat} /></InView>
                   <ChatMoreButton key={openChat} id={openChat} phone />
                 </div>
               )}
@@ -106,7 +110,7 @@ export function Shell({
               <Icon name="sidebar" />
             </button>
             {openChat ? <ChatTitle id={openChat} /> : <span className="header-title">{titleFor(location.pathname)}</span>}
-            {openChat && <ChatProjectChip key={openChat} chatId={openChat} />}
+            {openChat && <InView id="projects"><ChatProjectChip key={openChat} chatId={openChat} /></InView>}
           </div>
           {openChat && <ChatLinks key={openChat} id={openChat} />}
           {/* The new chat's Incognito switch (the owner's canvas, decision 1012). */}

@@ -113,7 +113,7 @@ test("every setting is in exactly one place: a person's own in its section, the 
   const listed = reg.filter((s) => !drawnApart.includes(s.key));
   assert.equal(seen.size, listed.length, "every setting but those a section draws its own way is listed");
   assert.ok([...seen.values()].every((n) => n === 1), "no setting is listed twice");
-  assert.deepEqual(drawnApart, ["appearance.theme"], "only the theme is drawn apart, as Appearance's tiles");
+  assert.deepEqual(drawnApart, ["appearance.theme", "views.hidden", "views.order"], "only the theme, as Appearance's tiles, and the menus, as the Menus page, are drawn apart");
   const system = sectionView(reg, "system");
   assert.equal(system.installCount, reg.filter((s) => !s.changeable).length, "every setting a person cannot change is shown as information in System and limits");
 });

@@ -35,7 +35,7 @@
     }
   },
   "info": {
-    "description": "Every client of Keystone uses this API. A call carries its session in the keystone_session cookie, and the session alone says whose data the call reaches. A route marked x-keystone-door is served before sign-in. A route marked x-keystone-admin is an admin account's: it carries the admin session in the keystone_admin cookie, a person's session is refused there (403 not_admin), and an admin's session is refused on every other route (403 admin_account). Every answer carries an X-Request-Id header.",
+    "description": "Every client of Keystone uses this API. A call carries its session in the keystone_session cookie, and the session alone says whose data the call reaches. A route marked x-keystone-door is served before sign-in. A route marked x-keystone-admin is an admin account's: it carries the admin session in the keystone_admin cookie, a person's session is refused there (403 not_admin), and an admin's session is refused on every other route (403 admin_account). A route marked x-keystone-view is the own route of that view, and is refused (403 view_off) to a person who does not have the view; GET /api/v1/me/views says which views the signed-in person has. Every answer carries an X-Request-Id header.",
     "title": "Keystone",
     "version": "1"
   },
@@ -3797,6 +3797,120 @@
         "x-keystone-admin": true
       }
     },
+    "/api/v1/admin/people/{id}/views": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "add": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "person": {
+                      "type": "string"
+                    },
+                    "remove": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "set": {
+                      "type": "string"
+                    },
+                    "set_missing": {
+                      "type": "boolean"
+                    },
+                    "sets": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "views": {
+                      "items": {
+                        "properties": {
+                          "always": {
+                            "type": "boolean"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "in_set": {
+                            "type": "boolean"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "on": {
+                            "type": "boolean"
+                          },
+                          "parent": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "always",
+                          "in_set",
+                          "on"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "person",
+                    "set",
+                    "set_missing",
+                    "add",
+                    "remove",
+                    "sets",
+                    "views"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "One person's views as the admin gave them: their set, the views added and taken away, and each view with whether the set gives it and whether they have it. Never their own hiding or order. Changed with PUT /api/v1/admin/people/{id}/settings: views.set, views.add and views.remove. The person's own audit log records the read.",
+        "x-keystone-admin": true
+      }
+    },
     "/api/v1/admin/session": {
       "delete": {
         "responses": {
@@ -4152,6 +4266,331 @@
         "summary": "A passkey prompt for signing in to an admin account, for navigator.credentials.get. 400 passkeys_off while passkeys are switched off.",
         "x-keystone-admin": true,
         "x-keystone-door": true
+      }
+    },
+    "/api/v1/admin/view-sets": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "change": {
+                      "properties": {
+                        "by": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "new": {
+                          "type": "string"
+                        },
+                        "old": {
+                          "type": "string"
+                        },
+                        "person": {
+                          "type": "string"
+                        },
+                        "restart": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "by",
+                        "key",
+                        "old",
+                        "new"
+                      ],
+                      "type": "object"
+                    },
+                    "sets": {
+                      "items": {
+                        "properties": {
+                          "changed": {
+                            "type": "boolean"
+                          },
+                          "fixed": {
+                            "type": "boolean"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "shipped": {
+                            "type": "boolean"
+                          },
+                          "views": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "views",
+                          "shipped",
+                          "fixed"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "views": {
+                      "items": {
+                        "properties": {
+                          "always": {
+                            "type": "boolean"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "parent": {
+                            "type": "string"
+                          },
+                          "routes": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "screens": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "tools": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "screens",
+                          "routes",
+                          "tools",
+                          "always",
+                          "note"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "views",
+                    "sets"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "The view list and the install's view sets. A view is a part of Keystone a person may or may not have, with its screens, its own routes and its own tools; a set is a named list of views. full is every view and simple is chats, projects, artifacts and general settings. Kept in keystone.json. It reads no person.",
+        "x-keystone-admin": true
+      },
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "remove": {
+                    "type": "boolean"
+                  },
+                  "views": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "change": {
+                      "properties": {
+                        "by": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "new": {
+                          "type": "string"
+                        },
+                        "old": {
+                          "type": "string"
+                        },
+                        "person": {
+                          "type": "string"
+                        },
+                        "restart": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "by",
+                        "key",
+                        "old",
+                        "new"
+                      ],
+                      "type": "object"
+                    },
+                    "sets": {
+                      "items": {
+                        "properties": {
+                          "changed": {
+                            "type": "boolean"
+                          },
+                          "fixed": {
+                            "type": "boolean"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "shipped": {
+                            "type": "boolean"
+                          },
+                          "views": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "views",
+                          "shipped",
+                          "fixed"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "views": {
+                      "items": {
+                        "properties": {
+                          "always": {
+                            "type": "boolean"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "parent": {
+                            "type": "string"
+                          },
+                          "routes": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "screens": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "tools": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "screens",
+                          "routes",
+                          "tools",
+                          "always",
+                          "note"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "views",
+                    "sets"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Make or change one view set, or with remove take one of the admin's own away or put simple back as shipped. The always-on views are in every set. A name that is not lower-case letters, digits and hyphens, or a view that is not one, is 400 bad_set; full, and removing a shipped set, is 403 fixed_set; removing a set that is not there is 404 not_found. A person still on a removed set has the always-on views and their own additions. The change is in the admin audit log with the set's views before and after.",
+        "x-keystone-admin": true
       }
     },
     "/api/v1/admin/web-search": {
@@ -5363,7 +5802,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Every artifact of the person, the one changed last first."
+        "summary": "Every artifact of the person, the one changed last first.",
+        "x-keystone-view": "artifacts"
       }
     },
     "/api/v1/artifacts/{artifact}": {
@@ -5510,7 +5950,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "One artifact, with every version kept, how its frame is sandboxed, and what the person is told when it is sensitive."
+        "summary": "One artifact, with every version kept, how its frame is sandboxed, and what the person is told when it is sensitive.",
+        "x-keystone-view": "artifacts"
       }
     },
     "/api/v1/artifacts/{artifact}/compare": {
@@ -5608,7 +6049,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Two versions of an artifact compared line by line: the lines both hold, those put in and those taken out."
+        "summary": "Two versions of an artifact compared line by line: the lines both hold, those put in and those taken out.",
+        "x-keystone-view": "artifacts"
       }
     },
     "/api/v1/artifacts/{artifact}/versions/{version}": {
@@ -5757,7 +6199,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "One version of an artifact, with its content."
+        "summary": "One version of an artifact, with its content.",
+        "x-keystone-view": "artifacts"
       }
     },
     "/api/v1/artifacts/{artifact}/versions/{version}/download": {
@@ -5795,7 +6238,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "One version of an artifact as a file to save, named by its title, with the file type its type has."
+        "summary": "One version of an artifact as a file to save, named by its title, with the file type its type has.",
+        "x-keystone-view": "artifacts"
       }
     },
     "/api/v1/artifacts/{artifact}/versions/{version}/restore": {
@@ -5944,7 +6388,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Restore an older version of an artifact: it is written again as the newest version, and every version stays."
+        "summary": "Restore an older version of an artifact: it is written again as the newest version, and every version stays.",
+        "x-keystone-view": "artifacts"
       }
     },
     "/api/v1/artifacts/{artifact}/versions/{version}/sandbox": {
@@ -5990,7 +6435,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The page one version of an artifact is shown in, inside a sandboxed frame: served with a policy of its own that fetches and sends nothing and gives the page no origin."
+        "summary": "The page one version of an artifact is shown in, inside a sandboxed frame: served with a policy of its own that fetches and sends nothing and gives the page no origin.",
+        "x-keystone-view": "artifacts"
       }
     },
     "/api/v1/audit": {
@@ -9333,7 +9779,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "A chat's artifacts, the oldest first, each as its newest version has it."
+        "summary": "A chat's artifacts, the oldest first, each as its newest version has it.",
+        "x-keystone-view": "artifacts"
       }
     },
     "/api/v1/chats/{id}/attached": {
@@ -9890,7 +10337,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The chat's tools menu: each connector, whether it is on in Settings, and whether its tools are offered in this chat."
+        "summary": "The chat's tools menu: each connector, whether it is on in Settings, and whether its tools are offered in this chat.",
+        "x-keystone-view": "connectors"
       }
     },
     "/api/v1/chats/{id}/connectors/{name}": {
@@ -9998,7 +10446,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Switch one connector on or off in one chat. A connector that is off in Settings stays off."
+        "summary": "Switch one connector on or off in one chat. A connector that is off in Settings stays off.",
+        "x-keystone-view": "connectors"
       }
     },
     "/api/v1/chats/{id}/debug": {
@@ -11514,7 +11963,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The project a chat is in, if any."
+        "summary": "The project a chat is in, if any.",
+        "x-keystone-view": "projects"
       }
     },
     "/api/v1/chats/{id}/recap": {
@@ -12173,7 +12623,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The research tasks started from this chat, or working in it, oldest first, each with its plan, its parts, the sources they have read and what it has spent."
+        "summary": "The research tasks started from this chat, or working in it, oldest first, each with its plan, its parts, the sources they have read and what it has spent.",
+        "x-keystone-view": "tasks"
       },
       "post": {
         "parameters": [
@@ -12590,7 +13041,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Start a research task from this chat. It plans the question as parts, sends a sub-agent to search and read for each, and writes one report with numbered citations to the sources they read, saved as a Markdown artifact in this chat with a note that summarises it. It goes on without a client, within its own budget."
+        "summary": "Start a research task from this chat. It plans the question as parts, sends a sub-agent to search and read for each, and writes one report with numbered citations to the sources they read, saved as a Markdown artifact in this chat with a note that summarises it. It goes on without a client, within its own budget.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/research/cards": {
@@ -13003,7 +13455,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Research this instead: the card for a reply research was offered below. A task is made for it whose plan is made at once, and nothing more starts until the card is answered. The same card is given again for the same turn."
+        "summary": "Research this instead: the card for a reply research was offered below. A task is made for it whose plan is made at once, and nothing more starts until the card is answered. The same card is given again for the same turn.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/research/{research}": {
@@ -13406,7 +13859,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "One research task: where it is, its plan, its parts, the sources read, what it has spent, and its report's artifact once it is written."
+        "summary": "One research task: where it is, its plan, its parts, the sources read, what it has spent, and its report's artifact once it is written.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/research/{research}/answer": {
@@ -13958,7 +14412,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Just answer: the card's task ends unstarted, with no note. When the card stood in place of the reply, the message is answered as an ordinary turn, a branch beside the card, which the reply names so a screen can follow it."
+        "summary": "Just answer: the card's task ends unstarted, with no note. When the card stood in place of the reply, the message is answered as an ordinary turn, a branch beside the card, which the reply names so a screen can follow it.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/research/{research}/budget": {
@@ -14379,7 +14834,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Answer a research task that waits at its budget. add raises the budget by agents.research_budget_add_usd and its calls go on; finish refuses them, so the task goes on with a smaller model or writes its report from what it has, and does not ask again. Refused when the task is not asking."
+        "summary": "Answer a research task that waits at its budget. add raises the budget by agents.research_budget_add_usd and its calls go on; finish refuses them, so the task goes on with a smaller model or writes its report from what it has, and does not ask again. Refused when the task is not asking.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/research/{research}/start": {
@@ -14812,7 +15268,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Start research from its card, with the plan as it was made, or with the parts given (Edit plan). Refused until the plan is made, and once the card has its answer."
+        "summary": "Start research from its card, with the plan as it was made, or with the parts given (Edit plan). Refused until the plan is made, and once the card has its answer.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/research/{research}/stop": {
@@ -15215,7 +15672,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Stop a research task. The step under way and its parts are stopped, what they did is kept in their chats, and the chat it was started from is told. It takes no body. Stopping one that has ended changes nothing."
+        "summary": "Stop a research task. The step under way and its parts are stopped, what they did is kept in their chats, and the chat it was started from is told. It takes no body. Stopping one that has ended changes nothing.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/select": {
@@ -16846,7 +17304,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The sub-agents started from this chat's turns, oldest first, each with where it is, what it has spent and its result once it has ended; or, in a sub-agent's own chat, that sub-agent."
+        "summary": "The sub-agents started from this chat's turns, oldest first, each with where it is, what it has spent and its result once it has ended; or, in a sub-agent's own chat, that sub-agent.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/subagents/{sub}": {
@@ -17007,7 +17466,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "One sub-agent: where it is, what it has spent, and its result once it has ended."
+        "summary": "One sub-agent: where it is, what it has spent, and its result once it has ended.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/subagents/{sub}/stop": {
@@ -17168,7 +17628,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Stop one sub-agent. Its turn is stopped, what it did is kept in its chat, and the turn that started it goes on with the others; its result says it was stopped. It takes no body. Stopping one that has ended changes nothing."
+        "summary": "Stop one sub-agent. Its turn is stopped, what it did is kept in its chat, and the turn that started it goes on with the others; its result says it was stopped. It takes no body. Stopping one that has ended changes nothing.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/tasks": {
@@ -17317,7 +17778,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The background tasks started from this chat, or working in it, oldest first."
+        "summary": "The background tasks started from this chat, or working in it, oldest first.",
+        "x-keystone-view": "tasks"
       },
       "post": {
         "parameters": [
@@ -17477,7 +17939,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Start a background task from this chat. It runs in a chat of its own, goes on without a client and after a restart, and writes its result in this chat when it ends."
+        "summary": "Start a background task from this chat. It runs in a chat of its own, goes on without a client and after a restart, and writes its result in this chat when it ends.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/tasks/{task}": {
@@ -17623,7 +18086,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "One background task: where it is, what it has spent, and its result once it has one."
+        "summary": "One background task: where it is, what it has spent, and its result once it has one.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/tasks/{task}/events": {
@@ -17894,7 +18358,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "A background task's stream: the task each time it changes, then end. From the start, or from after the event named by Last-Event-ID."
+        "summary": "A background task's stream: the task each time it changes, then end. From the start, or from after the event named by Last-Event-ID.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/tasks/{task}/stop": {
@@ -18040,7 +18505,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Stop a background task. Its round is stopped, what it did is kept in its chat, and the chat it was started from is told. It takes no body. Stopping a task that has ended changes nothing."
+        "summary": "Stop a background task. Its round is stopped, what it did is kept in its chat, and the chat it was started from is told. It takes no body. Stopping a task that has ended changes nothing.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/chats/{id}/thinking": {
@@ -24411,7 +24877,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Keep a diagram of a reply as a Mermaid artifact of its chat, as version 1."
+        "summary": "Keep a diagram of a reply as a Mermaid artifact of its chat, as version 1.",
+        "x-keystone-view": "artifacts"
       }
     },
     "/api/v1/connectors": {
@@ -24653,7 +25120,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The person's connectors: MCP servers whose tools a chat may use. Each names the secret its token is stored under and says whether it is stored, with the tools it last listed. Never a token."
+        "summary": "The person's connectors: MCP servers whose tools a chat may use. Each names the secret its token is stored under and says whether it is stored, with the tools it last listed. Never a token.",
+        "x-keystone-view": "connectors"
       },
       "post": {
         "requestBody": {
@@ -24869,7 +25337,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Add a remote connector, reached over the streamable HTTP transport, and reach it to list its tools. A connector that runs a command is refused: it is added from the command line."
+        "summary": "Add a remote connector, reached over the streamable HTTP transport, and reach it to list its tools. A connector that runs a command is refused: it is added from the command line.",
+        "x-keystone-view": "settings.connectors"
       }
     },
     "/api/v1/connectors/{name}": {
@@ -24914,7 +25383,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Remove a connector, its switches in every chat and the policies for its tools. Its token stays in the vault."
+        "summary": "Remove a connector, its switches in every chat and the policies for its tools. Its token stays in the vault.",
+        "x-keystone-view": "settings.connectors"
       },
       "put": {
         "parameters": [
@@ -25140,7 +25610,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Change a connector: its label, address, token name, switch and outside mark. A command cannot be set or changed here."
+        "summary": "Change a connector: its label, address, token name, switch and outside mark. A command cannot be set or changed here.",
+        "x-keystone-view": "settings.connectors"
       }
     },
     "/api/v1/connectors/{name}/check": {
@@ -25292,7 +25763,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Reach a connector now and keep the tools it lists, or why it could not be reached."
+        "summary": "Reach a connector now and keep the tools it lists, or why it could not be reached.",
+        "x-keystone-view": "settings.connectors"
       }
     },
     "/api/v1/google": {
@@ -25397,7 +25869,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Disconnect Google: the sign-in is revoked at Google, taken out of the vault, and the Gmail and Calendar connectors and their tools' policies are removed."
+        "summary": "Disconnect Google: the sign-in is revoked at Google, taken out of the vault, and the Gmail and Calendar connectors and their tools' policies are removed.",
+        "x-keystone-view": "settings.connectors"
       },
       "get": {
         "responses": {
@@ -25500,7 +25973,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The person's Google sign-in for the Gmail and Calendar connectors: whether Google is set up on this install and what is missing, the account connected, and each service. Never a token."
+        "summary": "The person's Google sign-in for the Gmail and Calendar connectors: whether Google is set up on this install and what is missing, the account connected, and each service. Never a token.",
+        "x-keystone-view": "settings.connectors"
       }
     },
     "/api/v1/google/finish": {
@@ -25631,7 +26105,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Finish a Google sign-in with the state and code Google sent the browser back with: the refresh token is kept in the person's vault, and the Gmail and Calendar connectors are added for what was granted."
+        "summary": "Finish a Google sign-in with the state and code Google sent the browser back with: the refresh token is kept in the person's vault, and the Gmail and Calendar connectors are added for what was granted.",
+        "x-keystone-view": "settings.connectors"
       }
     },
     "/api/v1/google/start": {
@@ -25691,7 +26166,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Start a Google sign-in with PKCE for Gmail, Calendar or both, and answer with Google's sign-in address. Google sends the browser back to the page at /settings/connectors/google, or to agents.google_redirect_url."
+        "summary": "Start a Google sign-in with PKCE for Gmail, Calendar or both, and answer with Google's sign-in address. Google sends the browser back to the page at /settings/connectors/google, or to agents.google_redirect_url.",
+        "x-keystone-view": "settings.connectors"
       }
     },
     "/api/v1/knowledge/embeddings": {
@@ -25838,7 +26314,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Where the person's page vectors stand: the knowledge store, the embedding model and its class, whether recall searches by meaning, and the last refresh, with how many pages in a sensitive space were left without a vector because the model is not local or trusted."
+        "summary": "Where the person's page vectors stand: the knowledge store, the embedding model and its class, whether recall searches by meaning, and the last refresh, with how many pages in a sensitive space were left without a vector because the model is not local or trusted.",
+        "x-keystone-view": "memory"
       }
     },
     "/api/v1/knowledge/embeddings/refresh": {
@@ -25985,7 +26462,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Refresh the person's page vectors now, as the background refresh does: the pages with no vector of the embedding model's, or a stale one, get one, a page in a sensitive space only from a local or trusted model. It takes no body."
+        "summary": "Refresh the person's page vectors now, as the background refresh does: the pages with no vector of the embedding model's, or a stale one, get one, a page in a sensitive space only from a local or trusted model. It takes no body.",
+        "x-keystone-view": "memory"
       }
     },
     "/api/v1/knowledge/waymarks/tokens": {
@@ -26057,6 +26535,104 @@
           }
         },
         "summary": "Whether Waymarks still knows each token Keystone keeps for it: the knowledge store's reader, intake and embedder, and each wiki job's. Keystone asks Waymarks who each token is; one Waymarks refused stops what it serves until the setup issues a new one. An answer stands for knowledge.waymarks_token_check_every. No token is sent back."
+      }
+    },
+    "/api/v1/me/views": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "off": {
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "screens": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "screens"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "set": {
+                      "type": "string"
+                    },
+                    "views": {
+                      "items": {
+                        "properties": {
+                          "always": {
+                            "type": "boolean"
+                          },
+                          "hidden": {
+                            "type": "boolean"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "parent": {
+                            "type": "string"
+                          },
+                          "screens": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "screens",
+                          "always",
+                          "hidden"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "set",
+                    "views",
+                    "off"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The signed-in person's views: those they have, in the order their menus draw them, each with its screens and whether they hid it, and those they do not have. A route marked x-keystone-view is refused with 403 view_off to a person without that view. The person hides and reorders their own with the views.hidden and views.order settings, and cannot add one."
       }
     },
     "/api/v1/memory": {
@@ -26232,7 +26808,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "What the person's knowledge store remembers: the store and what it can do, the profile, the map of the store, and each space with the facts the memory pass added to it, where each came from, and its pages."
+        "summary": "What the person's knowledge store remembers: the store and what it can do, the profile, the map of the store, and each space with the facts the memory pass added to it, where each came from, and its pages.",
+        "x-keystone-view": "memory"
       }
     },
     "/api/v1/memory/correct": {
@@ -26338,7 +26915,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Correct one fact the memory pass added: its source is replaced by one with the fact as given in text. A profile line that says the fact is corrected too."
+        "summary": "Correct one fact the memory pass added: its source is replaced by one with the fact as given in text. A profile line that says the fact is corrected too.",
+        "x-keystone-view": "memory"
       }
     },
     "/api/v1/memory/export": {
@@ -26358,7 +26936,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Every page of the person's knowledge store as a zip of Markdown files to save, in the shape the import reads: each page a file with its title, opening line and kind up front, in a folder named for its space. Sensitive spaces are written too, and the file is not encrypted. What was kept from chats and no page cites is not written."
+        "summary": "Every page of the person's knowledge store as a zip of Markdown files to save, in the shape the import reads: each page a file with its title, opening line and kind up front, in a folder named for its space. Sensitive spaces are written too, and the file is not encrypted. What was kept from chats and no page cites is not written.",
+        "x-keystone-view": "memory"
       }
     },
     "/api/v1/memory/forget": {
@@ -26464,7 +27043,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Forget one fact the memory pass added. Its source is removed from the store, or withdrawn when the store keeps every source, and the source's other facts are added back as a new source. A profile line that says the fact goes too."
+        "summary": "Forget one fact the memory pass added. Its source is removed from the store, or withdrawn when the store keeps every source, and the source's other facts are added back as a new source. A profile line that says the fact goes too.",
+        "x-keystone-view": "memory"
       }
     },
     "/api/v1/memory/import": {
@@ -26533,7 +27113,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Bring in a zip of Markdown pages, such as another assistant's memory export, sent as the request body. Each page goes to the space its folder names; a page already there is replaced and keeps its id."
+        "summary": "Bring in a zip of Markdown pages, such as another assistant's memory export, sent as the request body. Each page goes to the space its folder names; a page already there is replaced and keeps its id.",
+        "x-keystone-view": "memory"
       }
     },
     "/api/v1/memory/pages": {
@@ -26636,7 +27217,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Write a new page of the person's own into a space of their knowledge store. Its path is made from its title; a page already there is not replaced."
+        "summary": "Write a new page of the person's own into a space of their knowledge store. Its path is made from its title; a page already there is not replaced.",
+        "x-keystone-view": "memory"
       }
     },
     "/api/v1/memory/pages/{id}": {
@@ -26681,7 +27263,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Take a page out of the person's knowledge store for good. The sources it cited stay."
+        "summary": "Take a page out of the person's knowledge store for good. The sources it cited stay.",
+        "x-keystone-view": "memory"
       },
       "get": {
         "parameters": [
@@ -26762,7 +27345,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "One page of the person's knowledge store, whole: its title, its opening line, the rest of its words, its space and when it last changed."
+        "summary": "One page of the person's knowledge store, whole: its title, its opening line, the rest of its words, its space and when it last changed.",
+        "x-keystone-view": "memory"
       },
       "put": {
         "parameters": [
@@ -26869,7 +27453,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Replace a page's title, opening line and words. Its space, path and the sources it cites stay."
+        "summary": "Replace a page's title, opening line and words. Its space, path and the sources it cites stay.",
+        "x-keystone-view": "memory"
       }
     },
     "/api/v1/memory/pages/{id}/revise": {
@@ -26970,7 +27555,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Change a page by saying what to change: a model is shown the page and what was asked, and writes the page again. The call goes only to a model that is local or trusted. A page is left as it was unless the answer reads as a page."
+        "summary": "Change a page by saying what to change: a model is shown the page and what was asked, and writes the page again. The call goes only to a model that is local or trusted. A page is left as it was unless the answer reads as a page.",
+        "x-keystone-view": "memory"
       }
     },
     "/api/v1/memory/spaces/{name}": {
@@ -27039,7 +27625,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Mark a space of the person's knowledge store sensitive, or normal again. Content from a sensitive space reaches only models marked local or trusted. Marking takes nothing back that was sent before."
+        "summary": "Mark a space of the person's knowledge store sensitive, or normal again. Content from a sensitive space reaches only models marked local or trusted. Marking takes nothing back that was sent before.",
+        "x-keystone-view": "memory"
       }
     },
     "/api/v1/models": {
@@ -27440,7 +28027,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Add a model to the person's registry."
+        "summary": "Add a model to the person's registry.",
+        "x-keystone-view": "settings.models"
       }
     },
     "/api/v1/models/{name}": {
@@ -27485,7 +28073,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Remove a model from the person's registry."
+        "summary": "Remove a model from the person's registry.",
+        "x-keystone-view": "settings.models"
       },
       "put": {
         "parameters": [
@@ -27707,7 +28296,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Replace the entry for one model."
+        "summary": "Replace the entry for one model.",
+        "x-keystone-view": "settings.models"
       }
     },
     "/api/v1/openapi.json": {
@@ -28476,7 +29066,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Operations and Monitor: your background tasks and scheduled runs by state, with the newest, the stuck and the failed; your schedules with their next and last runs; each model's calls, errors, refusals and median time over operations.health_window, with its last error; your newest traces, each turn or run with its calls, tool steps, tokens, cost and outcome; and every limit (the monthly cap, the memory reserve, the disk, your database, files and artifacts, and the budget of each run under way) with its share used, its watch level and its trend."
+        "summary": "Operations and Monitor: your background tasks and scheduled runs by state, with the newest, the stuck and the failed; your schedules with their next and last runs; each model's calls, errors, refusals and median time over operations.health_window, with its last error; your newest traces, each turn or run with its calls, tool steps, tokens, cost and outcome; and every limit (the monthly cap, the memory reserve, the disk, your database, files and artifacts, and the budget of each run under way) with its share used, its watch level and its trend.",
+        "x-keystone-view": "operations"
       }
     },
     "/api/v1/operations/watch": {
@@ -28626,7 +29217,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The limits at or past their watch level, which the home screen shows a notice for. They are read as the Operations report reads them."
+        "summary": "The limits at or past their watch level, which the home screen shows a notice for. They are read as the Operations report reads them.",
+        "x-keystone-view": "operations"
       }
     },
     "/api/v1/profile": {
@@ -28855,7 +29447,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The person's projects, archived ones included, the one changed last first, with how many files and chats each has, and the limits a project screen needs."
+        "summary": "The person's projects, archived ones included, the one changed last first, with how many files and chats each has, and the limits a project screen needs.",
+        "x-keystone-view": "projects"
       },
       "post": {
         "requestBody": {
@@ -29132,7 +29725,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Make a project, with a name and, if given, its instructions. Its memory space is named from projects.memory_space. Past projects.max_projects it is refused (409 too_many)."
+        "summary": "Make a project, with a name and, if given, its instructions. Its memory space is named from projects.memory_space. Past projects.max_projects it is refused (409 too_many).",
+        "x-keystone-view": "projects"
       }
     },
     "/api/v1/projects/{id}": {
@@ -29177,7 +29771,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Delete a project and its knowledge files. Its chats are kept, as ordinary chats."
+        "summary": "Delete a project and its knowledge files. Its chats are kept, as ordinary chats.",
+        "x-keystone-view": "projects"
       },
       "get": {
         "parameters": [
@@ -29437,7 +30032,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "One project: its name, instructions and memory space, its knowledge files, and its chats."
+        "summary": "One project: its name, instructions and memory space, its knowledge files, and its chats.",
+        "x-keystone-view": "projects"
       },
       "patch": {
         "parameters": [
@@ -29724,7 +30320,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Rename a project, change its instructions or its memory space, archive it and bring it back, or pin it to the side menu and take it off. A field that is absent is left as it is. An archived project cannot be pinned (400), and archiving a project takes its pin off. A pin alone leaves when the project was changed as it was."
+        "summary": "Rename a project, change its instructions or its memory space, archive it and bring it back, or pin it to the side menu and take it off. A field that is absent is left as it is. An archived project cannot be pinned (400), and archiving a project takes its pin off. A pin alone leaves when the project was changed as it was.",
+        "x-keystone-view": "projects"
       }
     },
     "/api/v1/projects/{id}/chats": {
@@ -30435,7 +31032,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Start a chat in a project: a new chat with no messages, whose every call carries the project's instructions and files."
+        "summary": "Start a chat in a project: a new chat with no messages, whose every call carries the project's instructions and files.",
+        "x-keystone-view": "projects"
       }
     },
     "/api/v1/projects/{id}/chats/{chat}": {
@@ -30529,7 +31127,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Take a chat out of a project. A chat in another project, or in none, is left as it is."
+        "summary": "Take a chat out of a project. A chat in another project, or in none, is left as it is.",
+        "x-keystone-view": "projects"
       },
       "put": {
         "parameters": [
@@ -30621,7 +31220,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Move a chat into a project, out of any other it was in. Its next call carries the project's instructions and files. It takes no body."
+        "summary": "Move a chat into a project, out of any other it was in. Its next call carries the project's instructions and files. It takes no body.",
+        "x-keystone-view": "projects"
       }
     },
     "/api/v1/projects/{id}/files": {
@@ -30719,7 +31319,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Add a knowledge file to a project. The body is the file's bytes: a UTF-8 text file whose ending is in projects.text_extensions, no larger than projects.file_max_bytes. Its text is read once, and every call of the project's chats carries it with the attachments. It is kept under its SHA-256, which is its id. The same file twice is one file (200, new false); a new one answers 201."
+        "summary": "Add a knowledge file to a project. The body is the file's bytes: a UTF-8 text file whose ending is in projects.text_extensions, no larger than projects.file_max_bytes. Its text is read once, and every call of the project's chats carries it with the attachments. It is kept under its SHA-256, which is its id. The same file twice is one file (200, new false); a new one answers 201.",
+        "x-keystone-view": "projects"
       }
     },
     "/api/v1/projects/{id}/files/{file}": {
@@ -30772,7 +31373,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Take a knowledge file off a project, and remove it when nothing else holds it."
+        "summary": "Take a knowledge file off a project, and remove it when nothing else holds it.",
+        "x-keystone-view": "projects"
       },
       "get": {
         "parameters": [
@@ -30868,7 +31470,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "One knowledge file of a project, with the text read from it."
+        "summary": "One knowledge file of a project, with the text read from it.",
+        "x-keystone-view": "projects"
       },
       "patch": {
         "parameters": [
@@ -30979,7 +31582,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Mark a knowledge file sensitive, or ordinary again. A sensitive file reaches only calls whose every model may read sensitive content, and the chat it reaches is held to such models from then on."
+        "summary": "Mark a knowledge file sensitive, or ordinary again. A sensitive file reaches only calls whose every model may read sensitive content, and the chat it reaches is held to such models from then on.",
+        "x-keystone-view": "projects"
       }
     },
     "/api/v1/research": {
@@ -31038,7 +31642,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "What a research task started now would run with: the person's budget for one, how many parts and sources it aims for, how long the report is asked to be, and how many of their tasks are under way."
+        "summary": "What a research task started now would run with: the person's budget for one, how many parts and sources it aims for, how long the report is asked to be, and how many of their tasks are under way.",
+        "x-keystone-view": "tasks"
       }
     },
     "/api/v1/schedules": {
@@ -31261,7 +31866,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Your scheduled tasks, oldest first, with the switch that holds them all and the time zone they run in."
+        "summary": "Your scheduled tasks, oldest first, with the switch that holds them all and the time zone they run in.",
+        "x-keystone-view": "scheduled"
       },
       "post": {
         "requestBody": {
@@ -31506,7 +32112,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Make a scheduled task. Its first run is at its first due time after now. Each run is a chat of its own, titled by the schedule and the date."
+        "summary": "Make a scheduled task. Its first run is at its first due time after now. Each run is a chat of its own, titled by the schedule and the date.",
+        "x-keystone-view": "scheduled"
       }
     },
     "/api/v1/schedules/pause-all": {
@@ -31729,7 +32336,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Hold every scheduled task: none starts a run until resume-all, and the times that pass meanwhile are not made up. A run under way goes on. It takes no body."
+        "summary": "Hold every scheduled task: none starts a run until resume-all, and the times that pass meanwhile are not made up. A run under way goes on. It takes no body.",
+        "x-keystone-view": "scheduled"
       }
     },
     "/api/v1/schedules/resume-all": {
@@ -31952,7 +32560,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Let every scheduled task run again, each at its first due time after now. It takes no body."
+        "summary": "Let every scheduled task run again, each at its first due time after now. It takes no body.",
+        "x-keystone-view": "scheduled"
       }
     },
     "/api/v1/schedules/{id}": {
@@ -31997,7 +32606,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Delete a scheduled task and the record of its runs. Each run's chat stays, and a run under way goes on."
+        "summary": "Delete a scheduled task and the record of its runs. Each run's chat stays, and a run under way goes on.",
+        "x-keystone-view": "scheduled"
       },
       "get": {
         "parameters": [
@@ -32297,7 +32907,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "One scheduled task, with its newest runs, newest first."
+        "summary": "One scheduled task, with its newest runs, newest first.",
+        "x-keystone-view": "scheduled"
       },
       "put": {
         "parameters": [
@@ -32552,7 +33163,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Change a scheduled task: every field is replaced. Its next due time is worked out again from now."
+        "summary": "Change a scheduled task: every field is replaced. Its next due time is worked out again from now.",
+        "x-keystone-view": "scheduled"
       }
     },
     "/api/v1/schedules/{id}/pause": {
@@ -32748,7 +33360,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Pause a scheduled task: it starts no run until it is resumed. It takes no body."
+        "summary": "Pause a scheduled task: it starts no run until it is resumed. It takes no body.",
+        "x-keystone-view": "scheduled"
       }
     },
     "/api/v1/schedules/{id}/resume": {
@@ -32944,7 +33557,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Resume a paused scheduled task, at its first due time after now: the times that passed while it was paused are not made up. It takes no body."
+        "summary": "Resume a paused scheduled task, at its first due time after now: the times that passed while it was paused are not made up. It takes no body.",
+        "x-keystone-view": "scheduled"
       }
     },
     "/api/v1/schedules/{id}/run": {
@@ -33054,7 +33668,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Run a scheduled task now, paused or held, in a chat of its own. It changes no due time, and is refused while a run of it is under way. It takes no body."
+        "summary": "Run a scheduled task now, paused or held, in a chat of its own. It changes no due time, and is refused while a run of it is under way. It takes no body.",
+        "x-keystone-view": "scheduled"
       }
     },
     "/api/v1/secrets": {
@@ -33107,7 +33722,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The names of the person's stored secrets, and the models that use each. Never a value."
+        "summary": "The names of the person's stored secrets, and the models that use each. Never a value.",
+        "x-keystone-view": "settings.models"
       }
     },
     "/api/v1/secrets/{name}": {
@@ -33152,7 +33768,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Remove one stored secret."
+        "summary": "Remove one stored secret.",
+        "x-keystone-view": "settings.models"
       },
       "put": {
         "parameters": [
@@ -33220,7 +33837,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Store a secret, such as a provider key, under a name. The answer holds the name and never the value."
+        "summary": "Store a secret, such as a provider key, under a name. The answer holds the name and never the value.",
+        "x-keystone-view": "settings.models"
       }
     },
     "/api/v1/session": {
@@ -35105,7 +35723,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Remove the person's policy for one tool, so its default is back."
+        "summary": "Remove the person's policy for one tool, so its default is back.",
+        "x-keystone-view": "settings.approvals"
       },
       "put": {
         "parameters": [
@@ -35194,7 +35813,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Set the person's policy for one tool: always, ask or never. Once the chat has read outside content, a tool that changes something runs under always only when Keystone's review of the step clears it, and asks otherwise."
+        "summary": "Set the person's policy for one tool: always, ask or never. Once the chat has read outside content, a tool that changes something runs under always only when Keystone's review of the step clears it, and asks otherwise.",
+        "x-keystone-view": "settings.approvals"
       }
     },
     "/api/v1/uploads/limits": {
@@ -36367,7 +36987,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Your usage for a period: what your model calls cost and their tokens, in total and by model, by chat and by kind of work, each split into local, hosted and trusted models, with this month against the monthly cap and the memory pass's reserve. Summed from the usage records, so the lines of each breakdown add up to the total. With no query, the period is your usage.report_period."
+        "summary": "Your usage for a period: what your model calls cost and their tokens, in total and by model, by chat and by kind of work, each split into local, hosted and trusted models, with this month against the monthly cap and the memory pass's reserve. Summed from the usage records, so the lines of each breakdown add up to the total. With no query, the period is your usage.report_period.",
+        "x-keystone-view": "usage"
       }
     },
     "/api/v1/visuals/diagram": {
@@ -36578,7 +37199,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Your web search providers, in the order a search tries them, each with its state, what is left of its quota, its next reset or test and its searches this month, and whether its key is stored (never the key); then the admin's providers you get, by name and state only; and the kinds you may add."
+        "summary": "Your web search providers, in the order a search tries them, each with its state, what is left of its quota, its next reset or test and its searches this month, and whether its key is stored (never the key); then the admin's providers you get, by name and state only; and the kinds you may add.",
+        "x-keystone-view": "settings.connectors"
       }
     },
     "/api/v1/web-search/providers": {
@@ -36731,7 +37353,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Add a web search provider of your own, last in your order, with its key written to your vault and never shown again. A name taken by another provider is 409 exists; an entry that does not pass its checks is 400 bad_provider."
+        "summary": "Add a web search provider of your own, last in your order, with its key written to your vault and never shown again. A name taken by another provider is 409 exists; an entry that does not pass its checks is 400 bad_provider.",
+        "x-keystone-view": "settings.connectors"
       },
       "put": {
         "requestBody": {
@@ -36931,7 +37554,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Order your own web search providers: the names given take their places in the order given."
+        "summary": "Order your own web search providers: the names given take their places in the order given.",
+        "x-keystone-view": "settings.connectors"
       }
     },
     "/api/v1/web-search/providers/{name}": {
@@ -36976,7 +37600,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Remove one of your own web search providers, its state and its key. Its counts stay as a record. One of the admin's is 404."
+        "summary": "Remove one of your own web search providers, its state and its key. Its counts stay as a record. One of the admin's is 404.",
+        "x-keystone-view": "settings.connectors"
       },
       "put": {
         "parameters": [
@@ -37127,7 +37752,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Change one of your own web search providers: its address, quota, reset day, cost, switch, or its key (written, never shown). One of the admin's is 404: you change only what you added."
+        "summary": "Change one of your own web search providers: its address, quota, reset day, cost, switch, or its key (written, never shown). One of the admin's is 404: you change only what you added.",
+        "x-keystone-view": "settings.connectors"
       }
     },
     "/api/v1/wiki-jobs": {
@@ -37381,7 +38007,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The wiki upkeep jobs, each with its switch, why it cannot run if it cannot, its schedule, model and budget, whether its own Waymarks token is stored, and its last and next run."
+        "summary": "The wiki upkeep jobs, each with its switch, why it cannot run if it cannot, its schedule, model and budget, whether its own Waymarks token is stored, and its last and next run.",
+        "x-keystone-view": "scheduled"
       }
     },
     "/api/v1/wiki-jobs/setup": {
@@ -37533,7 +38160,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Set the Waymarks jobs up in one step. It takes an administrator's Waymarks token, used for this call only and never kept: for the knowledge store's reader and intake and for each job, where the vault holds no token or holds one Waymarks refuses, Keystone makes its principal in Waymarks with its grant if there is none, issues it a token, and keeps that token in the person's vault. Search by meaning is connected the same way. No token is sent back."
+        "summary": "Set the Waymarks jobs up in one step. It takes an administrator's Waymarks token, used for this call only and never kept: for the knowledge store's reader and intake and for each job, where the vault holds no token or holds one Waymarks refuses, Keystone makes its principal in Waymarks with its grant if there is none, issues it a token, and keeps that token in the person's vault. Search by meaning is connected the same way. No token is sent back.",
+        "x-keystone-view": "scheduled"
       }
     },
     "/api/v1/wiki-jobs/{job}/off": {
@@ -37772,7 +38400,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Switch a wiki job off: it starts no run. A run under way goes on. It takes no body."
+        "summary": "Switch a wiki job off: it starts no run. A run under way goes on. It takes no body.",
+        "x-keystone-view": "scheduled"
       }
     },
     "/api/v1/wiki-jobs/{job}/on": {
@@ -38011,7 +38640,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Switch a wiki job on: it runs on its schedule from its next due time. It takes no body."
+        "summary": "Switch a wiki job on: it runs on its schedule from its next due time. It takes no body.",
+        "x-keystone-view": "scheduled"
       }
     },
     "/api/v1/wiki-jobs/{job}/run": {
@@ -38121,7 +38751,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Run a wiki job now, on or off, in a chat of its own. It is refused while one of its runs is under way, and while it cannot run. It takes no body."
+        "summary": "Run a wiki job now, on or off, in a chat of its own. It is refused while one of its runs is under way, and while it cannot run. It takes no body.",
+        "x-keystone-view": "scheduled"
       }
     }
   },

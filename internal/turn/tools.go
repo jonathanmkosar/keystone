@@ -131,6 +131,8 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 	}
 
 	var proposed string // P8-08: the research card a propose_research call made (proposeresearch.go)
+	// P15-04: the tools of a view the person does not have (withheld.go).
+	withheld := r.withholder(ctx, s, t)
 	var results []seam.Block
 	var problems []ToolProblem
 	for i, c := range calls {
@@ -139,6 +141,7 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 			ID: c.ID, Name: c.Name, Input: c.Input,
 			Timeout: r.o.Config.ToolLoop.Timeout, MaxResultChars: r.o.Config.ToolLoop.ResultMaxChars,
 		}
+		call.Withheld = withheld(c.Name) // P15-04: the registry refuses a tool of a view the person does not have (withheld.go)
 		var res tools.Result
 		switch {
 		case atLimit:

@@ -41,6 +41,7 @@ import (
 	"keystone/internal/unattended"
 	"keystone/internal/uploads"
 	"keystone/internal/usagereport"
+	"keystone/internal/viewsapi"
 	"keystone/internal/visuals"
 	"keystone/internal/wikijobs"
 	"keystone/settings"
@@ -392,6 +393,12 @@ func routes(c Config, log *api.Log) []api.Route {
 	all = append(all, adminapi.SearchRoutes(adminapi.SearchOptions{View: adminview.NewSearch(c.Install, searchOptions(c.Install)), Log: log})...)
 	// A person's own view of what admin accounts read of theirs (P15-01).
 	all = append(all, api.AdminEntriesRoute(c.PageLimit, log))
+	// Views and view sets (P15-04): the person's own views, the admin's sets
+	// and one person's views; then every route is marked with its view
+	// (views.go).
+	all = append(all, viewsapi.Routes(viewsapi.Options{Install: c.Install, Log: log})...)
+	all = append(all, adminapi.ViewRoutes(adminapi.Options{View: adminview.New(c.Install), Log: log})...)
+	markViews(all)
 	return all
 }
 
@@ -453,6 +460,8 @@ func Handler(c Config) (http.Handler, error) {
 		MaxBodyBytes: c.MaxBodyBytes,
 		Heartbeat:    c.Heartbeat,
 		Admin:        c.Admin, // P15-01: the admin sessions' limits
+		// P15-04: a route of a view the person lacks is refused (views.go).
+		ViewOff: c.viewOff(),
 	}, routes(c, log))
 }
 
@@ -506,6 +515,11 @@ func (c Config) turnOptions(log *api.Log) turn.Options {
 			o.SkipMemory = c.research.SkipMemory(o.SkipMemory)
 			o.ResearchChat = research.InResearch // P8-10: research's turns share the person's local slots
 		}
+		// Views (P15-04, views.go): the tools of a view a person does not
+		// have are withheld from their turns, and a person without the
+		// memory view has no memory pass.
+		o.Withheld = c.withheld()
+		o.SkipMemory = c.skipMemoryWithoutTheView(o.SkipMemory)
 		return o
 	}
 	return turn.Options{Install: c.Install, Log: log, Config: c.Turns, PageLimit: c.PageLimit, Adapters: c.Adapters}

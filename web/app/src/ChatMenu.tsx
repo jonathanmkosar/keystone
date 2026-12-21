@@ -26,6 +26,7 @@ import { Sheet, SheetRow, SheetScope } from "./PhoneSheet";
 import { useChatProject } from "./projectStore";
 import { ChatProjectChip } from "./Projects";
 import { ShareControl } from "./ShareControl";
+import { InView } from "./ViewGuard"; // P15-04
 import { forget, isActive, useLive } from "./turns";
 import "./chat-tools.css";
 
@@ -190,7 +191,7 @@ function MenuRows({ id, phone }: { id: string; phone: boolean }) {
     <>
       {items.map((item) => {
         if (item.id === "share") return <ShareControl key={item.id} chatId={id} />;
-        if (item.id === "project") return <ChatProjectChip key={item.id} chatId={id} />;
+        if (item.id === "project") return <InView key={item.id} id="projects"><ChatProjectChip chatId={id} /></InView>;
         return (
           <div key={item.id} className={item.danger ? "sheet-item is-danger" : "sheet-item"}>
             <SheetRow icon={item.icon} name={item.label} state={item.id === "handoff" && handing ? "Handing off…" : ""} disabled={item.disabled || (busy && (item.id === "pin" || item.id === "archive"))} title={item.title} onClick={() => choose(item)} />

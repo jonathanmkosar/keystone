@@ -20,6 +20,7 @@ import { useNarrow } from "./PhoneSheet";
 import { keepChatProject, refreshProjects, useProjects } from "./projectStore";
 import { addressOf, makeLink, type MadeLink, type ShareView } from "./share";
 import { kindIcon, kindWords, openingLines, type Kind } from "./sideMenuRules";
+import { InView } from "./ViewGuard"; // P15-04
 import "./share.css";
 
 /** How long a finger rests on a row before its menu opens. */
@@ -525,9 +526,11 @@ export function RowMenu({ chat, at, opener, onClose, onChanged }: { chat: MenuCh
         <Item glyph="share" disabled={busy} onClick={() => setStep("share")}>
           Share
         </Item>
-        <Item icon="projects" disabled={busy} onClick={() => setStep("project")}>
-          {chat.project ? "Move to project" : "Add to project"}
-        </Item>
+        <InView id="projects">
+          <Item icon="projects" disabled={busy} onClick={() => setStep("project")}>
+            {chat.project ? "Move to project" : "Add to project"}
+          </Item>
+        </InView>
         <Item glyph="archive" disabled={busy} onClick={() => void archive()}>
           {chat.archived ? "Unarchive" : "Archive"}
         </Item>

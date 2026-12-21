@@ -15,6 +15,8 @@ import { Icon } from "./Icon";
 import { SuggestionsLoading } from "./Loading";
 import { armResearch, newChatKey } from "./researchCalls";
 import { pathFor, readSuggestions, runPath, runProblem, shownSuggestions, sourceIcon, type Suggestion } from "./suggestionRules";
+import { offScreen } from "./views"; // P15-04: none that leads to a view the person does not have
+import { useHasView, useViews } from "./viewsCalls";
 import "./suggestions.css";
 
 /** The suggestions for the signed-in person. A server without the route, or one that fails, offers none. */
@@ -92,9 +94,18 @@ export function Suggestions({
     }
   }
 
+  const views = useViews();
+  const schedules = useHasView("scheduled");
+  const research = useHasView("tasks");
+  const theirs = (s: Suggestion) => {
+    if (s.action.type === "run_schedule") return schedules;
+    if (s.action.type === "research") return research;
+    return !offScreen(views, pathFor(s.action) ?? "");
+  };
+
   // While they are read, their places are kept, so the buttons do not push in (decision 1010).
   if (!read && !incognito) return <SuggestionsLoading />;
-  const shown = shownSuggestions(list, incognito);
+  const shown = shownSuggestions(list, incognito).filter(theirs);
   if (shown.length === 0) return null;
   return (
     <ul className="suggestions" aria-label="Suggestions">

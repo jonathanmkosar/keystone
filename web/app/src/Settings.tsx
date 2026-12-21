@@ -31,6 +31,10 @@ import type { ThemeChoice } from "./theme";
 import { keyWarning, modelDetails, priceSentence, whereSentence, whereTag } from "./modelWords"; // a model's row in plain words (decision 1016)
 import { levelName, levelOrder, sortLevels } from "./thinkingWords"; // the model form's thinking levels (P10-17)
 import { UsageSettings } from "./UsageSettings";
+import { MenusSettings } from "./SettingsMenus"; // what the menus show and their order (P15-04), a page of Appearance
+import { ViewGuard } from "./ViewGuard"; // P15-04: a page of a view the person does not have says so
+import { leftOut } from "./views";
+import { useViews } from "./viewsCalls";
 import { ShareSettings } from "./ShareSettings";
 import { AdminAccessSettings } from "./AdminAccessSettings";
 import { WebSearchSettings } from "./WebSearchSettings"; // your search providers and the admin's you get (P7-08)
@@ -148,6 +152,7 @@ export function Settings(props: Props) {
               <Waiting state={loaded.state === "failed" ? "failed" : "loading"} what="The settings" onRetry={reload} />
             )
           ) : (
+            <ViewGuard inSettings>
             <Routes>
               <Route index element={<Pick />} />
               <Route path="profile" element={<SectionPage id="profile" shared={shared} top={<ProfileScreen {...props} />} after={<LocationAccess onSignedOut={props.onSignedOut} />} />} />
@@ -162,6 +167,7 @@ export function Settings(props: Props) {
               <Route path="activity" element={<SectionPage id="activity" shared={shared} />} />
               <Route path="system" element={<SectionPage id="system" shared={shared} />} />
               <Route path="changed" element={<ChangedPage shared={shared} />} />
+              <Route path="menus" element={<MenusSettings onSignedOut={props.onSignedOut} />} />
               <Route path="models" element={<ModelsAndKeys {...props} />} />
               <Route path="photos" element={<PhotoSettings onSignedOut={props.onSignedOut} />} />
               <Route path="connectors" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
@@ -176,6 +182,7 @@ export function Settings(props: Props) {
               <Route path="operations" element={<Navigate to="/operations" replace />} />
               <Route path="*" element={<Navigate to="/settings" replace />} />
             </Routes>
+            </ViewGuard>
           )}
         </div>
       </div>
@@ -201,6 +208,7 @@ type SidebarProps = Props & {
  * it found, and a section that found none fades.
  */
 function Sidebar({ person, theme, onSignOut, data, query, onQuery, searchBox, screen }: SidebarProps) {
+  const views = useViews(); // P15-04: a section whose view is off or hidden is not listed
   const searching = query.trim() !== "";
   const lit = sectionOfScreen(screen);
   const hits = data && searching ? hitCounts(searchSettings(data.settings, query)) : {};
@@ -257,7 +265,7 @@ function Sidebar({ person, theme, onSignOut, data, query, onQuery, searchBox, sc
             {g}
           </h2>
           <ul className="set-list">
-            {sectionsIn(g).map((s) => {
+            {sectionsIn(g).filter((s) => !leftOut(views, `/settings/${s.id}`)).map((s) => {
               const found = hits[s.id] ?? 0;
               const changedHere = changedBy[s.id] ?? 0;
               const cls = ["set-list-row", lit === s.id && !searching ? "active" : "", searching && found === 0 ? "is-faded" : ""].filter(Boolean).join(" ");

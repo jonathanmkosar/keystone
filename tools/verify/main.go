@@ -156,6 +156,7 @@ var checks = []check{
 	{"weather", checkWeather},                // P7-11: weather.go
 	{"cases", checkCases},                    // P22-01: cases.go
 	{"step review", checkStepReview},         // P10-31: stepreview.go
+	{"views", checkViews},                    // P15-04: views.go
 }
 
 func main() {

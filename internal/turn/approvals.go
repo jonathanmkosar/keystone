@@ -265,9 +265,10 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 	lv := r.leaveFor(ctx, s, t) // P10-23: the person's leave for a task, if they gave one (leave.go)
 	facts := make([]stepCall, len(calls))
 	var judge []review.Call
+	withheld := r.withholder(ctx, s, t) // P15-04 (withheld.go)
 	for i, c := range calls {
 		tool, known := r.toolFor(t, c.Name)
-		if !known {
+		if !known || withheld(c.Name) != "" { // P15-04: a withheld tool is not asked about; the registry refuses it
 			continue // the registry answers that there is no such tool
 		}
 		pol, set := pols[c.Name]

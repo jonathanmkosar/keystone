@@ -4,6 +4,8 @@ import { ApiError, resetSetting, type FixedRule, type Setting } from "./api";
 import { Icon } from "./Icon";
 import { said } from "./SettingsParts";
 import { SettingRow } from "./SettingRow";
+import { leftOut } from "./views"; // P15-04: a page of a view that is off or hidden is not listed
+import { useViews } from "./viewsCalls";
 import {
   changedSettings,
   changeOf,
@@ -52,10 +54,12 @@ function Groups({ groups, heads, onChanged, onSignedOut }: { groups: Group<Setti
 
 /** A section's own screens, such as Models and keys, as rows that open them. */
 function Pages({ section }: { section: SettingsSection }) {
-  if (section.pages.length === 0) return null;
+  const views = useViews();
+  const pages = section.pages.filter((p) => !leftOut(views, p.leaves ? p.to : `/settings/${p.to}`));
+  if (pages.length === 0) return null;
   return (
     <ul className="set-list sx-pages" aria-label={`Pages of ${section.name}`}>
-      {section.pages.map((p) => (
+      {pages.map((p) => (
         <li key={p.to}>
           <Link to={p.leaves ? p.to : `/settings/${p.to}`} className="set-list-row sx-page">
             <span className="sx-page-text">

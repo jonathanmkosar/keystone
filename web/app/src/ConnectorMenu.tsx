@@ -12,6 +12,7 @@ import { useChats } from "./chats";
 import { connectorsState } from "./composerSheet";
 import { Icon } from "./Icon";
 import { SheetRow, useSheet } from "./PhoneSheet";
+import { InView } from "./ViewGuard"; // P15-04
 import "./model-picker.css";
 import "./connectors.css";
 
@@ -198,9 +199,11 @@ export function ConnectorMenu(props: { chatId: string } | { newChatFor: string }
           <p className="model-menu-note">
             {isNew ? "Kept for the chat your first message starts." : "A connector switched off here offers this chat no tools."} A tool that changes something still asks you first.
           </p>
-          <Link className="model-menu-link" to="/settings/connectors" onClick={() => setOpen(false)}>
-            Connectors
-          </Link>
+          <InView id="settings.connectors">
+            <Link className="model-menu-link" to="/settings/connectors" onClick={() => setOpen(false)}>
+              Connectors
+            </Link>
+          </InView>
         </div>
       )}
     </div>

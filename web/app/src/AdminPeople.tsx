@@ -388,6 +388,10 @@ export function AdminPersonView({ id, onBack }: { id: string; onBack: () => void
           <a className="button" href={`/admin/people/${encodeURIComponent(id)}/web-search`}>
             Web search
           </a>
+          {/* The parts of Keystone they have (P15-04, AdminViews.tsx). */}
+          <a className="button" href={`/admin/people/${encodeURIComponent(id)}/views`}>
+            Views
+          </a>
           <button type="button" className="button" onClick={() => void makeCode()} disabled={!person || !person.enabled}>
             New setup code
           </button>
