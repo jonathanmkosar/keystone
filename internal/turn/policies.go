@@ -41,6 +41,9 @@ type ToolPolicy struct {
 	// screen can show a connector's tools together and set them all at
 	// once. Empty for Keystone's own tools.
 	Connector string `json:"connector,omitempty"`
+	// NoAlways says the tool may not be set to always (storePolicy), so a
+	// control that sets many tools at once passes it over (decision 1085).
+	NoAlways bool `json:"no_always,omitempty"`
 }
 
 // ToolsReply answers GET tools.
@@ -127,6 +130,7 @@ func (r *Runner) policyRows(ctx context.Context, s *tenant.Store) ([]ToolPolicy,
 	for i := range out {
 		out[i].Default = string(approval.DefaultFor(out[i].Name, out[i].ReadOnly)) // P10-08: get_location asks first
 		out[i].Policy = out[i].Default
+		out[i].NoAlways = out[i].Name == approval.LeaveTool || out[i].Name == ProposeResearchTool
 		if p, set := pols[out[i].Name]; set {
 			out[i].Policy, out[i].Overridden = string(p), true
 		}

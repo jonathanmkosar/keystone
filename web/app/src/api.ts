@@ -804,6 +804,8 @@ export type ToolPolicy = {
   overridden: boolean;
   /** The label of the connector the tool belongs to; absent for Keystone's own (decision 1083). */
   connector?: string;
+  /** It may not be set to always, so Allow all passes it over (decision 1085). */
+  no_always?: boolean;
 };
 
 function toolPolicyFrom(data: unknown): ToolPolicy {

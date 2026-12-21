@@ -36331,6 +36331,9 @@
                           "name": {
                             "type": "string"
                           },
+                          "no_always": {
+                            "type": "boolean"
+                          },
                           "overridden": {
                             "type": "boolean"
                           },
@@ -36415,6 +36418,9 @@
                     },
                     "name": {
                       "type": "string"
+                    },
+                    "no_always": {
+                      "type": "boolean"
                     },
                     "overridden": {
                       "type": "boolean"
@@ -36508,6 +36514,9 @@
                     },
                     "name": {
                       "type": "string"
+                    },
+                    "no_always": {
+                      "type": "boolean"
                     },
                     "overridden": {
                       "type": "boolean"

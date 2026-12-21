@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { groupNote, groupPolicy, policyGroups, toChange } from "../src/policyGroups.ts";
+import { allowAllTargets, groupCounts, groupNote, groupPolicy, matches, policyGroups, toChange } from "../src/policyGroups.ts";
 
 const tools = [
   { name: "berth_add", policy: "ask", connector: "Harbour" },
@@ -46,4 +46,30 @@ test("the line under a connector says what is set and that it holds everywhere",
   );
   assert.match(groupNote("Atlas", 1, "mixed"), /^Sets its one tool at once\. Its tools are set differently/);
   assert.match(groupNote("Atlas", 1, "ask"), /shows you a card first/);
+});
+
+test("the search finds a tool by any of its words, its name with spaces, or its connector", () => {
+  const t = { name: "browser_get_text", policy: "ask", connector: "Browser", description: "Returns the page as text.", label: "Read a page" };
+  assert.ok(matches(t, "get text"));
+  assert.ok(matches(t, "BROWSER page"));
+  assert.ok(matches(t, "read a"));
+  assert.ok(matches(t, ""));
+  assert.ok(!matches(t, "calendar"));
+});
+
+test("Allow all and a group's Always pass over a tool that may not be always", () => {
+  const list = [
+    { name: "allow_task", policy: "ask", no_always: true },
+    { name: "web_search", policy: "ask" },
+    { name: "current_time", policy: "always" },
+    { name: "browser_click", policy: "never", connector: "Browser" },
+  ];
+  assert.deepEqual(allowAllTargets(list).map((t) => t.name), ["web_search", "browser_click"]);
+  assert.deepEqual(toChange(list, "always").map((t) => t.name), ["web_search", "browser_click"]);
+  assert.deepEqual(toChange(list, "ask").map((t) => t.name), ["current_time", "browser_click"]);
+});
+
+test("a group's counts say how many tools are on each policy", () => {
+  assert.equal(groupCounts([{ name: "a", policy: "always" }, { name: "b", policy: "ask" }, { name: "c", policy: "always" }]), "2 always · 1 ask");
+  assert.equal(groupCounts([{ name: "a", policy: "never" }]), "0 always · 0 ask · 1 never");
 });

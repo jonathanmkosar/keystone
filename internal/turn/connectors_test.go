@@ -292,6 +292,11 @@ func TestConnectorToolsHavePolicies(t *testing.T) {
 			t.Errorf("%s names the connector %q, not %q", tp.Name, tp.Connector, want)
 		}
 	}
+	for _, tp := range list.Tools {
+		if want := tp.Name == "allow_task" || tp.Name == "propose_research"; tp.NoAlways != want {
+			t.Errorf("%s says no_always %v", tp.Name, tp.NoAlways)
+		}
+	}
 	if own := byName["load_tools"]; own.Connector != "" {
 		t.Errorf("load_tools names the connector %q", own.Connector)
 	}

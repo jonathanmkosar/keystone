@@ -4,14 +4,16 @@
 // outside content, a tool that changes something runs on Always only when
 // Keystone's review of the step clears it (P10-31), and asks otherwise.
 // Since decision 1083 a connector's tools are shown together, with one
-// control that sets every one of them at once (policyGroups.ts).
+// control that sets every one of them at once (policyGroups.ts); since
+// decision 1085 Keystone's own tools are a group the same way, the tools
+// can be searched, and Allow all sets every tool to always at once.
 
 import { useEffect, useState } from "react";
 import { ApiError, listToolPolicies, resetToolPolicy, setToolPolicy, type ToolPolicy } from "./api";
 import { Icon } from "./Icon";
 import { outsideNote } from "./approvalWords";
 import { artifactTools } from "./artifacts";
-import { groupNote, groupPolicy, policyGroups, toChange } from "./policyGroups";
+import { allowAllTargets, groupCounts, groupNote, groupPolicy, matches, policyGroups, toChange } from "./policyGroups";
 import { firstSentence, toolLabel } from "./steps";
 import "./approval.css";
 
@@ -92,23 +94,41 @@ function ToolRow({ tool, policies, onChanged, onSignedOut }: { tool: ToolPolicy;
   );
 }
 
-function ConnectorGroup({
+/** The name a group is shown by. */
+function groupTitle(connector: string): string {
+  return connector === "" ? "Keystone's own tools" : connector;
+}
+
+/** The line under a group's control. */
+function groupLine(connector: string, tools: ToolPolicy[], now: string): string {
+  if (connector !== "") return groupNote(connector, tools.length, now);
+  const held = tools.filter((t) => t.no_always).map((t) => t.name);
+  const skip = held.length > 0 ? ` Always passes over ${held.join(" and ")}, which always ask.` : "";
+  return `Search, read, write and the other tools Keystone has of its own. Sets all ${tools.length} at once.${skip}`;
+}
+
+function PolicyGroupCard({
   connector,
   tools,
+  shown,
+  searching,
   policies,
   onChanged,
   onSignedOut,
 }: {
   connector: string;
   tools: ToolPolicy[];
+  /** The group's tools the search finds: all of them when nothing is searched. */
+  shown: ToolPolicy[];
+  searching: boolean;
   policies: string[];
   onChanged: (t: ToolPolicy) => void;
   onSignedOut: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const now = groupPolicy(tools);
-  const id = `policy-group-${connector}`;
+  const now = groupPolicy(tools.filter((t) => !t.no_always));
+  const id = `policy-group-${connector || "keystone"}`;
 
   async function setAll(policy: string) {
     setBusy(true);
@@ -130,9 +150,10 @@ function ConnectorGroup({
       <div className="set-item">
         <div className="set-item-main">
           <label className="set-item-title" htmlFor={id}>
-            {connector}
+            {groupTitle(connector)}
           </label>
-          <span className="set-hint">{groupNote(connector, tools.length, now)}</span>
+          <span className="set-hint">{groupCounts(tools)}</span>
+          <span className="set-hint">{groupLine(connector, tools, now)}</span>
           {tools.some((t) => t.reaches_others) && (
             <span className="set-pills">
               <span className="set-pill">Asks every time it sends to or tells other people, whatever is set here</span>
@@ -160,11 +181,10 @@ function ConnectorGroup({
           <span className="set-hint">All its tools</span>
         </div>
       </div>
-      <details className="policy-fold">
-        <summary>
-          Each of its {tools.length} {tools.length === 1 ? "tool" : "tools"}
-        </summary>
-        {tools.map((t) => (
+      {/* While a search runs the found tools are shown open; otherwise they wait in the fold. */}
+      <details className="policy-fold" open={searching || undefined} key={searching ? "open" : "shut"}>
+        <summary>{searching ? `${shown.length} of its ${tools.length} tools match` : `Each of its ${tools.length} ${tools.length === 1 ? "tool" : "tools"}`}</summary>
+        {shown.map((t) => (
           <ToolRow key={t.name} tool={t} policies={policies} onSignedOut={onSignedOut} onChanged={onChanged} />
         ))}
       </details>
@@ -172,9 +192,75 @@ function ConnectorGroup({
   );
 }
 
+/** The button that sets every tool to Always, with one step to confirm it. */
+function AllowAll({ tools, onChanged, onSignedOut }: { tools: ToolPolicy[]; onChanged: (t: ToolPolicy) => void; onSignedOut: () => void }) {
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState("");
+  const targets = allowAllTargets(tools);
+
+  async function run() {
+    setBusy(true);
+    setSaid("");
+    let done = 0;
+    try {
+      for (const t of targets) {
+        onChanged(await setToolPolicy(t.name, "always"));
+        done++;
+      }
+      setSaid(`Done: ${done} ${done === 1 ? "tool is" : "tools are"} on Always.`);
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === "signed-out") onSignedOut();
+      else setSaid(`${done} of ${targets.length} were set before the server stopped answering. Try again to set the rest.`);
+    } finally {
+      setBusy(false);
+      setAsking(false);
+    }
+  }
+
+  return (
+    <div className="set-card policy-allow-all">
+      <div className="set-item">
+        <div className="set-item-main">
+          <span className="set-item-title">Allow all</span>
+          <span className="set-hint">
+            {targets.length === 0
+              ? "Every tool that may run on Always already does."
+              : asking
+                ? `This sets ${targets.length} ${targets.length === 1 ? "tool" : "tools"} to Always, in every chat, task and scheduled run. Sending to or telling other people still asks, and so does a step Keystone's review cannot tie to what you asked.`
+                : `Sets every tool to Always in one go: ${targets.length} ${targets.length === 1 ? "is" : "are"} not on it yet. You can still set any one back below.`}
+          </span>
+          {said && (
+            <span className="set-hint" role="status">
+              {said}
+            </span>
+          )}
+        </div>
+        <div className="set-control policy-allow-all-buttons">
+          {asking ? (
+            <>
+              <button type="button" className="button button-primary" disabled={busy} onClick={() => void run()}>
+                {busy ? "Setting…" : `Set ${targets.length} to Always`}
+              </button>
+              <button type="button" className="button" disabled={busy} onClick={() => setAsking(false)}>
+                Cancel
+              </button>
+            </>
+          ) : (
+            <button type="button" className="button button-primary" disabled={targets.length === 0} onClick={() => setAsking(true)}>
+              Allow all
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ApprovalSettings({ onSignedOut }: { onSignedOut: () => void }) {
   const [state, setState] = useState<{ kind: "loading" } | { kind: "failed" } | { kind: "ready"; tools: ToolPolicy[]; policies: string[] }>({ kind: "loading" });
   const [turn, setTurn] = useState(0);
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     let live = true;
@@ -192,12 +278,16 @@ export function ApprovalSettings({ onSignedOut }: { onSignedOut: () => void }) {
     // onSignedOut is the same function for the life of the screen.
   }, [turn]);
 
+  const changed = (got: ToolPolicy) => setState((s) => (s.kind === "ready" ? { ...s, tools: s.tools.map((x) => (x.name === got.name ? got : x)) } : s));
+  const searching = query.trim() !== "";
+  const found = (t: ToolPolicy) => matches({ ...t, label: toolLabel(t.name) || "" }, query);
+
   return (
     <section className="set-section">
       <div className="set-section-head">
         <h2 className="set-heading">Each tool</h2>
         <p className="set-note">
-          What Keystone may do without asking you, in every chat, task and scheduled run. Always runs a tool without asking, Ask shows you a card first, and Never keeps the tool from the model. A connector's tools are set all at once, or one by one under it. {outsideNote}
+          What Keystone may do without asking you, in every chat, task and scheduled run. Always runs a tool without asking, Ask shows you a card first, and Never keeps the tool from the model. Each group is set all at once, or one tool at a time under it. {outsideNote}
         </p>
       </div>
       {state.kind === "loading" && (
@@ -216,22 +306,40 @@ export function ApprovalSettings({ onSignedOut }: { onSignedOut: () => void }) {
           </div>
         </div>
       )}
-      {state.kind === "ready" &&
-        policyGroups(state.tools).map((g) => {
-          const changed = (got: ToolPolicy) => setState((s) => (s.kind === "ready" ? { ...s, tools: s.tools.map((x) => (x.name === got.name ? got : x)) } : s));
-          if (g.connector !== "")
-            return <ConnectorGroup key={g.connector} connector={g.connector} tools={g.tools} policies={state.policies} onSignedOut={onSignedOut} onChanged={changed} />;
-          return (
-            <div key="" className="set-stack">
-              <h3 className="set-subheading">Keystone's own tools</h3>
-              <div className="set-card">
-                {g.tools.map((t) => (
-                  <ToolRow key={t.name} tool={t} policies={state.policies} onSignedOut={onSignedOut} onChanged={changed} />
-                ))}
-              </div>
-            </div>
-          );
-        })}
+      {state.kind === "ready" && (
+        <>
+          <AllowAll tools={state.tools} onChanged={changed} onSignedOut={onSignedOut} />
+          <input
+            type="search"
+            className="input policy-search"
+            placeholder="Search tools and connectors"
+            aria-label="Search tools and connectors"
+            value={query}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {policyGroups(state.tools).map((g) => {
+            const shown = g.tools.filter(found);
+            if (searching && shown.length === 0 && !matches({ name: "", policy: "", connector: groupTitle(g.connector) }, query)) return null;
+            return (
+              <PolicyGroupCard
+                key={g.connector || "keystone"}
+                connector={g.connector}
+                tools={g.tools}
+                shown={searching && shown.length > 0 ? shown : g.tools}
+                searching={searching}
+                policies={state.policies}
+                onSignedOut={onSignedOut}
+                onChanged={changed}
+              />
+            );
+          })}
+          {searching && state.tools.every((t) => !found(t)) && !policyGroups(state.tools).some((g) => matches({ name: "", policy: "", connector: groupTitle(g.connector) }, query)) && (
+            <p className="quiet">No tool or connector matches “{query.trim()}”.</p>
+          )}
+        </>
+      )}
     </section>
   );
 }

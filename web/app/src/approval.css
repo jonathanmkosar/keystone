@@ -122,7 +122,19 @@
   width: 120px;
 }
 
-/* A connector's group: its one control, then its tools folded under it. */
+/* Allow all, the search, and each group: its one control, then its tools folded under it. */
+.policy-allow-all-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.policy-search {
+  width: 100%;
+  margin-top: 12px;
+}
+
 .policy-group {
   margin-top: 12px;
 }
