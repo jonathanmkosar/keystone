@@ -21,6 +21,7 @@ import {
 } from "./photoSize";
 import { said, Section, useLoaded, Waiting } from "./SettingsParts";
 import "./photo-size.css";
+import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 
 // Settings, Photo size (P9-06): how large a photo goes to a local model and
 // to a cloud model, and how finely a shrunken photo is written. One card of
@@ -104,11 +105,17 @@ export function PhotoSettings({ onSignedOut }: Props) {
           />
         )}
       </div>
-      <p className="set-hint">
-        The photo you added is kept as it came: the chat shows it whole, and it can be downloaded whole. Token counts are estimates for a full phone photo,{" "}
-        {phonePhoto.width} by {phonePhoto.height} pixels. A smaller photo is never made larger, and a sideways phone photo is turned upright. The quality is for
-        a photo stored as a JPEG; a PNG or GIF is written as a PNG, which has none.
-      </p>
+      <Brief
+        className="set-hint"
+        title="Photo size"
+        short="Your own photo is kept whole. Only what a model sees is made smaller."
+        more={[
+          "The chat shows the photo whole, and it can be downloaded whole.",
+          `Token counts are estimates for a full phone photo, ${phonePhoto.width} by ${phonePhoto.height} pixels.`,
+          "A smaller photo is never made larger, and a sideways phone photo is turned upright.",
+          "Quality is for a photo stored as a JPEG. A PNG or a GIF has none.",
+        ]}
+      />
     </Section>
   );
 }

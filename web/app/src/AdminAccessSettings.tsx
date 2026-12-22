@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { ApiError } from "./api";
 import { listAdminAccess, type AdminAccess } from "./adminCalls";
 import { Icon } from "./Icon";
+import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 
 type Listed = { kind: "loading" } | { kind: "failed" } | { kind: "ready"; rows: AdminAccess[] };
 
@@ -48,10 +49,14 @@ export function AdminAccessSettings({ onSignedOut }: { onSignedOut: () => void }
     <section className="set-section">
       <div className="set-section-head">
         <h2 className="set-heading">Admin access</h2>
-        <p className="set-note">
-          An admin account sees people's numbers and settings, never their chats, files, memory or logs. Each time one read or changed something of yours, it is written in your own audit log, and listed
-          here. The admin cannot read this list.
-        </p>
+        <Brief
+          title="Admin access"
+          short="An admin sees people's numbers and settings, never their chats, files, memory or logs."
+          more={[
+            "Each time an admin read or changed something of yours, it is in your own audit log and listed here.",
+            "The admin cannot read this list.",
+          ]}
+        />
       </div>
       {listed.kind === "loading" && (
         <p className="quiet" aria-busy="true">

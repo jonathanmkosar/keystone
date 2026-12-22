@@ -17,7 +17,9 @@ import {
   type ConnectorBody,
 } from "./api";
 import { GoogleSettings } from "./GoogleSettings";
+import { shortLine, shortSummary } from "./briefWords";
 import { Icon } from "./Icon";
+import { Brief, Info } from "./Info"; // a short line, the rest behind an i (decision 1089)
 import { SharedConnectors } from "./SharedConnectors"; // the admin's connectors the person gets (P7-10)
 import "./connectors.css";
 
@@ -132,7 +134,15 @@ function ConnectorRow({ c, onChanged, onRemoved, onSignedOut }: { c: Connector; 
               <span key={t.name} className="con-tool">
                 <span className="set-mono">{t.name}</span>
                 <span className={t.read_only ? "set-pill is-ok" : "set-pill"}>{t.read_only ? "reads" : "changes"}</span>
-                <span className="con-tool-text">{t.description}</span>
+                <Info
+                  title={t.name}
+                  points={[shortSummary(t.description) || "Its connector says nothing about it."]}
+                  facts={[
+                    { label: "From", value: c.label || c.name },
+                    { label: "Does", value: t.read_only ? "Only reads" : "Changes something" },
+                  ]}
+                />
+                <span className="con-tool-text">{shortLine(t.description)}</span>
               </span>
             ))}
           </details>
@@ -274,7 +284,7 @@ function AddForm({ onAdded, onSignedOut }: { onAdded: (c: Connector) => void; on
           <label className="field set-wide">
             <span className="field-label">Certificate authority</span>
             <textarea className="input set-mono" rows={4} value={ca} disabled={busy} placeholder="-----BEGIN CERTIFICATE-----" autoComplete="off" spellCheck={false} onChange={(e) => setCa(e.target.value)} />
-            <span className="set-hint">If your server has a certificate of its own making, paste the certificate of the authority that signed it. Keystone then trusts that authority for this server only. Never paste a private key.</span>
+            <span className="set-hint">Only for a certificate of your server's own making: the authority that signed it. Never paste a private key.</span>
           </label>
         )}
         <label className="field">
@@ -329,10 +339,15 @@ export function ConnectorSettings({ onSignedOut }: { onSignedOut: () => void }) 
       <section className="set-section">
         <div className="set-section-head">
           <h2 className="set-heading">Connectors</h2>
-          <p className="set-note">
-            Connectors give your chats tools from other places: MCP servers on this machine or on the internet. A chat sees each tool by its name until it needs one, and you can switch a connector off for one chat
-            in the tools menu beside the model picker. What a connector returns is outside content unless you say otherwise, so after reading it a tool that changes something asks you first.
-          </p>
+          <Brief
+            title="Connectors"
+            short="Tools for your chats from other places, such as an MCP server."
+            more={[
+              "Switch one off for a single chat in the tools menu beside the model picker.",
+              "What a connector returns is outside content unless you say otherwise.",
+              "After a chat reads outside content, a step that changes something may ask you first.",
+            ]}
+          />
         </div>
         {state.kind === "loading" && (
           <p className="quiet" aria-busy="true">
@@ -375,12 +390,16 @@ export function ConnectorSettings({ onSignedOut }: { onSignedOut: () => void }) 
       <section className="set-section">
         <div className="set-section-head">
           <h2 className="set-heading">A program on this machine</h2>
-          <p className="set-note">
-            A connector that runs a program on this machine can read everything Keystone can, so the admin adds it on the server, never from the browser. Ask the admin for one.
-          </p>
+          <Brief
+            title="A program on this machine"
+            short="Only the admin can add one, on the server."
+            more={[
+              "Such a program can read everything Keystone can, so it is never added from the browser.",
+              "Once added it is listed above, where you can switch it, check it and remove it.",
+            ]}
+          />
         </div>
         <div className="set-card set-stack">
-          <p className="set-hint">Once added it is listed above, where you can switch it, check it and remove it. Its program and arguments can be changed by the admin only.</p>
           <details className="for-admin">
             <summary>For the admin</summary>
             <p>Store the connector's token first, then add it from a file that names the program:</p>

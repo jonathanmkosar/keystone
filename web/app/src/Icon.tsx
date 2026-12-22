@@ -135,6 +135,12 @@ const shapes = {
       <path d="M4 10h16M9 3v4M15 3v4" />
     </>
   ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11v5M12 7.8v.4" />
+    </>
+  ),
   alert: (
     <>
       <path d="M12 4 3 19h18z" />

@@ -392,7 +392,8 @@ export function WebSearchSettings({ onSignedOut }: { onSignedOut: () => void }) 
       )}
       <Section
         title="Your search providers"
-        note="The search services you added, each with its own key, kept encrypted in your vault. A web search tries them first, top to bottom (or free quota first, as the admin sets), and moves on from one that is out of quota, rate limited, down or refusing its key."
+        note="The search services you added. A web search tries them first, top to bottom."
+        more={["Each has its own key, kept encrypted in your vault.", "A search moves on from one that is out of quota, rate limited, down or refusing its key.", "The admin may have set free quota to go first."]}
       >
         <div className="set-card">
           {view.own.length === 0 && <p className="quiet set-empty">You have none of your own. Searches use the admin's, below, if there are any.</p>}
@@ -402,7 +403,8 @@ export function WebSearchSettings({ onSignedOut }: { onSignedOut: () => void }) 
         </div>
         <AddOwn kinds={view.kinds} onAdded={reload} onSignedOut={onSignedOut} />
       </Section>
-      <Section title="From the admin" note="Providers the admin set up for everyone, or for you, tried after your own. You see each by name and state; the admin manages them and their keys.">
+      <Section title="From the admin" note="Providers the admin set up, tried after your own."
+        more={["You see each by name and state. The admin manages them and their keys."]}>
         {view.offered_problem && <p className="form-error">{view.offered_problem}</p>}
         <div className="set-card">
           {view.offered.length === 0 && !view.offered_problem && <p className="quiet set-empty">The admin has set up none for you.</p>}

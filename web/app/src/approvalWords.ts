@@ -48,11 +48,15 @@ export function thirdAnswer(a: Card): { how: ThirdRoute; label: string; hint: st
 export const alwaysAnswered = "Approved. It runs now, and from now on it runs without asking.";
 
 /**
- * The Approvals screen's sentence on what no policy changes. It is true
- * whether the review of a step is on or switched to ask.
+ * What no policy changes, said behind the i on the Approvals screen. Each is
+ * true whether the review of a step is on or switched to ask.
  */
-export const outsideNote =
-  "Once a chat has read outside content, such as a web page, an email or a source in your knowledge store, a tool that changes something does not run on Always alone: Keystone first checks the step against what you asked, and shows you a card when it cannot tie the step to it, or when you have switched that check off. Anything that reaches other people asks every time. So does opening a web address the agent wrote itself, which neither you nor anything it read gave it.";
+export const stillAsks = [
+  "Anything that reaches other people asks every time.",
+  "After a chat reads outside content, such as a web page or an email, a step that changes something does not run on Always alone.",
+  "Keystone first checks the step against what you asked. It shows you a card when it cannot tie the two, or when you switched that check off.",
+  "Opening a web address the agent wrote itself asks too.",
+];
 
 const answered: Record<string, string> = {
   approved: "Approved. It runs now.",

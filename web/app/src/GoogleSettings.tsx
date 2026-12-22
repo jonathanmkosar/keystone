@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ApiError, disconnectGoogle, finishGoogle, googleStatus, startGoogle, type GoogleStatus } from "./api";
 import { Icon } from "./Icon";
+import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 
 /** The states this page has finished, so a second render does not post one again. */
 const finished = new Set<string>();
@@ -120,10 +121,15 @@ export function GoogleSettings({ onSignedOut, onChanged }: { onSignedOut: () => 
     <section className="set-section" data-section="google">
       <div className="set-section-head">
         <h2 className="set-heading">Google</h2>
-        <p className="set-note">
-          Gmail and Google Calendar, with your own Google account. A chat can search and read your mail and your calendar, which is outside content. An email is sent, and guests are told of a change, only
-          when you approve that one call on its card, whatever you set on the Approvals screen. A draft, and a change to an event only you are on, ask first unless you set them otherwise.
-        </p>
+        <Brief
+          title="Google"
+          short="Your own Gmail and Google Calendar, for your chats to search and read."
+          more={[
+            "What a chat reads there is outside content.",
+            "Sending an email, or telling guests of a change, always asks you first, whatever Approvals says.",
+            "A draft, or a change to an event only you are on, asks first unless you set it otherwise.",
+          ]}
+        />
       </div>
       {!status && !failed && (
         <p className="quiet" aria-busy="true">

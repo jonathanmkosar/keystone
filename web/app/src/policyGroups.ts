@@ -45,7 +45,7 @@ export function groupNote(connector: string, count: number, policy: string): str
         : policy === "ask"
           ? `Each step of ${connector} shows you a card first.`
           : `Its tools are set differently; open the list to see each one.`;
-  return `Sets ${tools} at once. ${now} A tool it lists later starts at its default.`;
+  return `Sets ${tools} at once. ${now}`;
 }
 
 /** What the search reads of a tool. */

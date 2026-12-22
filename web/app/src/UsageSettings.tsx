@@ -9,6 +9,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import { ApiError } from "./api";
 import { Icon } from "./Icon";
+import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 import { AutoCard, hasAuto } from "./UsageAuto";
 import { readUsage, type Tally, type UsageAsk, type UsageCap, type UsageReport, type UsageReserve, type UsageRow, type UsageSum } from "./usageCalls";
 import "./usage.css";
@@ -116,7 +117,7 @@ function CapCard({ cap, reserve, thisMonth }: { cap: UsageCap; reserve: UsageRes
             {cap.state === "reached"
               ? "The cap is reached: calls to hosted and trusted models are stopped until the month ends. A local model in your fallback chain still answers."
               : `${dollars(cap.left_micros)} left ${when}. The warning starts at ${dollars(cap.warn_at_micros)}, ${cap.warn_percent}% of the cap.`}{" "}
-            The cap counts hosted and trusted models; local models cost nothing. The admin sets the cap, and the month is a calendar month in UTC.
+            Local models cost nothing. The admin sets the cap.
           </p>
         </>
       )}
@@ -180,14 +181,14 @@ function Totals({ report }: { report: UsageReport }) {
 
 const classWordsFor: Record<string, string> = { local: "Local", hosted: "Hosted", trusted: "Trusted" };
 
-function Breakdown({ title, note, rows, total, kind }: { title: string; note: ReactNode; rows: UsageRow[]; total: UsageSum; kind: "model" | "chat" | "work" }) {
+function Breakdown({ title, note, more, rows, total, kind }: { title: string; note: string; more?: string[]; rows: UsageRow[]; total: UsageSum; kind: "model" | "chat" | "work" }) {
   if (rows.length === 0) return null;
   const top = Math.max(...rows.map((r) => r.cost_micros), 1);
   return (
     <section className="set-section" aria-label={title}>
       <div className="set-section-head">
         <h2 className="set-heading">{title}</h2>
-        <p className="set-note">{note}</p>
+        {more ? <Brief title={title} short={note} more={more} /> : <p className="set-note">{note}</p>}
       </div>
       <div className="set-card use-table-wrap">
         <table className="use-table">
@@ -356,9 +357,14 @@ export function UsageSettings({ onSignedOut }: { onSignedOut: () => void }) {
       <section className="set-section">
         <div className="set-section-head">
           <h2 className="set-heading">Usage</h2>
-          <p className="set-note">
-            What your model calls cost, summed from the record Keystone keeps of every call. Each table adds up to the total. Days are calendar days in UTC.
-          </p>
+          <Brief
+            title="Usage"
+            short="What your model calls cost."
+            more={[
+              "It is summed from the record Keystone keeps of every call, and each table adds up to the total.",
+              "Days are calendar days in UTC.",
+            ]}
+          />
         </div>
         <CapCard cap={report.cap} reserve={report.memory_reserve} thisMonth={thisMonth} />
       </section>
@@ -425,7 +431,8 @@ export function UsageSettings({ onSignedOut }: { onSignedOut: () => void }) {
         kind="model"
         rows={report.models}
         total={report.total}
-        note={`Costliest first. Each model with its class when the calls were made. A breakdown shows ${report.rows} lines and adds up the rest in one more; usage.report_rows, in Settings under Usage and operations, changes how many.`}
+        note="Costliest first."
+        more={["Each model has the class it had when the calls were made.", `A breakdown shows ${report.rows} lines and adds up the rest in one more. usage.report_rows, under Usage and operations, changes how many.`]}
       />
       <Breakdown
         title="By chat"

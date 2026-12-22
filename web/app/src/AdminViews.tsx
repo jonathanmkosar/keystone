@@ -95,7 +95,8 @@ function PersonViewsScreen({ id, onSignedOut }: { id: string; onSignedOut: () =>
   const head = (
     <Section
       title={name ? `Views for ${name}` : "A person's views"}
-      note="The parts of Keystone this person has. A view that is off is off: its screens are not drawn, its routes are refused and its tools are not offered. Their schedules are kept, and held, without Scheduled. Each read and each change is in their own log."
+      note="The parts of Keystone this person has."
+        more={["A view that is off is off: its screens are not drawn, its routes are refused and its tools are not offered.", "Without Scheduled, their schedules are kept and held.", "Each read and each change is in their own log."]}
     >
       <p>
         <a href="/admin/people">All people</a> · <a href="/admin/view-sets">View sets</a> · <a href={`/admin/people/${encodeURIComponent(id)}/settings`}>Their settings</a>

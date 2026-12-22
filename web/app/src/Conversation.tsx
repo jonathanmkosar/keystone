@@ -21,7 +21,7 @@ import { InspectButton, PinButton, SaidActions } from "./MessageActions";
 import { openInspector } from "./Inspector";
 import { errorLabel, toolLine } from "./steps";
 import { couldNot, type AskedMessage, type FailedStep, type StepProblem } from "./stepProblems";
-import { ReplyRecovery } from "./ReplyRecovery";
+import { ReplyRecovery, RunAgain } from "./ReplyRecovery";
 import { gatherWork, workLabel, type WorkEntry, type WorkRow } from "./workBox";
 import { CitationSources, sourcesOf } from "./citations";
 import { TaskNote } from "./Tasks";
@@ -342,6 +342,7 @@ function Reply({ item, asked }: { item: Extract<Item, { kind: "reply" }>; asked?
       </div>
     );
   }
+  const failed = { chatId, steps: failedSteps(item.parts), turnError: item.parts.some((p) => p.kind === "error"), asked };
   return (
     <div className="reply" aria-busy={item.streaming} data-item={item.key}>
       {/* Who is speaking, for a screen reader; the look says it by where the message sits. */}
@@ -405,10 +406,11 @@ function Reply({ item, asked }: { item: Extract<Item, { kind: "reply" }>; asked?
       {/* On Auto: a notice when the local machine was passed over (P14-04, AutoParts.tsx). The model, the effort and the reason are in the work box and the turn's inspector. */}
       <RouteNotice route={item.route} />
       {/* Under a reply whose run failed: Reconnect where a sign-in was refused, and Run again (decision 1014, ReplyRecovery.tsx). Nothing on any other reply. */}
-      {!item.streaming && chatId !== "" && <ReplyRecovery chatId={chatId} steps={failedSteps(item.parts)} turnError={item.parts.some((p) => p.kind === "error")} asked={asked} />}
+      {!item.streaming && chatId !== "" && <ReplyRecovery {...failed} hasText={text !== ""} />}
       {!item.streaming && (text !== "" || item.turnId) && (
         <div className="reply-actions">
           {text !== "" && <CopyButton text={text} />}
+          {text !== "" && chatId !== "" && <RunAgain {...failed} />}
           {chatId !== "" && item.pinId !== undefined && <PinButton chatId={chatId} messageId={item.pinId} />}
           {chatId !== "" && item.turnId && <InspectButton chatId={chatId} turnId={item.turnId} />}
           {chatId !== "" && item.turnId && <StrongerButton chatId={chatId} turnId={item.turnId} route={item.route} />}

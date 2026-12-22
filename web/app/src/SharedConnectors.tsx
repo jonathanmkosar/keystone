@@ -10,6 +10,7 @@
 import { useEffect, useState } from "react";
 import { ApiError } from "./api";
 import { Icon } from "./Icon";
+import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 import { readConnectorsView, type ConnectorsView, type SharedRow } from "./sharedConnectorsCalls";
 import { backWords, connectorStateWords } from "./sharedConnectorWords";
 import "./admin-connectors.css";
@@ -77,10 +78,15 @@ export function SharedConnectors({ onSignedOut }: { onSignedOut: () => void }) {
     <section className="set-section" aria-label="From the admin">
       <div className="set-section-head">
         <h2 className="set-heading">From the admin</h2>
-        <p className="set-note">
-          Connectors the admin set up for everyone, or for you. You cannot change them, but you can switch one off in a chat from the tools menu, and set each of their tools to always, ask or never on
-          Approvals. Their limits are shared by everyone on this Keystone, so one may be out of calls for a while.
-        </p>
+        <Brief
+          title="From the admin"
+          short="Connectors the admin set up for everyone, or for you."
+          more={[
+            "You cannot change them, but you can switch one off in a chat from the tools menu.",
+            "Set each of their tools to always, ask or never on Approvals.",
+            "Their limits are shared by everyone here, so one may be out of calls for a while.",
+          ]}
+        />
       </div>
       {view.kind === "loading" && (
         <p className="quiet" aria-busy="true">

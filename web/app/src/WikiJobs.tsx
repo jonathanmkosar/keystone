@@ -13,6 +13,7 @@ import { useCallback, useEffect, useId, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ApiError, call } from "./api";
 import { Icon } from "./Icon";
+import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 import { lastSaid, open, plainTimes, when, whenAt } from "./schedules";
 import { connectWords, foldWords, jobFacts, jobState, needsSetup, searchWaits, searchWords, written, type SearchState, type WikiJob } from "./wikiJobWords";
 import { readTokens } from "./WaymarksNotice";
@@ -354,9 +355,16 @@ export function WikiJobs({ onChange }: { onChange?: () => void }) {
           </ul>
         )}
         {searchSays && <p className="quiet wiki-jobs-words wiki-search-says">{searchSays}</p>}
-        <p className="quiet wiki-jobs-words">
-          The memory pass adds what you tell Keystone to your knowledge store as sources. These jobs, from Waymarks' agent kit, file them into pages that cite them. Each runs on a local or trusted model only, with a token and a grant of its own, and writes only to your knowledge store. All are off until you switch them on; the daily round (upkeep) does the work of the other three.
-        </p>
+        <Brief
+          className="quiet wiki-jobs-words"
+          title="Wiki upkeep jobs"
+          short="These jobs file what you tell Keystone into pages that cite it. All are off until you switch them on."
+          more={[
+            "The memory pass first adds what you tell Keystone to your knowledge store, as sources.",
+            "Each job runs on a local or trusted model only, with a token of its own, and writes only to your knowledge store.",
+            "The daily round (upkeep) does the work of the other three.",
+          ]}
+        />
       </div>
     </section>
   );

@@ -569,6 +569,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1086 | [A request refused for thinking that no longer fits is sent once more without it](decisions/1086-a-request-refused-for-changed-thinking-is-sent-once-more-without-it.md) |
 | 1087 | [A model, or several, can be pasted as JSON](decisions/1087-a-model-or-several-can-be-pasted-as-json.md) |
 | 1088 | [The forms offer providers by name, and a model's abilities check themselves](decisions/1088-the-forms-offer-providers-by-name-and-the-abilities-check-themselves.md) |
+| 1089 | [A screen says one short line, and an i holds the rest](decisions/1089-a-screen-says-one-short-line-and-an-i-holds-the-rest.md) |
 | 1073 | [Who wrote in Waymarks is read from its own audit log](decisions/1073-who-wrote-in-waymarks-is-read-from-its-own-audit-log.md) |
 | 1072 | [The built-in store crosses to Waymarks as sources](decisions/1072-the-built-in-store-crosses-to-waymarks-as-sources.md) |
 | 1071 | [Waymarks is connected in one step from an address and an administrator's token](decisions/1071-waymarks-is-connected-in-one-step-from-an-address-and-an-administrators-token.md) |

@@ -7,6 +7,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "./api";
 import { Icon } from "./Icon";
+import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 import { changeStyle, createStyle, deleteStyle, listStyles, setDefaultStyle, type Style, type StyleList, type StyleLimits } from "./styleCalls";
 import "./style-presets.css";
 
@@ -257,10 +258,15 @@ export function StyleSettings({ onSignedOut }: { onSignedOut: () => void }) {
     <section className="set-section">
       <div className="set-section-head">
         <h2 className="set-heading">Styles</h2>
-        <p className="set-note">
-          A style says how replies are written: their length, tone and layout. Pick one for each chat beside the model in the composer. Its instructions go at the start of every message in that chat, so a
-          chat that keeps its style costs no more to continue. A style changes only the writing: never what Keystone may do, what asks you first, or what a model may read.
-        </p>
+        <Brief
+          title="Styles"
+          short="How replies are written: their length, tone and layout."
+          more={[
+            "Pick one for each chat, beside the model in the composer.",
+            "A chat that keeps its style costs no more to continue.",
+            "A style changes only the writing, never what Keystone may do, asks about or reads.",
+          ]}
+        />
       </div>
       {state.kind === "loading" && (
         <p className="quiet" aria-busy="true">

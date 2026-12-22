@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ApiError } from "./api";
 import { Icon } from "./Icon";
+import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 import { allLinks, dayOf, linkLine, revokeLink, stateWords, type ShareLink } from "./share";
 import "./share.css";
 
@@ -100,11 +101,18 @@ export function ShareSettings({ onSignedOut }: { onSignedOut: () => void }) {
     <section className="set-section">
       <div className="set-section-head">
         <h2 className="set-heading">Shared links</h2>
-        <p className="set-note">
-          A shared link lets anyone who has it read one chat without signing in, and nothing else of yours. Make one with Share at the top of a chat. A link is shown once, when it is made; turn off one you no
-          longer want, and anyone who opens it is told it was turned off. A chat that holds content from a sensitive space, and an incognito chat, are never shared. How long a new link opens, and whether images
-          and artifacts show, are in <Link to="/settings/chats">Chats and styles</Link>, under Advanced.
-        </p>
+        <Brief
+          title="Shared links"
+          short="A shared link lets anyone who has it read that one chat."
+          more={[
+            "Make one with Share at the top of a chat. It is shown once, when it is made.",
+            "Turn off a link you no longer want. Whoever opens it is told so.",
+            "Incognito chats, and chats that hold content from a sensitive space, are never shared.",
+            <>
+            How long a new link opens, and whether images and artifacts show, are in <Link to="/settings/chats">Chats and styles</Link>, under Advanced.
+          </>,
+          ]}
+        />
       </div>
       {listed.kind === "loading" && (
         <p className="quiet" aria-busy="true">

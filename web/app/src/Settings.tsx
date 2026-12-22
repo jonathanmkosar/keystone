@@ -472,7 +472,8 @@ function ProfileScreen({ person, onSignedOut }: Props) {
   return (
     <Section
       title="About you"
-      note="A few facts and preferences, in your own words. Keystone puts this text at the start of every message to a model, so a model knows it without being told again."
+      note="A few facts and preferences about you, in your own words."
+        more={["Keystone puts this text at the start of every call to a model."]}
     >
       <form className="set-card set-stack" onSubmit={save}>
         <div className="field">
@@ -585,7 +586,8 @@ function ModelsAndKeys({ onSignedOut }: Props) {
       )}
       <Section
         title="Keys"
-        note="A provider's key, kept under a name. It is stored encrypted on this machine and Keystone never shows it again. A model names the key it uses."
+        note="Each is stored encrypted on this machine and never shown again."
+        more={["A key is kept under a name, and a model names the key it uses."]}
       >
         <div className="set-card">
           {secrets.length === 0 && <p className="quiet set-empty">No keys are stored.</p>}
@@ -1039,7 +1041,7 @@ function ModelForm({
                 </label>
               ))}
             </div>
-            <span className="set-hint">The levels the chat's Thinking control offers for this model. Leave all unticked for its adapter's default; a Chat Completions model has none, so tick the levels its endpoint takes, with Off if it can stop thinking.</span>
+            <span className="set-hint">The levels you can pick in a chat. Leave all unticked for its adapter's default. Chat Completions has none, so tick its own.</span>
           </fieldset>
         )}
       </div>

@@ -302,3 +302,22 @@ func TestConnectorToolsHavePolicies(t *testing.T) {
 	}
 	sv.setPolicyFor(g.test.ID, "notes_add", "always")
 }
+
+// Keystone's own tools have a plain name and one short line for a screen
+// (decision 1089), and none is written to the model.
+func TestOwnToolsHaveWordsForAPerson(t *testing.T) {
+	g := newRig(t)
+	sv := g.serveConnectors(scripted(t, connectorScripts))
+	var list ToolsReply
+	sv.call(g.test.ID, "GET", "tools", "", 200, &list)
+	for _, tp := range list.Tools {
+		if tp.Connector == "" && (tp.Title == "" || tp.Summary == "") {
+			t.Errorf("%s has no words in ownToolWords", tp.Name)
+		}
+	}
+	for name, w := range ownToolWords {
+		if len(w.Title) == 0 || len(w.Title) > 30 || len(w.Summary) == 0 || len(w.Summary) > 80 {
+			t.Errorf("%s: a name of 1 to 30 letters and a line of 1 to 80, not %q and %q", name, w.Title, w.Summary)
+		}
+	}
+}

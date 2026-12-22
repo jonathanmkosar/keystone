@@ -22,7 +22,13 @@ import (
 
 // ToolPolicy is one tool as the approvals screen lists it.
 type ToolPolicy struct {
-	Name        string `json:"name"`
+	Name string `json:"name"`
+	// Title and Summary are what a screen shows of the tool: a plain name
+	// and one short line (decision 1089). Empty for a connector's own tool.
+	Title   string `json:"title,omitempty"`
+	Summary string `json:"summary,omitempty"`
+	// Description is written for the model and runs long. A screen never
+	// prints it whole.
 	Description string `json:"description"`
 	// ReadOnly says the tool only reads. Inside says its result is
 	// Keystone's own and not outside content.
@@ -128,6 +134,8 @@ func (r *Runner) policyRows(ctx context.Context, s *tenant.Store) ([]ToolPolicy,
 	}
 	out := r.knownTools(ctx, s)
 	for i := range out {
+		words := ownToolWords[out[i].Name]
+		out[i].Title, out[i].Summary = words.Title, words.Summary
 		out[i].Default = string(approval.DefaultFor(out[i].Name, out[i].ReadOnly)) // P10-08: get_location asks first
 		out[i].Policy = out[i].Default
 		out[i].NoAlways = out[i].Name == approval.LeaveTool || out[i].Name == ProposeResearchTool

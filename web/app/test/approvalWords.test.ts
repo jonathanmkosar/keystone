@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { alwaysAnswer, alwaysAnswered, answeredTag, answeredWords, leaveTool, outsideNote, taskAnswer, thirdAnswer, waitingCards } from "../src/approvalWords.ts";
+import { alwaysAnswer, alwaysAnswered, answeredTag, answeredWords, leaveTool, stillAsks, taskAnswer, thirdAnswer, waitingCards } from "../src/approvalWords.ts";
 
 const words =
   "Skip the review: every tool of Harbour runs without asking in this chat for the next 30 minutes, whatever it does. Anything that reaches other people still asks.";
@@ -88,7 +88,7 @@ test("a card shows one remembered answer: Always when it carries it, else the ta
 test("the words say what stays true after Always", () => {
   assert.match(alwaysAnswered, /^Approved\. It runs now/);
   for (const part of ["does not run on Always alone", "checks the step against what you asked", "Anything that reaches other people asks every time", "switched that check off"]) {
-    assert.ok(outsideNote.includes(part), part);
+    assert.ok(stillAsks.join(" ").includes(part), part);
   }
 });
 

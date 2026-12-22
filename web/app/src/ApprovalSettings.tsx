@@ -11,10 +11,12 @@
 import { useEffect, useState } from "react";
 import { ApiError, listToolPolicies, resetToolPolicy, setToolPolicy, type ToolPolicy } from "./api";
 import { Icon } from "./Icon";
-import { outsideNote } from "./approvalWords";
+import { shortLine, shortSummary } from "./briefWords";
+import { Brief, Info } from "./Info"; // a short line, the rest behind an i (decision 1089)
+import { stillAsks } from "./approvalWords";
 import { artifactTools } from "./artifacts";
 import { allowAllTargets, groupCounts, groupNote, groupPolicy, matches, policyGroups, toChange } from "./policyGroups";
-import { firstSentence, toolLabel } from "./steps";
+import { toolLabel } from "./steps";
 import "./approval.css";
 
 const policyWords: Record<string, string> = {
@@ -38,7 +40,7 @@ function ToolRow({ tool, policies, onChanged, onSignedOut }: { tool: ToolPolicy;
   const id = `policy-${tool.name}`;
   // The chat's own words for the tool (steps.ts), with its name as a quiet
   // line under them; a tool they do not cover, such as a connector's, is its name.
-  const label = toolLabel(tool.name);
+  const label = tool.title || toolLabel(tool.name);
 
   async function run(change: () => Promise<ToolPolicy>) {
     setBusy(true);
@@ -54,18 +56,26 @@ function ToolRow({ tool, policies, onChanged, onSignedOut }: { tool: ToolPolicy;
   }
 
   return (
-    <div className="set-item" data-tool={tool.name}>
+    <div className="set-item policy-tool" data-tool={tool.name}>
       <div className="set-item-main">
-        <label className="set-item-title" htmlFor={id}>
-          {label || <span className="set-mono">{tool.name}</span>}
-        </label>
-        {label && <span className="set-hint set-mono">{tool.name}</span>}
-        <span className="set-hint">
-          {kind(tool)} {firstSentence(tool.description)}
+        <span className="info-line">
+          <label className="set-item-title" htmlFor={id}>
+            {label || <span className="set-mono">{tool.name}</span>}
+          </label>
+          <Info
+            title={label || tool.name}
+            points={[tool.summary || shortSummary(tool.description), kind(tool)].filter((p) => p !== "")}
+            facts={[
+              { label: "Tool", value: tool.name },
+              { label: "From", value: tool.connector || "Keystone" },
+              ...(tool.reaches_others ? [{ label: "Always asks", value: "When it sends to or tells other people" }] : []),
+            ]}
+          />
         </span>
+        <span className="set-hint">{tool.summary || shortLine(tool.description)}</span>
         {tool.reaches_others && (
           <span className="set-pills">
-            <span className="set-pill">Asks every time it sends to or tells other people, whatever is set here</span>
+            <span className="set-pill">Always asks before it reaches other people</span>
           </span>
         )}
         {error && (
@@ -86,9 +96,7 @@ function ToolRow({ tool, policies, onChanged, onSignedOut }: { tool: ToolPolicy;
           <button type="button" className="set-reset" disabled={busy} onClick={() => void run(() => resetToolPolicy(tool.name))}>
             Reset to default: {policyWords[tool.default] ?? tool.default}
           </button>
-        ) : (
-          <span className="set-hint">Default</span>
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -102,9 +110,8 @@ function groupTitle(connector: string): string {
 /** The line under a group's control. */
 function groupLine(connector: string, tools: ToolPolicy[], now: string): string {
   if (connector !== "") return groupNote(connector, tools.length, now);
-  const held = tools.filter((t) => t.no_always).map((t) => t.name);
-  const skip = held.length > 0 ? ` Always passes over ${held.join(" and ")}, which always ask.` : "";
-  return `Search, read, write and the other tools Keystone has of its own. Sets all ${tools.length} at once.${skip}`;
+  const held = tools.filter((t) => t.no_always).length;
+  return `Sets all ${tools.length} at once${held > 0 ? `, but for ${held} that always ask` : ""}.`;
 }
 
 function PolicyGroupCard({
@@ -156,7 +163,7 @@ function PolicyGroupCard({
           <span className="set-hint">{groupLine(connector, tools, now)}</span>
           {tools.some((t) => t.reaches_others) && (
             <span className="set-pills">
-              <span className="set-pill">Asks every time it sends to or tells other people, whatever is set here</span>
+              <span className="set-pill">Always asks before it reaches other people</span>
             </span>
           )}
           {error && (
@@ -227,8 +234,8 @@ function AllowAll({ tools, onChanged, onSignedOut }: { tools: ToolPolicy[]; onCh
             {targets.length === 0
               ? "Every tool that may run on Always already does."
               : asking
-                ? `This sets ${targets.length} ${targets.length === 1 ? "tool" : "tools"} to Always, in every chat, task and scheduled run. Sending to or telling other people still asks, and so does a step Keystone's review cannot tie to what you asked.`
-                : `Sets every tool to Always in one go: ${targets.length} ${targets.length === 1 ? "is" : "are"} not on it yet. You can still set any one back below.`}
+                ? `This sets ${targets.length} ${targets.length === 1 ? "tool" : "tools"} to Always, everywhere. Reaching other people still asks, and so does a step that does not fit what you asked.`
+                : `Sets every tool to Always in one go: ${targets.length} ${targets.length === 1 ? "is" : "are"} not on it yet.`}
           </span>
           {said && (
             <span className="set-hint" role="status">
@@ -280,19 +287,17 @@ export function ApprovalSettings({ onSignedOut }: { onSignedOut: () => void }) {
 
   const changed = (got: ToolPolicy) => setState((s) => (s.kind === "ready" ? { ...s, tools: s.tools.map((x) => (x.name === got.name ? got : x)) } : s));
   const searching = query.trim() !== "";
-  const found = (t: ToolPolicy) => matches({ ...t, label: toolLabel(t.name) || "" }, query);
+  const found = (t: ToolPolicy) => matches({ ...t, label: `${t.title ?? ""} ${toolLabel(t.name)}` }, query);
 
   return (
     <section className="set-section">
       <div className="set-section-head">
         <h2 className="set-heading">Each tool</h2>
-        <p className="set-note">
-          What Keystone may do without asking you, in every chat, task and scheduled run. Always runs without asking, Ask shows you a card first, and Never keeps the tool from the model. Set a whole group at once, or one tool at a time under it.
-        </p>
-        <details className="policy-fold policy-still-asks">
-          <summary>What still asks, whatever is set here</summary>
-          <p className="set-note">{outsideNote}</p>
-        </details>
+        <Brief
+          title="What still asks, whatever is set here"
+          short="What Keystone may do without asking you, in every chat, task and scheduled run."
+          more={stillAsks}
+        />
       </div>
       {state.kind === "loading" && (
         <p className="quiet" aria-busy="true">

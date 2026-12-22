@@ -42,7 +42,7 @@ test("setting a group changes only the tools not on that policy already", () => 
 test("the line under a connector says what is set and that it holds everywhere", () => {
   assert.equal(
     groupNote("Harbour", 2, "always"),
-    "Sets all 2 of its tools at once. Harbour runs without asking, in every chat, task and scheduled run. A tool it lists later starts at its default.",
+    "Sets all 2 of its tools at once. Harbour runs without asking, in every chat, task and scheduled run.",
   );
   assert.match(groupNote("Atlas", 1, "mixed"), /^Sets its one tool at once\. Its tools are set differently/);
   assert.match(groupNote("Atlas", 1, "ask"), /shows you a card first/);

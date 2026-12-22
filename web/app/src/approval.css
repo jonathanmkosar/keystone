@@ -161,3 +161,29 @@
     padding: 14px 0;
   }
 }
+
+.policy-tool .set-control select.policy-select {
+  width: 108px;
+  min-width: 0;
+}
+
+/* On a phone a tool is two short lines with its choice beside them. */
+@media (max-width: 720px) {
+  .set-item.policy-tool {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .policy-tool .set-item-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .policy-tool .set-control {
+    flex: none;
+    width: 108px;
+    align-items: stretch;
+  }
+
+}

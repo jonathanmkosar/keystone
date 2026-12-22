@@ -113,7 +113,8 @@
 
 .con-tool {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  margin-top: 10px;
   flex-wrap: wrap;
   gap: 4px 8px;
   font-size: 13px;
@@ -121,6 +122,7 @@
 }
 
 .con-tool-text {
+  width: 100%;
   color: var(--muted);
   min-width: 0;
   overflow-wrap: anywhere;

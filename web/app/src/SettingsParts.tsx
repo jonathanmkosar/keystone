@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ApiError } from "./api";
 import { Icon } from "./Icon";
+import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 
 // The parts every settings screen is made of: how a refusal is said, how a
 // screen reads what it shows, and a section with its heading. They were in
@@ -71,12 +72,13 @@ export function Waiting({ state, what, onRetry }: { state: "loading" | "failed";
   );
 }
 
-export function Section({ title, note, children }: { title: string; note?: ReactNode; children?: ReactNode }) {
+/** A section with its heading and, under it, one short line. More opens behind an i (decision 1089). */
+export function Section({ title, note, more, children }: { title: string; note?: string; more?: ReactNode[]; children?: ReactNode }) {
   return (
     <section className="set-section">
       <div className="set-section-head">
         <h2 className="set-heading">{title}</h2>
-        {note && <p className="set-note">{note}</p>}
+        {note && (more ? <Brief title={title} short={note} more={more} /> : <p className="set-note">{note}</p>)}
       </div>
       {children}
     </section>

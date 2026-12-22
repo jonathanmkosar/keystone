@@ -257,13 +257,6 @@ export function toolLabel(name: string): string {
   return labels[name] ?? (describe ? describe({}, undefined).asked : "");
 }
 
-/** The first sentence of a tool's description, which is written for the model and runs long. */
-export function firstSentence(text: string): string {
-  const one = text.trim();
-  const m = /^[\s\S]*?[.!?](?=\s|$)/.exec(one);
-  return m ? m[0] : one;
-}
-
 /**
  * How a step that came back as an error is labelled. The record keeps only
  * the result's words, so the server's own sentences are read: a tool that

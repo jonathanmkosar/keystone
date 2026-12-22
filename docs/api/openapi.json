@@ -36376,6 +36376,12 @@
                           },
                           "read_only": {
                             "type": "boolean"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -36464,6 +36470,12 @@
                     },
                     "read_only": {
                       "type": "boolean"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -36560,6 +36572,12 @@
                     },
                     "read_only": {
                       "type": "boolean"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
                     }
                   },
                   "required": [

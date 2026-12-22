@@ -257,7 +257,7 @@ function ChatPicker({ chatId, onPicked, onClose }: { chatId: string; onPicked: (
           {problem}
         </p>
       )}
-      <p className="model-menu-note">Each reply in this chat is given an attached chat's summary, and can open the rest of it. A chat that holds sensitive content is given only to a local or trusted model.</p>
+      <p className="model-menu-note">Replies here can read an attached chat. One with sensitive content goes only to a local or trusted model.</p>
     </div>
   );
 }

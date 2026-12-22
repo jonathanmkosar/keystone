@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { ApiError } from "./api";
 import { changePersonSetting, listPersonSettings } from "./adminSettingsCalls";
 import { Icon } from "./Icon";
+import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 import { Mark } from "./Mark";
 import {
   addAdminConnector,
@@ -336,7 +337,7 @@ function AddForm({ forWhom, forName, onAdded, onSignedOut }: { forWhom: string; 
         <input type="checkbox" checked={local} onChange={(e) => setLocal(e.target.checked)} />
         This server is on this machine or the home network
       </label>
-      <p className="set-hint">Limits are counted for everyone on this Keystone together, less the share held in reserve (connectors.reserve_percent). Leave a limit empty for none.</p>
+      <p className="set-hint">Limits are counted for everyone here together. Leave one empty for none.</p>
       <LimitFields value={limits} onChange={setLimits} disabled={busy} />
       {error && (
         <p className="form-error" role="alert">
@@ -377,11 +378,19 @@ function CommandLine() {
     <section className="set-section">
       <div className="set-section-head">
         <h2 className="set-heading">A program on this machine</h2>
-        <p className="set-note">A connector that runs a program on this machine can read everything Keystone can, so it is added from the command line, never from the browser. Its token is read from standard input.</p>
+        <Brief
+          title="A program on this machine"
+          short="Added from the command line only, never from the browser."
+          more={[
+            "Such a program can read everything Keystone can.",
+            "Its token is read from standard input.",
+            "The entry names the program and who it is for: everyone, or one person by id.",
+            "Once added it is listed here, where it can be switched, limited and removed.",
+          ]}
+        />
       </div>
       <div className="set-card set-stack">
         <code className="con-command">{"go run ./tools/admin connector add files.json\ngo run ./tools/admin connector token files\ngo run ./tools/admin connector check files"}</code>
-        <p className="set-hint">The entry names the program and who it is for: "for": "everyone", or a person's id. Once added it is listed here, where it can be switched, limited and removed.</p>
       </div>
     </section>
   );
@@ -397,9 +406,14 @@ function General({ onSignedOut }: { onSignedOut: () => void }) {
       <section className="set-section">
         <div className="set-section-head">
           <h2 className="set-heading">General connectors</h2>
-          <p className="set-note">
-            Connectors every person gets, after their own. A person sees each by name and state, cannot change it, and can switch it off in a chat. Switch one off for one person on their Connectors page.
-          </p>
+          <Brief
+            title="General connectors"
+            short="Connectors every person gets, after their own."
+            more={[
+              "A person sees each by name and state, and can switch it off in a chat.",
+              "Switch one off for one person on their Connectors page.",
+            ]}
+          />
         </div>
         <div className="set-row">
           <button type="button" className="button set-small" onClick={() => void load()}>

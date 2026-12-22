@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ApiError } from "./api";
 import { changeInstallSetting, changePersonSetting, listInstallSettings, listPersonSettings, type AdminSetting } from "./adminSettingsCalls";
 import { Icon } from "./Icon";
+import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 import { Mark } from "./Mark";
 import {
   addAdminSearch,
@@ -473,9 +474,15 @@ function General({ onSignedOut }: { onSignedOut: () => void }) {
       <section className="set-section">
         <div className="set-section-head">
           <h2 className="set-heading">General search providers</h2>
-          <p className="set-note">
-            Providers every person gets, after their own and after any the admin set for them. A person sees each by name and state only, never its key, address or cost. Switch one off for one person on their Web search page.
-          </p>
+          <Brief
+            title="General search providers"
+            short="Providers every person gets, after their own."
+            more={[
+              "Any the admin set for that person come before these.",
+              "A person sees each by name and state only, never its key, address or cost.",
+              "Switch one off for one person on their Web search page.",
+            ]}
+          />
         </div>
         <div className="set-row">
           <button type="button" className="button set-small" onClick={() => void load()}>
@@ -520,7 +527,13 @@ function General({ onSignedOut }: { onSignedOut: () => void }) {
         <section className="set-section">
           <div className="set-section-head">
             <h2 className="set-heading">For people who are gone</h2>
-            <p className="set-note">Providers kept for a person no longer on this Keystone. Nobody searches them. Their keys are never deleted by themselves: remove each when you no longer need it.</p>
+            <Brief
+              title="For people who are gone"
+              short="Providers kept for a person no longer here. Nobody searches them."
+              more={[
+                "Their keys are never deleted by themselves. Remove each when you no longer need it.",
+              ]}
+            />
           </div>
           <Group rows={gone} kinds={kinds} empty="" setList={setList} put={put} drop={drop} onSignedOut={onSignedOut} />
         </section>
@@ -573,7 +586,15 @@ function ForPerson({ id, onSignedOut }: { id: string; onSignedOut: () => void })
       <section className="set-section">
         <div className="set-section-head">
           <h2 className="set-heading">Search providers for {name}</h2>
-          <p className="set-note">Providers only this person gets, after their own and before the general ones. Each change is written in their own log, so they can see it. They see these by name only.</p>
+          <Brief
+            title="Search providers for one person"
+            short="Providers only this person gets, before the general ones."
+            more={[
+              "Their own providers are tried first.",
+              "Each change is written in their own log, so they can see it.",
+              "They see these by name only.",
+            ]}
+          />
         </div>
         {error && (
           <p className="form-error" role="alert">

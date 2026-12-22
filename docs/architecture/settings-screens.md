@@ -197,6 +197,10 @@ Every address under `/settings` keeps working, including deep links, which open 
 
 **Sign out** (decision [0979](decisions/0979-sign-out-is-the-homes-last-row-and-calls-apps-own-sign-out.md)) is a row of its own at the foot, in `--err`, with the sign-out icon. It calls `onSignOut`, which `App.tsx` gives as its own `leave`, the sign-out the sidebar's button calls.
 
+### How much a screen says
+
+One short line. The rest is behind an i that opens a small dialog of short points (`Info.tsx`, with `Section`'s `more`). A tool's description is never shown whole. `test/briefWords.test.ts` fails on a fixed explanation longer than 140 letters on any screen. Decision [1089](decisions/1089-a-screen-says-one-short-line-and-an-i-holds-the-rest.md).
+
 ### Models and keys
 
 **Keys.** The stored names, each with the models that use it and a Remove button that asks once more. Below, a form with a name and a key. The key's field is a password field, it is emptied after every try, and the page keeps no copy: there is nothing to show again, because the server sends none back.

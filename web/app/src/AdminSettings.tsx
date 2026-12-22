@@ -401,7 +401,8 @@ function PersonSettings({ id, onSignedOut }: { id: string; onSignedOut: () => vo
     <>
       <Section
         title={name ? `Settings for ${name}` : "A person's settings"}
-        note="The settings the admin sets for this person, such as the router's policy and the monthly cap. Their own settings are theirs, and are not shown. Each read and each change is in their own log, which they can see in their Settings."
+        note="What the admin sets for this person, such as the monthly cap."
+        more={["Their own settings are theirs, and are not shown.", "Each read and each change is in their own log, which they can see in their Settings."]}
       >
         <p>
           <a className="as-back" href="/admin/people">

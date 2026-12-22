@@ -1,0 +1,110 @@
+/* The i beside a short line, and its dialog (Info.tsx, decision 1089). */
+.info-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.info-button:hover {
+  background: var(--sunk);
+  color: var(--ink);
+}
+
+@media (hover: none) {
+  .info-button {
+    width: 40px;
+    height: 40px;
+    margin: -12px -10px;
+  }
+}
+
+/* A name with its i. */
+.info-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.info-box {
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(520px, calc(100dvh - 48px));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.info-box::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+.info-inside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+}
+
+.info-title {
+  margin: 0;
+  font: 600 18px/24px var(--font-serif);
+  overflow-wrap: anywhere;
+}
+
+.info-point,
+.info-points {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.info-points {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 18px;
+}
+
+.info-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.info-facts > div {
+  display: flex;
+  gap: 12px;
+}
+
+.info-facts dt {
+  flex: none;
+  width: 84px;
+  color: var(--muted);
+}
+
+.info-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

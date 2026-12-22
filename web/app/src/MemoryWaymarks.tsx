@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { ApiError, call } from "./api";
 import { Icon } from "./Icon";
+import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 import { connectedWords, sentWords, waitingWords, type Connected, type MoveReport, type MoveState } from "./waymarksMove";
 import "./memory-waymarks.css";
 
@@ -126,9 +127,16 @@ export function MemoryWaymarks({ adapter, onChanged, onSignedOut }: { adapter: s
               <span className="mem-field-name">An administrator's Waymarks token</span>
               <input className="mem-input" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} />
             </label>
-            <p className="quiet mem-small">
-              To get one: in Waymarks, Admin, People and agents, open your own name and issue a token. It is used for this once and is not kept. With it Keystone makes agents of its own there, one that reads and one that adds what it learns, and keeps their tokens in your vault.
-            </p>
+            <Brief
+              className="quiet mem-small"
+              title="An administrator's token"
+              short="Used once to connect, and not kept."
+              more={[
+                "To get one: in Waymarks, open Admin, People and agents, then your own name, and issue a token.",
+                "With it Keystone makes two agents of its own there: one that reads, and one that adds what it learns.",
+                "Their tokens are kept in your vault.",
+              ]}
+            />
             <label className="mem-way-check">
               <input type="checkbox" checked={jobs} onChange={(e) => setJobs(e.target.checked)} />
               <span>Set up the wiki upkeep jobs too. They stay off until you switch them on, under Scheduled.</span>

@@ -642,7 +642,7 @@ export function Scheduled() {
           <div className="sched-main">
             {schedules.length === 0 && mode === "view" && (
               <p className="quiet">
-                No scheduled tasks yet. A scheduled task sends a prompt at the times you choose, in a chat of its own each time, so its runs are chats you can open. Make one with New scheduled task.
+                No scheduled tasks yet. One sends a prompt at the times you choose, each time in a chat of its own.
               </p>
             )}
             {mode === "new" && (

@@ -797,6 +797,10 @@ export async function answerApproval(a: Approval, answer: "approve" | "decline" 
 /** One tool, with the person's policy for it. */
 export type ToolPolicy = {
   name: string;
+  /** A plain name and one short line, for Keystone's own tools (decision 1089). */
+  title?: string;
+  summary?: string;
+  /** Written for the model, and long: never put on a screen whole. */
   description: string;
   read_only: boolean;
   /** Its result is Keystone's own, not outside content. */

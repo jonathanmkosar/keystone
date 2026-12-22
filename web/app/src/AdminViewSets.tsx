@@ -138,7 +138,8 @@ export function AdminViewSets({ onSignedOut }: { onSignedOut: () => void }) {
     <>
       <Section
         title="View sets"
-        note="A view set is a named list of the parts of Keystone a person has. Everyone is on full until you choose another set for them, on their own page. A change to a set reaches everyone on it at their next step."
+        note="A named list of the parts of Keystone a person has."
+        more={["Everyone is on full until you choose another set for them, on their own page.", "A change to a set reaches everyone on it at their next step."]}
       >
         <p>
           <a href="/admin/people">Choose a person's set</a>
