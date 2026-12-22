@@ -158,18 +158,17 @@ func hookLimits(ctx context.Context, s *tenant.Store) (hooks.Limits, error) {
 func saveHookTool() tools.Tool {
 	return tools.Tool{
 		Name: ToolSaveHook,
-		Description: "Keep a hook: the person's own check on your tool calls, which holds in every chat from then on. " +
-			"Use it only when the person asks for a standing rule about what you may do, such as never sending mail to an address after nine in the evening, or being reminded of something each time you use a tool. " +
-			"A hook can stop a call or add a note to it, and never allows one. A name that is already a hook's changes that hook. The person reads it and approves it before it is kept.",
+		// Every call carries these words, so they are few.
+		Description: "Keep a hook: the person's standing check on your tool calls, in every chat. Only when they ask for such a rule, as no mail to work after nine. " +
+			"It stops a call or adds a note, and never allows one. A name in use changes that hook. The person approves it.",
 		InputSchema: json.RawMessage(`{"type":"object","properties":{` +
-			`"name":{"type":"string","description":"A short name, as No work mail at night."},` +
-			`"moment":{"type":"string","enum":["before","after"],"description":"before the tool runs, or after. Only before can stop it."},` +
-			`"tool":{"type":"string","description":"The tool's name as you call it, or a pattern: gmail_* is every Gmail tool, * is every tool."},` +
-			`"words":{"type":"array","items":{"type":"string"},"description":"It is about a call that holds one of these words or phrases. Leave out for any call."},` +
-			`"from":{"type":"string","description":"The time of day it starts, as 21:00. Leave out with to for any time."},` +
-			`"to":{"type":"string","description":"The time of day it ends, as 07:00."},` +
+			`"name":{"type":"string"},` +
+			`"moment":{"type":"string","enum":["before","after"]},` +
+			`"tool":{"type":"string","description":"A tool's name, or a pattern: gmail_*, *"},` +
+			`"words":{"type":"array","items":{"type":"string"},"description":"The call holds one of these"},` +
+			`"from":{"type":"string","description":"21:00"},"to":{"type":"string"},` +
 			`"does":{"type":"string","enum":["stop","note"]},` +
-			`"say":{"type":"string","description":"The note, or why it stops the call, in a sentence."}},"required":["name","moment","tool","does"]}`),
+			`"say":{"type":"string","description":"The note, or why it stops"}},"required":["name","moment","tool","does"]}`),
 		Inside: true,
 		Describe: func(input json.RawMessage) string {
 			var rule hooks.Rule

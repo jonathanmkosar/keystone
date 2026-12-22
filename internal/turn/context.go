@@ -44,7 +44,7 @@ func (r *Runner) build(ctx context.Context, s *tenant.Store, t row, step int, m 
 	// The person's skills (P26, skills.go): load_skill only when one is on, and
 	// the paragraph that names them.
 	skillsOn := r.skillsOn(ctx, s)
-	offered = r.skillTools(ctx, s, t, offered, skillsOn)
+	offered = r.skillTools(ctx, s, t, m.ContextWindow, offered, skillsOn)
 	opts.SystemText = r.withSkills(ctx, s, opts.SystemText, offered, skillsOn)
 	// That the agent acts for the person, in a call that offers tools
 	// (P10-22, acting.go).

@@ -37,6 +37,7 @@ const (
 	KeySkillNameMax       = "agents.skill_name_max_chars"
 	KeySkillWhenMax       = "agents.skill_when_max_chars"
 	KeySkillInstructions  = "agents.skill_instructions_max_chars"
+	KeySkillToolsWindow   = "agents.skill_tools_min_window"
 	skillsReviewedAtATime = 5 // the most loaded skills a review is given
 )
 
@@ -111,11 +112,13 @@ func (r *Runner) skillsOn(ctx context.Context, s *tenant.Store) []skills.Skill {
 }
 
 // skillTools leaves load_skill out of a call when no skill is on, and
-// save_skill and save_hook out of a turn nobody watches: no one would be
-// there to answer their card.
-func (r *Runner) skillTools(ctx context.Context, s *tenant.Store, t row, offered []seam.Tool, on []skills.Skill) []seam.Tool {
-	watched := true
-	if offersTool(offered, ToolSaveSkill) || offersTool(offered, ToolSaveHook) {
+// save_skill and save_hook out of a turn nobody watches, where no one would
+// be there to answer their card, and out of a call to a model with a window
+// so small that every tool's words cost it room to answer. The screens of
+// both still keep them.
+func (r *Runner) skillTools(ctx context.Context, s *tenant.Store, t row, window int, offered []seam.Tool, on []skills.Skill) []seam.Tool {
+	watched := window >= r.number(ctx, s, KeySkillToolsWindow)
+	if watched && (offersTool(offered, ToolSaveSkill) || offersTool(offered, ToolSaveHook)) {
 		var by string
 		watched = s.DB().QueryRowContext(ctx, "SELECT sent_by FROM turns WHERE id = ?", t.ID).Scan(&by) == nil && by == sentByPerson
 	}
@@ -182,8 +185,8 @@ func AddSkillTools(reg *tools.Registry) error {
 func loadSkillTool() tools.Tool {
 	return tools.Tool{
 		Name:        ToolLoadSkill,
-		Description: "Read one of the person's skills: how they want a kind of work done. Load the skill whose work has come up before you start on it, and follow what it says.",
-		InputSchema: json.RawMessage(`{"type":"object","properties":{"name":{"type":"string","description":"The skill's name, as it is listed."}},"required":["name"]}`),
+		Description: "Read one of the person's skills, before you start on the work it is for.",
+		InputSchema: json.RawMessage(`{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}`),
 		ReadOnly:    true, Inside: true,
 		Run: func(ctx context.Context, in tools.Input) (string, error) {
 			var args struct {
@@ -212,14 +215,14 @@ func saveSkillTool() tools.Tool {
 	}
 	return tools.Tool{
 		Name: ToolSaveSkill,
-		Description: "Keep how a kind of work is done as a skill, so it is done the same way next time. " +
-			"Use it when the person asks you to remember how to do something, when they correct how you did a kind of work that will come again, or when you have just done an errand the same way as an earlier time. " +
-			"Not for facts about the person or their life: those are kept in memory. " +
-			"A name that is already a skill's changes that skill, so load it first and give its whole new instructions. The person reads the skill and approves it before it is kept.",
+		// Every call carries these words, so they are few.
+		Description: "Keep how a kind of work is done, to do it the same way next time. " +
+			"Use it when the person asks you to remember how, corrects how you did work that will come again, or you did an errand as you did before. " +
+			"Facts about the person are memory, not this. A name in use changes that skill: load it first. The person approves it.",
 		InputSchema: json.RawMessage(`{"type":"object","properties":{` +
-			`"name":{"type":"string","description":"A short name, as Weekly shop."},` +
-			`"when":{"type":"string","description":"One line that says what work it is for, so you know later when to load it."},` +
-			`"instructions":{"type":"string","description":"How the work is done, step by step, so that it stands alone: what to do, with which tools, what the person wants and does not want. No passwords or keys."}},` +
+			`"name":{"type":"string"},` +
+			`"when":{"type":"string","description":"One line: what work it is for."},` +
+			`"instructions":{"type":"string","description":"The steps, whole. No passwords."}},` +
 			`"required":["name","when","instructions"]}`),
 		Inside: true,
 		Describe: func(input json.RawMessage) string {

@@ -921,6 +921,15 @@
       "description": "The most characters a skill's instructions may have. They are sent only in a chat that has loaded the skill."
     },
     {
+      "key": "agents.skill_tools_min_window",
+      "title": "Smallest model that writes skills",
+      "summary": "The least room a model needs before it may write skills and hooks.",
+      "type": "int",
+      "default": "16000",
+      "scope": "tenant",
+      "description": "Every tool's words take room in every call. A model whose context window is smaller than this, in tokens, is not offered the two tools that write a skill or a hook. It still reads the skills you have, your hooks still hold, and the Skills and Hooks screens still make both."
+    },
+    {
       "key": "agents.hooks_most",
       "title": "Hooks you may keep",
       "summary": "The most hooks one person may keep.",

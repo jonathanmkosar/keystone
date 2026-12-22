@@ -1,6 +1,7 @@
 package turn
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -310,4 +311,41 @@ func TestAHookStopsAndNotesAndNeverAllows(t *testing.T) {
 	sv.call(g.ordinary.ID, "DELETE", "hooks/"+h.ID, "", http.StatusNotFound, nil)
 	sv.call(g.test.ID, "POST", "hooks", `{"name":"Allow it","does":"allow"}`, http.StatusBadRequest, nil)
 	sv.call(g.test.ID, "DELETE", "hooks/"+h.ID, "", http.StatusOK, nil)
+}
+
+// The words of the two tools that write are left out of a call to a model
+// with little room, and in a turn nobody watches. load_skill stays with a
+// skill to load.
+func TestASmallModelIsNotGivenTheToolsThatWrite(t *testing.T) {
+	g := newRig(t)
+	sv := g.serveSkills(&stepper{say: func(int, seam.Request) seam.Response { return says("Done.") }}, nil)
+	id := sv.newChat(g.test.ID)
+	_, turnID, _ := sv.send(g.test.ID, id, `{"text":"Good morning."}`)
+	on := []skills.Skill{{Name: "Tides", On: true}}
+	all := []seam.Tool{{Name: ToolLoadSkill}, {Name: ToolSaveHook}, {Name: ToolSaveSkill}, {Name: "look_up"}}
+	g.with(g.test.ID, func(s *tenant.Store) {
+		row, err := getTurn(context.Background(), s, id, turnID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		names := func(window int, on []skills.Skill) string {
+			var out []string
+			for _, d := range sv.runner.skillTools(context.Background(), s, row, window, all, on) {
+				out = append(out, d.Name)
+			}
+			return strings.Join(out, " ")
+		}
+		if got := names(8192, on); got != "load_skill look_up" {
+			t.Errorf("a model of 8192 is offered %s", got)
+		}
+		if got := names(200000, on); got != "load_skill save_hook save_skill look_up" {
+			t.Errorf("a model of 200000 is offered %s", got)
+		}
+		if _, err := s.DB().Exec("UPDATE turns SET sent_by = '' WHERE id = ?", turnID); err != nil {
+			t.Fatal(err)
+		}
+		if got := names(200000, nil); got != "look_up" {
+			t.Errorf("a turn no person sent is offered %s", got)
+		}
+	})
 }
