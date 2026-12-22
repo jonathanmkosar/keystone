@@ -160,8 +160,11 @@ func connectorsRecorded() (problems []string, err error) {
 		}
 		offers = append(offers, call)
 	}
-	if reviews != 1 {
-		problems = append(problems, fmt.Sprintf("the step that calls the connector's tool set to always was reviewed %d times after outside content, want once", reviews))
+	// The check's model answers a review with no verdict, so it is asked
+	// exactly once more before the card (decision 1092), and each of the two
+	// calls is held to the same.
+	if reviews != 2 {
+		problems = append(problems, fmt.Sprintf("the step that calls the connector's tool set to always was reviewed %d times after outside content by a model that gives no verdict, want twice", reviews))
 	}
 	if len(offers) != 4 {
 		return append(problems, fmt.Sprintf("the recorded connector turn made %d model calls of its own, want 4", len(offers))), nil
