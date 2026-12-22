@@ -156,7 +156,7 @@ func TestOneAnswerOnACardCoversTheConnectorForTheTask(t *testing.T) {
 	if got := names(cards); got != "harbour_add_berth send_postcard send_letter" {
 		t.Fatalf("the cards were for %q: moving a berth was to run under the leave, with no card", got)
 	}
-	if w := cards[0].TaskLeave; !strings.Contains(w, "every tool of Harbour runs") || !strings.Contains(w, "30 minutes") || !strings.Contains(w, "reaches other people still asks") {
+	if w := cards[0].TaskLeave; !strings.Contains(w, "every tool of Harbour runs") || !strings.Contains(w, "2 hours") || !strings.Contains(w, "reaches other people still asks") {
 		t.Errorf("the connector's card offers %q", w)
 	}
 	if w := cards[1].TaskLeave; !strings.Contains(w, "send_postcard runs") || strings.Contains(w, "Harbour") {

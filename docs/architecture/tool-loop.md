@@ -138,14 +138,14 @@ In `settings/agents.json`. `turn.ReadConfig` reads the install's, and the one a 
 | Key | Default | Scope | Meaning |
 | --- | --- | --- | --- |
 | `agents.tools_enabled` | true | tenant | Whether a turn offers the model tools. Off, nothing is offered, and a call the model makes anyway is declined and recorded. |
-| `agents.tool_timeout` | 60s | install | How long one tool may run. |
-| `agents.tool_result_max_chars` | 20000 | install | The most characters of one result kept and sent back. Zero keeps every result whole. |
+| `agents.tool_timeout` | 2m | install | How long one tool may run. |
+| `agents.tool_result_max_chars` | 40000 | install | The most characters of one result kept and sent back. Zero keeps every result whole. |
 | `agents.step_limit_note` | see the file | install | The note a turn ends with at its step limit. The person reads it, and the model reads it in later turns. |
-| `agents.read_chat_max_messages` | 40 | install | The most messages `read_chat` returns. |
+| `agents.read_chat_max_messages` | 80 | install | The most messages `read_chat` returns. |
 | `agents.act_for_me_text` | see the file | tenant | The paragraph that says the agent acts for the person. Empty sends none. |
 | `agents.ask_when_unsure_text` | see the file | tenant | The paragraph on asking one plain question. Empty sends none. |
 
-`chats.turn_max_steps` (20) in `settings/chats.json` is the step limit ([turns.md](turns.md)).
+`chats.turn_max_steps` (40) in `settings/chats.json` is the step limit ([turns.md](turns.md)).
 
 ## Checked by
 

@@ -94,6 +94,9 @@ type Task struct {
 	Task  string `json:"task"`
 	// StartedBy is person or tool.
 	StartedBy string `json:"started_by"`
+	// ScheduleID is the scheduled task this is a run of. Absent for a
+	// background task, and once the schedule is deleted.
+	ScheduleID string `json:"schedule_id,omitempty"`
 	// Status is queued, running, paused, done, stopped or failed.
 	Status string `json:"status"`
 	// Waiting says a tool call of its round waits for the person's
@@ -142,6 +145,18 @@ type StartBody struct {
 	// Kind is the kind of unattended run the task is: a task, or a
 	// scheduled run. It is not part of the API: the scheduler sets it.
 	Kind unattended.Kind `json:"-"`
+}
+
+// AgainBody runs a task again. Each field that is absent stays as the task
+// had it.
+type AgainBody struct {
+	Text  string `json:"text,omitempty"`
+	Title string `json:"title,omitempty"`
+}
+
+// TaskDeleted answers DELETE of a task.
+type TaskDeleted struct {
+	Deleted bool `json:"deleted"`
 }
 
 // TasksReply answers GET chats/{id}/tasks.

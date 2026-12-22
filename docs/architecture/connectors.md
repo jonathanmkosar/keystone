@@ -120,12 +120,12 @@ In `settings/agents.json`, install scope.
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `agents.connectors_max` | 20 | The most connectors one person may have. |
-| `agents.connector_connect_timeout` | 20s | How long a server has to start a session and list its tools. |
+| `agents.connector_connect_timeout` | 40s | How long a server has to start a session and list its tools. |
 | `agents.connector_idle_timeout` | 10m | How long a session is kept after its last call. |
-| `agents.connector_max_tools` | 64 | The most tools taken from one connector. |
+| `agents.connector_max_tools` | 128 | The most tools taken from one connector. |
 | `agents.connector_max_bytes` | 4000000 | The most bytes of one message read from a server. |
 | `agents.connector_line_chars` | 160 | The most characters of the line a tool is offered with before it is loaded. |
-| `agents.load_tools_max` | 16 | The most tools one call of `load_tools` loads. |
+| `agents.load_tools_max` | 32 | The most tools one call of `load_tools` loads. |
 | `agents.connector_retry_after` | 1m | How long before a connector that has never listed its tools is tried again at offer time. |
 
 `agents.tool_timeout` and `agents.tool_result_max_chars` bound every call and result, as for every tool.

@@ -16,7 +16,7 @@ Under it: "Asking because this is your one answer for the whole task. Nothing ca
 
 ## What a leave covers
 
-For `agents.task_leave_lasts` (30 minutes as shipped) from the answer, in that chat only:
+For `agents.task_leave_lasts` (2 hours as shipped) from the answer, in that chat only:
 
 | Call | Under a leave |
 | --- | --- |
@@ -78,7 +78,7 @@ Nothing of the leave changed: `task_leave`, `approve-task`, `giveLeave` and `lea
 
 | Key | As shipped | What it does |
 | --- | --- | --- |
-| `agents.task_leave_lasts` | `30m` | How long an answer stands. From 1m to 24h. Read at start. |
+| `agents.task_leave_lasts` | `2h` | How long an answer stands. From 1m to 24h. Read at start. |
 
 ## Checked by
 

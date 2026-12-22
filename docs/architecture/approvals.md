@@ -142,7 +142,7 @@ In `settings/agents.json`.
 | Key | Default | Scope | Meaning |
 | --- | --- | --- | --- |
 | `agents.approval_timeout` | 24h | tenant | How long a call waits for the person's answer before it is answered as not run. From 1s to 720h. |
-| `agents.task_leave_lasts` | 30m | install | How long a person's answer to a task's card lets its named calls run without asking. From 1m to 24h. Read at start. |
+| `agents.task_leave_lasts` | 2h | install | How long a person's answer to a task's card lets its named calls run without asking. From 1m to 24h. Read at start. |
 | `agents.step_review` | review | tenant | Whether a step of an Always tool after outside content is reviewed (`review`) or asks (`ask`). Its six other settings are in [step-review.md](step-review.md). |
 
 ## Checked by

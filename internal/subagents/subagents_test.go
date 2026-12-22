@@ -89,7 +89,7 @@ func TestThreeSubagentsRunInParallelAndTheirResultsReachTheParent(t *testing.T) 
 	seen := map[string]bool{}
 	for i, a := range subs {
 		if a.Status != StatusDone || a.Position != i+1 || a.CallID != "call-"+ToolName || a.TurnID == "" || !a.Passed ||
-			a.BudgetMicros != 250_000 || a.MaxSteps != sc.MaxSteps || a.Steps != 1 || a.Progress != "Done" {
+			a.BudgetMicros != 500_000 || a.MaxSteps != sc.MaxSteps || a.Steps != 1 || a.Progress != "Done" {
 			t.Errorf("sub-agent %d reads %+v", i+1, a)
 		}
 		if seen[a.WorkChatID] || a.WorkChatID == chatID {

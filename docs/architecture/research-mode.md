@@ -43,7 +43,7 @@ A question may name no subject of its own: "research this" after two turns about
 
 ## Its budget
 
-Each call of a task asks for at most `agents.unattended_max_output_tokens` output tokens, 8,000 as shipped ([unattended-spend.md](unattended-spend.md)): the budget is asked about the most a call could cost, and with a model's own limit that sum alone was more than $3 for the largest model, which was refused before anything was spent.
+Each call of a task asks for at most `agents.unattended_max_output_tokens` output tokens, 16,000 as shipped ([unattended-spend.md](unattended-spend.md)): the budget is asked about the most a call could cost, and with a model's own limit that sum alone was more than $3 for the largest model, which was refused before anything was spent.
 
 **One sum for the whole task**: the person's setting `agents.research_budget_usd`, $5 as shipped (raised from $3 by the owner on December 2, 2026) against a task's $1, or `budget_usd` on the start route. `GET /research` gives it, so the Research control shows it before a task starts (decision [0522](decisions/0522-a-research-tasks-budget-is-one-sum-split-between-its-runs.md)).
 
@@ -368,8 +368,8 @@ In `settings/agents.json`. `research.ReadConfig` reads the install's, and `app.R
 | `agents.research_sources_per_part` | 4 | install | How many sources each part is asked to read. It is what the part is told; its step limit and its budget are what hold it. |
 | `agents.research_report_words` | 1200 | install | About how many words the report is asked to be. |
 | `agents.research_summary_max_chars` | 700 | install | The most characters of the summary written in the chat as the note. |
-| `agents.research_open_max` | 2 | install | The most tasks one person may have under way at once. |
-| `agents.research_max_rounds` | 6 | install | The most turns a task's own chat may take: its plan, its report, and one more each time a restart or a pause cut one short. |
+| `agents.research_open_max` | 4 | install | The most tasks one person may have under way at once. |
+| `agents.research_max_rounds` | 12 | install | The most turns a task's own chat may take: its plan, its report, and one more each time a restart or a pause cut one short. |
 | `agents.research_plan_prompt` | see the file | install | The plan step's instructions. `{parts}` becomes `agents.research_parts`. |
 | `agents.research_part_brief` | see the file | install | What each part is given beside its task. `{sources}` becomes `agents.research_sources_per_part`. |
 | `agents.research_report_prompt` | see the file | install | The report step's instructions. `{words}` becomes `agents.research_report_words`. |

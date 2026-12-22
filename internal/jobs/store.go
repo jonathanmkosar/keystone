@@ -47,7 +47,8 @@ type row struct {
 const jobColumns = `id, chat_id, work_chat_id, title, task, started_by, status, request_id, started_request,
 	actor, model, budget_micros, max_rounds, rounds, steps, turn_id, waiting, progress, spent_micros, result,
 	error, note_turn_id, note_message_id, stop_requested, last_event, created_at, started_at, ended_at,
-	paused, paused_turn, pause_note_turn`
+	paused, paused_turn, pause_note_turn,
+	coalesce((SELECT r.schedule_id FROM schedule_runs r WHERE r.job_id = jobs.id LIMIT 1), '')`
 
 func scanJob(sc interface{ Scan(...any) error }) (row, error) {
 	var j row
@@ -55,7 +56,7 @@ func scanJob(sc interface{ Scan(...any) error }) (row, error) {
 	err := sc.Scan(&j.ID, &j.ChatID, &j.WorkChatID, &j.Title, &j.Task.Task, &j.StartedBy, &j.Status, &j.requestID, &j.startedRequest,
 		&j.actor, &j.model, &j.BudgetMicros, &j.MaxRounds, &j.Rounds, &j.Steps, &j.TurnID, &j.Waiting, &j.Progress, &j.SpentMicros, &j.Result,
 		&failure, &j.noteTurnID, &j.NoteMessageID, &j.stopAsked, &j.LastEventID, &created, &started, &ended,
-		&j.paused, &j.pausedTurn, &j.pauseNote)
+		&j.paused, &j.pausedTurn, &j.pauseNote, &j.ScheduleID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return row{}, errNoTask
 	}

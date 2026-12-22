@@ -174,3 +174,12 @@ func change(ctx context.Context, s *tenant.Store, id, set string, args ...any) e
 	}
 	return nil
 }
+
+// StartedBy returns the turn that started the sub-agent a chat is the work
+// of, and its chat, or "" for any other chat and one that cannot be read.
+func StartedBy(ctx context.Context, s *tenant.Store, workChatID string) (chatID, turnID string) {
+	if err := s.DB().QueryRowContext(ctx, "SELECT chat_id, turn_id FROM subagents WHERE work_chat_id = ? ORDER BY seq DESC LIMIT 1", workChatID).Scan(&chatID, &turnID); err != nil {
+		return "", ""
+	}
+	return chatID, turnID
+}

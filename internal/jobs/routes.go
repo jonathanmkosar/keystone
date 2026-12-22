@@ -1,11 +1,14 @@
 package jobs
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"keystone/internal/api"
@@ -43,6 +46,16 @@ func Routes(r *Runner) []api.Route {
 			Method: "POST", Path: one + "/stop", Handle: r.stop,
 			Summary: "Stop a background task. Its round is stopped, what it did is kept in its chat, and the chat it was started from is told. It takes no body. Stopping a task that has ended changes nothing.",
 			Reply:   Task{},
+		},
+		{
+			Method: "POST", Path: one + "/again", Handle: r.again,
+			Summary: "Run a background task again, from the start and in a new chat of its own, with new words when they are given. The task it was, and its chat, stay as they are. A run of a scheduled task is run again through its schedule.",
+			Body:    AgainBody{}, Reply: Task{},
+		},
+		{
+			Method: "DELETE", Path: one, Handle: r.remove,
+			Summary: "Delete a background task and the chat it worked in, for good. One that is waiting or running is stopped first. What it wrote in the chat it was started from stays there.",
+			Reply:   TaskDeleted{},
 		},
 	}
 }
@@ -184,6 +197,58 @@ func (r *Runner) stop(w http.ResponseWriter, req *http.Request, c api.Call) {
 		return
 	}
 	api.WriteJSON(w, http.StatusOK, t)
+}
+
+func (r *Runner) again(w http.ResponseWriter, req *http.Request, c api.Call) {
+	var body AgainBody
+	if !api.ReadJSON(w, req, &body) {
+		return
+	}
+	j, err := getInChat(req.Context(), c.Store, req.PathValue("id"), req.PathValue("task"))
+	if err == nil && inPlace(j) {
+		err = fmt.Errorf("%w: it is a run of a scheduled task: run the scheduled task again", errInvalid)
+	}
+	var t Task
+	if err == nil {
+		start := StartBody{Text: cmp.Or(strings.TrimSpace(body.Text), j.Task.Task), Title: cmp.Or(strings.TrimSpace(body.Title), j.Title)}
+		by := StartedByPerson
+		if start.Text == j.Task.Task {
+			// The same words are whose they were: a model's that nobody
+			// agreed to do not become the person's by being run twice.
+			by = j.StartedBy
+		}
+		t, err = r.Start(req.Context(), c.Store, j.ChatID, c.RequestID, api.ActorPerson, by, start)
+	}
+	if err != nil {
+		r.answer(w, req, c, err)
+		return
+	}
+	api.WriteJSON(w, http.StatusCreated, t)
+}
+
+func (r *Runner) remove(w http.ResponseWriter, req *http.Request, c api.Call) {
+	if err := r.Delete(req.Context(), c.Store, req.PathValue("id"), req.PathValue("task")); err != nil {
+		r.answer(w, req, c, err)
+		return
+	}
+	api.WriteJSON(w, http.StatusOK, TaskDeleted{Deleted: true})
+}
+
+// Delete removes a task and its work chat. A task that has not ended is
+// stopped first, and one that does not stop in time is refused.
+func (r *Runner) Delete(ctx context.Context, s *tenant.Store, chatID, id string) error {
+	t, err := r.Stop(ctx, s, chatID, id)
+	if err != nil {
+		return err
+	}
+	if !ended(t.Status) {
+		return fmt.Errorf("%w: it is still stopping: try again in a moment", errInvalid)
+	}
+	if err := chat.Delete(s, t.WorkChatID); err != nil && !errors.Is(err, chat.ErrNotFound) {
+		return err
+	}
+	_, err = s.DB().ExecContext(ctx, "DELETE FROM jobs WHERE id = ?", t.ID)
+	return err
 }
 
 // Stop stops a task and returns it as it then stands. The stop is written

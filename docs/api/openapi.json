@@ -17703,6 +17703,9 @@
                           "rounds": {
                             "type": "integer"
                           },
+                          "schedule_id": {
+                            "type": "string"
+                          },
                           "spent_micros": {
                             "type": "integer"
                           },
@@ -17872,6 +17875,9 @@
                     "rounds": {
                       "type": "integer"
                     },
+                    "schedule_id": {
+                      "type": "string"
+                    },
                     "spent_micros": {
                       "type": "integer"
                     },
@@ -17944,6 +17950,58 @@
       }
     },
     "/api/v1/chats/{id}/tasks/{task}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "deleted"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Delete a background task and the chat it worked in, for good. One that is waiting or running is stopped first. What it wrote in the chat it was started from stays there.",
+        "x-keystone-view": "tasks"
+      },
       "get": {
         "parameters": [
           {
@@ -18019,6 +18077,9 @@
                     "rounds": {
                       "type": "integer"
                     },
+                    "schedule_id": {
+                      "type": "string"
+                    },
                     "spent_micros": {
                       "type": "integer"
                     },
@@ -18087,6 +18148,174 @@
           }
         },
         "summary": "One background task: where it is, what it has spent, and its result once it has one.",
+        "x-keystone-view": "tasks"
+      }
+    },
+    "/api/v1/chats/{id}/tasks/{task}/again": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "budget_micros": {
+                      "type": "integer"
+                    },
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "ended": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "last_event_id": {
+                      "type": "integer"
+                    },
+                    "max_rounds": {
+                      "type": "integer"
+                    },
+                    "note_message_id": {
+                      "type": "integer"
+                    },
+                    "progress": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": "string"
+                    },
+                    "rounds": {
+                      "type": "integer"
+                    },
+                    "schedule_id": {
+                      "type": "string"
+                    },
+                    "spent_micros": {
+                      "type": "integer"
+                    },
+                    "started": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "started_by": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "steps": {
+                      "type": "integer"
+                    },
+                    "task": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "turn_id": {
+                      "type": "string"
+                    },
+                    "waiting": {
+                      "type": "boolean"
+                    },
+                    "work_chat_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "chat_id",
+                    "work_chat_id",
+                    "title",
+                    "task",
+                    "started_by",
+                    "status",
+                    "waiting",
+                    "progress",
+                    "rounds",
+                    "max_rounds",
+                    "steps",
+                    "budget_micros",
+                    "spent_micros",
+                    "created",
+                    "last_event_id"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Run a background task again, from the start and in a new chat of its own, with new words when they are given. The task it was, and its chat, stay as they are. A run of a scheduled task is run again through its schedule.",
         "x-keystone-view": "tasks"
       }
     },
@@ -18178,6 +18407,9 @@
                         },
                         "rounds": {
                           "type": "integer"
+                        },
+                        "schedule_id": {
+                          "type": "string"
                         },
                         "spent_micros": {
                           "type": "integer"
@@ -18286,6 +18518,9 @@
                         },
                         "rounds": {
                           "type": "integer"
+                        },
+                        "schedule_id": {
+                          "type": "string"
                         },
                         "spent_micros": {
                           "type": "integer"
@@ -18437,6 +18672,9 @@
                     },
                     "rounds": {
                       "type": "integer"
+                    },
+                    "schedule_id": {
+                      "type": "string"
                     },
                     "spent_micros": {
                       "type": "integer"

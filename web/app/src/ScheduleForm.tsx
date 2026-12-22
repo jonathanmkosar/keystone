@@ -37,6 +37,7 @@ function refusal(e: unknown): string {
 
 export function ScheduleForm({
   from,
+  draft,
   zoneLabel,
   onSaved,
   onCancel,
@@ -44,14 +45,16 @@ export function ScheduleForm({
 }: {
   /** The schedule being changed, or nothing for a new one. */
   from?: Schedule;
+  /** What a new one starts with, from a task that is made a scheduled task. */
+  draft?: { name?: string; prompt?: string };
   zoneLabel: string;
   onSaved: (s: Schedule) => void;
   onCancel: () => void;
   save: (body: ScheduleBody) => Promise<Schedule>;
 }) {
   const r = from?.recurrence;
-  const [name, setName] = useState(from?.name ?? "");
-  const [prompt, setPrompt] = useState(from?.prompt ?? "");
+  const [name, setName] = useState(from?.name ?? draft?.name ?? "");
+  const [prompt, setPrompt] = useState(from?.prompt ?? draft?.prompt ?? "");
   const [kind, setKind] = useState<Kind>(r?.kind ?? "daily");
   const [time, setTime] = useState(r?.time ?? "07:00");
   const [minute, setMinute] = useState(String(r?.minute ?? 0));

@@ -136,7 +136,7 @@ var list = []View{
 		ID: "scheduled", Label: "Scheduled",
 		Screens: []string{"/scheduled"},
 		Routes:  []Rule{{Path: "schedules"}, {Path: "wiki-jobs"}},
-		Tools:   []string{"create_schedule", "list_schedules"},
+		Tools:   []string{"create_schedule", "list_schedules", "change_schedule"},
 		Note:    "Scheduled tasks and the wiki upkeep jobs, and the tools that make and list them. Without it a person keeps their schedules, held.",
 	},
 	{

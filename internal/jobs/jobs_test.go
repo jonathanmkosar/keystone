@@ -298,6 +298,17 @@ func TestAToolStartsATask(t *testing.T) {
 	if end.Status != StatusDone || end.Result != lighthouseDone {
 		t.Fatalf("the task ended as %+v", end)
 	}
+	// The person answered the call's card, so the task's words count as theirs
+	// when its steps are reviewed (decision 1090).
+	g.with(g.test.ID, func(s *tenant.Store) {
+		a, ok := AskedFor(context.Background(), s, listed.Tasks[0].WorkChatID)
+		if !ok || a.Task != listed.Tasks[0].Task || a.Task == "" || a.FromChat != parent || a.Before == "" {
+			t.Errorf("the task was asked for %+v", a)
+		}
+		if _, ok := AskedFor(context.Background(), s, parent); ok {
+			t.Error("a chat no task works in was asked for something")
+		}
+	})
 	got := sv.messages(g.test.ID, parent)
 	if len(got) != 5 || !strings.Contains(text(got[3]), "It has started") || got[4].StopReason != turn.StopTask {
 		t.Fatalf("the chat holds %d messages", len(got))
@@ -454,10 +465,10 @@ func TestATasksBudgetStopsAPaidCall(t *testing.T) {
 	g.set(g.ordinary.ID, tenantsettings.Person, "chats.default_model", "paid-large")
 	sv := g.serve(nil)
 
-	// Under the shipped budget of a dollar, the paid model answers: 1000 x 2 + 200 x 10.
+	// Under the shipped budget of two dollars, the paid model answers: 1000 x 2 + 200 x 10.
 	parent := sv.newChat(g.ordinary.ID)
 	_, end := sv.follow(g.ordinary.ID, sv.start(g.ordinary.ID, parent, "Name three harbour birds.", ""))
-	if end.Status != StatusDone || end.Result != "From the paid model." || end.SpentMicros != 4000 || end.BudgetMicros != 1_000_000 || paid.Load() != 1 {
+	if end.Status != StatusDone || end.Result != "From the paid model." || end.SpentMicros != 4000 || end.BudgetMicros != 2_000_000 || paid.Load() != 1 {
 		t.Fatalf("under its budget the task ended as %+v, after %d paid calls", end, paid.Load())
 	}
 
@@ -564,4 +575,36 @@ func TestATaskFromAnIncognitoChatIsIncognito(t *testing.T) {
 			}
 		})
 	}
+}
+
+// A task that ended is run again in a new chat, with its own words or new
+// ones, and is deleted with its chat. The chat it was started from stays.
+func TestATaskIsRunAgainInANewChatAndDeleted(t *testing.T) {
+	g := newRig(t)
+	sv := g.serve(scripted(t, taskScripts(t)))
+	parent := sv.newChat(g.test.ID)
+	_, first := sv.follow(g.test.ID, sv.start(g.test.ID, parent, "Name three harbour birds.", "Birds"))
+	one := "chats/" + first.WorkChatID + "/tasks/" + first.ID
+
+	var again, changed Task
+	sv.call(g.test.ID, "POST", one+"/again", `{}`, http.StatusCreated, &again)
+	if again.ID == first.ID || again.WorkChatID == first.WorkChatID || again.ChatID != parent || again.Task != first.Task || again.Title != "Birds" {
+		t.Errorf("run again, the task is %+v", again)
+	}
+	sv.follow(g.test.ID, again)
+	sv.call(g.test.ID, "POST", one+"/again", `{"text":"Name four harbour birds."}`, http.StatusCreated, &changed)
+	if changed.Task != "Name four harbour birds." || changed.Title != "Birds" || changed.StartedBy != StartedByPerson {
+		t.Errorf("run again with new words, the task is %+v", changed)
+	}
+	sv.follow(g.test.ID, changed)
+
+	sv.call(g.test.ID, "DELETE", one, "", http.StatusOK, nil)
+	sv.call(g.test.ID, "GET", "chats/"+first.WorkChatID, "", http.StatusNotFound, nil)
+	sv.call(g.test.ID, "GET", "chats/"+parent, "", http.StatusOK, nil)
+	var left TasksReply
+	sv.call(g.test.ID, "GET", "chats/"+parent+"/tasks", "", http.StatusOK, &left)
+	if len(left.Tasks) != 2 {
+		t.Errorf("%d tasks are left, want 2", len(left.Tasks))
+	}
+	sv.call(g.test.ID, "DELETE", one, "", http.StatusNotFound, nil)
 }

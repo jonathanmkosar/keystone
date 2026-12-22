@@ -303,11 +303,11 @@ In `settings/agents.json`, install scope.
 | `agents.web_search_results` | 5 | Results when the model asks for no number. |
 | `agents.web_search_max_results` | 10 | The most one search returns. At most 20. |
 | `agents.web_search_snippet_chars` | 1400 | The most characters of each result's extract. |
-| `agents.web_search_timeout` | 15s | How long one search may take. |
+| `agents.web_search_timeout` | 30s | How long one search may take. |
 | `agents.web_search_max_bytes` | 512000 | The most bytes of the provider's answer read. |
-| `agents.web_fetch_timeout` | 20s | How long one page may take, redirects included. |
+| `agents.web_fetch_timeout` | 40s | How long one page may take, redirects included. |
 | `agents.web_fetch_max_bytes` | 2000000 | The most bytes of one page read. |
-| `agents.web_fetch_max_chars` | 12000 | The most characters of a page's text returned. |
+| `agents.web_fetch_max_chars` | 24000 | The most characters of a page's text returned. |
 | `agents.web_fetch_max_redirects` | 5 | The most redirects followed. |
 
 The fallback's (P7-06), install scope too:
@@ -340,7 +340,7 @@ For each person, `tenant-admin` scope (P7-09):
 | --- | --- | --- |
 | `web.general_off` | empty | The admin's general search providers this person does not get, by name, separated by commas. |
 
-`agents.tool_result_max_chars` (20000) still cuts any result, and `agents.tool_timeout` (60s) still bounds any tool ([tool-loop.md](tool-loop.md)).
+`agents.tool_result_max_chars` (40000) still cuts any result, and `agents.tool_timeout` (2m) still bounds any tool ([tool-loop.md](tool-loop.md)).
 
 ## Checked by
 

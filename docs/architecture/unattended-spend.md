@@ -20,9 +20,9 @@ Interactive chats are untouched: the hook answers nothing for a turn that is no 
 
 | Kind | Its budget | An override for one |
 | --- | --- | --- |
-| A background task | `agents.task_budget_usd`, $1 as shipped | `budget_usd` on `POST /chats/{id}/tasks`. A model's `start_background_task` cannot give one: a model never sets its own budget. |
-| A run of a scheduled task | `agents.schedule_budget_usd`, $1 as shipped, for each run | `budget_usd` on the schedule, for each of its runs |
-| A sub-agent (P8-02) | `agents.subagent_budget_usd`, $0.25 as shipped | whatever P8-02 gives `unattended.Register` |
+| A background task | `agents.task_budget_usd`, $2 as shipped | `budget_usd` on `POST /chats/{id}/tasks`. A model's `start_background_task` cannot give one: a model never sets its own budget. |
+| A run of a scheduled task | `agents.schedule_budget_usd`, $2 as shipped, for each run | `budget_usd` on the schedule, for each of its runs |
+| A sub-agent (P8-02) | `agents.subagent_budget_usd`, $0.50 as shipped | whatever P8-02 gives `unattended.Register` |
 
 A budget is kept on the run when it starts, so changing the setting changes the runs that start afterwards. It is enforced as P8-01 enforced a task's: before each call to a model that is not local, after the monthly cap, the turn runner asks `turn.Options.Gate` (still `jobs.Gate`, which is now `unattended.Gate`). When the run's spend and the most the call could cost are together more than its budget, the call is not sent: the cap's own kind of refusal, `spend_cap`, whose message names the kind and the run: "The call to … was not sent. The scheduled task “Harbour note” has spent $0.98 of its budget of $1.00, and this call could cost up to $0.05." The monthly cap is asked first and still applies to every call.
 
@@ -118,8 +118,8 @@ In `settings/agents.json`.
 | `agents.paused` | false | tenant | The switch that pauses every agent and schedule. |
 | `agents.pause_wait` | 10s | install | How long the pause route waits for the work under way to stop before it answers. |
 | `agents.task_unpause_text` | see the file | install | The message of a task's round after the switch stopped the round before and went off. |
-| `agents.schedule_budget_usd` | 1 | tenant | Each run's budget for a schedule with none of its own. |
-| `agents.subagent_budget_usd` | 0.25 | tenant | A sub-agent's budget. Nothing uses it until P8-02. |
+| `agents.schedule_budget_usd` | 2 | tenant | Each run's budget for a schedule with none of its own. |
+| `agents.subagent_budget_usd` | 0.5 | tenant | A sub-agent's budget. Nothing uses it until P8-02. |
 | `agents.unattended_fallback` | true | tenant | Whether unattended work goes on with the next model at the cap or its budget, or stops. |
 
 `agents.task_budget_usd` ([jobs.md](jobs.md)) is a task's, and `agents.schedules_paused` ([schedules.md](schedules.md)) the schedules' own switch. Settings → General draws a control for each of the person's, the switch among them.

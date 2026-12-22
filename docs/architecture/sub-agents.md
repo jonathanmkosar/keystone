@@ -165,12 +165,12 @@ In `settings/agents.json`. `subagents.ReadConfig` reads the install's; the budge
 | Key | Default | Scope | Meaning |
 | --- | --- | --- | --- |
 | `agents.subagents_at_once` | 3 | install | How many of one call's sub-agents work at the same time. The rest wait for a lane. |
-| `agents.subagents_per_turn` | 6 | install | The most sub-agents one turn may start, across its calls. |
-| `agents.subagent_max_steps` | 8 | install | The most model calls one sub-agent makes. |
-| `agents.subagent_result_max_chars` | 4000 | install | The most characters of each sub-agent's result that go back to the turn. |
-| `agents.subagent_timeout` | 30m | install | How long one call of `run_subagents` waits, a wait for the person's approval included. |
+| `agents.subagents_per_turn` | 12 | install | The most sub-agents one turn may start, across its calls. |
+| `agents.subagent_max_steps` | 16 | install | The most model calls one sub-agent makes. |
+| `agents.subagent_result_max_chars` | 8000 | install | The most characters of each sub-agent's result that go back to the turn. |
+| `agents.subagent_timeout` | 1h | install | How long one call of `run_subagents` waits, a wait for the person's approval included. |
 | `agents.subagent_brief` | see the file | install | The words each sub-agent's message opens with. |
-| `agents.subagent_budget_usd` | 0.25 | tenant | A sub-agent's budget, and the most a model may give one (P8-05). |
+| `agents.subagent_budget_usd` | 0.5 | tenant | A sub-agent's budget, and the most a model may give one (P8-05). |
 
 `agents.unattended_fallback` and `agents.paused` ([unattended-spend.md](unattended-spend.md)) hold for sub-agents; `chats.stream_poll` and `chats.stop_wait` ([turns.md](turns.md)) are read here too.
 

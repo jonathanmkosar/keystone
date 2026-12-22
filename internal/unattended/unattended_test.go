@@ -95,14 +95,14 @@ func TestARegisteredRunHasItsOwnBudget(t *testing.T) {
 	_, s := person(t, "Budget Person")
 
 	n, err := Budget(ctx, s, KindSubagent)
-	if err != nil || n != 250_000 {
-		t.Fatalf("a sub-agent's budget as shipped is %d (%v), want 250000", n, err)
+	if err != nil || n != 500_000 {
+		t.Fatalf("a sub-agent's budget as shipped is %d (%v), want 500000", n, err)
 	}
 	set(t, s, tenantsettings.Person, KeySubagentBudget, "0.01")
 	if n, _ = Budget(ctx, s, KindSubagent); n != 10_000 {
 		t.Fatalf("a sub-agent's budget after the person set a cent is %d", n)
 	}
-	for k, want := range map[Kind]int64{KindTask: 1_000_000, KindSchedule: 1_000_000} {
+	for k, want := range map[Kind]int64{KindTask: 2_000_000, KindSchedule: 2_000_000} {
 		if got, err := Budget(ctx, s, k); err != nil || got != want {
 			t.Errorf("the %s budget as shipped is %d (%v), want %d", k, got, err, want)
 		}
@@ -364,8 +364,8 @@ func TestARunsCallsKeepASmallerReplyRoom(t *testing.T) {
 		t.Fatal(err)
 	}
 	turnID := turnOf(t, s, run.RequestID)
-	if n := ReplyRoom(ctx, s, turnID); n != 8000 {
-		t.Fatalf("a run's reply room as shipped is %d, want 8000", n)
+	if n := ReplyRoom(ctx, s, turnID); n != 16000 {
+		t.Fatalf("a run's reply room as shipped is %d, want 16000", n)
 	}
 	// With it, one call to a model that writes 128,000 tokens at 25 dollars a
 	// million fits a 3 dollar budget; with the model's own limit it never did.

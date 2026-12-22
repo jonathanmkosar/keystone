@@ -189,7 +189,7 @@
       "title": "Messages waiting",
       "summary": "The most messages that may wait behind the one being answered.",
       "type": "int",
-      "default": "5",
+      "default": "10",
       "restart": true,
       "scope": "install",
       "description": "The most turns that may wait in one chat behind the one that is running."
@@ -199,7 +199,7 @@
       "title": "Steps in one turn",
       "summary": "The most model calls one reply may take.",
       "type": "int",
-      "default": "20",
+      "default": "40",
       "restart": true,
       "scope": "install",
       "description": "The most model calls one turn may make, counting each call that follows a tool."

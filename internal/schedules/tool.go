@@ -20,10 +20,13 @@ import (
 const (
 	CreateToolName = "create_schedule"
 	ListToolName   = "list_schedules"
+	// ChangeToolName is decision 1090's: a model changes, pauses, resumes,
+	// runs or deletes a schedule when the person asks for it.
+	ChangeToolName = "change_schedule"
 )
 
-// ToolNames are the two tools' names.
-var ToolNames = []string{CreateToolName, ListToolName}
+// ToolNames are the tools' names.
+var ToolNames = []string{CreateToolName, ListToolName, ChangeToolName}
 
 const createDescription = "Make a scheduled task: a prompt Keystone sends by itself at a set time, or again and again, in the person's time zone. " +
 	"Each run is a chat of its own, with the same tools, and its result is in that chat. " +
@@ -56,12 +59,13 @@ type createArgs struct {
 	Model      string     `json:"model"`
 }
 
-// Tools returns create_schedule and list_schedules, served by sc.
+// Tools returns create_schedule, list_schedules and change_schedule, served
+// by sc.
 func (sc *Scheduler) Tools() []tools.Tool {
-	return []tools.Tool{sc.createTool(), sc.listTool()}
+	return []tools.Tool{sc.createTool(), sc.listTool(), sc.changeTool()}
 }
 
-// AddTools adds the two tools to a registry.
+// AddTools adds the tools to a registry.
 func (sc *Scheduler) AddTools(reg *tools.Registry) error {
 	for _, t := range sc.Tools() {
 		if err := reg.Add(t); err != nil {
@@ -114,7 +118,7 @@ func (sc *Scheduler) createTool() tools.Tool {
 			}
 			return fmt.Sprintf("The scheduled task “%s” is made, as schedule %s: %s, in %s. %s "+
 				"Each run sends its prompt in a chat of its own, and the result is in that chat. "+
-				"The person can change, pause or delete it on the Scheduled screen. Tell them it is made, and when it first runs.",
+				"The person can change, pause or delete it on the Scheduled screen, or ask you to. Tell them it is made, and when it first runs.",
 				got.Name, got.ID, lowerFirst(got.Says), z.Label, next), nil
 		},
 	}

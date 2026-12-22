@@ -547,6 +547,7 @@ func (c Config) turnOptions(log *api.Log) turn.Options {
 		// memory view has no memory pass.
 		o.Withheld = c.withheld()
 		o.SkipMemory = c.skipMemoryWithoutTheView(o.SkipMemory)
+		o.AskedFor = askedFor        // a task's, a scheduled run's and a sub-agent's steps are reviewed by what they were asked (mandate.go)
 		o.Notify = c.notifier.Func() // P22-04: a card that waits and a reply that ended (notify.go)
 		return o
 	}

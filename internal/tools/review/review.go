@@ -43,7 +43,8 @@ const Kind = "review"
 // whatever the options say: it is a model's words, shown on a card.
 const WhyMost = 400
 
-// ErrNothing says there is nothing to review: no message of the person's,
+// ErrNothing says there is nothing to review: no message of the person's and
+// no task,
 // or no call whose input could be sent.
 var ErrNothing = errors.New("review: there is nothing to review")
 
@@ -102,6 +103,9 @@ type Ask struct {
 	// Said are the person's own messages of the chat, oldest first: what
 	// they typed, and nothing a model, a tool or a job wrote.
 	Said []string
+	// Task is, in a chat that works on a task, the task the person gave or
+	// agreed to (decision 1090). Empty for any other chat.
+	Task string
 	// Calls are the calls of one step to judge.
 	Calls []Call
 }
@@ -130,6 +134,7 @@ func (q Asked) Sent(callID string) bool {
 // message or an input can pass for another field: a person's message is a
 // JSON string, and a call's input is a JSON value under its own key.
 type body struct {
+	Task           string     `json:"task,omitempty"`
 	PersonMessages []string   `json:"person_messages"`
 	Calls          []bodyCall `json:"calls"`
 }
@@ -144,17 +149,21 @@ type bodyCall struct {
 const cutMark = " […]"
 
 // Request writes the request that asks for the verdicts. It holds the
-// instruction, the person's messages and the calls, and nothing else: no
+// instruction, the person's messages, their task when the chat has one, and the calls, and nothing else: no
 // tools are offered, and thinking is asked to be off.
 func Request(a Ask) (Asked, error) {
 	if err := CheckOptions(a.Options); err != nil {
 		return Asked{}, err
 	}
 	said := newest(a.Said, a.Options.SaidMaxChars)
-	if len(said) == 0 {
+	task := strings.Join(newest([]string{a.Task}, a.Options.SaidMaxChars), "")
+	if len(said) == 0 && task == "" {
 		return Asked{}, ErrNothing
 	}
-	b := body{PersonMessages: said}
+	if said == nil {
+		said = []string{}
+	}
+	b := body{Task: task, PersonMessages: said}
 	q := Asked{why: min(a.Options.WhyMaxChars, WhyMost)}
 	for _, c := range a.Calls {
 		input := compact(c.Input)

@@ -12,6 +12,7 @@ var ownToolWords = map[string]toolWords{
 	"open_attached_chat":    {"Read an attached chat", "Opens the rest of a chat you attached."},
 	"create_artifact":       {"Make an artifact", "Makes a document, page, picture or program beside the chat."},
 	"create_schedule":       {"Make a scheduled task", "Sets up a prompt that runs by itself at the times you choose."},
+	"change_schedule":       {"Change a scheduled task", "Edits, pauses, runs or deletes a scheduled task you have."},
 	"current_time":          {"Check the time", "Reads today's date and the time."},
 	"get_location":          {"Use your location", "Reads roughly where you are."},
 	"knowledge_read_page":   {"Read a memory page", "Reads one page of your knowledge store."},

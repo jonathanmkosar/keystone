@@ -17,6 +17,7 @@ import { ApiError, followTask, listTasks, stopTask, type Task } from "./api";
 import { Icon } from "./Icon";
 import { CopyButton, Markdown } from "./Markdown";
 import { ResearchNote, useResearchOfNote } from "./Research";
+import { TaskActions } from "./TaskActions"; // run again, edit, schedule, delete (decision 1090)
 import { onEnd } from "./turns";
 import "./tasks.css";
 
@@ -77,6 +78,12 @@ function where(t: Task, own: boolean): string {
   if (t.status !== "running") return "Writing its result in this chat";
   const done = t.steps === 0 ? "" : t.steps === 1 ? " · 1 step done" : ` · ${t.steps} steps done`;
   return `${t.progress || "Working"}${done}`;
+}
+
+/** What an ended task was, and how it ended. */
+function endedWords(t: Task): string {
+  const how = t.status === "done" ? "done" : t.status === "stopped" ? "stopped" : "did not finish";
+  return `${t.schedule_id ? "Scheduled run" : "Background task"}, ${how}`;
 }
 
 function TaskCard({ chatId, task }: { chatId: string; task: Task }) {
@@ -181,12 +188,24 @@ export function Tasks({ chatId, onEnded }: { chatId: string; onEnded: () => void
   }, [chatId, open]);
 
   const shown = tasks.filter(underWay);
-  if (shown.length === 0) return null;
+  // In the task's own chat, once it has ended: what to do with it next.
+  const over = tasks.filter((t) => t.work_chat_id === chatId && !underWay(t)).slice(-1);
+  if (shown.length === 0 && over.length === 0) return null;
   return (
     <div className="tasks">
-      <AgentsSwitch onChange={() => setListed((n) => n + 1)} />
+      {shown.length > 0 && <AgentsSwitch onChange={() => setListed((n) => n + 1)} />}
       {shown.map((t) => (
         <TaskCard key={t.id} chatId={chatId} task={t} />
+      ))}
+      {over.map((t) => (
+        <section key={t.id} className="task" aria-label="This task">
+          <div className="task-head">
+            <Icon name={t.schedule_id ? "scheduled" : "agents"} size={16} />
+            <span className="task-kind">{endedWords(t)}</span>
+            <span className="task-title">{t.title}</span>
+          </div>
+          <TaskActions chatId={chatId} task={t} />
+        </section>
       ))}
     </div>
   );

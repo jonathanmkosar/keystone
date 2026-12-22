@@ -1251,6 +1251,8 @@ export type Task = {
   title: string;
   task: string;
   started_by: "person" | "tool";
+  /** The scheduled task this is a run of (decision 1090). Absent for a background task. */
+  schedule_id?: string;
   /** paused: the switch that pauses every agent holds it (P8-05). */
   status: "queued" | "running" | "paused" | "done" | "stopped" | "failed";
   /** A call of its round waits for the person's approval, in its own chat. */
@@ -1296,6 +1298,16 @@ export async function startTask(chatId: string, text: string, title?: string): P
 /** Stops a task. Its round is stopped and the chat it was started from is told. */
 export async function stopTask(chatId: string, taskId: string): Promise<Task> {
   return taskFrom(await call("POST", `${tasksPath(chatId)}/${encodeURIComponent(taskId)}/stop`));
+}
+
+/** Runs a task again from the start, in a new chat, with new words when they are given (decision 1090). */
+export async function runTaskAgain(chatId: string, taskId: string, text?: string): Promise<Task> {
+  return taskFrom(await call("POST", `${tasksPath(chatId)}/${encodeURIComponent(taskId)}/again`, text ? { text } : {}));
+}
+
+/** Deletes a task and the chat it worked in. */
+export async function deleteTask(chatId: string, taskId: string): Promise<void> {
+  await call("DELETE", `${tasksPath(chatId)}/${encodeURIComponent(taskId)}`);
 }
 
 /**

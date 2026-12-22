@@ -269,3 +269,68 @@ func TestARunOfAModelsScheduleKnowsAndCarriesTheChatItWasMadeIn(t *testing.T) {
 		}
 	})
 }
+
+// A person asks in a chat, and change_schedule does what the Scheduled
+// screen does: an edit keeps what it does not name, and a schedule is
+// paused, resumed, run and deleted.
+func TestAModelChangesASchedule(t *testing.T) {
+	g := newRig(t, utc(t, "2026-12-21T03:19:00Z"))
+	g.set(g.test.ID, KeyTimeZone, "America/Winnipeg")
+	sv := g.serve(harbourScripts(t))
+	if _, err := runTool(t, g, sv.sched, g.test.ID, CreateToolName, map[string]any{
+		"name": "Harbour briefing", "prompt": harbourPrompt, "recurrence": map[string]any{"kind": "daily", "time": "08:00"}}); err != nil {
+		t.Fatal(err)
+	}
+	one := func() Schedule {
+		var list SchedulesReply
+		sv.call(g.test.ID, "GET", "schedules", nil, 200, &list)
+		if len(list.Schedules) != 1 {
+			t.Fatalf("the person has %d schedules", len(list.Schedules))
+		}
+		return list.Schedules[0]
+	}
+	id := one().ID
+	change := func(args map[string]any) string {
+		t.Helper()
+		args["id"] = id
+		text, err := runTool(t, g, sv.sched, g.test.ID, ChangeToolName, args)
+		if err != nil {
+			t.Fatalf("change_schedule with %v failed: %v", args, err)
+		}
+		return text
+	}
+	if text := change(map[string]any{"action": "edit", "recurrence": map[string]any{"kind": "weekdays", "time": "07:00"}}); !strings.Contains(text, "07:00") || !strings.Contains(text, "Its next run is") {
+		t.Errorf("an edit says %q", text)
+	}
+	if now := one(); now.Name != "Harbour briefing" || now.Prompt != harbourPrompt || now.Recurrence.Time != "07:00" || now.Recurrence.Kind != KindWeekdays {
+		t.Errorf("after the edit the schedule is %+v", now)
+	}
+	change(map[string]any{"action": "pause"})
+	if one().Enabled {
+		t.Error("a paused schedule is on")
+	}
+	change(map[string]any{"action": "resume"})
+	if !one().Enabled {
+		t.Error("a resumed schedule is paused")
+	}
+	if text := change(map[string]any{"action": "run"}); !strings.Contains(text, "has started") {
+		t.Errorf("a run says %q", text)
+	}
+	sv.settle(g.test.ID, id, 1)
+	for name, args := range map[string]map[string]any{
+		"no such schedule":       {"id": "none", "action": "pause"},
+		"no such action":         {"id": id, "action": "polish"},
+		"an empty edit":          {"id": id, "action": "edit"},
+		"a time that is not one": {"id": id, "action": "edit", "recurrence": map[string]any{"kind": "daily", "time": "noon"}},
+	} {
+		if text, err := runTool(t, g, sv.sched, g.test.ID, ChangeToolName, args); err == nil {
+			t.Errorf("%s was taken: %q", name, text)
+		}
+	}
+	change(map[string]any{"action": "delete"})
+	var list SchedulesReply
+	sv.call(g.test.ID, "GET", "schedules", nil, 200, &list)
+	if len(list.Schedules) != 0 {
+		t.Errorf("%d schedules are left after it was deleted", len(list.Schedules))
+	}
+}

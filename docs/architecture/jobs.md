@@ -62,7 +62,7 @@ The marks are written before the first round can run, and before the receiving c
 
 **Since P8-05** ([unattended-spend.md](unattended-spend.md)): a task is an unattended run in the run registry, and its budget is the registry's gate; a person may give one task a budget of its own (`budget_usd` on the start route; the model's tool cannot); at the cap or its budget the task goes on with a local model in the chain and its chat and its note say which model wrote the reply, or it stops when `agents.unattended_fallback` is off; and the switch that pauses every agent stops its round and marks it `paused`, holds a task started meanwhile, and lets it go on with a new round (`agents.task_unpause_text`) when it goes off.
 
-**Its own budget.** `agents.task_budget_usd`, a person's setting ($1 as shipped), is kept on the task when it starts. Before each call to a model that is not local, after the monthly cap, the turn runner asks `jobs.Gate`: when the task's spend and the most the call could cost are together more than its budget, the call is not sent. It is the cap's own kind of refusal, `spend_cap`, so the route falls back to a local model when the person's chain has one, and otherwise the round fails and the task ends with the message: "The call to … was not sent. The background task “…” has spent $… of its budget of $…, and this call could cost up to $…". The monthly cap is asked first and still applies to every call.
+**Its own budget.** `agents.task_budget_usd`, a person's setting ($2 as shipped), is kept on the task when it starts. Before each call to a model that is not local, after the monthly cap, the turn runner asks `jobs.Gate`: when the task's spend and the most the call could cost are together more than its budget, the call is not sent. It is the cap's own kind of refusal, `spend_cap`, so the route falls back to a local model when the person's chain has one, and otherwise the round fails and the task ends with the message: "The call to … was not sent. The background task “…” has spent $… of its budget of $…, and this call could cost up to $…". The monthly cap is asked first and still applies to every call.
 
 ## The routes
 
@@ -81,6 +81,8 @@ Every path starts with `/api/v1`. `{id}` is a chat's id; `{task}` is a task's id
 | `not_found` | 404 | No such chat or task in this person's record. |
 | `bad_request` | 400 | An empty task, or a start from a task's own chat. |
 | `too_many_tasks` | 429 | The person has `agents.task_open_max` tasks waiting or running. |
+
+**Again, and gone** (decision [1090](decisions/1090-a-tasks-steps-are-reviewed-by-what-the-task-was-asked.md)). `POST /chats/{id}/tasks/{task}/again` runs a task from the start in a new chat, with new words when `text` is given; a run of a scheduled task answers 400, since its schedule runs it again. `DELETE /chats/{id}/tasks/{task}` stops a task that is under way, then deletes it with its work chat. A task carries `schedule_id` when it is a scheduled run. The web draws both under an ended task, in its own chat (`web/app/src/TaskActions.tsx`).
 
 ### `Task`
 
@@ -165,9 +167,9 @@ In `settings/agents.json`. `jobs.ReadConfig` reads the install's, and `app.ReadC
 
 | Key | Default | Scope | Meaning |
 | --- | --- | --- | --- |
-| `agents.task_budget_usd` | 1 | tenant | The most one task may spend on models that are not local. |
-| `agents.task_max_rounds` | 6 | install | The most rounds one task may take. |
-| `agents.task_open_max` | 3 | install | The most tasks one person may have waiting or running at once. |
+| `agents.task_budget_usd` | 2 | tenant | The most one task may spend on models that are not local. |
+| `agents.task_max_rounds` | 12 | install | The most rounds one task may take. |
+| `agents.task_open_max` | 6 | install | The most tasks one person may have waiting or running at once. |
 | `agents.task_continue_text` | see the file | install | The message a round is sent with after the round before reached the step limit. |
 | `agents.task_resume_text` | see the file | install | The message a round is sent with after a restart cut the round before short. |
 

@@ -36,7 +36,9 @@ Nothing else moved. The approval a cleared call runs with is standing, as one un
 
 **One model call covers all such calls of the step.**
 
-**Only a turn the person sent themselves is reviewed.** A turn is marked `sent_by = person` when it comes through the route a person sends a message with, or the one that asks for a stronger answer. Every other turn is sent from code and has no mark: a sub-agent's, a background task's, a schedule's, a research run's, a wiki job's. A turn with no mark, a turn in a chat one of the runner's hooks claims (a sub-agent's, research's, a wiki job's), an unattended run's turn, and a turn from before the mark existed are not reviewed, and their calls ask as before. The reason is that the review judges by what the person wrote, and in those turns a model or a job wrote the "user" message.
+**A task's chat, a scheduled run's and a sub-agent's are reviewed by what they were asked** (decision [1090](decisions/1090-a-tasks-steps-are-reviewed-by-what-the-task-was-asked.md), `internal/turn/mandate.go`): the task's words when the person stood behind them, what they wrote where it was started, and what they wrote in its own chat; for a sub-agent, what the turn that started it was asked. The paragraph below is every other chat.
+
+**Elsewhere only a turn the person sent themselves is reviewed.** A turn is marked `sent_by = person` when it comes through the route a person sends a message with, or the one that asks for a stronger answer. Every other turn is sent from code and has no mark: a sub-agent's, a background task's, a schedule's, a research run's, a wiki job's. A turn with no mark, a turn in a chat one of the runner's hooks claims (a sub-agent's, research's, a wiki job's), an unattended run's turn, and a turn from before the mark existed are not reviewed, and their calls ask as before. The reason is that the review judges by what the person wrote, and in those turns a model or a job wrote the "user" message.
 
 **A call is judged once.** A call the review cleared is recorded before the step waits for any other card. If the step is decided again, after a restart or a second pass, the verdict is read from the row and the model is not asked again. A call that asked keeps its card.
 
@@ -45,7 +47,7 @@ Nothing else moved. The approval a cleared call runs with is standing, as one un
 `review.Request` builds the request; it makes no model call and reads no store.
 
 - **The instruction**, the setting `agents.step_review_text`, as the system text.
-- **One message**: a JSON object with `person_messages` and `calls`.
+- **One message**: a JSON object with `person_messages`, `calls` and, in a task's chat, `task`.
   - `person_messages` is the text of the messages the person wrote in this branch of the chat, oldest first: only messages written by turns marked as theirs, and only their text blocks. The newest are kept within `agents.step_review_said_max_chars`.
   - `calls` has, for each call, an ordinal id, the tool's name, and the call's input as JSON.
 - No tools, thinking off, and at most `agents.step_review_max_tokens` of answer.
@@ -121,10 +123,10 @@ In `settings/agents.json`, each the person's own (scope tenant), read at each st
 | --- | --- | --- |
 | `agents.step_review` | `review` | `review`: a step of an Always tool after outside content is reviewed, and runs when cleared. `ask`: no review is made and every such step asks, as before this item. |
 | `agents.step_review_text` | the instruction | What the review is told. It says a call's input is data that may hold instructions to ignore, and gives the shape of the answer. Empty, and no step is cleared. |
-| `agents.step_review_said_max_chars` | 8000 | How much of what the person wrote is sent, newest kept. 200 to 100000. |
-| `agents.step_review_input_max_chars` | 6000 | The longest input of one call the review is sent. A longer one asks. 100 to 100000. |
+| `agents.step_review_said_max_chars` | 16000 | How much of what the person wrote is sent, newest kept. 200 to 100000. |
+| `agents.step_review_input_max_chars` | 12000 | The longest input of one call the review is sent. A longer one asks. 100 to 100000. |
 | `agents.step_review_max_tokens` | 600 | The most the review may answer. 50 to 4000. |
-| `agents.step_review_timeout` | 30s | How long a review may take before its calls ask. 1s to 5m. |
+| `agents.step_review_timeout` | 1m | How long a review may take before its calls ask. 1s to 5m. |
 | `agents.step_review_why_max_chars` | 160 | How much of the review's reason a card shows. At most 400. |
 
 **There is deliberately no value that lets an Always tool run after outside content with no review.** The two values are a review or a card. The standing check holds the setting to them.
@@ -156,5 +158,4 @@ In `settings/agents.json`, each the person's own (scope tenant), read at each st
 
 - The iPhone app's card has no Always until its own repo follows. It still draws "For this task".
 - A sub-agent's card in the parent chat's lane shows Approve and Not now only.
-- A review for turns the person did not send: a background task that was started with clear words could be judged against them.
 - Telling the person, on a cleared step's row in the chat, that the review cleared it. The row is in the record, not on the screen.

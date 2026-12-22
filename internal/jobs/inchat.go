@@ -181,3 +181,25 @@ func StartedFrom(ctx context.Context, s *tenant.Store, workChatID string) string
 	}
 	return from
 }
+
+// AskedFor says what the task that works in a chat was asked to do, for the
+// review of its steps (turn.Options.AskedFor, decision 1090): the task's
+// words, when the person gave them or stood behind the call that did, and
+// the chat it was started from, with when. ok is false for a chat no task
+// works in, and for one that cannot be read.
+func AskedFor(ctx context.Context, s *tenant.Store, workChatID string) (turn.AskedFor, bool) {
+	var from, task, by, at string
+	if err := s.DB().QueryRowContext(ctx, "SELECT chat_id, task, started_by, created_at FROM jobs WHERE work_chat_id = ? ORDER BY seq DESC LIMIT 1", workChatID).Scan(&from, &task, &by, &at); err != nil {
+		return turn.AskedFor{}, false
+	}
+	a := turn.AskedFor{Task: task}
+	if from != workChatID {
+		a.FromChat, a.Before = from, at
+	}
+	if by == StartedByTool {
+		if _, agreed := turn.Agreed(ctx, s, from, ToolName, "task", task); !agreed {
+			a.Task = ""
+		}
+	}
+	return a, true
+}

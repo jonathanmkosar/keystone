@@ -8,7 +8,7 @@
 // side.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 import {
   ApiError,
   createSchedule,
@@ -360,7 +360,9 @@ type Loaded<T> = { state: "loading" } | { state: "failed"; why: string } | { sta
 export function Scheduled() {
   const [params, setParams] = useSearchParams();
   const chosen = params.get("s") ?? "";
-  const [mode, setMode] = useState<"view" | "new" | "edit">("view");
+  // A task's "Make it scheduled" opens the form with its name and words (TaskActions.tsx).
+  const draft = useLocation().state as { name?: string; prompt?: string } | null;
+  const [mode, setMode] = useState<"view" | "new" | "edit">(params.has("new") ? "new" : "view");
   const [list, setList] = useState<Loaded<SchedulesReply>>({ state: "loading" });
   const [detail, setDetail] = useState<ScheduleReply | null>(null);
   const [budget, setBudget] = useState("");
@@ -647,6 +649,7 @@ export function Scheduled() {
             )}
             {mode === "new" && (
               <ScheduleForm
+                draft={draft ?? undefined}
                 zoneLabel={zoneWords(zone)}
                 save={createSchedule}
                 onCancel={() => setMode("view")}

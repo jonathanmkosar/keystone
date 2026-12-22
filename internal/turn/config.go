@@ -202,6 +202,11 @@ type Options struct {
 	// share the person's research.local_slots on the local machine
 	// (researchslots.go). Nil: no chat is research's.
 	ResearchChat func(ctx context.Context, s *tenant.Store, chatID string) bool
+	// AskedFor says what a chat that works on a task, a scheduled run or a
+	// sub-agent's part was asked to do, so its steps are reviewed by that
+	// (decision 1090, mandate.go). Its bool is false for any other chat. Nil:
+	// only a turn the person sent is reviewed.
+	AskedFor func(ctx context.Context, s *tenant.Store, chatID string) (AskedFor, bool)
 	// Notify is told of a card that waits and of a person's reply that
 	// ended, and decides whether a notice goes to their phone (P22-04,
 	// notify.go). Nil tells nothing.

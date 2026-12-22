@@ -126,7 +126,7 @@ func (r *Runner) reviewStep(ctx context.Context, s *tenant.Store, t row, calls [
 	if len(calls) == 0 || r.setting(ctx, s, KeyStepReview) != StepReviewOn {
 		return nil, false
 	}
-	said, ok := r.personSaid(ctx, s, t)
+	said, task, ok := r.askedOf(ctx, s, t) // in a task's chat, what the task was asked (mandate.go)
 	if !ok {
 		return nil, false
 	}
@@ -145,7 +145,7 @@ func (r *Runner) reviewStep(ctx context.Context, s *tenant.Store, t row, calls [
 	if err != nil {
 		return unreviewed(err.Error())
 	}
-	q, err := review.Request(review.Ask{Options: o, Model: t.reviewer.m.Name, Said: said, Calls: calls})
+	q, err := review.Request(review.Ask{Options: o, Model: t.reviewer.m.Name, Said: said, Task: task, Calls: calls})
 	if err != nil {
 		if errors.Is(err, review.ErrNothing) {
 			return unreviewed("no call's input is short enough to send")
@@ -223,8 +223,9 @@ func (r *Runner) reviewOptions(ctx context.Context, s *tenant.Store) (review.Opt
 //
 //   - a turn the person did not send themselves: its row is not marked
 //     sent by the person, which only the routes that take a person's
-//     message do. A sub-agent's turn, a background task's, a schedule's, a
-//     research run's and a wiki job's are sent from code and have no mark;
+//     message do. A research run's turn and a wiki job's are sent from code
+//     and have no mark, as a task's, a schedule's and a sub-agent's have
+//     none: those are judged by what they were asked (askedOf, mandate.go);
 //   - a turn in a chat, or a turn, one of the runner's hooks claims: a
 //     sub-agent's chat, research's, a wiki job's, an unattended run;
 //   - a turn whose own message is not among those the person sent, such as
