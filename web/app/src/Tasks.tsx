@@ -187,7 +187,9 @@ export function Tasks({ chatId, onEnded }: { chatId: string; onEnded: () => void
     return () => abort.abort();
   }, [chatId, open]);
 
-  const shown = tasks.filter(underWay);
+  // In its own chat a task that is working has no card: the chat's title, the
+  // reply being written, its approval cards and the composer's Stop say it all.
+  const shown = tasks.filter((t) => underWay(t) && (t.work_chat_id !== chatId || t.status === "paused" || t.status === "queued"));
   // In the task's own chat, once it has ended: what to do with it next.
   const over = tasks.filter((t) => t.work_chat_id === chatId && !underWay(t)).slice(-1);
   if (shown.length === 0 && over.length === 0) return null;
@@ -198,11 +200,16 @@ export function Tasks({ chatId, onEnded }: { chatId: string; onEnded: () => void
         <TaskCard key={t.id} chatId={chatId} task={t} />
       ))}
       {over.map((t) => (
-        <section key={t.id} className="task" aria-label="This task">
+        <section key={t.id} className="task is-over" aria-label="This task">
+          {/* The chat's title names the task already. */}
           <div className="task-head">
             <Icon name={t.schedule_id ? "scheduled" : "agents"} size={16} />
             <span className="task-kind">{endedWords(t)}</span>
-            <span className="task-title">{t.title}</span>
+            {t.chat_id !== t.work_chat_id && (
+              <Link className="task-note-link" to={`/chats/${t.chat_id}`}>
+                Started from
+              </Link>
+            )}
           </div>
           <TaskActions chatId={chatId} task={t} />
         </section>

@@ -82,7 +82,7 @@ Every path starts with `/api/v1`. `{id}` is a chat's id; `{task}` is a task's id
 | `bad_request` | 400 | An empty task, or a start from a task's own chat. |
 | `too_many_tasks` | 429 | The person has `agents.task_open_max` tasks waiting or running. |
 
-**Again, and gone** (decision [1090](decisions/1090-a-tasks-steps-are-reviewed-by-what-the-task-was-asked.md)). `POST /chats/{id}/tasks/{task}/again` runs a task from the start in a new chat, with new words when `text` is given; a run of a scheduled task answers 400, since its schedule runs it again. `DELETE /chats/{id}/tasks/{task}` stops a task that is under way, then deletes it with its work chat. A task carries `schedule_id` when it is a scheduled run. The web draws both under an ended task, in its own chat (`web/app/src/TaskActions.tsx`).
+**Again, and gone** (decision [1090](decisions/1090-a-tasks-steps-are-reviewed-by-what-the-task-was-asked.md)). `POST /chats/{id}/tasks/{task}/again` runs a task from the start in a new chat, with new words when `text` is given; a run of a scheduled task answers 400, since its schedule runs it again. `DELETE /chats/{id}/tasks/{task}` stops a task that is under way, then deletes it with its work chat. A task carries `schedule_id` when it is a scheduled run. The web draws both under an ended task, in its own chat (`web/app/src/TaskActions.tsx`). While it works there, that chat draws no card for it: its title, its reply and the composer say it all.
 
 ### `Task`
 

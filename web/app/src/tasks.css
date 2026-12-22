@@ -165,6 +165,14 @@
   gap: 8px;
 }
 
+/* Under its own conversation an ended task is a line and its buttons, not a card. */
+.task.is-over {
+  padding: 12px 0 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
+}
+
 .task-edit {
   display: flex;
   flex-direction: column;
