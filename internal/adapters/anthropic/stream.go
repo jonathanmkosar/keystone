@@ -21,11 +21,11 @@ var errIdle = errors.New("the stream sent nothing for too long")
 // attempt makes one Messages call and passes its reply on. The error is
 // the caller's own: the context's, or the one emit returned. Everything
 // the endpoint or the network did wrong is in the result.
-func (p *Provider) attempt(ctx context.Context, body []byte, emit func(seam.Event) error) (result, error) {
+func (p *Provider) attempt(ctx context.Context, body []byte, beta string, emit func(seam.Event) error) (result, error) {
 	callCtx, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
 
-	resp, fault := p.post(callCtx, p.messagesURL, body, "text/event-stream")
+	resp, fault := p.post(callCtx, p.messagesURL, body, beta, "text/event-stream")
 	if fault != nil {
 		if err := ctx.Err(); err != nil {
 			return result{}, err
@@ -86,8 +86,8 @@ func (p *Provider) attempt(ctx context.Context, body []byte, emit func(seam.Even
 }
 
 // count makes one token count call.
-func (p *Provider) count(ctx context.Context, body []byte) (int, result, error) {
-	resp, fault := p.post(ctx, p.countURL, body, "application/json")
+func (p *Provider) count(ctx context.Context, body []byte, beta string) (int, result, error) {
+	resp, fault := p.post(ctx, p.countURL, body, beta, "application/json")
 	if fault != nil {
 		if err := ctx.Err(); err != nil {
 			return 0, result{}, err

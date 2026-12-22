@@ -47,6 +47,14 @@ type wireThinking struct {
 	Type         string `json:"type"`
 	BudgetTokens int    `json:"budget_tokens,omitempty"`
 	Display      string `json:"display,omitempty"`
+
+	// BlockBinding is nil but for a request sent again after unbound
+	// (prefix.go).
+	BlockBinding *wireBinding `json:"block_binding,omitempty"`
+}
+
+type wireBinding struct {
+	PrefixMismatch string `json:"prefix_mismatch_behavior"`
 }
 
 type wireCache struct {
@@ -98,6 +106,12 @@ const redactedMark = "redacted:"
 // Messages call. Without, it is the body of a token count, which takes no
 // output limit.
 func (p *Provider) body(req seam.Request, stream bool) ([]byte, error) {
+	return p.build(req, stream, false)
+}
+
+// build is body, and with drop it also asks the API to leave out the
+// thinking that no longer fits what comes before it (prefix.go).
+func (p *Provider) build(req seam.Request, stream, drop bool) ([]byte, error) {
 	if err := seam.ValidateRequest(req); err != nil {
 		return nil, err
 	}
@@ -156,6 +170,9 @@ func (p *Provider) body(req seam.Request, stream bool) ([]byte, error) {
 		}
 	}
 	out.Thinking = p.thinking(asked, maxTokens)
+	if drop {
+		out.Thinking = dropping(out.Thinking)
+	}
 
 	switch {
 	case !p.opts.CacheControl:

@@ -194,13 +194,23 @@ func (p *Provider) Stream(ctx context.Context, req seam.Request, emit func(seam.
 	if err != nil {
 		return p.fail(emit, &seam.Error{Kind: seam.ErrInvalid, Message: p.clean("anthropic adapter: " + err.Error())})
 	}
+	beta := ""
 	for attempt := 0; ; attempt++ {
-		res, err := p.attempt(ctx, body, emit)
+		res, err := p.attempt(ctx, body, beta, emit)
 		if err != nil {
 			return err
 		}
 		if res.fault == nil {
 			return nil
+		}
+		if beta == "" && !res.started && unbound(res.fault) {
+			// Sent once more, at once: this is not one of the retries.
+			if body, err = p.build(req, true, true); err != nil {
+				return p.fail(emit, res.fault)
+			}
+			beta = bindingBeta
+			attempt--
+			continue
 		}
 		wait, again := p.retry(attempt, res)
 		if !again {
@@ -223,13 +233,22 @@ func (p *Provider) CountTokens(ctx context.Context, req seam.Request) (int, erro
 	if err != nil {
 		return 0, &seam.Error{Kind: seam.ErrInvalid, Message: p.clean("anthropic adapter: " + err.Error())}
 	}
+	beta := ""
 	for attempt := 0; ; attempt++ {
-		n, res, err := p.count(ctx, body)
+		n, res, err := p.count(ctx, body, beta)
 		if err != nil {
 			return 0, err
 		}
 		if res.fault == nil {
 			return n, nil
+		}
+		if beta == "" && unbound(res.fault) {
+			if body, err = p.build(req, false, true); err != nil {
+				return 0, res.fault
+			}
+			beta = bindingBeta
+			attempt--
+			continue
 		}
 		wait, again := p.retry(attempt, res)
 		if !again {
@@ -279,8 +298,9 @@ func (p *Provider) fail(emit func(seam.Event) error, e *seam.Error) error {
 }
 
 // post sends one JSON body. A call that got no answer comes back as a
-// fault, unless the caller's own context ended it.
-func (p *Provider) post(ctx context.Context, address string, body []byte, accept string) (*http.Response, *seam.Error) {
+// fault, unless the caller's own context ended it. beta is the value of the
+// anthropic-beta header, or empty for none.
+func (p *Provider) post(ctx context.Context, address string, body []byte, beta, accept string) (*http.Response, *seam.Error) {
 	r, err := http.NewRequestWithContext(ctx, http.MethodPost, address, bytes.NewReader(body))
 	if err != nil {
 		return nil, &seam.Error{Kind: seam.ErrInvalid, Message: "anthropic adapter: the request could not be made"}
@@ -288,6 +308,9 @@ func (p *Provider) post(ctx context.Context, address string, body []byte, accept
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("Accept", accept)
 	r.Header.Set("Anthropic-Version", p.opts.Version)
+	if beta != "" {
+		r.Header.Set("Anthropic-Beta", beta)
+	}
 	if key := p.key(); key != "" {
 		r.Header.Set("X-Api-Key", key)
 	}

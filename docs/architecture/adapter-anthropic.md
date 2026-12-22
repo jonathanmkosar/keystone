@@ -89,6 +89,8 @@ With `thinking_tokens` at zero nothing is sent about thinking. Some models think
 
 Decision [0101](decisions/0101-thinking-form-by-model-name.md) says why the form is chosen by the model's name.
 
+**Thinking that no longer fits.** The current models refuse a request when what comes before one of its thinking blocks has changed since the block was written, such as a tool loaded since. A request refused with "The block is bound to a different conversation" is sent once more, at once, asking the API to drop the blocks that no longer fit (`prefix.go`): the beta header `thinking-binding-controls-2026-08-01`, and `"block_binding": {"prefix_mismatch_behavior": "drop_block"}` beside `"type": "adaptive"`. A token count does the same. Every other request is sent as before. Decision [1086](decisions/1086-a-request-refused-for-changed-thinking-is-sent-once-more-without-it.md).
+
 ### Effort
 
 Since P14-01 a request may carry `effort`: `low`, `medium`, `high`, `xhigh` or `max`. With none, the body is the same bytes as before effort existed (decision [0621](decisions/0621-no-effort-is-proven-by-the-bytes-each-adapter-sent-before.md)). With one, it wins over `thinking_tokens`, which is then not read:
