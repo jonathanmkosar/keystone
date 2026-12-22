@@ -2,6 +2,7 @@ package anthropic
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"keystone/internal/models"
@@ -88,5 +89,34 @@ func TestABudgetTooSmallToSendAsksForNoThinking(t *testing.T) {
 	}
 	if _, ok := body["output_config"]; ok {
 		t.Errorf("a model that takes no effort was sent one: %s", raw)
+	}
+}
+
+// A current model cannot be told not to think. Asked not to, it is told to
+// think as little as it does (decision 1092).
+func TestAModelToldNotToThinkIsAskedForLowEffort(t *testing.T) {
+	opts := testOptions()
+	opts.EffortModels = []string{"example-large-*"}
+	p, err := New(testEntry("http://127.0.0.1:1"), testKey, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := textRequest("Is this step part of the work?")
+	req.NoThinking = true
+	for stream, want := range map[bool]bool{true: true, false: false} {
+		raw, err := p.body(req, stream)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Contains(string(raw), `"output_config":{"effort":"low"}`); got != want || strings.Contains(string(raw), `"thinking"`) {
+			t.Errorf("stream %v sent %s", stream, raw)
+		}
+	}
+	opts.EffortModels = nil
+	if p, err = New(testEntry("http://127.0.0.1:1"), testKey, opts); err != nil {
+		t.Fatal(err)
+	}
+	if raw, _ := p.body(req, true); strings.Contains(string(raw), "output_config") {
+		t.Errorf("a model that takes no effort was sent %s", raw)
 	}
 }

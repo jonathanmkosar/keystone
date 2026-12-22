@@ -85,6 +85,8 @@ When the request has `thinking_tokens` above zero and the entry lists the `think
 - A model whose `provider_model` is on the list in `anthropic.budget_thinking_models` is sent `{"type": "enabled", "budget_tokens": n}`. The budget is the request's, kept under `max_tokens`. Under 1024, the least the API takes, no thinking is asked for.
 - Every other model is sent `{"type": "adaptive", "display": "summarized"}`. The model decides how much to think, and the number in the request is not sent. The summary is asked for because without it the thinking arrives as empty blocks.
 
+A request that asks for no thinking (`no_thinking`) of a model on `anthropic.effort_models` is sent the effort `low`: such a model cannot be told not to think (decision [1092](decisions/1092-a-small-call-leaves-room-to-think-and-a-review-is-asked-twice.md)).
+
 With `thinking_tokens` at zero nothing is sent about thinking. Some models think anyway, and their thinking blocks are passed on like any other.
 
 Decision [0101](decisions/0101-thinking-form-by-model-name.md) says why the form is chosen by the model's name.

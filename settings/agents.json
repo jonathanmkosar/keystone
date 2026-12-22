@@ -853,16 +853,16 @@
       "title": "Room for a step review's answer",
       "summary": "The most tokens the review of a step may answer with.",
       "type": "int",
-      "default": "600",
+      "default": "4000",
       "scope": "tenant",
-      "description": "The most output tokens the review's call may use. Its answer is a short verdict for each call of the step. An answer cut off at this limit clears nothing, and the step asks. From 50 to 4000."
+      "description": "The most output tokens the review's call may use. Its answer is a short verdict for each call of the step. A model that thinks first does so inside this room. An answer cut off at this limit clears nothing, and the step asks. From 50 to 16000."
     },
     {
       "key": "agents.step_review_timeout",
       "title": "Step review time limit",
       "summary": "How long the review of a step may take before the step asks.",
       "type": "duration",
-      "default": "1m",
+      "default": "2m",
       "scope": "tenant",
       "description": "How long the review's call may take. Past it the step is not cleared and shows its card. From 1s to 5m."
     },

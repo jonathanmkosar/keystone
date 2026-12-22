@@ -3,6 +3,7 @@ package turn
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -49,7 +50,7 @@ const StepReviewOn = "review"
 const (
 	reviewSaidMin, reviewSaidMax       = 200, 100000
 	reviewInputMin, reviewInputMax     = 100, 100000
-	reviewTokensMin, reviewTokensMax   = 50, 4000
+	reviewTokensMin, reviewTokensMax   = 50, 16000
 	reviewTimeoutMin, reviewTimeoutMax = time.Second, 5 * time.Minute
 )
 
@@ -152,29 +153,21 @@ func (r *Runner) reviewStep(ctx context.Context, s *tenant.Store, t row, calls [
 		}
 		return unreviewed(err.Error())
 	}
-	cctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-	// Nothing of the review is streamed to the chat: its words are a card's,
-	// when a call asks, and the record's.
-	got := r.call(cctx, s, t, stepReview, t.reviewer.m, t.reviewer.p, t.reviewer.secrets, q.Request, func(string, any) {})
-	switch {
-	case got.closing:
-		return nil, true
-	case got.err != nil:
-		why := "the review's call failed"
-		switch {
-		case ctx.Err() != nil:
-			why = "the turn was stopped"
-		case cctx.Err() != nil:
-			why = "the review's call took longer than " + timeout.String()
-		case got.failure != nil:
-			why += ": " + got.failure.Message
+	var verdicts map[string]review.Verdict
+	for try := 1; ; try++ {
+		var why string
+		var closing, once bool
+		if verdicts, why, closing, once = r.askReview(ctx, s, t, q, timeout); closing {
+			return nil, true
 		}
-		return unreviewed(why)
-	}
-	verdicts, err := q.Read(got.resp)
-	if err != nil {
-		return unreviewed("the model's answer was not the verdict asked for")
+		if why == "" {
+			break
+		}
+		if once || try == reviewTries {
+			return unreviewed(why)
+		}
+		// Asked once more before a card is shown for it (decision 1092).
+		r.logf("turns: %s turn %s: a step is reviewed again: %s", t.requestID, t.ID, why)
 	}
 	for _, c := range calls {
 		v, named := verdicts[c.ID]
@@ -187,6 +180,39 @@ func (r *Runner) reviewStep(ctx context.Context, s *tenant.Store, t row, calls [
 		}
 	}
 	return out, false
+}
+
+// reviewTries is how many times a step is reviewed at most: a review that
+// failed or did not answer with a verdict is asked once more.
+const reviewTries = 2
+
+// askReview makes one review call and reads its verdicts. why says what went
+// wrong, and once that asking again would do no good: the turn was stopped,
+// or the call was refused by the spend cap.
+func (r *Runner) askReview(ctx context.Context, s *tenant.Store, t row, q review.Asked, timeout time.Duration) (verdicts map[string]review.Verdict, why string, closing, once bool) {
+	cctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	// Nothing of the review is streamed to the chat: its words are a card's,
+	// when a call asks, and the record's.
+	got := r.call(cctx, s, t, stepReview, t.reviewer.m, t.reviewer.p, t.reviewer.secrets, q.Request, func(string, any) {})
+	switch {
+	case got.closing:
+		return nil, "", true, false
+	case got.err == nil:
+		verdicts, err := q.Read(got.resp)
+		if err != nil {
+			// How it ended and how much it wrote, and never its words.
+			return nil, fmt.Sprintf("the model's answer was not the verdict asked for (it ended as %s, with %d characters)", got.resp.StopReason, len([]rune(seam.Text(got.resp.Message)))), false, false
+		}
+		return verdicts, "", false, false
+	case ctx.Err() != nil:
+		return nil, "the turn was stopped", false, true
+	case cctx.Err() != nil:
+		return nil, "the review's call took longer than " + timeout.String(), false, false
+	case got.failure != nil:
+		return nil, "the review's call failed: " + got.failure.Message, false, got.failure.Code == string(seam.ErrSpendCap)
+	}
+	return nil, "the review's call failed", false, false
 }
 
 // reviewOptions reads the review's settings for a person.

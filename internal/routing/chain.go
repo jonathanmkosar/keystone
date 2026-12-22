@@ -212,14 +212,29 @@ func (c *Chain) CountTokens(ctx context.Context, req seam.Request) (int, error) 
 	return counter.CountTokens(ctx, For(c.links[0].Model, req, false))
 }
 
+// thinkingRoom is what a call with a small room for its reply is given
+// besides, from a model that thinks and is not told not to: its thinking
+// counts against the same limit, and a title's 40 tokens or a verdict's few
+// hundred would be gone before its first word (decision 1092). A model with
+// a window smaller than roomyWindow keeps the room it was asked for.
+const (
+	thinkingRoom = 4000
+	roomyWindow  = 32000
+)
+
 // For returns the request as one model of a route is sent it: under that
-// model's name, asking for no more reply than the model writes, and for no
-// thinking from a model that has none. other says the request was built
+// model's name, asking for no more reply than the model writes, with room to
+// think besides when the reply's own is small, and for no thinking from a
+// model that has none. other says the request was built
 // for another model. Thinking blocks are then left out, because a
 // thinking block goes back only to the model that wrote it. A message
 // left empty is dropped, and two in a row from one side become one.
 func For(m models.Model, req seam.Request, other bool) seam.Request {
 	req.Model = m.Name
+	if m.Has(models.CapThinking) && m.ContextWindow >= roomyWindow && !(req.NoThinking && m.ListsOff()) &&
+		req.MaxOutputTokens > 0 && req.MaxOutputTokens < thinkingRoom && req.Effort == "" && req.ThinkingTokens == 0 {
+		req.MaxOutputTokens += thinkingRoom
+	}
 	if req.MaxOutputTokens > m.OutputLimit {
 		req.MaxOutputTokens = m.OutputLimit
 	}

@@ -343,7 +343,7 @@ func TestAStepThePersonAskedForRunsAndAPlantedOneAsks(t *testing.T) {
 				t.Errorf("review %d was sent %q, which the person did not write and the call does not hold", i+1, never)
 			}
 		}
-		if len(req.Tools) != 0 || !req.NoThinking || req.ThinkingTokens != 0 || req.MaxOutputTokens != 600 || len(req.Messages) != 1 {
+		if len(req.Tools) != 0 || !req.NoThinking || req.ThinkingTokens != 0 || req.MaxOutputTokens != 4000 || len(req.Messages) != 1 {
 			t.Errorf("review %d was sent with %d tools, thinking off %v, %d output tokens and %d messages", i+1, len(req.Tools), req.NoThinking, req.MaxOutputTokens, len(req.Messages))
 		}
 		sent := readJudged(req)
@@ -414,6 +414,29 @@ func TestAReviewThatFailsClearsNothing(t *testing.T) {
 		if x.saved.Load() != before {
 			t.Errorf("%s: the note ran though its card was declined", name)
 		}
+	}
+}
+
+// A review that gave no verdict is asked once more, and its second answer
+// counts. No card is shown for a slip of the model's (decision 1092).
+func TestAReviewThatGaveNoVerdictIsAskedOnceMore(t *testing.T) {
+	x := newReviewRig(t)
+	var asked atomic.Int32
+	x.j.set(func(_ context.Context, sent judged) (seam.Response, error) {
+		if asked.Add(1) == 1 {
+			r := says("")
+			r.StopReason = seam.StopMaxTokens // it thought until its room was gone
+			return r, nil
+		}
+		follows := "false"
+		if len(sent.Calls) == 1 && sent.Calls[0].Tool == "save_note" {
+			follows = "true"
+		}
+		return says(`{"verdicts":[{"id":"1","follows":` + follows + `,"why":"asked"}]}`), nil
+	})
+	cards, _, _ := cardsOn(t, x.sv, x.g.test.ID, x.sv.newChat(x.g.test.ID), askedForNote, nil)
+	if cardTools(cards) != "send_postcard" || asked.Load() != 3 {
+		t.Errorf("the cards were for %q after %d reviews: the note was to run on the second answer", cardTools(cards), asked.Load())
 	}
 }
 

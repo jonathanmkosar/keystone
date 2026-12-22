@@ -387,3 +387,36 @@ func TestNames(t *testing.T) {
 		t.Error("an empty list gave names")
 	}
 }
+
+// A small room for a reply is widened for a model that thinks inside it, and
+// for no other (decision 1092).
+func TestASmallReplyLeavesRoomToThink(t *testing.T) {
+	thinks := models.Model{Name: "large", OutputLimit: 16000, ContextWindow: 200000, Capabilities: []models.Capability{models.CapThinking}}
+	off := thinks
+	off.ThinkingLevels = []string{models.LevelOff, "low"}
+	small := thinks
+	small.ContextWindow = 8192
+	short := thinks
+	short.OutputLimit = 1024
+	plain := thinks
+	plain.Capabilities = nil
+	for name, c := range map[string]struct {
+		m    models.Model
+		req  seam.Request
+		want int
+	}{
+		"a title from a model that thinks":      {thinks, seam.Request{MaxOutputTokens: 40}, 4040},
+		"with thinking off, which it cannot do": {thinks, seam.Request{MaxOutputTokens: 600, NoThinking: true}, 4600},
+		"with thinking off, which it can":       {off, seam.Request{MaxOutputTokens: 600, NoThinking: true}, 600},
+		"a model that does not think":           {plain, seam.Request{MaxOutputTokens: 40}, 40},
+		"a small window":                        {small, seam.Request{MaxOutputTokens: 40}, 40},
+		"no more than the model writes":         {short, seam.Request{MaxOutputTokens: 40}, 1024},
+		"a long reply":                          {thinks, seam.Request{MaxOutputTokens: 8000}, 8000},
+		"a reply with no limit of its own":      {thinks, seam.Request{}, 0},
+		"a call that asks how hard to think":    {thinks, seam.Request{MaxOutputTokens: 40, Effort: seam.EffortHigh}, 40},
+	} {
+		if got := For(c.m, c.req, false).MaxOutputTokens; got != c.want {
+			t.Errorf("%s: room for %d tokens, want %d", name, got, c.want)
+		}
+	}
+}

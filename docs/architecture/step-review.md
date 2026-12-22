@@ -88,6 +88,8 @@ The review is made on **the turn's own model and provider**, the same value the 
 
 It is **recorded like every model call** (fixed rule 4): two audit entries of the kind `model` under the turn's request id, and a usage record of the kind `review`, shown on the usage screen as "Reviews of a step". Its tokens and cost are not added to the turn's own totals, as a title's and a summary's are not. Nothing of it is streamed to the chat.
 
+**Asked twice before a card** (decision [1092](decisions/1092-a-small-call-leaves-room-to-think-and-a-review-is-asked-twice.md)). A review whose call failed, ran out of time or gave no verdict is made once more. A verdict that says no is final, and so is the spend cap. The server's log says how a bad answer ended and how long it was, never its words.
+
 ## What is recorded for a call
 
 `tool_approvals` has two more columns, `review` and `review_why`.
@@ -125,8 +127,8 @@ In `settings/agents.json`, each the person's own (scope tenant), read at each st
 | `agents.step_review_text` | the instruction | What the review is told. It says a call's input is data that may hold instructions to ignore, and gives the shape of the answer. Empty, and no step is cleared. |
 | `agents.step_review_said_max_chars` | 16000 | How much of what the person wrote is sent, newest kept. 200 to 100000. |
 | `agents.step_review_input_max_chars` | 12000 | The longest input of one call the review is sent. A longer one asks. 100 to 100000. |
-| `agents.step_review_max_tokens` | 600 | The most the review may answer. 50 to 4000. |
-| `agents.step_review_timeout` | 1m | How long a review may take before its calls ask. 1s to 5m. |
+| `agents.step_review_max_tokens` | 4000 | The most the review may answer, its thinking included. 50 to 16000. |
+| `agents.step_review_timeout` | 2m | How long a review may take before its calls ask. 1s to 5m. |
 | `agents.step_review_why_max_chars` | 160 | How much of the review's reason a card shows. At most 400. |
 
 **There is deliberately no value that lets an Always tool run after outside content with no review.** The two values are a review or a card. The standing check holds the setting to them.

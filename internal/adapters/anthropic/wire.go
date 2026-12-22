@@ -169,6 +169,11 @@ func (p *Provider) build(req seam.Request, stream, drop bool) ([]byte, error) {
 			out.OutputConfig = &wireOutputConfig{Effort: string(req.Effort)}
 		}
 	}
+	if req.NoThinking && stream && p.model.Has(models.CapThinking) && matchesAny(p.opts.EffortModels, p.model.ProviderModel) {
+		// The current models cannot be told not to think, and think at medium
+		// when nothing is said. Low is the least they do (decision 1092).
+		out.OutputConfig = &wireOutputConfig{Effort: string(seam.EffortLow)}
+	}
 	out.Thinking = p.thinking(asked, maxTokens)
 	if drop {
 		out.Thinking = dropping(out.Thinking)
