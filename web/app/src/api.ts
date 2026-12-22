@@ -1148,6 +1148,8 @@ export type Inspection = {
   skips: Skip[];
   /** What each call was given of the chat's images and files (P9-02); Attachments.tsx reads it. */
   uploads?: unknown[];
+  /** The skills the turn loaded (P26). */
+  skills?: { name: string }[];
   /** The location the turn's message was sent with, and the line its calls carried (P10-06); LocationControl.tsx reads it. */
   location?: SentLocation;
   /** The router's record of how the turn on Auto was routed (P14-04); AutoParts.tsx reads it. */

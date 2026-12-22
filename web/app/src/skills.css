@@ -1,6 +1,18 @@
 /* The Skills and Hooks settings screens (P26), over the Styles screen's
    list (style-presets.css). Every colour is a token. */
 
+/* The words have the row's whole width, with the buttons under them. */
+.set-item.skill-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.skill-row .style-row-actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
 .skill-row-use {
   margin: 4px 0 0;
   color: var(--muted);
@@ -8,8 +20,14 @@
   line-height: 18px;
 }
 
-.skill-new {
-  padding: 16px;
+.skill-row .style-form {
+  padding: 4px 0 0;
+  border-top: 0;
+}
+
+.skill-new .style-form {
+  margin: 0;
+  border-top: 0;
 }
 
 .hook-hours {

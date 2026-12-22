@@ -276,6 +276,18 @@ function Inspected({ chatId, data, skips, change, at }: { chatId: string; data: 
         </section>
       )}
       {data.recall && <RecallSection recall={data.recall} removed={removedRefs(chats[0])} />}
+      {data.skills && data.skills.length > 0 && (
+        <section className="inspector-section" aria-label="Skills">
+          <h3 className="inspector-heading">Skills it read</h3>
+          <ul className="inspector-list">
+            {data.skills.map((s) => (
+              <li key={s.name} className="inspector-other">
+                <span className="part-name">{s.name}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <UploadsSection calls={data.uploads as UploadCall[] | undefined} />
       <LocationSection location={data.location} />
     </>
