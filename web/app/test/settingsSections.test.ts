@@ -161,7 +161,7 @@ test("only a handful of each section's settings are everyday, and they are the o
   assert.deepEqual(everyday, {
     profile: ["location.share"],
     appearance: ["interface.find_shortcut", "interface.sidebar_recents"],
-    chats: ["chats.title_auto", "interface.suggestions_show", "interface.wait_style", "styles.default", "visuals.draw", "voice.dictation", "voice.language"],
+    chats: ["chats.message_while_working", "chats.title_auto", "interface.suggestions_show", "interface.wait_style", "styles.default", "visuals.draw", "voice.dictation", "voice.language"],
     approvals: ["agents.approval_timeout", "agents.step_review"],
     thinking: ["chats.default_model", "uploads.image_max_edge_hosted", "uploads.image_max_edge_local"],
     memory: ["knowledge.memory", "knowledge.recall", "knowledge.recall_meaning"],

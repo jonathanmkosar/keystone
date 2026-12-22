@@ -332,6 +332,7 @@ func routes(c Config, log *api.Log) []api.Route {
 	c.research.Bind(runner) // research mode (P8-04)
 	all = append(all, turn.Routes(runner)...)
 	all = append(all, turn.ApprovalRoutes(runner)...) // the approval policy's (P7-02)
+	all = append(all, turn.SteerRoutes(runner)...)    // a message sent while a turn works (P24, steering)
 	all = append(all, turn.LocationRoutes(runner)...) // the page's answer to get_location (P10-08)
 	all = append(all, turn.MemoryRoutes(runner)...)   // the memory pass's: a chat's passes and its incognito flag (P6-06)
 	// The Memory screen's, view, correct and forget, and incognito chats

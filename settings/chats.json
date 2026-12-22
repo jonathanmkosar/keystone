@@ -195,6 +195,17 @@
       "description": "The most turns that may wait in one chat behind the one that is running."
     },
     {
+      "key": "chats.message_while_working",
+      "title": "A message while it works",
+      "summary": "What a message you send during a reply does.",
+      "type": "string",
+      "default": "join",
+      "options": ["join", "after", "stop"],
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "join adds your message to the work at its next step; a step that is running is finished first, and one that would change something waits until your message is read. after answers it once the reply is done. stop ends the reply and answers your message. A message with files is always answered after."
+    },
+    {
       "key": "chats.turn_max_steps",
       "title": "Steps in one turn",
       "summary": "The most model calls one reply may take.",

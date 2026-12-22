@@ -105,6 +105,9 @@ func (r *Runner) offered(ctx context.Context, s *tenant.Store, m models.Model) [
 //     an error result. Each result is streamed as it comes.
 //   - Before any call runs, the approval policy decides each one, and the
 //     turn waits for the person's answer to those that ask (approvals.go).
+//   - When the person sends a message meanwhile, the call that runs is
+//     finished, and one after it that changes something is held back until
+//     the model has read the message (steer.go).
 //   - When the person stops the turn, the tool's context ends. The calls
 //     that had not finished are stored as stopped, and the turn stops.
 //   - At the step limit no tool is run. Each call is answered with a
@@ -150,6 +153,8 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 			res = r.o.Tools.Decline(call, toolsOff)
 		case plans[i].proposal:
 			res = r.proposeCall(ctx, s, t, call, &proposed) // P8-08: the research card is its asking
+		case plans[i].heldFor() && r.steered(s, t):
+			res = r.held(call) // the person said something before it started (steer.go)
 		default:
 			// After a stop this returns at once for each call that is left.
 			res = r.runPlanned(ctx, s, t, call, plans[i])

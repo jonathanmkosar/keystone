@@ -87,8 +87,12 @@ func personWroteIn(ctx context.Context, s *tenant.Store, chatID, before string) 
 	if before == "" {
 		before = "9"
 	}
-	rows, err := s.DB().QueryContext(ctx, `SELECT user_message_id FROM turns
-		WHERE chat_id = ? AND sent_by = ? AND user_message_id > 0 AND created_at <= ? ORDER BY created_at DESC, id DESC LIMIT ?`,
+	// The first message of each turn they sent, and what they sent while a
+	// turn worked (steer.go).
+	rows, err := s.DB().QueryContext(ctx, `SELECT id FROM (
+			SELECT user_message_id AS id, created_at FROM turns WHERE chat_id = ?1 AND sent_by = ?2 AND user_message_id > 0
+			UNION ALL SELECT message_id, created_at FROM turn_steers WHERE chat_id = ?1 AND message_id > 0)
+		WHERE created_at <= ?3 ORDER BY created_at DESC, id DESC LIMIT ?4`,
 		chatID, sentByPerson, before, askedMessagesMost)
 	if err != nil {
 		return nil, err

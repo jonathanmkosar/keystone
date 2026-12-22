@@ -61,7 +61,7 @@ func (g *rig) serveTools(provider seam.Provider, reg *tools.Registry, tune func(
 	}
 	runner := NewRunner(Options{Install: g.install, Config: cfg, PageLimit: 50, TestProvider: provider, Adapters: set, Tools: reg, Connectors: g.connectors})
 	runner.Recover()
-	h, err := api.Handler(api.Options{Install: g.install, MaxBodyBytes: 1 << 20, Heartbeat: time.Minute}, append(Routes(runner), ApprovalRoutes(runner)...))
+	h, err := api.Handler(api.Options{Install: g.install, MaxBodyBytes: 1 << 20, Heartbeat: time.Minute}, append(append(Routes(runner), ApprovalRoutes(runner)...), SteerRoutes(runner)...))
 	if err != nil {
 		g.t.Fatal(err)
 	}

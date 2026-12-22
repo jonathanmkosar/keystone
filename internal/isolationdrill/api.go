@@ -42,7 +42,7 @@ var skipped = map[string]string{
 // pathValue is the first person's id for one part of a route's path.
 func (g *rig) pathValue(path, name string) string {
 	f := g.first
-	approvals := strings.Contains(path, "/approvals")
+	approvals := strings.Contains(path, "/approvals") || strings.Contains(path, "/{steer}")
 	switch name {
 	case "id":
 		switch {
@@ -65,6 +65,8 @@ func (g *rig) pathValue(path, name string) string {
 		return f.turnA
 	case "approval":
 		return f.approval
+	case "steer":
+		return f.steer
 	case "task":
 		return f.task
 	case "upload":
@@ -154,6 +156,8 @@ func (g *rig) bodyFor(method, path string) (string, []byte) {
 		return `{"text":"drill:noop","title":"Taken"}`, nil
 	case "POST /api/v1/chats/{id}/turns":
 		return jsonOf(turn.SendBody{Text: "drill:noop", EditOf: f.messageA}), nil
+	case "POST /api/v1/chats/{id}/turns/{turn}/messages":
+		return jsonOf(turn.SteerBody{Text: "drill:noop"}), nil
 	case "POST /api/v1/chats/{id}/uploads", "POST /api/v1/projects/{id}/files":
 		return "", []byte("The second person's invented file.\n")
 	case "POST /api/v1/connectors", "PUT /api/v1/connectors/{name}":

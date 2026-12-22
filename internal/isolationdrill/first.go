@@ -35,6 +35,7 @@ type first struct {
 	// has a turn that waits for an approval.
 	chatA, chatB, chatC, chatD, incognito string
 	turnA, turnD, approval                string
+	steer                                 string // a message that waits for turnD to end (P24, steering)
 	messageA                              int64
 	requestA                              string
 	upload                                string
@@ -455,6 +456,14 @@ func (g *rig) fillFirst() error {
 	if err != nil {
 		return err
 	}
+	// And a message that waits for that turn to end (P24, steering).
+	var waits turn.Steer
+	rec = g.do(call{method: "POST", path: api.Prefix + "chats/" + f.chatD + "/turns/" + f.turnD + "/messages", token: one.token,
+		body: jsonOf(turn.SteerBody{Text: "drill:noop", How: turn.SteerAfter})})
+	if rec.Code != http.StatusCreated || json.Unmarshal(rec.Body.Bytes(), &waits) != nil || waits.Status != turn.SteerWaiting {
+		return fmt.Errorf("the first person's waiting message answered %d: %s", rec.Code, rec.Body)
+	}
+	f.steer = waits.ID
 	return g.quiet(one)
 }
 
@@ -512,7 +521,7 @@ func (g *rig) idText(s string) string {
 	f := g.first
 	for _, r := range []struct{ id, as string }{
 		{f.chatA, "<one's chat>"}, {f.chatB, "<one's attached chat>"}, {f.chatC, "<one's handed-off chat>"}, {f.chatD, "<one's waiting chat>"},
-		{f.incognito, "<one's incognito chat>"}, {f.turnA, "<one's turn>"}, {f.turnD, "<one's waiting turn>"}, {f.approval, "<one's approval>"},
+		{f.incognito, "<one's incognito chat>"}, {f.turnA, "<one's turn>"}, {f.turnD, "<one's waiting turn>"}, {f.approval, "<one's approval>"}, {f.steer, "<one's waiting message>"},
 		{f.upload, "<one's upload>"}, {f.artifact, "<one's artifact>"}, {f.project, "<one's project>"}, {f.projectFile, "<one's project file>"},
 		{f.style, "<one's style>"}, {f.schedule, "<one's schedule>"}, {f.task, "<one's task>"}, {f.taskChat, "<one's task chat>"},
 		{f.requestA, "<one's request>"}, {f.googleState, "<one's Google state>"}, {f.shareToken, "<one's share token>"}, {f.shareLink, "<one's share link>"}, {f.subagent, "<one's sub-agent>"},
@@ -535,7 +544,7 @@ func (g *rig) idText(s string) string {
 func (g *rig) longIDs() []string {
 	f := g.first
 	var out []string
-	for _, id := range []string{f.chatA, f.chatB, f.chatC, f.chatD, f.incognito, f.turnA, f.turnD, f.approval, f.upload, f.artifact,
+	for _, id := range []string{f.chatA, f.chatB, f.chatC, f.chatD, f.incognito, f.turnA, f.turnD, f.approval, f.steer, f.upload, f.artifact,
 		f.project, f.projectFile, f.style, f.schedule, f.task, f.taskChat, f.requestA, f.googleState, f.shareLink, f.subagent} {
 		if len(id) >= 12 {
 			out = append(out, id)

@@ -358,6 +358,17 @@ func (r *Runner) exchange(s *tenant.Store, t row) (memory.Exchange, error) {
 	if x.Person, err = text(t.UserMessageID); err != nil {
 		return x, err
 	}
+	joined, err := steersIn(context.Background(), s, "turn_id = ? AND status = 'joined'", t.ID) // what they said while it worked (steer.go)
+	if err != nil {
+		return x, err
+	}
+	for _, id := range joined {
+		more, err := text(id)
+		if err != nil {
+			return x, err
+		}
+		x.Person += "\n\n" + more
+	}
 	x.Reply, err = text(t.ReplyMessageID)
 	x.Reply = withoutPositions(s, t.ID, x.Reply) // P10-08: no position get_location gave reaches the pass (getlocation.go)
 	return x, err

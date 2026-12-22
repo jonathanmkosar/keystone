@@ -110,6 +110,12 @@ export function layout(record: Message[], live: Live | undefined): Item[] {
 
   if (!live) return items;
 
+  // What the person sent meanwhile stands under the reply until it is read (P24, steering).
+  const waiting = (): Item[] => {
+    for (const w of live.waiting) items.push({ kind: "user", key: "w" + w.id, text: w.text, files: w.files ?? [], waiting: w });
+    return items;
+  };
+
   if (live.said !== "") {
     items.push({ kind: "user", key: "said", text: live.said, files: [], located: live.located });
     anchor = "said";
@@ -117,7 +123,7 @@ export function layout(record: Message[], live: Live | undefined): Item[] {
   }
 
   const drafted = live.draft.filter(Boolean);
-  if (drafted.length === 0 && !active && live.problem === "") return items;
+  if (drafted.length === 0 && !active && live.problem === "") return waiting();
 
   const into = open();
   for (const b of drafted) {
@@ -131,5 +137,5 @@ export function layout(record: Message[], live: Live | undefined): Item[] {
   if (live.state === "reconnecting") into.parts.push({ kind: "note", text: "The connection dropped. Connecting again." });
   if (live.state === "stopped" && drafted.length > 0) into.parts.push(endings.stopped);
   if (live.problem !== "") into.parts.push({ kind: "error", text: live.problem });
-  return items;
+  return waiting();
 }

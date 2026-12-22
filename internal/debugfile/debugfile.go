@@ -132,6 +132,7 @@ var tables = []table{
 	{name: "upload_calls", what: "Which uploaded files each model call was given, and how.", where: byTurn, order: turnOrder + ", step", bulky: []string{"record"}},
 	{name: "router_verdicts", what: "What the model router decided for a turn on Auto, and why.", where: byTurn + " OR request_id IN " + inRequests, order: "created_at, id"},
 	{name: "tool_approvals", what: "Each tool call that asked for approval: the tool, its input, why it asked, and the answer.", where: byChat, order: "asked_at, id"},
+	{name: "turn_steers", what: "Messages the person sent while a turn worked: how each was to be taken, and what became of it.", where: byChat, order: "seq"},
 	{name: "tool_outside", what: "The turns in which a tool read content from outside Keystone.", where: byChat, order: "at"},
 	{name: "research", what: "Research tasks started from these chats, or working in them. question is what was asked, chat_context the end of the starting chat that was sent with it, plan the parts, report the result, error why it failed.", where: "chat_id IN " + inChats + " OR work_chat_id IN " + inChats, order: "seq"},
 	{name: "research_proposals", what: "Research the agent proposed in a turn.", where: byChat, order: "created_at"},

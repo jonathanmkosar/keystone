@@ -6,9 +6,10 @@
 // read by api.ts. Decision 0151 says why this is a small store of its own.
 
 import { useSyncExternalStore } from "react";
-import { ApiError, followTurn, openChat, sendMessage, stopTurn, strongerTurn, type Block, type Message, type StreamReader, type TurnEvent, type TurnRoute } from "./api";
+import { ApiError, followTurn, openChat, sendMessage, steerNow, steerTurn, stopTurn, strongerTurn, unsteer, type Block, type Message, type Steer, type StreamReader, type TurnEvent, type TurnRoute } from "./api";
 import { strongerProblem } from "./autoWords";
 import { policyProblem } from "./policyWords";
+import { withSteer, type Waiting } from "./steering";
 import { problemOf, readProblem, type StepProblem } from "./stepProblems";
 
 /** A block of the reply that is still being written. */
@@ -49,6 +50,8 @@ export type Live = {
   settled: boolean;
   /** How the turn was routed, when the chat is on Auto (P14-04). */
   route?: TurnRoute;
+  /** Messages sent while the turn works, that it has not read yet (P24, steering). */
+  waiting: Waiting[];
 };
 
 const active: LiveState[] = ["sending", "waiting", "streaming", "reconnecting"];
@@ -192,6 +195,10 @@ function apply(entry: Entry, event: TurnEvent) {
       return;
     case "route": // P14-04: the reply's footnote while it arrives
       change(entry, { route: event.data });
+      return;
+    case "steer":
+      told.add(event.data.id);
+      change(entry, { waiting: withSteer(live.waiting, event.data) });
       return;
     case "title":
       for (const l of titleListeners) l(event.data.chat_id, event.data.title);
@@ -344,7 +351,7 @@ async function requestStop(entry: Entry) {
 function begin(chatId: string, live: Partial<Live>): Entry {
   entries.get(chatId)?.abort.abort();
   const entry: Entry = {
-    live: { chatId, turnId: "", state: "sending", stopping: false, said: "", located: false, written: [], draft: [], results: {}, problem: "", settled: false, ...live },
+    live: { chatId, turnId: "", state: "sending", stopping: false, said: "", located: false, written: [], draft: [], results: {}, problem: "", settled: false, waiting: [], ...live },
     lastEventId: "",
     abort: new AbortController(),
     wantStop: false,
@@ -372,6 +379,79 @@ export function join(chatId: string, turnId: string): void {
   if (isActive(entries.get(chatId)?.live)) return;
   const entry = begin(chatId, { turnId, state: "streaming" });
   void run(entry, (reader) => followTurn(chatId, turnId, "", reader), false);
+}
+
+let steers = 0;
+
+/**
+ * Sends a message while the chat's reply is being written. It is shown at
+ * once, under the reply, and the stream says what becomes of it. One that
+ * could not be sent stays with why, and dropWaiting takes it away.
+ */
+export async function steer(chatId: string, text: string, files: string[], blocks?: () => Promise<Block[]>): Promise<void> {
+  const entry = entries.get(chatId);
+  if (!entry || !isActive(entry.live)) return send(chatId, text, undefined, blocks);
+  const local: Steer = { id: `local-${++steers}`, turn_id: "", text, files, how: "join", status: "waiting" };
+  const put = (w: Waiting[]) => change(entry, { waiting: w });
+  put([...entry.live.waiting, local]);
+  try {
+    // The turn is named moments after its message is sent.
+    while (entry.live.turnId === "" && isActive(entry.live)) await new Promise((r) => window.setTimeout(r, 50));
+    const got = await steerTurn(chatId, entry.live.turnId, text, blocks && (await blocks()));
+    // The stream may have told of it already, and more.
+    const known = told.has(got.id) || entry.live.waiting.some((w) => w.id === got.id);
+    const rest = entry.live.waiting.filter((w) => w.id !== local.id);
+    put(known ? rest : withSteer(rest, got));
+    // The turn had ended: the message has a turn of its own to follow.
+    if (got.status === "sent" && got.next_turn_id && !isActive(entry.live)) for (const l of endListeners) l(chatId);
+  } catch (e) {
+    if (e instanceof ApiError && e.kind === "signed-out") signedOut();
+    put(entry.live.waiting.map((w) => (w.id === local.id ? { ...w, problem: sendProblem(e) } : w)));
+  }
+}
+
+// The steers the streams told of, so an answer that comes after does not
+// bring back a message the reply has read by then.
+const told = new Set<string>();
+
+/** Stops the reply and has a waiting message answered next. */
+export async function sendNow(chatId: string, id: string): Promise<void> {
+  const entry = entries.get(chatId);
+  if (!entry) return;
+  change(entry, { waiting: entry.live.waiting.map((w) => (w.id === id ? { ...w, how: "stop" } : w)) });
+  // Refused only when it is no longer waiting, which the stream says.
+  await steerNow(chatId, entry.live.turnId, id).catch(() => {});
+}
+
+/** Takes a waiting message back, and answers whether it was still waiting. One that was never sent is only taken off the screen. */
+export async function dropWaiting(chatId: string, id: string): Promise<boolean> {
+  const entry = entries.get(chatId);
+  const w = entry?.live.waiting.find((x) => x.id === id);
+  if (!entry || !w) return false;
+  if (!w.problem) {
+    try {
+      await unsteer(chatId, entry.live.turnId, id);
+    } catch {
+      return false;
+    }
+  }
+  change(entry, { waiting: entry.live.waiting.filter((x) => x.id !== id) });
+  for (const l of backListeners) l(chatId, w.text);
+  return true;
+}
+
+const backListeners = new Set<(chatId: string, text: string) => void>();
+
+/** Called with the words of a message the person took back, which go in the box again. */
+export function onTakenBack(fn: (chatId: string, text: string) => void): () => void {
+  backListeners.add(fn);
+  return () => backListeners.delete(fn);
+}
+
+/** True when a turn has ended with a message it never said the end of: the chat is read once more for it. */
+export function leftWaiting(chatId: string): boolean {
+  const live = entries.get(chatId)?.live;
+  return live !== undefined && !isActive(live) && live.waiting.some((w) => w.status === "waiting" && !w.problem);
 }
 
 /** Asks the server to stop the chat's turn. The stream says when it has. */

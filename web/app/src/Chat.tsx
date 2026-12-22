@@ -26,7 +26,7 @@ import { ModelPicker } from "./ModelPicker";
 import { adoptNewChatPick, newChatKey, takePick, useShownChoice } from "./modelPicks";
 import { applyNewChatStyle, StylePicker } from "./StylePicker";
 import { applyNewChatThinking } from "./ThinkingPicker"; // the thinking levels are in the model menu (P10-19)
-import { isActive, join, send, settle, stop, useLive } from "./turns";
+import { isActive, join, leftWaiting, onTakenBack, send, settle, steer, stop, useLive } from "./turns";
 import { messageWith } from "./uploads";
 import type { SentPosition } from "./location";
 import "./LocationRequests"; // P10-08: answers get_location's requests on the streams this page reads
@@ -159,6 +159,9 @@ function OneChat({ id, name }: { id: string; name: string }) {
   const stick = useRef(true);
   const held = useRef(false); // a finger is on the chat
   const narrow = useNarrow(); // a phone: no note under the composer (P10-07)
+  // A message taken back before the reply read it is in the box again (P24, steering).
+  const [back, setBack] = useState<{ text: string; n: number }>();
+  useEffect(() => onTakenBack((chat, text) => chat === id && setBack((b) => ({ text, n: (b?.n ?? 0) + 1 }))), [id]);
 
   // The phone's composer grows when it takes the focus and shrinks when it
   // leaves (P10-07): the end of the chat stays in view if it was.
@@ -180,11 +183,14 @@ function OneChat({ id, name }: { id: string; name: string }) {
         put(opened.chat);
         setLoaded({ state: "ready", messages: opened.messages, model: opened.model });
         // The record now holds what an ended turn wrote, so the turn can go.
+        const left = leftWaiting(id);
         settle(id);
         // A turn that has not ended, sent before this page was opened or
         // from another window: join its stream.
         const waiting = opened.turns.at(0);
         if (waiting) join(id, waiting.id);
+        // A message that came as the turn ended is settled right after it (P24, steering).
+        else if (left) window.setTimeout(() => void load(true), 600);
       } catch (e) {
         if (e instanceof ApiError && e.kind === "signed-out") lost();
         else if (quiet) return; // what is on the screen stays
@@ -238,6 +244,11 @@ function OneChat({ id, name }: { id: string; name: string }) {
   function sendHere(text: string, files: File[], location?: SentPosition) {
     stick.current = true;
     if (sendAsResearch(id, id, text)) return; // the Research control was on (P8-04): the message is a research question
+    if (isActive(live)) {
+      // A reply is being written: the message joins it (P24, steering).
+      void steer(id, text, files.map((f) => f.name), files.length > 0 ? () => messageWith(id, text, files) : undefined);
+      return;
+    }
     send(id, text, takePick(id), files.length > 0 ? () => messageWith(id, text, files) : undefined, location);
   }
 
@@ -310,6 +321,8 @@ function OneChat({ id, name }: { id: string; name: string }) {
           <InView id="tasks"><ResearchHint chatId={id} /></InView>
           <Composer
             busy={busy || loaded.state === "loading"}
+            joins={busy}
+            fill={back}
             stopping={live?.stopping ?? false}
             focusKey={id}
             onSend={sendHere}

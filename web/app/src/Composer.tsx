@@ -28,6 +28,7 @@ const foldAfter = 120;
 export function Composer({
   placeholder = phonePlaceholder,
   busy,
+  joins = false,
   stopping = false,
   focusKey,
   initial = "",
@@ -41,8 +42,10 @@ export function Composer({
 }: {
   /** What the empty box says on a wide screen, when it is not "Message Keystone"; a phone always says that. */
   placeholder?: string;
-  /** A reply is arriving, so nothing can be sent and the button stops it. */
+  /** A reply is arriving: the button stops it while the box is empty. */
   busy: boolean;
+  /** A message sent meanwhile joins that reply, so what is typed can be sent (P24, steering). */
+  joins?: boolean;
   stopping?: boolean;
   /** When this changes the box takes the focus: the chat that was opened. */
   focusKey?: string;
@@ -137,7 +140,7 @@ export function Composer({
     return () => window.clearTimeout(later);
   }, [fill]);
 
-  const ready = (text.trim() !== "" || attach.files.length > 0) && !busy;
+  const ready = (text.trim() !== "" || attach.files.length > 0) && (!busy || joins);
 
   // P10-12: the waiting line's settings are read before the first send.
   useEffect(() => loadWaitSettings(), []);
@@ -173,12 +176,12 @@ export function Composer({
     send();
   }
 
-  const sendButton = busy ? (
+  const sendButton = busy && !(joins && ready) ? (
     <button type="button" className="send-button is-stop" aria-label="Stop the reply" title="Stop" disabled={stopping || !onStop} onClick={onStop}>
       <Icon name="stop" />
     </button>
   ) : (
-    <button type="submit" className="send-button" aria-label="Send" title="Send" disabled={!ready}>
+    <button type="submit" className="send-button" aria-label={busy ? "Send into this reply" : "Send"} title={busy ? "Send into this reply" : "Send"} disabled={!ready}>
       <Icon name="send" />
     </button>
   );

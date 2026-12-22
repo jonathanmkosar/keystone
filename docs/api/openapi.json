@@ -20214,6 +20214,58 @@
                     },
                     "description": "get_location asks the page for the person's position (status pending), or is done asking (answered, refused, timed_out or stopped). It replaces an earlier location_request event with the same id. The page asks the browser once, rounds the position to decimals, and answers with POST .../location. It never holds a position (P10-08).",
                     "event": "location_request"
+                  },
+                  {
+                    "data": {
+                      "properties": {
+                        "chat_id": {
+                          "type": "string"
+                        },
+                        "created": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "files": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "how": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "message_id": {
+                          "type": "integer"
+                        },
+                        "next_turn_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "turn_id",
+                        "chat_id",
+                        "text",
+                        "how",
+                        "status",
+                        "created"
+                      ],
+                      "type": "object"
+                    },
+                    "description": "A message the person sent while the turn works (status waiting), or what became of it: joined or left, after a message event that carries it into the record; sent, when the turn next_turn_id names answers it; or removed. It replaces an earlier steer event with the same id. One still waiting at the end event came as the turn ended and is settled at once after it: read the chat.",
+                    "event": "steer"
                   }
                 ]
               }
@@ -22114,6 +22166,58 @@
                     },
                     "description": "get_location asks the page for the person's position (status pending), or is done asking (answered, refused, timed_out or stopped). It replaces an earlier location_request event with the same id. The page asks the browser once, rounds the position to decimals, and answers with POST .../location. It never holds a position (P10-08).",
                     "event": "location_request"
+                  },
+                  {
+                    "data": {
+                      "properties": {
+                        "chat_id": {
+                          "type": "string"
+                        },
+                        "created": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "files": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "how": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "message_id": {
+                          "type": "integer"
+                        },
+                        "next_turn_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "turn_id",
+                        "chat_id",
+                        "text",
+                        "how",
+                        "status",
+                        "created"
+                      ],
+                      "type": "object"
+                    },
+                    "description": "A message the person sent while the turn works (status waiting), or what became of it: joined or left, after a message event that carries it into the record; sent, when the turn next_turn_id names answers it; or removed. It replaces an earlier steer event with the same id. One still waiting at the end event came as the turn ended and is settled at once after it: read the chat.",
+                    "event": "steer"
                   }
                 ]
               }
@@ -23240,6 +23344,452 @@
           }
         },
         "summary": "The page's answer to a location_request event of the turn: the position, already rounded by the page, or the problem the browser gave instead. The server rounds the position again to the person's location.decimals before anything holds it. A position out of range is refused with 400; a request that no longer waits (answered, or its wait ended) with 409 not_waiting (P10-08)."
+      }
+    },
+    "/api/v1/chats/{id}/turns/{turn}/messages": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "blocks": {
+                    "items": {
+                      "properties": {
+                        "content": {
+                          "items": {
+                            "properties": {
+                              "content": {
+                                "items": {
+                                  "properties": {
+                                    "content": {
+                                      "items": {
+                                        "properties": {
+                                          "content": {},
+                                          "data": {},
+                                          "id": {},
+                                          "input": {},
+                                          "is_error": {},
+                                          "media_type": {},
+                                          "name": {},
+                                          "ref": {},
+                                          "signature": {},
+                                          "text": {},
+                                          "type": {}
+                                        },
+                                        "required": [
+                                          "type"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "type": "array"
+                                    },
+                                    "data": {
+                                      "contentEncoding": "base64",
+                                      "type": "string"
+                                    },
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "input": {},
+                                    "is_error": {
+                                      "type": "boolean"
+                                    },
+                                    "media_type": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "ref": {
+                                      "type": "string"
+                                    },
+                                    "signature": {
+                                      "type": "string"
+                                    },
+                                    "text": {
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "type"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "data": {
+                                "contentEncoding": "base64",
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "input": {},
+                              "is_error": {
+                                "type": "boolean"
+                              },
+                              "media_type": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "ref": {
+                                "type": "string"
+                              },
+                              "signature": {
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "data": {
+                          "contentEncoding": "base64",
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "input": {},
+                        "is_error": {
+                          "type": "boolean"
+                        },
+                        "media_type": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "ref": {
+                          "type": "string"
+                        },
+                        "signature": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "how": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "files": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "how": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "message_id": {
+                      "type": "integer"
+                    },
+                    "next_turn_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "turn_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "turn_id",
+                    "chat_id",
+                    "text",
+                    "how",
+                    "status",
+                    "created"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Send a message while this turn works. It joins the turn at its next step, is answered after it, or stops it and is answered next, as how says or the person's chats.message_while_working. A turn that has ended meanwhile loses nothing: the message is sent as a turn of its own, which next_turn_id names."
+      }
+    },
+    "/api/v1/chats/{id}/turns/{turn}/messages/{steer}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "steer",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "files": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "how": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "message_id": {
+                      "type": "integer"
+                    },
+                    "next_turn_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "turn_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "turn_id",
+                    "chat_id",
+                    "text",
+                    "how",
+                    "status",
+                    "created"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Take back a message that is still waiting. One the turn has read is refused with 409."
+      }
+    },
+    "/api/v1/chats/{id}/turns/{turn}/messages/{steer}/now": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "steer",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "files": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "how": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "message_id": {
+                      "type": "integer"
+                    },
+                    "next_turn_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "turn_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "turn_id",
+                    "chat_id",
+                    "text",
+                    "how",
+                    "status",
+                    "created"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Stop the turn and answer this waiting message next. It takes no body. A message that is no longer waiting is refused with 409."
       }
     },
     "/api/v1/chats/{id}/turns/{turn}/stop": {
@@ -24561,6 +25111,58 @@
                     },
                     "description": "get_location asks the page for the person's position (status pending), or is done asking (answered, refused, timed_out or stopped). It replaces an earlier location_request event with the same id. The page asks the browser once, rounds the position to decimals, and answers with POST .../location. It never holds a position (P10-08).",
                     "event": "location_request"
+                  },
+                  {
+                    "data": {
+                      "properties": {
+                        "chat_id": {
+                          "type": "string"
+                        },
+                        "created": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "files": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "how": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "message_id": {
+                          "type": "integer"
+                        },
+                        "next_turn_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "turn_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "turn_id",
+                        "chat_id",
+                        "text",
+                        "how",
+                        "status",
+                        "created"
+                      ],
+                      "type": "object"
+                    },
+                    "description": "A message the person sent while the turn works (status waiting), or what became of it: joined or left, after a message event that carries it into the record; sent, when the turn next_turn_id names answers it; or removed. It replaces an earlier steer event with the same id. One still waiting at the end event came as the turn ended and is settled at once after it: read the chat.",
+                    "event": "steer"
                   }
                 ]
               }

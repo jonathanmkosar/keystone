@@ -231,6 +231,11 @@ func (r *Runner) remove(w http.ResponseWriter, req *http.Request, c api.Call) {
 		r.answer(w, req, c, err)
 		return
 	}
+	// A message that waits for a turn of the chat goes with it (steer.go).
+	if _, err := c.Store.DB().ExecContext(req.Context(), "UPDATE turn_steers SET status = 'removed' WHERE chat_id = ? AND status = 'waiting'", id); err != nil {
+		r.answer(w, req, c, err)
+		return
+	}
 	// A turn that is running would go on writing to a chat that is gone.
 	open, err := openTurns(req.Context(), c.Store, id)
 	if err != nil {
@@ -495,6 +500,9 @@ func (r *Runner) stopTurn(ctx context.Context, s *tenant.Store, chatID, turnID s
 		}
 		if closed {
 			r.wake(key)
+			if r.afterSteers(s, t, StatusStopped) { // steer.go
+				r.kick(s.TenantID(), chatID)
+			}
 			return getTurn(ctx, s, chatID, turnID)
 		}
 	}
@@ -526,10 +534,14 @@ func (r *Runner) stopTurn(ctx context.Context, s *tenant.Store, chatID, turnID s
 	_, running := r.live[key]
 	r.mu.Unlock()
 	if !running {
-		if _, err := finish(s, turnID, StatusStopped, nil); err != nil {
+		closed, err := finish(s, turnID, StatusStopped, nil)
+		if err != nil {
 			return row{}, err
 		}
 		r.wake(key)
+		if closed && r.afterSteers(s, t, StatusStopped) { // steer.go
+			r.kick(s.TenantID(), chatID)
+		}
 	}
 	return getTurn(ctx, s, chatID, turnID)
 }

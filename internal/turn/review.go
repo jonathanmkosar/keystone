@@ -306,7 +306,23 @@ func (r *Runner) personSaid(ctx context.Context, s *tenant.Store, t row) (said [
 	if !theirs[t.UserMessageID] {
 		return nil, false
 	}
-	path, err := upTo(s, t.ChatID, t.UserMessageID)
+	// What they sent while a turn worked is theirs too, and the newest of
+	// it is where this turn stands (steer.go).
+	newest := t.UserMessageID
+	joined, err := steersIn(ctx, s, "chat_id = ?", t.ChatID)
+	if err != nil {
+		return unread("reading what the person sent meanwhile", err)
+	}
+	for _, id := range joined {
+		theirs[id] = true
+	}
+	if joined, err = steersIn(ctx, s, "turn_id = ? AND status = 'joined'", t.ID); err != nil {
+		return unread("reading what the person sent meanwhile", err)
+	}
+	if n := len(joined); n > 0 {
+		newest = joined[n-1]
+	}
+	path, err := upTo(s, t.ChatID, newest)
 	if err != nil {
 		return unread("reading the chat", err)
 	}

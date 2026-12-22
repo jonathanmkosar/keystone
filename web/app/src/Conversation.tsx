@@ -32,6 +32,8 @@ import { waitsAtFoot } from "./waiting";
 import { ResearchOfferBelow, ResearchOfferReply, useOfferedInPlace } from "./ResearchOffer";
 import { useResearchOffer } from "./researchCalls";
 import { withoutCardMessage } from "./proposedWords";
+import { canChange, waitWords, type Waiting } from "./steering";
+import { dropWaiting, sendNow } from "./turns";
 
 export type Step =
   | { kind: "thinking"; text: string; running: boolean; seconds?: number }
@@ -53,7 +55,7 @@ export type Item =
   // for its images and files (P9-02). located says it went with the person's
   // location, and place is the line the model was given (P10-06).
   // at is when it was written, for the outline (P10-15); absent until kept.
-  | { kind: "user"; key: string; text: string; files: string[]; id?: number; blocks?: Block[]; located?: boolean; place?: string; at?: string }
+  | { kind: "user"; key: string; text: string; files: string[]; id?: number; blocks?: Block[]; located?: boolean; place?: string; at?: string; waiting?: Waiting }
   // turnId is the turn that wrote the reply, for Inspect, and pinId the
   // message of it a pin goes on: its last with text (P5-04).
   | { kind: "reply"; key: string; parts: Part[]; streaming: boolean; turnId?: string; pinId?: number; route?: TurnRoute; at?: string };
@@ -431,6 +433,28 @@ function CitedReply({ item, asked }: { item: Extract<Item, { kind: "reply" }>; a
   );
 }
 
+// Under a message sent while a reply is being written, until the reply has
+// read it: what will happen to it, and the two things the person can still
+// do (P24, steering).
+function WaitingLine({ chatId, waiting }: { chatId: string; waiting: Waiting }) {
+  const change = canChange(waiting);
+  return (
+    <div className="said-waiting">
+      <span role={waiting.problem ? "alert" : "status"}>{waitWords(waiting)}</span>
+      {change && (
+        <button type="button" className="said-waiting-act" title="Stop the reply and answer this" onClick={() => void sendNow(chatId, waiting.id)}>
+          Send now
+        </button>
+      )}
+      {(change || waiting.problem) && (
+        <button type="button" className="said-waiting-act" onClick={() => void dropWaiting(chatId, waiting.id)}>
+          Take back
+        </button>
+      )}
+    </div>
+  );
+}
+
 // A person's message: a bubble on the right, with Copy and Pin under it. On a
 // phone they wait for a tap on the bubble, and a second tap hides them again
 // (P10-07, decision 0612); a tap on a file or a link in it only opens that.
@@ -449,12 +473,13 @@ function Said({ chatId, item, known }: { chatId: string; item: Extract<Item, { k
     setTapped((t) => !t);
   }
   return (
-    <div className={["said-wrap", narrow ? "is-phone" : "", tapped ? "is-shown" : ""].filter(Boolean).join(" ")} data-item={item.key}>
+    <div className={["said-wrap", item.waiting ? "is-waiting" : "", narrow ? "is-phone" : "", tapped ? "is-shown" : ""].filter(Boolean).join(" ")} data-item={item.key}>
       <div className="said" role={tappable ? "button" : undefined} tabIndex={tappable ? 0 : undefined} aria-expanded={tappable ? tapped : undefined} onClick={tappable ? tap : undefined} onKeyDown={tappable ? key : undefined}>
         <span className="offscreen">You said: </span>
         <SaidMedia chatId={chatId} blocks={item.blocks} files={item.files} known={known} />
         {item.text}
       </div>
+      {item.waiting && <WaitingLine chatId={chatId} waiting={item.waiting} />}
       {item.located && <LocationMark title={item.place} />}
       {acts && <SaidActions chatId={chatId} messageId={item.id!} text={item.text} phone={narrow} tapped={tapped} />}
     </div>

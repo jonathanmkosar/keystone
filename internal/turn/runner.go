@@ -182,6 +182,13 @@ func (r *Runner) recoverTenant(tenantID string) error {
 			return err
 		}
 	}
+	again, err := r.recoverSteers(s) // messages sent while a turn worked that it never read (steer.go)
+	if err != nil {
+		r.logf("turns: settling the messages stopped turns of tenant %s left: %v", tenantID, err)
+	}
+	for _, chatID := range again {
+		queued[chatID] = true
+	}
 	for chatID := range queued {
 		r.kick(tenantID, chatID)
 	}
@@ -356,9 +363,15 @@ func (r *Runner) runTurn(s *tenant.Store, t row) {
 	case failure != nil:
 		status = StatusFailed
 	}
+	// What the person sent and the turn never read (steer.go): settled
+	// before the end event, so a page that reads the chat at it finds the
+	// turn that answers them, and again after it for one that came between.
+	// drain runs that turn next.
+	r.afterSteers(s, t, status)
 	if _, err := finish(s, t.ID, status, failure); err != nil && !errors.Is(err, errNoTurn) {
 		r.logf("turns: %s closing turn %s: %v", t.requestID, t.ID, err)
 	}
+	r.afterSteers(s, t, status)
 	// P22-04: a reply that ended while nobody looked (notify.go).
 	r.noticeReply(s, t, status, watched)
 	t.Model = ranOn(s, t)       // what follows is told the model that answered, not the one the message named
@@ -459,6 +472,11 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 			}
 			continue
 		}
+		// What the person sent while the turn worked joins it here (steer.go).
+		var err error
+		if tail, err = r.joinSteers(s, t, tail, say); err != nil {
+			return broke("adding the message the person sent meanwhile", err)
+		}
 		messages, err := r.branch(ctx, s, t.ChatID, tail, m.Name)
 		if err != nil {
 			return broke("reading the chat", err)
@@ -523,6 +541,9 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 
 		calls := seam.ToolCalls(out.resp.Message)
 		if out.resp.StopReason != seam.StopToolCall || len(calls) == 0 {
+			if r.steered(s, t) {
+				continue // the reply is whole, and the person has said more: it is answered in this turn
+			}
 			break
 		}
 		// The tool loop (P7-01, tools.go): every call is answered and the

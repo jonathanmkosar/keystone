@@ -209,6 +209,8 @@ type planned struct {
 	grant approval.Approval
 	// row is the approval's id, marked used just before the call runs.
 	row string
+	// answered says the person approved this call on its card.
+	answered bool
 	// refusal is what the model reads when the call is not run.
 	refusal string
 	// proposal says the call is propose_research's, which asks with the
@@ -394,6 +396,7 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			r.logf("turns: %s turn %s: reading the answers: %v", t.requestID, t.ID, err)
 		}
 	}
+	messaged := waiting && r.steered(s, t) // they wrote instead of answering (steer.go)
 	for i, c := range calls {
 		if plans[i].verdict != approval.VerdictAsk {
 			continue
@@ -404,10 +407,13 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		got := have[c.ID]
 		switch got.Status {
 		case ApprovalApproved:
-			plans[i] = planned{verdict: approval.VerdictRun, row: got.ID,
+			plans[i] = planned{verdict: approval.VerdictRun, row: got.ID, answered: true,
 				grant: approval.Answered(approval.Answer{Tool: got.Tool, Input: got.Input, Approved: true})}
 		case ApprovalDeclined:
 			plans[i] = planned{verdict: approval.VerdictRefuse, refusal: textDeclined}
+			if messaged {
+				plans[i].refusal = textMessaged
+			}
 		case ApprovalExpired:
 			plans[i] = planned{verdict: approval.VerdictRefuse, refusal: textExpired}
 		default: // stopped, or an answer that could not be read
@@ -751,6 +757,18 @@ func (r *Runner) waitForAnswers(ctx context.Context, s *tenant.Store, t row, tai
 			pending = append(pending, a)
 		}
 		if len(pending) == 0 {
+			return false
+		}
+		if r.steered(s, t) {
+			// The person wrote instead of answering: the cards close, and
+			// the model reads what they wrote (steer.go).
+			for _, a := range pending {
+				if _, _, err := settleApproval(s, t.ID, a.ID, ApprovalDeclined, t.actor, t.requestID); err != nil {
+					r.logf("turns: %s turn %s: closing a card for the person's message: %v", t.requestID, t.ID, err)
+					return false
+				}
+			}
+			r.wake(key)
 			return false
 		}
 		select {

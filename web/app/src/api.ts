@@ -421,9 +421,25 @@ export type TurnEvent =
   | { name: "title"; data: { chat_id: string; title: string } }
   | { name: "error"; data: TurnError }
   // How a turn on Auto was routed (P14-04).
-  | { name: "route"; data: TurnRoute };
+  | { name: "route"; data: TurnRoute }
+  // A message sent while the turn works, and what became of it (P24, steering).
+  | { name: "steer"; data: Steer };
 
-const turnEventNames = new Set(["turn", "end", "message", "start", "thinking", "text", "tool_call", "tool_result", "usage", "title", "error", "route"]);
+/** What a message sent while a turn works does: joins at its next step, is answered after it, or stops it and is answered next. */
+export type SteerHow = "join" | "after" | "stop";
+
+/** A message sent while a turn works. */
+export type Steer = {
+  id: string;
+  turn_id: string;
+  text: string;
+  files?: string[];
+  how: SteerHow;
+  status: "waiting" | "joined" | "sent" | "left" | "removed";
+  next_turn_id?: string;
+};
+
+const turnEventNames = new Set(["turn", "end", "message", "start", "thinking", "text", "tool_call", "tool_result", "usage", "title", "error", "route", "steer"]);
 
 export type StreamReader = {
   /** Ends the reading. It does not stop the turn: only stopTurn does. */
@@ -505,6 +521,21 @@ export function strongerTurn(chatId: string, turnId: string, reader: StreamReade
  */
 export function followTurn(chatId: string, turnId: string, lastEventId: string, reader: StreamReader): Promise<boolean> {
   return readTurn("GET", `${turnPath(chatId, turnId)}/events`, undefined, lastEventId, reader);
+}
+
+/** Sends a message while a turn works. With no `how` the person's own setting says what it does (chats.message_while_working). */
+export async function steerTurn(chatId: string, turnId: string, text: string, blocks?: Block[], how?: SteerHow): Promise<Steer> {
+  return (await call("POST", `${turnPath(chatId, turnId)}/messages`, { ...(blocks ? { blocks } : { text }), ...(how ? { how } : {}) })) as Steer;
+}
+
+/** Stops the turn a message waits for, and has the message answered next. */
+export async function steerNow(chatId: string, turnId: string, steerId: string): Promise<void> {
+  await call("POST", `${turnPath(chatId, turnId)}/messages/${encodeURIComponent(steerId)}/now`);
+}
+
+/** Takes back a message that is still waiting. */
+export async function unsteer(chatId: string, turnId: string, steerId: string): Promise<void> {
+  await call("DELETE", `${turnPath(chatId, turnId)}/messages/${encodeURIComponent(steerId)}`);
 }
 
 /** Stops a turn. What had streamed is kept, and the stream ends with `end`. */
