@@ -6,6 +6,8 @@ An entry never holds a key. It names a secret in the person's vault, and the key
 
 Every name, model and price below is invented. Use the provider's own model name and prices.
 
+In the browser: Settings, Models and keys. Store the key under Add a key, then press Paste JSON and paste one entry or several, written as the examples below. The steps here are the same from the command line.
+
 ## The steps
 
 1. Find the tenant id:

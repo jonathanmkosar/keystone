@@ -572,3 +572,12 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* Paste JSON (decision 1087): the models a pasted text holds. */
+.set-paste-found {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+}

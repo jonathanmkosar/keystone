@@ -23,6 +23,7 @@ import {
 import { ApprovalSettings } from "./ApprovalSettings";
 import { ConnectorSettings } from "./ConnectorSettings";
 import { Icon } from "./Icon";
+import { ModelPaste } from "./ModelPaste"; // a model, or several, pasted as JSON (decision 1087)
 import { LocationAccess } from "./LocationAccess"; // P10-08: Location, the answer for get_location
 import { said, Section, sentence, useLoaded, Waiting, type Loaded } from "./SettingsParts";
 import { ChangedScreen, SearchResults, SectionScreen, type SettingsData } from "./SettingsSections";
@@ -548,7 +549,7 @@ function Remove({ label, onRemove, disabled }: { label: string; onRemove: () => 
 function ModelsAndKeys({ onSignedOut }: Props) {
   const [loaded, reload] = useLoaded<Keys>(readKeys, onSignedOut);
   const [error, setError] = useState("");
-  const [editing, setEditing] = useState<RegisteredModel | "new" | null>(null);
+  const [editing, setEditing] = useState<RegisteredModel | "new" | "paste" | null>(null);
 
   if (loaded.state !== "ready") {
     return (
@@ -617,12 +618,25 @@ function ModelsAndKeys({ onSignedOut }: Props) {
           ))}
         </div>
         {editing === null ? (
-          <div>
+          <div className="set-row">
             <button type="button" className="button" onClick={() => setEditing("new")}>
               <Icon name="plus" size={16} />
               Add a model
             </button>
+            <button type="button" className="button" onClick={() => setEditing("paste")}>
+              Paste JSON
+            </button>
           </div>
+        ) : editing === "paste" ? (
+          <ModelPaste
+            taken={registry.models.map((m) => m.entry.name)}
+            onSignedOut={onSignedOut}
+            onCancel={() => setEditing(null)}
+            onSaved={(whole) => {
+              reload();
+              if (whole) setEditing(null);
+            }}
+          />
         ) : (
           <ModelForm
             key={editing === "new" ? "new" : editing.entry.name}
