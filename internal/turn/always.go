@@ -33,7 +33,7 @@ import (
 // set to always already carries none: there is nothing left to set. A card
 // that cannot be marked is the card it was.
 func (r *Runner) offerAlways(ctx context.Context, s *tenant.Store, t row, a approvalRow, name string, reason approval.Reason, pols map[string]approval.Policy, polsOK bool) approvalRow {
-	if !polsOK || name == leave.Name || name == ToolGetLocation || name == ProposeResearchTool || (reason != approval.ReasonOutside && reason != approval.ReasonPolicy) {
+	if !polsOK || name == leave.Name || name == ToolGetLocation || name == ProposeResearchTool || asksEveryTime(name) || (reason != approval.ReasonOutside && reason != approval.ReasonPolicy) {
 		return a
 	}
 	all, what := r.cardTools(ctx, s, t, name)

@@ -21,6 +21,7 @@ import (
 	"keystone/internal/schedules"
 	"keystone/internal/seam"
 	"keystone/internal/shareapi"
+	"keystone/internal/skills"
 	"keystone/internal/styles"
 	"keystone/internal/tenant"
 	"keystone/internal/turn"
@@ -42,6 +43,7 @@ type first struct {
 	artifact                              string
 	project, projectFile                  string
 	style                                 string
+	skill, hook                           string // P26
 	schedule                              string
 	task, taskChat                        string
 	page, source, memorySource            string
@@ -363,6 +365,19 @@ func (g *rig) fillFirst() error {
 		return err
 	}
 	f.style = st.ID
+	// A skill and a hook that touches no tool of the drill's (P26).
+	var sk skills.Skill
+	when := "For the harbour's rota."
+	if err := g.as(one, "POST", "skills", jsonOf(turn.SkillBody{Name: &name, When: &when, Instructions: &words}), http.StatusCreated, &sk); err != nil {
+		return err
+	}
+	f.skill = sk.ID
+	var hk turn.HookView
+	never := "drill_no_such_tool"
+	if err := g.as(one, "POST", "hooks", jsonOf(turn.HookBody{Name: &name, Tool: &never, Say: &words}), http.StatusCreated, &hk); err != nil {
+		return err
+	}
+	f.hook = hk.ID
 	if err := g.as(one, "PUT", "chats/"+f.chatA+"/style", jsonOf(turn.ChatStyleBody{Style: st.ID}), http.StatusOK, nil); err != nil {
 		return err
 	}
@@ -523,7 +538,7 @@ func (g *rig) idText(s string) string {
 		{f.chatA, "<one's chat>"}, {f.chatB, "<one's attached chat>"}, {f.chatC, "<one's handed-off chat>"}, {f.chatD, "<one's waiting chat>"},
 		{f.incognito, "<one's incognito chat>"}, {f.turnA, "<one's turn>"}, {f.turnD, "<one's waiting turn>"}, {f.approval, "<one's approval>"}, {f.steer, "<one's waiting message>"},
 		{f.upload, "<one's upload>"}, {f.artifact, "<one's artifact>"}, {f.project, "<one's project>"}, {f.projectFile, "<one's project file>"},
-		{f.style, "<one's style>"}, {f.schedule, "<one's schedule>"}, {f.task, "<one's task>"}, {f.taskChat, "<one's task chat>"},
+		{f.style, "<one's style>"}, {f.skill, "<one's skill>"}, {f.hook, "<one's hook>"}, {f.schedule, "<one's schedule>"}, {f.task, "<one's task>"}, {f.taskChat, "<one's task chat>"},
 		{f.requestA, "<one's request>"}, {f.googleState, "<one's Google state>"}, {f.shareToken, "<one's share token>"}, {f.shareLink, "<one's share link>"}, {f.subagent, "<one's sub-agent>"},
 		{g.second.shareToken, "<two's share token>"}, {g.one.id, "<one's tenant>"},
 		{g.second.chat, "<two's chat>"}, {g.second.attached, "<two's attached chat>"}, {g.second.project, "<two's project>"},
@@ -545,7 +560,7 @@ func (g *rig) longIDs() []string {
 	f := g.first
 	var out []string
 	for _, id := range []string{f.chatA, f.chatB, f.chatC, f.chatD, f.incognito, f.turnA, f.turnD, f.approval, f.steer, f.upload, f.artifact,
-		f.project, f.projectFile, f.style, f.schedule, f.task, f.taskChat, f.requestA, f.googleState, f.shareLink, f.subagent} {
+		f.project, f.projectFile, f.style, f.skill, f.hook, f.schedule, f.task, f.taskChat, f.requestA, f.googleState, f.shareLink, f.subagent} {
 		if len(id) >= 12 {
 			out = append(out, id)
 		}

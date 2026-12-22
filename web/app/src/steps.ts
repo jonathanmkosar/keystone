@@ -112,6 +112,19 @@ const known: Record<string, (args: Args, result: string | undefined) => ToolLine
     };
   },
   list_schedules: () => ({ icon: "scheduled", running: "Reading your scheduled tasks", asked: "Read your scheduled tasks", done: "Read your scheduled tasks", meta: "" }),
+  // Skills and hooks (P26).
+  load_skill: (args) => {
+    const n = quoted(args.name);
+    return { icon: "tool", running: n ? `Reading the skill ${n}` : "Reading a skill", asked: n ? `Read the skill ${n}` : "Read a skill", done: n ? `Read the skill ${n}` : "Read a skill", meta: "" };
+  },
+  save_skill: (args) => {
+    const n = quoted(args.name);
+    return { icon: "tool", running: n ? `Keeping the skill ${n}` : "Keeping a skill", asked: n ? `Keep the skill ${n}` : "Keep a skill", done: n ? `Kept the skill ${n}` : "Kept a skill", meta: "" };
+  },
+  save_hook: (args) => {
+    const n = quoted(args.name);
+    return { icon: "tool", running: n ? `Keeping the hook ${n}` : "Keeping a hook", asked: n ? `Keep the hook ${n}` : "Keep a hook", done: n ? `Kept the hook ${n}` : "Kept a hook", meta: "" };
+  },
   // Research proposed in the middle of a reply (P8-08): the card after the
   // step asks; the step is never an approval card.
   propose_research: (args) => {
@@ -277,6 +290,7 @@ export function errorLabel(result: string | undefined, problem?: StepProblem): {
   const proposal = proposalLabel(text); // propose_research's own words (P8-08, proposedWords.ts)
   if (proposal !== "") return { text: proposal, broke: false };
   if (/turn was stopped/i.test(text)) return { text: "stopped", broke: false };
+  if (/^This tool was not run: the person's own hook/.test(text)) return { text: "stopped by your hook", broke: false }; // P26
   if (/\bdeclined\b/i.test(text)) return { text: "declined", broke: false }; // the person said no (P7-02)
   if (/\bwas not run\b|\bno tool was run\b/i.test(text)) return { text: "not run", broke: false };
   if (/^There is no tool named/.test(text)) return { text: "no such tool", broke: true };

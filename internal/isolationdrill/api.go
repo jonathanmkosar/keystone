@@ -65,6 +65,10 @@ func (g *rig) pathValue(path, name string) string {
 		return f.turnA
 	case "approval":
 		return f.approval
+	case "skill":
+		return f.skill
+	case "hook":
+		return f.hook
 	case "steer":
 		return f.steer
 	case "task":
@@ -189,6 +193,10 @@ func (g *rig) bodyFor(method, path string) (string, []byte) {
 		return `{"value":"America/Winnipeg"}`, nil
 	case "POST /api/v1/styles":
 		return jsonOf(map[string]string{"name": styleName, "instructions": "The second person's own style."}), nil
+	case "POST /api/v1/skills", "PATCH /api/v1/skills/{skill}":
+		return `{"name":"Taken","when":"Taken.","instructions":"The second person's own skill."}`, nil
+	case "POST /api/v1/hooks", "PATCH /api/v1/hooks/{hook}":
+		return `{"name":"Taken","tool":"drill_no_such_tool"}`, nil
 	case "PATCH /api/v1/styles/{id}":
 		return `{"name":"Taken"}`, nil
 	case "PUT /api/v1/tools/{name}/policy":

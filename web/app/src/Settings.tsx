@@ -28,6 +28,7 @@ import { ModelPaste } from "./ModelPaste"; // a model, or several, pasted as JSO
 import { LocationAccess } from "./LocationAccess"; // P10-08: Location, the answer for get_location
 import { said, Section, sentence, useLoaded, Waiting, type Loaded } from "./SettingsParts";
 import { ChangedScreen, SearchResults, SectionScreen, type SettingsData } from "./SettingsSections";
+import { HookSettings, SkillSettings } from "./SkillSettings"; // P26
 import { StyleSettings } from "./StyleSettings";
 import type { ThemeChoice } from "./theme";
 import { abilityNotes, keyWarning, modelDetails, otherProvider, priceSentence, providerOf, tickAbility, whereSentence, whereTag } from "./modelWords"; // a model's row in plain words (decision 1016)
@@ -176,6 +177,8 @@ export function Settings(props: Props) {
               <Route path="connectors/google" element={<ConnectorSettings onSignedOut={props.onSignedOut} />} />
               <Route path="web-search" element={<WebSearchSettings onSignedOut={props.onSignedOut} />} />
               <Route path="styles" element={<StyleSettings onSignedOut={props.onSignedOut} />} />
+              <Route path="skills" element={<SkillSettings onSignedOut={props.onSignedOut} />} />
+              <Route path="hooks" element={<HookSettings onSignedOut={props.onSignedOut} />} />
               <Route path="usage" element={<UsageSettings onSignedOut={props.onSignedOut} />} />
               <Route path="sharing" element={<ShareSettings onSignedOut={props.onSignedOut} />} />
               <Route path="admin-access" element={<AdminAccessSettings onSignedOut={props.onSignedOut} />} />

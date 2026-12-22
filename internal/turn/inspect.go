@@ -17,6 +17,7 @@ import (
 	"keystone/internal/inspector"
 	"keystone/internal/knowledge/recall"
 	"keystone/internal/seam"
+	"keystone/internal/skills"
 	"keystone/internal/tenant"
 	"keystone/internal/uploads"
 	"keystone/internal/usage"
@@ -125,6 +126,8 @@ type InspectReply struct {
 	// line each of its calls carried before the person's words (P10-06).
 	// Absent when the message carried none.
 	Location *SentLocation `json:"location,omitempty"`
+	// Skills are the skills the turn loaded (P26).
+	Skills []skills.Loaded `json:"skills,omitempty"`
 	// Verdict is the router's record of how the turn on Auto was routed
 	// (P14-04, auto.go). Absent on a turn that was not on Auto.
 	Verdict *Verdict `json:"verdict,omitempty"`
@@ -210,6 +213,9 @@ func (r *Runner) inspection(ctx context.Context, s *tenant.Store, t row) (Inspec
 		reply.Pinned = []int64{}
 	}
 	if reply.Skips, err = inspector.Waiting(ctx, s, t.ChatID); err != nil {
+		return InspectReply{}, err
+	}
+	if reply.Skills, err = skills.LoadedIn(ctx, s, t.ChatID, t.ID); err != nil { // P26
 		return InspectReply{}, err
 	}
 	if reply.Uploads, err = uploads.Calls(ctx, s, t.ID); err != nil { // P9-02

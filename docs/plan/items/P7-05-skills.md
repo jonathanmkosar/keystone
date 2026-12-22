@@ -1,6 +1,6 @@
 # P7-05. Skills
 
-Status: doing (agents)
+Status: done
 Lane: agents
 Depends on: P7-04
 Owner gate: none
@@ -11,3 +11,5 @@ See `docs/plan/PLAN.md` for the design this item delivers, and `docs/plan/PARALL
 
 ## Plan and result
 
+
+Closed on December 22, 2026: P26-01 built it (agents 058, decision 1096), with this item's plan read first.

@@ -80,7 +80,7 @@ const maxLeaves = 20
 // the card it was.
 func (r *Runner) offerLeave(ctx context.Context, s *tenant.Store, t row, a approvalRow, name string, reason approval.Reason) approvalRow {
 	lasts, err := time.ParseDuration(r.setting(ctx, s, leave.KeyLasts))
-	if err != nil || lasts <= 0 || name == leave.Name || name == ToolGetLocation || (reason != approval.ReasonOutside && reason != approval.ReasonPolicy) {
+	if err != nil || lasts <= 0 || name == leave.Name || name == ToolGetLocation || asksEveryTime(name) || (reason != approval.ReasonOutside && reason != approval.ReasonPolicy) {
 		return a
 	}
 	names, what := r.cardTools(ctx, s, t, name)

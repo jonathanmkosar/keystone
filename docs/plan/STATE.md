@@ -30,6 +30,8 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 | Question or input | Recommended | Assumed meanwhile | Provisional because of it |
 | --- | --- | --- | --- |
+| His try of a skill: in a chat, tell Keystone "remember how I want this done" after an errand. A card shows the skill; approve it, and ask for the same errand in a new chat (P26-01, decision 1096, agents 058) | Try it on the daily briefing | The item stays provisional | P26-01 |
+| His try of a hook: Settings, Tools and research, Hooks, or ask for one in a chat, such as no mail to an address after nine (P26-02, decision 1097, agents 058) | Try it | The item stays provisional | P26-02 |
 | His try of steering: while Keystone works on something with a few steps, send another message. It should stand under the reply, join at the next step and change what happens (P24-01, decision 1095, agents 057) | Try it on a real task | The item stays provisional | P24-01 |
 | A paid Apple Developer membership for notices on the phone, then an APNs key (`.p8`, key id, team id) stored with `tenant notify key` (decision 1077) | Buy it; the same membership keeps the iPhone app from expiring every 7 days | It will be bought: the sender and the app's side are built against a stand-in | P22-04 |
 | His try of one card for a task: in a new chat, give the agent a task of several steps that each change something. The agent should ask once, with a card that names the tools; his Approve lets those steps run for 30 minutes in that chat (P10-23, decision 1043, agents 040) | Try it | The item stays provisional; every step asks as before if the model never calls `allow_task` | P10-23 |
@@ -254,6 +256,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P26-01 skills and P26-02 hooks, built before the sandbox on the owner's word of December 22, 2026, as words and rules and not code; provisional on his try (agents 058, decisions 1096 and 1097). P7-05 is closed by P26-01.
 - P24-01 steering, built out of the plan's order on the owner's word of December 22, 2026, provisional on his try: a message sent while a turn works joins at its next step, is answered after it, or stops it (agents 057, decision 1095).
 - P22-04 notices on the phone, the server's half, merged and released on December 20, 2026, provisional on the owner's Apple key: `internal/notify`, the `/me/devices` routes, the three events, `tenant notify key`, the `notices` check, `docs/runbooks/notices.md` (core 039, decisions 1078 to 1082). A held or incognito chat never sends its title. Next: the iPhone app's half, in its own repo, and a Notices heading on the web settings screen so `notify.on` and `notify.titles` can be everyday.
 - Approvals by connector, released on December 20, 2026: the Approvals screen shows Keystone's own tools first, then each connector's tools together with one "All its tools" control; `GET /tools` names each tool's connector. The card's task answer is called "Skip the review" (decision 1083, agents 050). The iPhone app follows in its own repo.

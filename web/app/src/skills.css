@@ -1,0 +1,19 @@
+/* The Skills and Hooks settings screens (P26), over the Styles screen's
+   list (style-presets.css). Every colour is a token. */
+
+.skill-row-use {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.skill-new {
+  padding: 16px;
+}
+
+.hook-hours {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}

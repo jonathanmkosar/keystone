@@ -420,8 +420,11 @@ export const sections: readonly SettingsSection[] = [
     name: "Tools and research",
     group: "Agents",
     icon: "tool",
-    note: "Tools in chats, background tasks, sub-agents and research.",
-    pages: [],
+    note: "Skills, hooks, background tasks, sub-agents and research.",
+    pages: [
+      { to: "skills", label: "Skills", line: "How you want a kind of work done." },
+      { to: "hooks", label: "Hooks", line: "Your own checks on what the agent does." },
+    ],
   },
   {
     id: "schedules",

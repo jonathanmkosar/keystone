@@ -138,7 +138,7 @@ func (r *Runner) policyRows(ctx context.Context, s *tenant.Store) ([]ToolPolicy,
 		out[i].Title, out[i].Summary = words.Title, words.Summary
 		out[i].Default = string(approval.DefaultFor(out[i].Name, out[i].ReadOnly)) // P10-08: get_location asks first
 		out[i].Policy = out[i].Default
-		out[i].NoAlways = out[i].Name == approval.LeaveTool || out[i].Name == ProposeResearchTool
+		out[i].NoAlways = out[i].Name == approval.LeaveTool || out[i].Name == ProposeResearchTool || asksEveryTime(out[i].Name)
 		if p, set := pols[out[i].Name]; set {
 			out[i].Policy, out[i].Overridden = string(p), true
 		}
@@ -221,7 +221,7 @@ func (e *policyRefused) Error() string { return e.why }
 
 // storePolicy keeps a person's policy for one tool. It is the one place a
 // policy is written: the policy route calls it, and so does the answer
-// "Always" on a card (always.go). Two tools may not be set to always, and
+// "Always" on a card (always.go). A few tools may not be set to always, and
 // are refused with a policyRefused.
 func (r *Runner) storePolicy(ctx context.Context, s *tenant.Store, name string, p approval.Policy) error {
 	if name == approval.LeaveTool && p == approval.Always {
@@ -233,6 +233,10 @@ func (r *Runner) storePolicy(ctx context.Context, s *tenant.Store, name string, 
 		// P8-08: it always asks, with the research card, and starts nothing
 		// itself, so there is nothing for always to allow (proposeresearch.go).
 		return &policyRefused{"propose_research always asks: it shows the research card, and research starts only on your answer. Set it to ask, or to never so the agent never proposes research"}
+	}
+	if asksEveryTime(name) && p == approval.Always {
+		// P26: what it keeps goes into every chat from then on (skills.go).
+		return &policyRefused{name + " always asks: you read each one before it is kept. Set it to ask, or to never so the agent never offers one"}
 	}
 	_, err := s.DB().ExecContext(ctx,
 		"INSERT INTO tool_policies(tool, policy, updated_at) VALUES(?, ?, ?) ON CONFLICT(tool) DO UPDATE SET policy = excluded.policy, updated_at = excluded.updated_at",

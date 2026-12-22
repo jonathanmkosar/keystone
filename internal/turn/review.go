@@ -131,6 +131,7 @@ func (r *Runner) reviewStep(ctx context.Context, s *tenant.Store, t row, calls [
 	if !ok {
 		return nil, false
 	}
+	said = append(r.saidInSkills(ctx, s, t), said...) // P26: the skills the chat loaded, which the person wrote or approved (skills.go)
 	out = make(map[string]reviewed, len(calls))
 	for _, c := range calls {
 		out[c.ID] = reviewed{state: reviewUnreviewed}

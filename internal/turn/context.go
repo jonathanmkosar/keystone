@@ -41,6 +41,11 @@ func (r *Runner) build(ctx context.Context, s *tenant.Store, t row, step int, m 
 	offered = r.withoutProposal(ctx, s, t, offered)                       // propose_research only where someone can answer its card (P8-08, proposeresearch.go)
 	// The tools of a view the person does not have are not offered (P15-04, withheld.go).
 	offered = r.withoutWithheld(ctx, s, t, offered)
+	// The person's skills (P26, skills.go): load_skill only when one is on, and
+	// the paragraph that names them.
+	skillsOn := r.skillsOn(ctx, s)
+	offered = r.skillTools(ctx, s, t, offered, skillsOn)
+	opts.SystemText = r.withSkills(ctx, s, opts.SystemText, offered, skillsOn)
 	// That the agent acts for the person, in a call that offers tools
 	// (P10-22, acting.go).
 	opts.SystemText = r.withActing(ctx, s, opts.SystemText, offered)

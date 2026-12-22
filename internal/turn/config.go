@@ -163,6 +163,9 @@ type Options struct {
 	// Connectors give a turn the tools of the person's connectors (P7-04,
 	// connectors.go). Nil means none.
 	Connectors Connectors
+	// Clock is the time a hook's hours are read by (P26). Nil means the
+	// machine's.
+	Clock func() time.Time
 	// Tools are the tools a turn may offer a model and run (P7-01).
 	// Whoever puts the server together makes the registry and adds the
 	// tools. Nil means none: nothing is offered, and a tool a model asks

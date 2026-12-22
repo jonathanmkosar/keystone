@@ -22721,6 +22721,29 @@
                       ],
                       "type": "object"
                     },
+                    "skills": {
+                      "items": {
+                        "properties": {
+                          "at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "turn_id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "turn_id",
+                          "at"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "skips": {
                       "items": {
                         "properties": {
@@ -27035,6 +27058,567 @@
         },
         "summary": "Start a Google sign-in with PKCE for Gmail, Calendar or both, and answer with Google's sign-in address. Google sends the browser back to the page at /settings/connectors/google, or to agents.google_redirect_url.",
         "x-keystone-view": "settings.connectors"
+      }
+    },
+    "/api/v1/hooks": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "hooks": {
+                      "items": {
+                        "properties": {
+                          "Hook": {
+                            "properties": {
+                              "Rule": {
+                                "properties": {
+                                  "does": {
+                                    "type": "string"
+                                  },
+                                  "from": {
+                                    "type": "string"
+                                  },
+                                  "moment": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "say": {
+                                    "type": "string"
+                                  },
+                                  "to": {
+                                    "type": "string"
+                                  },
+                                  "tool": {
+                                    "type": "string"
+                                  },
+                                  "words": {
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "type": "array"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "moment",
+                                  "tool",
+                                  "words",
+                                  "does"
+                                ],
+                                "type": "object"
+                              },
+                              "changed": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "created": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "last": {
+                                "properties": {
+                                  "at": {
+                                    "format": "date-time",
+                                    "type": "string"
+                                  },
+                                  "chat_id": {
+                                    "type": "string"
+                                  },
+                                  "did": {
+                                    "type": "string"
+                                  },
+                                  "tool": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "did",
+                                  "tool",
+                                  "chat_id",
+                                  "at"
+                                ],
+                                "type": "object"
+                              },
+                              "made_by": {
+                                "type": "string"
+                              },
+                              "on": {
+                                "type": "boolean"
+                              },
+                              "runs": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "Rule",
+                              "on",
+                              "made_by",
+                              "created",
+                              "changed",
+                              "runs"
+                            ],
+                            "type": "object"
+                          },
+                          "says": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "Hook",
+                          "says"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "limits": {
+                      "properties": {
+                        "most": {
+                          "type": "integer"
+                        },
+                        "say_max_chars": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "most",
+                        "say_max_chars"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "hooks",
+                    "limits"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The person's hooks, by name: their own checks around a tool call, what each does in a sentence, whether it is on, and what it did last."
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "does": {
+                    "type": "string"
+                  },
+                  "from": {
+                    "type": "string"
+                  },
+                  "moment": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "say": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  },
+                  "tool": {
+                    "type": "string"
+                  },
+                  "words": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "Hook": {
+                      "properties": {
+                        "Rule": {
+                          "properties": {
+                            "does": {
+                              "type": "string"
+                            },
+                            "from": {
+                              "type": "string"
+                            },
+                            "moment": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "say": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            },
+                            "tool": {
+                              "type": "string"
+                            },
+                            "words": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "moment",
+                            "tool",
+                            "words",
+                            "does"
+                          ],
+                          "type": "object"
+                        },
+                        "changed": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "created": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "last": {
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "chat_id": {
+                              "type": "string"
+                            },
+                            "did": {
+                              "type": "string"
+                            },
+                            "tool": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "did",
+                            "tool",
+                            "chat_id",
+                            "at"
+                          ],
+                          "type": "object"
+                        },
+                        "made_by": {
+                          "type": "string"
+                        },
+                        "on": {
+                          "type": "boolean"
+                        },
+                        "runs": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "Rule",
+                        "on",
+                        "made_by",
+                        "created",
+                        "changed",
+                        "runs"
+                      ],
+                      "type": "object"
+                    },
+                    "says": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "Hook",
+                    "says"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Keep a new hook, on. Before a call it can stop it or add a note; after one it can add a note. It never allows a call."
+      }
+    },
+    "/api/v1/hooks/{hook}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "hook",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "deleted"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Remove a hook for good."
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "hook",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "does": {
+                    "type": "string"
+                  },
+                  "from": {
+                    "type": "string"
+                  },
+                  "moment": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "say": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  },
+                  "tool": {
+                    "type": "string"
+                  },
+                  "words": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "Hook": {
+                      "properties": {
+                        "Rule": {
+                          "properties": {
+                            "does": {
+                              "type": "string"
+                            },
+                            "from": {
+                              "type": "string"
+                            },
+                            "moment": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "say": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            },
+                            "tool": {
+                              "type": "string"
+                            },
+                            "words": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "moment",
+                            "tool",
+                            "words",
+                            "does"
+                          ],
+                          "type": "object"
+                        },
+                        "changed": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "created": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "last": {
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "chat_id": {
+                              "type": "string"
+                            },
+                            "did": {
+                              "type": "string"
+                            },
+                            "tool": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "did",
+                            "tool",
+                            "chat_id",
+                            "at"
+                          ],
+                          "type": "object"
+                        },
+                        "made_by": {
+                          "type": "string"
+                        },
+                        "on": {
+                          "type": "boolean"
+                        },
+                        "runs": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "Rule",
+                        "on",
+                        "made_by",
+                        "created",
+                        "changed",
+                        "runs"
+                      ],
+                      "type": "object"
+                    },
+                    "says": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "Hook",
+                    "says"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Change a hook, or switch it on or off."
       }
     },
     "/api/v1/knowledge/embeddings": {
@@ -36719,6 +37303,464 @@
         "security": [],
         "summary": "The people who can sign in to this install, for the sign-in screen. Empty when the signin.list_people setting is off.",
         "x-keystone-door": true
+      }
+    },
+    "/api/v1/skills": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "limits": {
+                      "properties": {
+                        "instructions_max_chars": {
+                          "type": "integer"
+                        },
+                        "most": {
+                          "type": "integer"
+                        },
+                        "name_max_chars": {
+                          "type": "integer"
+                        },
+                        "when_max_chars": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "most",
+                        "name_max_chars",
+                        "when_max_chars",
+                        "instructions_max_chars"
+                      ],
+                      "type": "object"
+                    },
+                    "skills": {
+                      "items": {
+                        "properties": {
+                          "before": {
+                            "type": "integer"
+                          },
+                          "changed": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "created": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "last_loaded": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "loads": {
+                            "type": "integer"
+                          },
+                          "made_by": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "on": {
+                            "type": "boolean"
+                          },
+                          "when": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "when",
+                          "instructions",
+                          "on",
+                          "made_by",
+                          "created",
+                          "changed",
+                          "loads",
+                          "before"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "skills",
+                    "limits"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The person's skills, by name: what each is for, its instructions, whether it is on, and how often it was used."
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "instructions": {
+                    "type": "string"
+                  },
+                  "markdown": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "before": {
+                      "type": "integer"
+                    },
+                    "changed": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "instructions": {
+                      "type": "string"
+                    },
+                    "last_loaded": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "loads": {
+                      "type": "integer"
+                    },
+                    "made_by": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "when": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "when",
+                    "instructions",
+                    "on",
+                    "made_by",
+                    "created",
+                    "changed",
+                    "loads",
+                    "before"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Keep a new skill, on: name, when and instructions, or a whole SKILL.md as markdown."
+      }
+    },
+    "/api/v1/skills/{skill}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "skill",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "deleted"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Remove a skill for good, with its earlier versions."
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "skill",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "instructions": {
+                    "type": "string"
+                  },
+                  "markdown": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "before": {
+                      "type": "integer"
+                    },
+                    "changed": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "instructions": {
+                      "type": "string"
+                    },
+                    "last_loaded": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "loads": {
+                      "type": "integer"
+                    },
+                    "made_by": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "when": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "when",
+                    "instructions",
+                    "on",
+                    "made_by",
+                    "created",
+                    "changed",
+                    "loads",
+                    "before"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Change a skill's words, or switch it on or off. The words it had are kept, and can be put back."
+      }
+    },
+    "/api/v1/skills/{skill}/back": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "skill",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "before": {
+                      "type": "integer"
+                    },
+                    "changed": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "instructions": {
+                      "type": "string"
+                    },
+                    "last_loaded": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "loads": {
+                      "type": "integer"
+                    },
+                    "made_by": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "when": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "when",
+                    "instructions",
+                    "on",
+                    "made_by",
+                    "created",
+                    "changed",
+                    "loads",
+                    "before"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Put back the words a skill had before its last change. It takes no body."
       }
     },
     "/api/v1/stream/test": {

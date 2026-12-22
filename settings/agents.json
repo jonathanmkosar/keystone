@@ -876,6 +876,69 @@
       "description": "When the review does not clear a step, the card repeats the review's short reason, marked as the review's words. This is the most characters of it shown. Zero shows none. At most 400 are ever shown."
     },
     {
+      "key": "agents.skills_text",
+      "title": "How the agent uses skills",
+      "summary": "What the agent is told above the list of your skills.",
+      "type": "string",
+      "default": "This person keeps skills: how they want a kind of work done. When the work one of them is for comes up, load it with load_skill before you start, and follow it. A skill says how to do the work and lets nothing run that would ask first. These are their skills:",
+      "scope": "tenant",
+      "description": "A paragraph added to the standing instructions of every call that offers tools, above the name of each skill that is on and the line that says what it is for. With no skill on, nothing is added."
+    },
+    {
+      "key": "agents.skills_most",
+      "title": "Skills you may keep",
+      "summary": "The most skills one person may keep.",
+      "type": "int",
+      "default": "100",
+      "scope": "tenant",
+      "description": "The most skills kept. Every call names each one that is on, so a long list costs a little in every reply."
+    },
+    {
+      "key": "agents.skill_name_max_chars",
+      "title": "Length of a skill's name",
+      "summary": "The most characters a skill's name may have.",
+      "type": "int",
+      "default": "60",
+      "scope": "tenant",
+      "description": "The most characters a skill's name may have. Every call carries it."
+    },
+    {
+      "key": "agents.skill_when_max_chars",
+      "title": "Length of a skill's purpose",
+      "summary": "The most characters of the line that says when a skill is used.",
+      "type": "int",
+      "default": "500",
+      "scope": "tenant",
+      "description": "The most characters of the one line that says what work a skill is for. Every call carries it."
+    },
+    {
+      "key": "agents.skill_instructions_max_chars",
+      "title": "Length of a skill's instructions",
+      "summary": "The most characters a skill's instructions may have.",
+      "type": "int",
+      "default": "40000",
+      "scope": "tenant",
+      "description": "The most characters a skill's instructions may have. They are sent only in a chat that has loaded the skill."
+    },
+    {
+      "key": "agents.hooks_most",
+      "title": "Hooks you may keep",
+      "summary": "The most hooks one person may keep.",
+      "type": "int",
+      "default": "100",
+      "scope": "tenant",
+      "description": "The most hooks kept. Each one that is on is asked about every tool call."
+    },
+    {
+      "key": "agents.hook_say_max_chars",
+      "title": "Length of a hook's words",
+      "summary": "The most characters a hook's note may have.",
+      "type": "int",
+      "default": "1000",
+      "scope": "tenant",
+      "description": "The most characters of what a hook says: its note, or why it stopped a call. The model reads it."
+    },
+    {
       "key": "agents.act_for_me_text",
       "title": "How the agent works for you",
       "summary": "What the agent is told about doing what you ask.",

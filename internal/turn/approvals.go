@@ -240,6 +240,9 @@ type stepCall struct {
 	// gives for outside content, as it stood when this call was reached.
 	set bool
 	why string
+	// stopped is what the model reads when one of the person's own hooks
+	// stops the call (P26, hooks.go).
+	stopped string
 	// rev is what Keystone's review said of the call, when it was reviewed
 	// in this pass or an earlier one (P10-31, review.go).
 	rev reviewed
@@ -283,11 +286,25 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		if c.Name == leave.Name && pol != approval.Never {
 			pol, set = approval.Ask, true // P10-23: the leave card always asks (leave.go)
 		}
+		covered := lv
+		if asksEveryTime(c.Name) { // P26: what it writes goes into every chat, so no leave covers it (skills.go)
+			covered = approval.Leave{}
+			if pol != approval.Never {
+				pol, set = approval.Ask, true
+			}
+		}
+		// P26: the person's own hooks, before a review or a card (hooks.go).
+		if pol != approval.Never && !have[c.ID].used {
+			if why := r.hookStops(ctx, s, t, c); why != "" {
+				facts[i] = stepCall{tool: tool, known: true, stopped: why}
+				continue
+			}
+		}
 		// An address the agent wrote itself, opened after the chat read
 		// outside content, asks (decision 1021, carries.go).
 		carries := outside && r.carriesOut(ctx, s, t, c)
 		f := stepCall{tool: tool, known: true, set: set, why: why,
-			call: approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: tool.ReadOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), Carries: carries, Leave: lv}}
+			call: approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: tool.ReadOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), Carries: carries, Leave: covered}}
 		// P10-31: a call asks for a review when it asks as it stands and
 		// would run if the review cleared it. The rule says which those
 		// are, so nothing of it is said twice here. A call that was decided
@@ -321,6 +338,10 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		f := facts[i]
 		if !f.known {
 			plans[i] = planned{verdict: approval.VerdictRun} // the registry answers that there is no such tool
+			continue
+		}
+		if f.stopped != "" {
+			plans[i] = planned{verdict: approval.VerdictRefuse, refusal: f.stopped}
 			continue
 		}
 		if v, judged := verdicts[c.ID]; judged {
@@ -445,6 +466,11 @@ func (r *Runner) runPlanned(ctx context.Context, s *tenant.Store, t row, c tools
 	if p.verdict != approval.VerdictRun {
 		return r.o.Tools.Decline(c, p.refusal)
 	}
+	// P26: asked again as it is about to run (hooks.go).
+	stop, notes := r.hookBefore(ctx, s, t, c.ID, c.Name, c.Input)
+	if stop != "" {
+		return r.o.Tools.Decline(c, stop)
+	}
 	if p.row != "" && ctx.Err() == nil && !markUsed(s, p.row) {
 		return r.o.Tools.Decline(c, textUsed)
 	}
@@ -459,6 +485,10 @@ func (r *Runner) runPlanned(ctx context.Context, s *tenant.Store, t row, c tools
 		res = r.o.Tools.Run(ctx, c)
 	}
 	r.noteOutside(s, t, c, res)
+	r.noteSkill(ctx, s, t, c, res) // P26 (skills.go)
+	if res.Ran {
+		r.hookAfter(ctx, s, t, c, &res, notes) // P26 (hooks.go)
+	}
 	return res
 }
 
