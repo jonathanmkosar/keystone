@@ -2,6 +2,7 @@ package responses
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"keystone/internal/models"
@@ -57,5 +58,13 @@ func TestAnEntryThatListsItsLevelsIsSentThem(t *testing.T) {
 		if got := effortOf(c.m, c.req); got != c.want {
 			t.Errorf("%s: effort %q, want %q", name, got, c.want)
 		}
+	}
+}
+
+// A reply held to a schema (decision 1093).
+func TestAnAnswersSchemaIsSent(t *testing.T) {
+	raw, err := json.Marshal(wireRequest{Text: &wireText{Format: wireFormat{Type: "json_schema", Name: "answer", Schema: []byte(`{"type":"object"}`), Strict: true}}})
+	if err != nil || !strings.Contains(string(raw), `"text":{"format":{"type":"json_schema","name":"answer","schema":{"type":"object"},"strict":true}}`) {
+		t.Errorf("sent %s: %v", raw, err)
 	}
 }

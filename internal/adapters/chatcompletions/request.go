@@ -24,6 +24,20 @@ type wireRequest struct {
 	// ReasoningEffort is empty for a request with no effort, so that
 	// request is sent as it was before effort existed.
 	ReasoningEffort string `json:"reasoning_effort,omitempty"`
+
+	ResponseFormat *responseFormat `json:"response_format,omitempty"`
+}
+
+// responseFormat holds the reply to a JSON Schema.
+type responseFormat struct {
+	Type       string     `json:"type"`
+	JSONSchema wireSchema `json:"json_schema"`
+}
+
+type wireSchema struct {
+	Name   string          `json:"name"`
+	Schema json.RawMessage `json:"schema"`
+	Strict bool            `json:"strict"`
 }
 
 type streamOptions struct {
@@ -94,6 +108,9 @@ func buildBody(m models.Model, req seam.Request, sendEffort bool) ([]byte, error
 		Model:         m.ProviderModel,
 		Stream:        true,
 		StreamOptions: &streamOptions{IncludeUsage: true},
+	}
+	if len(req.Answer) > 0 {
+		out.ResponseFormat = &responseFormat{Type: "json_schema", JSONSchema: wireSchema{Name: "answer", Schema: req.Answer, Strict: true}}
 	}
 	if n := req.MaxOutputTokens; n > 0 {
 		out.MaxTokens = min(n, m.OutputLimit)

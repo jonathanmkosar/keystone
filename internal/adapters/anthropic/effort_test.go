@@ -120,3 +120,27 @@ func TestAModelToldNotToThinkIsAskedForLowEffort(t *testing.T) {
 		t.Errorf("a model that takes no effort was sent %s", raw)
 	}
 }
+
+// A reply held to a schema (decision 1093): the schema goes beside the
+// effort, and never on a token count.
+func TestAnAnswersSchemaIsSentBesideTheEffort(t *testing.T) {
+	opts := testOptions()
+	opts.EffortModels = []string{"example-large-*"}
+	p, err := New(testEntry("http://127.0.0.1:1"), testKey, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := textRequest("Is this step part of the work?")
+	req.NoThinking, req.Answer = true, []byte(`{"type":"object"}`)
+	raw, err := p.body(req, true)
+	if err != nil || !strings.Contains(string(raw), `"output_config":{"effort":"low","format":{"type":"json_schema","schema":{"type":"object"}}}`) {
+		t.Errorf("sent %s: %v", raw, err)
+	}
+	if raw, _ := p.body(req, false); strings.Contains(string(raw), "output_config") {
+		t.Errorf("a token count was sent %s", raw)
+	}
+	req.Answer = []byte(`"text"`)
+	if _, err := p.body(req, true); err == nil {
+		t.Error("a schema that is not an object was sent")
+	}
+}

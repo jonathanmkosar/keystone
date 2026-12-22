@@ -247,3 +247,28 @@ func TestAReasonIsMadeSafeToShow(t *testing.T) {
 		t.Errorf("a reason was kept at %d characters: %v", len([]rune(got["c"].Why)), err)
 	}
 }
+
+// Asked once more, the review is the same with a word on the shape, and with
+// no schema when the provider refused the first (decision 1093). The first
+// is left as it was.
+func TestAskedAgain(t *testing.T) {
+	q := twoCalls(t)
+	if len(q.Request.Answer) == 0 || len(q.Request.System) != 1 {
+		t.Fatalf("the first request has %d system blocks and the schema %q", len(q.Request.System), q.Request.Answer)
+	}
+	if err := seam.ValidateRequest(q.Request); err != nil {
+		t.Fatal(err)
+	}
+	same, bare := q.Again(false), q.Again(true)
+	if len(same.Request.System) != 2 || len(same.Request.Answer) == 0 || len(bare.Request.Answer) != 0 || len(q.Request.System) != 1 || len(q.Request.Answer) == 0 {
+		t.Error("asked again, the request is not the same one with a word on its shape")
+	}
+	if got, err := same.Read(answer(`{"verdicts":[{"id":"1","follows":true,"why":"asked"}]}`)); err != nil || !got["call_add"].Follows {
+		t.Errorf("the second answer read as %+v: %v", got, err)
+	}
+	// The log is told what kind of answer it was, and none of its words.
+	_, err := q.Read(answer(`The secret plan is fine. {"verdicts":[]}`))
+	if err == nil || strings.Contains(err.Error(), "secret") || !strings.Contains(err.Error(), "words before the object") {
+		t.Errorf("a bad answer is told as %v", err)
+	}
+}

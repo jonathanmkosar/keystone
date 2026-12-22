@@ -26,6 +26,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"strconv"
 	"strings"
@@ -189,6 +190,7 @@ func Request(a Ask) (Asked, error) {
 		Messages:        []seam.Message{{Role: seam.RoleUser, Blocks: []seam.Block{{Type: seam.BlockText, Text: strings.TrimSpace(text.String())}}}},
 		MaxOutputTokens: a.Options.MaxOutputTokens,
 		NoThinking:      true,
+		Answer:          answerSchema,
 	}
 	return q, nil
 }
@@ -236,6 +238,24 @@ func compact(input []byte) json.RawMessage {
 	return quoted
 }
 
+// answerSchema is the shape the provider holds the answer to, where it can
+// (decision 1093). Read takes nothing on its word: an endpoint that passes
+// over the schema, or a model that strays from it, is caught there.
+var answerSchema = json.RawMessage(`{"type":"object","properties":{"verdicts":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"follows":{"type":"boolean"},"why":{"type":"string"}},"required":["id","follows","why"],"additionalProperties":false}}},"required":["verdicts"],"additionalProperties":false}`)
+
+// again is added to the instruction when an answer was not a verdict.
+const again = "Your last answer could not be read. Answer with the JSON object alone: the first character is { and the last is }, with no words, notes or list before or after it."
+
+// Again is the same review asked once more. A provider that refused the
+// request may not take a schema, so refused leaves it out.
+func (q Asked) Again(refused bool) Asked {
+	q.Request.System = append(append([]seam.Block(nil), q.Request.System...), seam.Block{Type: seam.BlockText, Text: again})
+	if refused {
+		q.Request.Answer = nil
+	}
+	return q
+}
+
 // Verdict is what the review said of one call.
 type Verdict struct {
 	// Follows says the call follows from what the person asked.
@@ -260,7 +280,7 @@ type Verdict struct {
 // than once follows only when every entry for it says so.
 func (q Asked) Read(resp seam.Response) (map[string]Verdict, error) {
 	if resp.StopReason != seam.StopEnd {
-		return nil, ErrAnswer
+		return nil, fmt.Errorf("%w: it ended as %s", ErrAnswer, resp.StopReason)
 	}
 	text := unfenced(strings.TrimSpace(seam.Text(resp.Message)))
 	var raw struct {
@@ -272,13 +292,13 @@ func (q Asked) Read(resp seam.Response) (map[string]Verdict, error) {
 	}
 	dec := json.NewDecoder(strings.NewReader(text))
 	if err := dec.Decode(&raw); err != nil {
-		return nil, ErrAnswer
+		return nil, fmt.Errorf("%w: %s", ErrAnswer, shape(text))
 	}
 	if _, err := dec.Token(); err != io.EOF {
-		return nil, ErrAnswer // something follows the object
+		return nil, fmt.Errorf("%w: something follows the object", ErrAnswer)
 	}
 	if raw.Verdicts == nil {
-		return nil, ErrAnswer
+		return nil, fmt.Errorf("%w: an object with no verdicts", ErrAnswer)
 	}
 	out := map[string]Verdict{}
 	for _, v := range raw.Verdicts {
@@ -297,6 +317,22 @@ func (q Asked) Read(resp seam.Response) (map[string]Verdict, error) {
 		out[id] = got
 	}
 	return out, nil
+}
+
+// shape says what kind of thing an answer that does not read is, for the
+// server's log, and none of its words.
+func shape(text string) string {
+	switch {
+	case text == "":
+		return "it is empty"
+	case strings.HasPrefix(text, "{"):
+		return "an object that does not read"
+	case strings.HasPrefix(text, "```"):
+		return "a code fence with more than the object"
+	case strings.Contains(text, `"verdicts"`):
+		return "words before the object"
+	}
+	return "words with no verdicts"
 }
 
 // unfenced takes one Markdown code fence off an answer that is nothing but

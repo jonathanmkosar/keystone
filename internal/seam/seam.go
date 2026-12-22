@@ -113,6 +113,11 @@ type Request struct {
 	// whose model thinks unless told not to tells it not to. It comes with
 	// no Effort and no ThinkingTokens.
 	NoThinking bool `json:"no_thinking,omitempty"`
+	// Answer is a JSON Schema the whole reply is held to, by the provider,
+	// for a call whose reply Keystone reads and no person does (decision
+	// 1093). Empty leaves the reply free. A provider or a model may still
+	// answer otherwise, so what reads the reply checks it all the same.
+	Answer json.RawMessage `json:"answer,omitempty"`
 	// Cache says where the parts of the request that repeat from one call
 	// of a chat to the next end (P5-03). Nil leaves it to the adapter.
 	Cache *Cache `json:"cache,omitempty"`
@@ -299,6 +304,9 @@ func ValidateRequest(r Request) error {
 	}
 	if r.NoThinking && (r.Effort != "" || r.ThinkingTokens > 0) {
 		return fmt.Errorf("a request with thinking turned off asks for no effort and no thinking tokens")
+	}
+	if len(r.Answer) > 0 && !isJSONObject(r.Answer) {
+		return fmt.Errorf("the answer's schema is not a JSON object")
 	}
 	for i, b := range r.System {
 		if b.Type != BlockText {

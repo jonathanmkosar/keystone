@@ -2,6 +2,7 @@ package chatcompletions
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"keystone/internal/models"
@@ -59,5 +60,19 @@ func TestAnEntryThatListsItsLevelsIsSentThem(t *testing.T) {
 		if got := sentEffort(t, c.m, c.req, c.setting); got != c.want {
 			t.Errorf("%s: reasoning_effort %q, want %q", name, got, c.want)
 		}
+	}
+}
+
+// A reply held to a schema (decision 1093).
+func TestAnAnswersSchemaIsSent(t *testing.T) {
+	m := models.Model{Name: "m", ProviderModel: "m", OutputLimit: 100}
+	req := seam.Request{Messages: []seam.Message{{Role: seam.RoleUser, Blocks: []seam.Block{{Type: seam.BlockText, Text: "Judge."}}}}, Answer: []byte(`{"type":"object"}`)}
+	raw, err := buildBody(m, req, false)
+	if err != nil || !strings.Contains(string(raw), `"response_format":{"type":"json_schema","json_schema":{"name":"answer","schema":{"type":"object"},"strict":true}}`) {
+		t.Errorf("sent %s: %v", raw, err)
+	}
+	req.Answer = nil
+	if raw, _ := buildBody(m, req, false); strings.Contains(string(raw), "response_format") {
+		t.Errorf("a free reply was sent %s", raw)
 	}
 }

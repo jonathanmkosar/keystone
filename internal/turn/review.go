@@ -156,8 +156,8 @@ func (r *Runner) reviewStep(ctx context.Context, s *tenant.Store, t row, calls [
 	var verdicts map[string]review.Verdict
 	for try := 1; ; try++ {
 		var why string
-		var closing, once bool
-		if verdicts, why, closing, once = r.askReview(ctx, s, t, q, timeout); closing {
+		var closing, once, refused bool
+		if verdicts, why, closing, once, refused = r.askReview(ctx, s, t, q, timeout); closing {
 			return nil, true
 		}
 		if why == "" {
@@ -166,7 +166,8 @@ func (r *Runner) reviewStep(ctx context.Context, s *tenant.Store, t row, calls [
 		if once || try == reviewTries {
 			return unreviewed(why)
 		}
-		// Asked once more before a card is shown for it (decision 1092).
+		// Asked once more before a card is shown for it (decisions 1092, 1093).
+		q = q.Again(refused)
 		r.logf("turns: %s turn %s: a step is reviewed again: %s", t.requestID, t.ID, why)
 	}
 	for _, c := range calls {
@@ -188,8 +189,9 @@ const reviewTries = 2
 
 // askReview makes one review call and reads its verdicts. why says what went
 // wrong, and once that asking again would do no good: the turn was stopped,
-// or the call was refused by the spend cap.
-func (r *Runner) askReview(ctx context.Context, s *tenant.Store, t row, q review.Asked, timeout time.Duration) (verdicts map[string]review.Verdict, why string, closing, once bool) {
+// or the call was refused by the spend cap. refused says that the provider
+// would not take the request as it was.
+func (r *Runner) askReview(ctx context.Context, s *tenant.Store, t row, q review.Asked, timeout time.Duration) (verdicts map[string]review.Verdict, why string, closing, once, refused bool) {
 	cctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	// Nothing of the review is streamed to the chat: its words are a card's,
@@ -197,22 +199,22 @@ func (r *Runner) askReview(ctx context.Context, s *tenant.Store, t row, q review
 	got := r.call(cctx, s, t, stepReview, t.reviewer.m, t.reviewer.p, t.reviewer.secrets, q.Request, func(string, any) {})
 	switch {
 	case got.closing:
-		return nil, "", true, false
+		return nil, "", true, false, false
 	case got.err == nil:
 		verdicts, err := q.Read(got.resp)
 		if err != nil {
 			// How it ended and how much it wrote, and never its words.
-			return nil, fmt.Sprintf("the model's answer was not the verdict asked for (it ended as %s, with %d characters)", got.resp.StopReason, len([]rune(seam.Text(got.resp.Message)))), false, false
+			return nil, fmt.Sprintf("the model's answer was not the verdict asked for (%v; %d characters)", err, len([]rune(seam.Text(got.resp.Message)))), false, false, false
 		}
-		return verdicts, "", false, false
+		return verdicts, "", false, false, false
 	case ctx.Err() != nil:
-		return nil, "the turn was stopped", false, true
+		return nil, "the turn was stopped", false, true, false
 	case cctx.Err() != nil:
-		return nil, "the review's call took longer than " + timeout.String(), false, false
+		return nil, "the review's call took longer than " + timeout.String(), false, false, false
 	case got.failure != nil:
-		return nil, "the review's call failed: " + got.failure.Message, false, got.failure.Code == string(seam.ErrSpendCap)
+		return nil, "the review's call failed: " + got.failure.Message, false, got.failure.Code == string(seam.ErrSpendCap), got.failure.Code == string(seam.ErrInvalid)
 	}
-	return nil, "the review's call failed", false, false
+	return nil, "the review's call failed", false, false, false
 }
 
 // reviewOptions reads the review's settings for a person.

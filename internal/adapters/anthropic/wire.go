@@ -28,7 +28,14 @@ type wireRequest struct {
 }
 
 type wireOutputConfig struct {
-	Effort string `json:"effort"`
+	Effort string      `json:"effort,omitempty"`
+	Format *wireFormat `json:"format,omitempty"`
+}
+
+// wireFormat holds the reply to a JSON Schema.
+type wireFormat struct {
+	Type   string          `json:"type"`
+	Schema json.RawMessage `json:"schema"`
 }
 
 type wireMessage struct {
@@ -173,6 +180,12 @@ func (p *Provider) build(req seam.Request, stream, drop bool) ([]byte, error) {
 		// The current models cannot be told not to think, and think at medium
 		// when nothing is said. Low is the least they do (decision 1092).
 		out.OutputConfig = &wireOutputConfig{Effort: string(seam.EffortLow)}
+	}
+	if len(req.Answer) > 0 && stream {
+		if out.OutputConfig == nil {
+			out.OutputConfig = &wireOutputConfig{}
+		}
+		out.OutputConfig.Format = &wireFormat{Type: "json_schema", Schema: req.Answer}
 	}
 	out.Thinking = p.thinking(asked, maxTokens)
 	if drop {

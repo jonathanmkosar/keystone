@@ -88,7 +88,9 @@ The review is made on **the turn's own model and provider**, the same value the 
 
 It is **recorded like every model call** (fixed rule 4): two audit entries of the kind `model` under the turn's request id, and a usage record of the kind `review`, shown on the usage screen as "Reviews of a step". Its tokens and cost are not added to the turn's own totals, as a title's and a summary's are not. Nothing of it is streamed to the chat.
 
-**Asked twice before a card** (decision [1092](decisions/1092-a-small-call-leaves-room-to-think-and-a-review-is-asked-twice.md)). A review whose call failed, ran out of time or gave no verdict is made once more. A verdict that says no is final, and so is the spend cap. The server's log says how a bad answer ended and how long it was, never its words.
+**Asked twice before a card** (decision [1092](decisions/1092-a-small-call-leaves-room-to-think-and-a-review-is-asked-twice.md)). A review whose call failed, ran out of time or gave no verdict is made once more. A verdict that says no is final, and so is the spend cap. The server's log says what kind of answer a bad one was and how long, never its words.
+
+**The provider holds the answer to its shape** (decision [1093](decisions/1093-the-provider-holds-a-reviews-answer-to-its-shape.md)). The request carries a JSON Schema, which each adapter sends in its provider's own way. The reading of the answer takes nothing on the schema's word. The second try adds one fixed line on the shape, and leaves the schema out when the provider refused the first.
 
 ## What is recorded for a call
 

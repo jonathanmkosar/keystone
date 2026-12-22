@@ -22,6 +22,19 @@ type wireRequest struct {
 	Include         []string       `json:"include,omitempty"`
 	Store           bool           `json:"store"`
 	Stream          bool           `json:"stream"`
+	Text            *wireText      `json:"text,omitempty"`
+}
+
+// wireText holds the reply to a JSON Schema.
+type wireText struct {
+	Format wireFormat `json:"format"`
+}
+
+type wireFormat struct {
+	Type   string          `json:"type"`
+	Name   string          `json:"name"`
+	Schema json.RawMessage `json:"schema"`
+	Strict bool            `json:"strict"`
 }
 
 type wireTool struct {
@@ -136,6 +149,10 @@ func (p *Provider) body(req seam.Request) ([]byte, error) {
 
 	for _, t := range req.Tools {
 		w.Tools = append(w.Tools, wireTool{Type: "function", Name: t.Name, Description: t.Description, Parameters: compact(t.InputSchema)})
+	}
+
+	if len(req.Answer) > 0 {
+		w.Text = &wireText{Format: wireFormat{Type: "json_schema", Name: "answer", Schema: req.Answer, Strict: true}}
 	}
 
 	w.MaxOutputTokens = req.MaxOutputTokens
