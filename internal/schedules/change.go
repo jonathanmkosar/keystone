@@ -27,24 +27,15 @@ const (
 	actionDelete = "delete"
 )
 
-const changeDescription = "Change one of the person's scheduled tasks: edit it, pause it, resume it, run it now, or delete it. " +
-	"Use it when the person asks for that. Call list_schedules first for its id. " +
-	"For edit, give only what changes: name, prompt, recurrence or model; the rest stays. " +
-	"A new prompt replaces the old one whole, so write it in full, standing alone. " +
-	"run starts a run now, in a chat of its own, and changes no time. delete is for good; the chats of its past runs stay."
+// Both are kept short: they go with every request, and a small local model
+// has little room.
+const changeDescription = "Edit, pause, resume, run now or delete a scheduled task, when the person asks. Take its id from list_schedules. " +
+	"For edit give only what changes; a new prompt replaces the old one whole."
 
-const changeSchema = `{"type":"object","properties":{` +
-	`"id":{"type":"string","description":"The schedule's id, from list_schedules."},` +
+const changeSchema = `{"type":"object","properties":{"id":{"type":"string"},` +
 	`"action":{"type":"string","enum":["edit","pause","resume","run","delete"]},` +
-	`"name":{"type":"string","description":"For edit: its new name."},` +
-	`"prompt":{"type":"string","description":"For edit: the whole new message each run sends."},` +
-	`"recurrence":{"type":"object","description":"For edit: when it runs from now on, in the person's time zone, whole, as in create_schedule.","properties":{` +
-	`"kind":{"type":"string","enum":["hourly","daily","weekdays","weekly","once"]},` +
-	`"time":{"type":"string","description":"HH:MM on a 24-hour clock."},"minute":{"type":"integer","minimum":0,"maximum":59},` +
-	`"days":{"type":"array","items":{"type":"string","enum":["mon","tue","wed","thu","fri","sat","sun"]}},` +
-	`"date":{"type":"string","description":"YYYY-MM-DD."}},"required":["kind"]},` +
-	`"model":{"type":"string","description":"For edit: the name of a model in the person's registry."}},` +
-	`"required":["id","action"]}`
+	`"name":{"type":"string"},"prompt":{"type":"string"},` +
+	`"recurrence":{"type":"object","description":"Whole, as in create_schedule."},"model":{"type":"string"}},"required":["id","action"]}`
 
 // changeArgs is what a model sends change_schedule.
 type changeArgs struct {

@@ -164,7 +164,7 @@ func viewsList() (problems []string, err error) {
 		return nil, err
 	}
 	known := map[string]bool{jobs.ToolName: true, subagents.ToolName: true, turn.ProposeResearchTool: true, artifacts.CreateName: true,
-		schedules.CreateToolName: true, schedules.ListToolName: true}
+		schedules.CreateToolName: true, schedules.ListToolName: true, schedules.ChangeToolName: true}
 	for _, t := range reg.List() {
 		known[t.Name] = true
 	}
