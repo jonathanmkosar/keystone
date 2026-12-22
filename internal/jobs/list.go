@@ -18,6 +18,9 @@ import (
 // it, with what a reader outside a chat needs beside it.
 type Listed struct {
 	Task
+	// Seq is the task's place in the order tasks were made, for
+	// Filter.Before.
+	Seq int64 `json:"-"`
 	// RequestID is the task's own request id: every turn of the task is
 	// sent under it, so its model calls, tool calls and usage records carry
 	// it, and its spend and its trace are read by it.
@@ -40,6 +43,9 @@ type Filter struct {
 	Status string
 	// EndedSince keeps the tasks that ended at or after this time.
 	EndedSince time.Time
+	// Before keeps the tasks made before the one with this Seq, for the
+	// next page of a list. Zero keeps every one.
+	Before int64
 	// Limit is the most tasks to return, the newest. Zero means all.
 	Limit int
 }
@@ -59,7 +65,11 @@ func List(ctx context.Context, s *tenant.Store, f Filter) ([]Listed, error) {
 		where = append(where, "ended_at <> '' AND ended_at >= ?")
 		args = append(args, f.EndedSince.UTC().Format(timeLayout))
 	}
-	q := "SELECT " + jobColumns + `,
+	if f.Before > 0 {
+		where = append(where, "seq < ?")
+		args = append(args, f.Before)
+	}
+	q := "SELECT " + jobColumns + `, seq,
 		EXISTS(SELECT 1 FROM schedule_runs r WHERE r.job_id = jobs.id),
 		coalesce((SELECT CASE WHEN t.started_at <> '' THEN t.started_at ELSE t.created_at END FROM turns t WHERE t.id = jobs.turn_id), '')
 		FROM jobs`
@@ -78,13 +88,14 @@ func List(ctx context.Context, s *tenant.Store, f Filter) ([]Listed, error) {
 	defer rows.Close()
 	var out []Listed
 	for rows.Next() {
+		var seq int64
 		var scheduled bool
 		var round string
-		j, err := scanJob(withMore{rows, []any{&scheduled, &round}})
+		j, err := scanJob(withMore{rows, []any{&seq, &scheduled, &round}})
 		if err != nil {
 			return nil, err
 		}
-		l := Listed{Task: j.Task, RequestID: j.requestID, Scheduled: scheduled}
+		l := Listed{Task: j.Task, Seq: seq, RequestID: j.requestID, Scheduled: scheduled}
 		if round != "" {
 			at, err := time.Parse(timeLayout, round)
 			if err != nil {

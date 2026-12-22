@@ -2,6 +2,7 @@ package operations
 
 import (
 	"context"
+	"strconv"
 	"time"
 
 	"keystone/internal/audit"
@@ -91,6 +92,37 @@ func lines(ctx context.Context, s *tenant.Store, ts []jobs.Listed) ([]TaskLine, 
 		out = append(out, l)
 	}
 	return out, nil
+}
+
+// TasksPage is one page of the person's tasks, newest first.
+type TasksPage struct {
+	// Counts is how many tasks are in each state, as the report's are.
+	Counts map[string]int `json:"counts"`
+	// Tasks are the page's tasks, up to operations.tasks_page.
+	Tasks []TaskLine `json:"tasks"`
+	// Next is what before takes for the page after this one. Absent on
+	// the last page.
+	Next string `json:"next,omitempty"`
+}
+
+// TasksBefore is the page of a person's tasks made before the one whose
+// place is before; zero is the newest page.
+func TasksBefore(ctx context.Context, s *tenant.Store, before int64, size int) (TasksPage, error) {
+	page := TasksPage{}
+	var err error
+	if page.Counts, err = jobs.Tally(ctx, s); err != nil {
+		return page, err
+	}
+	got, err := jobs.List(ctx, s, jobs.Filter{Before: before, Limit: size + 1})
+	if err != nil {
+		return page, err
+	}
+	if len(got) > size {
+		got = got[:size]
+		page.Next = strconv.FormatInt(got[size-1].Seq, 10)
+	}
+	page.Tasks, err = lines(ctx, s, got)
+	return page, err
 }
 
 // readJobs is the person's tasks by state, the newest, the stuck and the

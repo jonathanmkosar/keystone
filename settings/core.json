@@ -486,6 +486,15 @@
       "description": "How many of the newest background tasks and scheduled runs Operations lists, and how many of those that failed. From 1 to 100."
     },
     {
+      "key": "operations.tasks_page",
+      "title": "Tasks a page",
+      "summary": "How many tasks the full list brings at a time.",
+      "type": "int",
+      "default": "30",
+      "scope": "tenant",
+      "description": "How many background tasks and scheduled runs each page of the full list holds: the Tasks tab on the phone, and Show earlier in Operations. From 1 to 100."
+    },
+    {
       "key": "operations.traces_shown",
       "title": "Traces listed",
       "summary": "How many recent traces Operations lists.",

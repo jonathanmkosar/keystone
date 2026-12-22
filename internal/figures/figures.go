@@ -83,6 +83,7 @@ const (
 	SettingTrendMinSpan    = "operations.trend_min_span"
 	SettingHealthWindow    = "operations.health_window"
 	SettingJobsShown       = "operations.jobs_shown"
+	SettingTasksPage       = "operations.tasks_page"
 	SettingTracesShown     = "operations.traces_shown"
 	SettingStuckAfter      = "operations.stuck_after"
 	SettingModelErrorWatch = "operations.model_error_watch_percent"
@@ -125,7 +126,9 @@ type Settings struct {
 	HealthWindow time.Duration
 	StuckAfter   time.Duration
 	JobsShown    int
-	TracesShown  int
+	// TasksPage is how many tasks a page of the whole list holds.
+	TasksPage   int
+	TracesShown int
 	// ModelErrorWatch is the share of a model's calls, in percent, that
 	// may fail before its health reads as errors.
 	ModelErrorWatch int
@@ -168,6 +171,7 @@ func ReadSettings(ctx context.Context, s *tenant.Store, reg []settings.Setting) 
 	out.HealthWindow = dur(SettingHealthWindow, healthBounds)
 	out.StuckAfter = dur(SettingStuckAfter, stuckBounds)
 	out.JobsShown = num(SettingJobsShown, shownBounds)
+	out.TasksPage = num(SettingTasksPage, shownBounds)
 	out.TracesShown = num(SettingTracesShown, shownBounds)
 	out.ModelErrorWatch = num(SettingModelErrorWatch, [2]int{1, 100})
 	for key, setting := range map[string]string{

@@ -3,6 +3,7 @@ package operations
 import (
 	"context"
 	"net/http"
+	"strconv"
 	"time"
 
 	"keystone/internal/api"
@@ -22,7 +23,7 @@ type Options struct {
 	Now func() time.Time
 }
 
-// Routes returns Operations' two routes. Each acts for the signed-in
+// Routes returns Operations' three routes. Each acts for the signed-in
 // person, on the store the shell hands it, so a person sees their own
 // tenant and no one else's (fixed rule 1).
 func Routes(o Options) []api.Route {
@@ -40,6 +41,12 @@ func Routes(o Options) []api.Route {
 			Method: "GET", Path: api.Prefix + "operations/watch", Handle: o.watch,
 			Summary: "The limits at or past their watch level, which the home screen shows a notice for. They are read as the Operations report reads them.",
 			Reply:   WatchReply{},
+		},
+		{
+			Method: "GET", Path: api.Prefix + "operations/tasks", Handle: o.tasks,
+			Summary: "Every background task and scheduled run you have, across your chats, newest first, a page at a time (operations.tasks_page), with how many are in each state.",
+			Query:   []api.Param{{Name: "before", Description: "The next of the page before. Absent for the newest page."}},
+			Reply:   TasksPage{},
 		},
 	}
 }
@@ -77,6 +84,33 @@ func (o Options) watch(w http.ResponseWriter, r *http.Request, c api.Call) {
 		return
 	}
 	api.WriteJSON(w, http.StatusOK, rep)
+}
+
+func (o Options) tasks(w http.ResponseWriter, r *http.Request, c api.Call) {
+	var before int64
+	if v := r.URL.Query().Get("before"); v != "" {
+		var err error
+		if before, err = strconv.ParseInt(v, 10, 64); err != nil || before < 1 {
+			api.Error(w, r, http.StatusBadRequest, "bad_request", "before is the next of a page of tasks")
+			return
+		}
+	}
+	reg, err := settings.Registry()
+	if err != nil {
+		o.fail(w, r, c, err)
+		return
+	}
+	cfg, err := ReadSettings(r.Context(), c.Store, reg)
+	if err != nil {
+		o.fail(w, r, c, err)
+		return
+	}
+	page, err := TasksBefore(r.Context(), c.Store, before, cfg.TasksPage)
+	if err != nil {
+		o.fail(w, r, c, err)
+		return
+	}
+	api.WriteJSON(w, http.StatusOK, page)
 }
 
 func (o Options) fail(w http.ResponseWriter, r *http.Request, c api.Call, err error) {

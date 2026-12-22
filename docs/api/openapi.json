@@ -30093,6 +30093,135 @@
         "x-keystone-view": "operations"
       }
     },
+    "/api/v1/operations/tasks": {
+      "get": {
+        "parameters": [
+          {
+            "description": "The next of the page before. Absent for the newest page.",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "counts": {
+                      "additionalProperties": {
+                        "type": "integer"
+                      },
+                      "type": "object"
+                    },
+                    "next": {
+                      "type": "string"
+                    },
+                    "tasks": {
+                      "items": {
+                        "properties": {
+                          "budget_micros": {
+                            "type": "integer"
+                          },
+                          "chat_id": {
+                            "type": "string"
+                          },
+                          "created": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "ended": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "error": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "progress": {
+                            "type": "string"
+                          },
+                          "round_started": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "rounds": {
+                            "type": "integer"
+                          },
+                          "scheduled": {
+                            "type": "boolean"
+                          },
+                          "spent_micros": {
+                            "type": "integer"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "steps": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "turn_id": {
+                            "type": "string"
+                          },
+                          "waiting": {
+                            "type": "boolean"
+                          },
+                          "work_chat_id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "scheduled",
+                          "status",
+                          "waiting",
+                          "chat_id",
+                          "work_chat_id",
+                          "rounds",
+                          "steps",
+                          "budget_micros",
+                          "spent_micros",
+                          "created"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "counts",
+                    "tasks"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Every background task and scheduled run you have, across your chats, newest first, a page at a time (operations.tasks_page), with how many are in each state.",
+        "x-keystone-view": "operations"
+      }
+    },
     "/api/v1/operations/watch": {
       "get": {
         "responses": {

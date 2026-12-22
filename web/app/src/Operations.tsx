@@ -19,6 +19,8 @@ import {
   amount,
   dollars,
   readOperations,
+  readTasksPage,
+  withEarlier,
   type OpsLimit,
   type OpsModel,
   type OpsReport,
@@ -597,6 +599,24 @@ function taskSpend(t: OpsTask): string {
 function Tasks({ report, now }: { report: OpsReport; now: number }) {
   const j = report.jobs;
   const order = ["running", "queued", "paused", "waiting", "done", "stopped", "failed"];
+  // The report has the newest few. The rest is read a page at a time, when asked for.
+  const [read, setRead] = useState<OpsTask[]>([]);
+  const [next, setNext] = useState<string | null>(null);
+  const [state, setState] = useState<"" | "reading" | "failed">("");
+  const total = ["running", "queued", "paused", "done", "stopped", "failed"].reduce((n, k) => n + (j.counts[k] ?? 0), 0);
+  const tasks = withEarlier(j.newest, read);
+  const more = next === null ? total > j.newest.length : next !== "";
+  async function earlier() {
+    setState("reading");
+    try {
+      const page = await readTasksPage(next ?? "");
+      setRead((had) => withEarlier(had, page.tasks));
+      setNext(page.next ?? "");
+      setState("");
+    } catch {
+      setState("failed");
+    }
+  }
   const words = order.filter((k) => (j.counts[k] ?? 0) > 0).map((k) => `${count(j.counts[k])} ${k === "waiting" ? "waiting for you" : k}`);
   return (
     <section className="ops-section" aria-label="Background tasks">
@@ -615,7 +635,7 @@ function Tasks({ report, now }: { report: OpsReport; now: number }) {
               </tr>
             </thead>
             <tbody>
-              {j.newest.map((t) => (
+              {tasks.map((t) => (
                 <tr key={t.id}>
                   <td>
                     <div className="ops-name">
@@ -635,6 +655,16 @@ function Tasks({ report, now }: { report: OpsReport; now: number }) {
             </tbody>
           </table>
         </div>
+      )}
+      {more && (
+        <button type="button" className="button" disabled={state === "reading"} onClick={() => void earlier()}>
+          {state === "reading" ? "Reading" : "Show earlier"}
+        </button>
+      )}
+      {state === "failed" && (
+        <p className="ops-small" role="alert">
+          The earlier tasks could not be read. Try again.
+        </p>
       )}
     </section>
   );

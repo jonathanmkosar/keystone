@@ -192,6 +192,22 @@ export async function readOperations(): Promise<OpsReport> {
   return data;
 }
 
+/** One page of every task and run, newest first. */
+export type OpsTasksPage = { counts: Record<string, number>; tasks: OpsTask[]; next?: string };
+
+/** Reads a page of every task and run: the newest, or the one after the page whose next is given. */
+export async function readTasksPage(before = ""): Promise<OpsTasksPage> {
+  const data = await call("GET", "/api/v1/operations/tasks" + (before ? `?before=${encodeURIComponent(before)}` : ""));
+  if (!isObject(data) || !Array.isArray(data.tasks)) throw new ApiError("not-ready", 200);
+  return data as OpsTasksPage;
+}
+
+/** The report's newest tasks, as they stand now, over the earlier ones already read. */
+export function withEarlier(newest: OpsTask[], read: OpsTask[]): OpsTask[] {
+  const now = new Set(newest.map((t) => t.id));
+  return [...newest, ...read.filter((t) => !now.has(t.id))];
+}
+
 /** Reads the limits at or past their watch level. */
 export async function readWatch(): Promise<OpsWatch> {
   const data = await call("GET", "/api/v1/operations/watch");

@@ -25,7 +25,7 @@ w, err := operations.Watch(ctx, store, registry, time.Now())
 | `Start(goer, in, cfg, log, now)` | The sampler, as a goroutine under the turn runner: at once, then every `cfg.SnapshotEvery`. |
 | `Keep(ctx, s, snaps)`, `Snapshots(ctx, s, key, since)`, `Newest(ctx, s)` | Writes snapshots, reads one limit's, and the time of the newest. A check or a drill generates snapshots with `Keep`. |
 | `ReadSettings(ctx, s, reg)`, `ReadConfig(get)`, `DefaultConfig()` | The report's settings as they stand for a tenant; the sampler's install settings. |
-| `Routes(Options)` | The two routes. `Options` holds the scheduler's `List`, the log and a clock. |
+| `Routes(Options)` | The three routes. `Options` holds the scheduler's `List`, the log and a clock. |
 | `Report`, `JobsPart`, `TaskLine`, `SchedulesPart`, `ScheduleLine`, `RunLine`, `ModelsPart`, `ModelHealth`, `CallError`, `Trace`, `ToolStep`, `Limit`, `Trend`, `Point`, `Snapshot`, `WatchReply` | The shapes, below. |
 
 The package imports the jobs, schedules, unattended runs, usage records, usage report, model registry, audit log, tenant store, tenant settings and the API shell. It enforces no fixed rule, so it may read settings. A person reaches only their own tenant because each route acts on the store the shell hands it (fixed rule 1). It writes only its own snapshots: the usage records and the audit log are read and never changed, so call recording (fixed rule 4) is as it was. How it reads each part, and why it keeps no count of its own, is decision [0462](decisions/0462-operations-reads-each-part-and-sums-nothing-a-second-way.md).
@@ -48,6 +48,8 @@ The package imports the jobs, schedules, unattended runs, usage records, usage r
 A `TaskLine` is a task's id, title, `scheduled`, status, waiting, progress, its two chats and round's turn, rounds and steps, budget and spend, its error's words (through `audit.Scrub`), and its times. Its spend is summed from the usage records of its request id (`unattended.Spent`), as its budget's gate sums it, not read from the task's row (decision [0462](decisions/0462-operations-reads-each-part-and-sums-nothing-a-second-way.md)).
 
 The list comes from `jobs.List` and `jobs.Tally`, new in `internal/jobs/list.go`: a task across every chat, read through the package's own `scanJob`, so a task the pause switch holds reads as paused here as it does on the task routes; `List` adds the task's request id, whether a schedule run started it, and when its current round began.
+
+**Every task.** `GET /api/v1/operations/tasks` is the whole list, newest first, a page of `operations.tasks_page` at a time, as `TaskLine`s with the same `counts`. `next` is what `before` takes for the page after; it is the task's place in the order tasks were made, so a task started meanwhile moves nothing. The phone's Tasks tab reads it, and Show earlier in Operations does.
 
 ## Schedules
 
@@ -124,7 +126,7 @@ A run's budget has no snapshots: its points are its usage records on models that
 | `GET /api/v1/operations` | `Report`: `at`, `jobs`, `schedules`, `models`, `traces`, `limits`, `crossed`. |
 | `GET /api/v1/operations/watch` | `WatchReply`: `at`, `crossed`, the limits at or past their watch level. |
 
-Both added in `internal/app/app.go` with one line, and in `docs/api/openapi.json`. A report that cannot be read is 500 `failed`, with the reason in the server's log. The two routes are walked with every other by `tenant isolation`, `calls recorded` and `no keys in output` ([tools.md](tools.md)).
+All added in `internal/app/app.go` with one line, and in `docs/api/openapi.json`. A report that cannot be read is 500 `failed`, with the reason in the server's log. The three routes are walked with every other by `tenant isolation`, `calls recorded` and `no keys in output` ([tools.md](tools.md)).
 
 ## Settings
 
@@ -140,6 +142,7 @@ In `settings/core.json`. A value outside its bounds is taken as the nearest boun
 | `operations.trend_window` | `168h` | tenant | How far back a trend looks. 1h to 90 days. |
 | `operations.trend_min_span` | `24h` | tenant | How long a limit's snapshots must span before its trend and its fill date are told. 0 to 30 days. |
 | `operations.health_window` | `24h` | tenant | The window of model health and of failed tasks. 5m to 30 days. |
+| `operations.tasks_page` | `30` | tenant | How many tasks each page of the whole list holds. 1 to 100. |
 | `operations.jobs_shown` | `10` | tenant | How many of the newest tasks, and of the failed, are listed. 1 to 100. |
 | `operations.traces_shown` | `20` | tenant | How many traces are listed. 1 to 100. |
 | `operations.stuck_after` | `30m` | tenant | When an open round counts as stuck. |
