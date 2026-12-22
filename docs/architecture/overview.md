@@ -574,6 +574,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1091 | [The limits on an agent's work are doubled](decisions/1091-the-limits-on-an-agents-work-are-doubled.md) |
 | 1092 | [A small call leaves room to think, and a review is asked twice before a card](decisions/1092-a-small-call-leaves-room-to-think-and-a-review-is-asked-twice.md) |
 | 1093 | [The provider holds a review's answer to its shape](decisions/1093-the-provider-holds-a-reviews-answer-to-its-shape.md) |
+| 1094 | [A person picks the model a task runs with](decisions/1094-a-person-picks-the-model-a-task-runs-with.md) |
 | 1073 | [Who wrote in Waymarks is read from its own audit log](decisions/1073-who-wrote-in-waymarks-is-read-from-its-own-audit-log.md) |
 | 1072 | [The built-in store crosses to Waymarks as sources](decisions/1072-the-built-in-store-crosses-to-waymarks-as-sources.md) |
 | 1071 | [Waymarks is connected in one step from an address and an administrator's token](decisions/1071-waymarks-is-connected-in-one-step-from-an-address-and-an-administrators-token.md) |

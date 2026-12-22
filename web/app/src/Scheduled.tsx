@@ -361,7 +361,7 @@ export function Scheduled() {
   const [params, setParams] = useSearchParams();
   const chosen = params.get("s") ?? "";
   // A task's "Make it scheduled" opens the form with its name and words (TaskActions.tsx).
-  const draft = useLocation().state as { name?: string; prompt?: string } | null;
+  const draft = useLocation().state as { name?: string; prompt?: string; model?: string } | null;
   const [mode, setMode] = useState<"view" | "new" | "edit">(params.has("new") ? "new" : "view");
   const [list, setList] = useState<Loaded<SchedulesReply>>({ state: "loading" });
   const [detail, setDetail] = useState<ScheduleReply | null>(null);

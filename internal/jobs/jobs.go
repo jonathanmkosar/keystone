@@ -97,6 +97,9 @@ type Task struct {
 	// ScheduleID is the scheduled task this is a run of. Absent for a
 	// background task, and once the schedule is deleted.
 	ScheduleID string `json:"schedule_id,omitempty"`
+	// Model is the model picked for it, by its name in the registry. Absent
+	// when none was: it then ran on a new chat's own, or on Auto.
+	Model string `json:"model,omitempty"`
 	// Status is queued, running, paused, done, stopped or failed.
 	Status string `json:"status"`
 	// Waiting says a tool call of its round waits for the person's
@@ -142,6 +145,9 @@ type StartBody struct {
 	// its kind: agents.task_budget_usd, or agents.schedule_budget_usd for a
 	// scheduled run. A model's start_background_task cannot give one.
 	BudgetUSD *float64 `json:"budget_usd,omitempty"`
+	// Model is the model its turns use, by its name in the registry. Absent
+	// means a new chat's own. A model's start_background_task cannot give one.
+	Model string `json:"model,omitempty"`
 	// Kind is the kind of unattended run the task is: a task, or a
 	// scheduled run. It is not part of the API: the scheduler sets it.
 	Kind unattended.Kind `json:"-"`
@@ -152,6 +158,9 @@ type StartBody struct {
 type AgainBody struct {
 	Text  string `json:"text,omitempty"`
 	Title string `json:"title,omitempty"`
+	// Model is a model by its name in the registry, or empty for a new
+	// chat's own. Absent stays as the task had it.
+	Model *string `json:"model,omitempty"`
 }
 
 // TaskDeleted answers DELETE of a task.

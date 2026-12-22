@@ -17691,6 +17691,9 @@
                           "max_rounds": {
                             "type": "integer"
                           },
+                          "model": {
+                            "type": "string"
+                          },
                           "note_message_id": {
                             "type": "integer"
                           },
@@ -17803,6 +17806,9 @@
                   "budget_usd": {
                     "type": "number"
                   },
+                  "model": {
+                    "type": "string"
+                  },
                   "text": {
                     "type": "string"
                   },
@@ -17862,6 +17868,9 @@
                     },
                     "max_rounds": {
                       "type": "integer"
+                    },
+                    "model": {
+                      "type": "string"
                     },
                     "note_message_id": {
                       "type": "integer"
@@ -18065,6 +18074,9 @@
                     "max_rounds": {
                       "type": "integer"
                     },
+                    "model": {
+                      "type": "string"
+                    },
                     "note_message_id": {
                       "type": "integer"
                     },
@@ -18176,6 +18188,9 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "model": {
+                    "type": "string"
+                  },
                   "text": {
                     "type": "string"
                   },
@@ -18232,6 +18247,9 @@
                     },
                     "max_rounds": {
                       "type": "integer"
+                    },
+                    "model": {
+                      "type": "string"
                     },
                     "note_message_id": {
                       "type": "integer"
@@ -18396,6 +18414,9 @@
                         "max_rounds": {
                           "type": "integer"
                         },
+                        "model": {
+                          "type": "string"
+                        },
                         "note_message_id": {
                           "type": "integer"
                         },
@@ -18506,6 +18527,9 @@
                         },
                         "max_rounds": {
                           "type": "integer"
+                        },
+                        "model": {
+                          "type": "string"
                         },
                         "note_message_id": {
                           "type": "integer"
@@ -18660,6 +18684,9 @@
                     },
                     "max_rounds": {
                       "type": "integer"
+                    },
+                    "model": {
+                      "type": "string"
                     },
                     "note_message_id": {
                       "type": "integer"

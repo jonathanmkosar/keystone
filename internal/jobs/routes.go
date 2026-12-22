@@ -210,7 +210,10 @@ func (r *Runner) again(w http.ResponseWriter, req *http.Request, c api.Call) {
 	}
 	var t Task
 	if err == nil {
-		start := StartBody{Text: cmp.Or(strings.TrimSpace(body.Text), j.Task.Task), Title: cmp.Or(strings.TrimSpace(body.Title), j.Title)}
+		start := StartBody{Text: cmp.Or(strings.TrimSpace(body.Text), j.Task.Task), Title: cmp.Or(strings.TrimSpace(body.Title), j.Title), Model: j.Model}
+		if body.Model != nil {
+			start.Model = *body.Model
+		}
 		by := StartedByPerson
 		if start.Text == j.Task.Task {
 			// The same words are whose they were: a model's that nobody

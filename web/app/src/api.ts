@@ -1253,6 +1253,8 @@ export type Task = {
   started_by: "person" | "tool";
   /** The scheduled task this is a run of (decision 1090). Absent for a background task. */
   schedule_id?: string;
+  /** The model picked for it. Absent: a new chat's own. */
+  model?: string;
   /** paused: the switch that pauses every agent holds it (P8-05). */
   status: "queued" | "running" | "paused" | "done" | "stopped" | "failed";
   /** A call of its round waits for the person's approval, in its own chat. */
@@ -1300,9 +1302,9 @@ export async function stopTask(chatId: string, taskId: string): Promise<Task> {
   return taskFrom(await call("POST", `${tasksPath(chatId)}/${encodeURIComponent(taskId)}/stop`));
 }
 
-/** Runs a task again from the start, in a new chat, with new words when they are given (decision 1090). */
-export async function runTaskAgain(chatId: string, taskId: string, text?: string): Promise<Task> {
-  return taskFrom(await call("POST", `${tasksPath(chatId)}/${encodeURIComponent(taskId)}/again`, text ? { text } : {}));
+/** Runs a task again from the start, in a new chat, with new words and another model when they are given (decisions 1090, 1094). An empty model is a new chat's own. */
+export async function runTaskAgain(chatId: string, taskId: string, text?: string, model?: string): Promise<Task> {
+  return taskFrom(await call("POST", `${tasksPath(chatId)}/${encodeURIComponent(taskId)}/again`, { ...(text ? { text } : {}), ...(model === undefined ? {} : { model }) }));
 }
 
 /** Deletes a task and the chat it worked in. */

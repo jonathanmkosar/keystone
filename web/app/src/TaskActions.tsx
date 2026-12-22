@@ -7,6 +7,7 @@ import { Link, useNavigate } from "react-router";
 import { ApiError, deleteTask, runScheduleNow, runTaskAgain, type Task } from "./api";
 import { useChats } from "./chats";
 import { Icon } from "./Icon";
+import { ModelSelect } from "./ModelSelect";
 import { said } from "./SettingsParts";
 
 export function TaskActions({ chatId, task }: { chatId: string; task: Task }) {
@@ -14,6 +15,7 @@ export function TaskActions({ chatId, task }: { chatId: string; task: Task }) {
   const { refresh } = useChats();
   const [mode, setMode] = useState<"" | "edit" | "delete">("");
   const [text, setText] = useState(task.task);
+  const [model, setModel] = useState(task.model ?? "");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const run = task.chat_id === task.work_chat_id; // a scheduled run works in the chat it was started in
@@ -33,13 +35,13 @@ export function TaskActions({ chatId, task }: { chatId: string; task: Task }) {
     }
   }
 
-  const again = (words?: string) =>
+  const again = (words?: string, on?: string) =>
     act(async () => {
       if (task.schedule_id) {
         const started = await runScheduleNow(task.schedule_id);
         return started.chat_id ? `/chats/${started.chat_id}` : `/scheduled?s=${encodeURIComponent(task.schedule_id)}`;
       }
-      return `/chats/${(await runTaskAgain(chatId, task.id, words)).work_chat_id}`;
+      return `/chats/${(await runTaskAgain(chatId, task.id, words, on)).work_chat_id}`;
     }, "It did not start. Try again.");
 
   if (mode === "edit") {
@@ -48,10 +50,11 @@ export function TaskActions({ chatId, task }: { chatId: string; task: Task }) {
         className="task-edit"
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
-          void again(text.trim());
+          void again(text.trim(), model);
         }}
       >
         <textarea className="textarea textarea-tall" aria-label="What to do" value={text} disabled={busy} onChange={(e) => setText(e.target.value)} />
+        <ModelSelect value={model} onChange={setModel} disabled={busy} />
         {problem && (
           <p className="task-problem" role="alert">
             {problem}
@@ -101,7 +104,7 @@ export function TaskActions({ chatId, task }: { chatId: string; task: Task }) {
                     Edit
                   </button>
                 )}
-                <Link className="button" to="/scheduled?new" state={{ name: task.title, prompt: task.task }}>
+                <Link className="button" to="/scheduled?new" state={{ name: task.title, prompt: task.task, model: task.model }}>
                   <Icon name="scheduled" size={16} />
                   Make it scheduled
                 </Link>

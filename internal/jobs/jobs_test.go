@@ -608,3 +608,52 @@ func TestATaskIsRunAgainInANewChatAndDeleted(t *testing.T) {
 	}
 	sv.call(g.test.ID, "DELETE", one, "", http.StatusNotFound, nil)
 }
+
+// A task run again with a model picked for it runs on that model, keeps it
+// when it is run again with nothing said, and goes back to a new chat's own
+// when an empty one is sent. A model that is not there is refused (decision
+// 1094).
+func TestATaskRunsOnTheModelPickedForIt(t *testing.T) {
+	g := newRig(t)
+	var paid, house atomic.Int32
+	g.extra = adapters.Set{
+		models.AdapterAnthropic:       func(models.Model, string) (seam.Provider, error) { return answers{"From the paid model.", &paid}, nil },
+		models.AdapterChatCompletions: func(models.Model, string) (seam.Provider, error) { return answers{"From the house.", &house}, nil },
+	}
+	g.addModels(paidModel, houseModel)
+	g.set(g.ordinary.ID, tenantsettings.Person, "chats.default_model", "paid-large")
+	sv := g.serve(nil)
+	parent := sv.newChat(g.ordinary.ID)
+	_, first := sv.follow(g.ordinary.ID, sv.start(g.ordinary.ID, parent, "Name three harbour birds.", "Birds"))
+	if first.Model != "" {
+		t.Errorf("a task nobody picked a model for says %q", first.Model)
+	}
+	runsOn := func(task Task) (name string) {
+		g.with(g.ordinary.ID, func(s *tenant.Store) {
+			if err := s.DB().QueryRow("SELECT model FROM jobs WHERE id = ?", task.ID).Scan(&name); err != nil {
+				t.Fatal(err)
+			}
+		})
+		return name
+	}
+	again := func(of Task, body string) Task {
+		var got Task
+		sv.call(g.ordinary.ID, "POST", "chats/"+of.WorkChatID+"/tasks/"+of.ID+"/again", body, http.StatusCreated, &got)
+		sv.follow(g.ordinary.ID, got)
+		return got
+	}
+	picked := again(first, `{"model":"house-small"}`)
+	if picked.Model != "house-small" || runsOn(picked) != "house-small" {
+		t.Errorf("picked, the task says %q and runs on %q", picked.Model, runsOn(picked))
+	}
+	if kept := again(picked, `{}`); kept.Model != "house-small" || runsOn(kept) != "house-small" {
+		t.Errorf("run again, the task says %q and runs on %q", kept.Model, runsOn(kept))
+	}
+	if own := again(picked, `{"model":""}`); own.Model != "" || runsOn(own) == "house-small" {
+		t.Errorf("back on the default, the task says %q and runs on %q", own.Model, runsOn(own))
+	}
+	if paid.Load() != 2 || house.Load() != 2 {
+		t.Errorf("the default model was called %d times and the picked one %d, want 2 and 2", paid.Load(), house.Load())
+	}
+	sv.call(g.ordinary.ID, "POST", "chats/"+first.WorkChatID+"/tasks/"+first.ID+"/again", `{"model":"no-such-model"}`, http.StatusBadRequest, nil)
+}

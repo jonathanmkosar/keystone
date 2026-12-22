@@ -14,6 +14,7 @@ import (
 	"keystone/internal/audit"
 	"keystone/internal/chat"
 	"keystone/internal/knowledge/memory"
+	"keystone/internal/models"
 	"keystone/internal/notify"
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
@@ -184,8 +185,12 @@ func (r *Runner) Start(ctx context.Context, s *tenant.Store, chatID, startedRequ
 	if err != nil {
 		return Task{}, err
 	}
-	model := ""
-	if t := r.bound(); t != nil {
+	chosen, err := chosenModel(ctx, s, body.Model)
+	if err != nil {
+		return Task{}, err
+	}
+	model := chosen
+	if t := r.bound(); t != nil && model == "" {
 		model = t.ChatModel(ctx, s, chatID)
 	}
 	title := r.titleOf(body.Title, text)
@@ -226,7 +231,7 @@ func (r *Runner) Start(ctx context.Context, s *tenant.Store, chatID, startedRequ
 		}
 	}
 	// P14-06: the work chat on Auto, its rounds naming no model (auto.go).
-	if on, err := r.onAuto(ctx, s, work.ID, ""); err != nil {
+	if on, err := r.onAuto(ctx, s, work.ID, chosen); err != nil {
 		return drop(err)
 	} else if on {
 		model = ""
@@ -242,9 +247,9 @@ func (r *Runner) Start(ctx context.Context, s *tenant.Store, chatID, startedRequ
 		}
 		requestID := audit.NewRequestID()
 		if _, err := tx.ExecContext(ctx, `INSERT INTO jobs(id, chat_id, work_chat_id, title, task, started_by, status, request_id,
-			started_request, actor, model, budget_micros, max_rounds, progress, created_at)
-			VALUES(?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?)`,
-			id, chatID, work.ID, title, text, startedBy, requestID, startedRequest, actor, model,
+			started_request, actor, model, chosen_model, budget_micros, max_rounds, progress, created_at)
+			VALUES(?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			id, chatID, work.ID, title, text, startedBy, requestID, startedRequest, actor, model, chosen,
 			budget, r.o.Config.MaxRounds, "Waiting to start", stamp()); err != nil {
 			return err
 		}
@@ -261,6 +266,25 @@ func (r *Runner) Start(ctx context.Context, s *tenant.Store, chatID, startedRequ
 	}
 	r.kick(s.TenantID(), id)
 	return j.Task, nil
+}
+
+// chosenModel is the model picked for a task, which must be one of the
+// person's registry that can answer a chat. Empty is none picked.
+func chosenModel(ctx context.Context, s *tenant.Store, name string) (string, error) {
+	if name = strings.TrimSpace(name); name == "" {
+		return "", nil
+	}
+	m, err := models.Get(ctx, s, name)
+	if errors.Is(err, models.ErrUnknown) {
+		return "", fmt.Errorf("%w: there is no model named %q in your registry", errInvalid, name)
+	}
+	if err != nil {
+		return "", fmt.Errorf("%w: the model %q cannot be used: %v", errInvalid, name, err)
+	}
+	if m.Has(models.CapEmbedding) || m.Has(models.CapDecision) {
+		return "", fmt.Errorf("%w: the model %q answers no chat, so it cannot do a task", errInvalid, name)
+	}
+	return name, nil
 }
 
 // budget is a task's budget, in millionths of a dollar: the one its body

@@ -2,9 +2,10 @@
 // prompt, how often and when, the model its runs use, and incognito. The
 // server checks every field again and says what it refused.
 
-import { useEffect, useState, type FormEvent } from "react";
-import { ApiError, listModels, type Recurrence, type Schedule, type ScheduleBody } from "./api";
-import { dayNames, runsTasks } from "./schedules";
+import { useState, type FormEvent } from "react";
+import { ModelSelect } from "./ModelSelect";
+import { ApiError, type Recurrence, type Schedule, type ScheduleBody } from "./api";
+import { dayNames } from "./schedules";
 
 type Kind = Recurrence["kind"];
 
@@ -46,7 +47,7 @@ export function ScheduleForm({
   /** The schedule being changed, or nothing for a new one. */
   from?: Schedule;
   /** What a new one starts with, from a task that is made a scheduled task. */
-  draft?: { name?: string; prompt?: string };
+  draft?: { name?: string; prompt?: string; model?: string };
   zoneLabel: string;
   onSaved: (s: Schedule) => void;
   onCancel: () => void;
@@ -60,29 +61,12 @@ export function ScheduleForm({
   const [minute, setMinute] = useState(String(r?.minute ?? 0));
   const [days, setDays] = useState<string[]>(r?.days ?? ["mon"]);
   const [date, setDate] = useState(r?.date ?? today());
-  const [model, setModel] = useState(from?.model ?? "");
+  const [model, setModel] = useState(from?.model ?? draft?.model ?? "");
   const [incognito, setIncognito] = useState(from?.incognito ?? false);
   // Each run's budget in dollars (P8-05); empty is the person's agents.schedule_budget_usd.
   const [budget, setBudget] = useState(from?.budget_usd !== undefined ? String(from.budget_usd) : "");
-  const [models, setModels] = useState<{ name: string; label: string }[]>([]);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
-
-  useEffect(() => {
-    let live = true;
-    listModels().then(
-      (reg) => {
-        if (!live) return;
-        setModels(reg.models.filter((m) => !m.problem && runsTasks(m.entry.capabilities)).map((m) => ({ name: m.entry.name, label: m.entry.label || m.entry.name })));
-      },
-      () => {
-        // With no list, the default model still works.
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, []);
 
   function toggleDay(key: string) {
     setDays((d) => (d.includes(key) ? d.filter((x) => x !== key) : [...d, key]));
@@ -115,7 +99,6 @@ export function ScheduleForm({
     }
   }
 
-  const known = model === "" || models.some((m) => m.name === model);
   return (
     <form className="sched-form" onSubmit={(e) => void submit(e)} aria-label={from ? `Change ${from.name}` : "New scheduled task"}>
       <h2 className="sched-name">{from ? `Change “${from.name}”` : "New scheduled task"}</h2>
@@ -134,6 +117,7 @@ export function ScheduleForm({
           required
         />
       </label>
+      <ModelSelect value={model} onChange={setModel} />
       <div className="sched-form-row">
         <label className="field">
           <span className="field-label">How often</span>
@@ -180,18 +164,6 @@ export function ScheduleForm({
         </fieldset>
       )}
       <p className="quiet sched-small">Times are in {zoneLabel}. A time that has passed today runs next time, not now.</p>
-      <label className="field">
-        <span className="field-label">Model</span>
-        <select className="input" value={model} onChange={(e) => setModel(e.target.value)}>
-          <option value="">The default for a new chat</option>
-          {models.map((m) => (
-            <option key={m.name} value={m.name}>
-              {m.label}
-            </option>
-          ))}
-          {!known && <option value={model}>{model}</option>}
-        </select>
-      </label>
       <label className="field">
         <span className="field-label">Budget for each run, in US dollars</span>
         <input

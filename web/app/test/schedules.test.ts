@@ -252,6 +252,10 @@ test("a scheduled task is offered only models that answer a chat", async () => {
   assert.equal(runsTasks(["tools", "vision"]), true);
   assert.equal(runsTasks(["embedding"]), false);
   assert.equal(runsTasks(["tools", "decision"]), false);
-  const form = readFileSync(new URL("../src/ScheduleForm.tsx", import.meta.url), "utf8");
-  assert.match(form, /runsTasks\(m\.entry\.capabilities\)/, "the form asks it of each model");
+  const read = (name: string) => readFileSync(new URL(`../src/${name}`, import.meta.url), "utf8");
+  assert.match(read("ModelSelect.tsx"), /runsTasks\(m\.entry\.capabilities\)/, "the choice asks it of each model");
+  // Decision 1094: the one choice is the form's and Edit's, and a picked model goes along when a task is made scheduled.
+  for (const name of ["ScheduleForm.tsx", "TaskActions.tsx"]) assert.match(read(name), /<ModelSelect value=\{model\}/, name);
+  assert.match(read("TaskActions.tsx"), /model: task\.model/);
+  assert.doesNotMatch(read("ScheduleForm.tsx"), /listModels/);
 });

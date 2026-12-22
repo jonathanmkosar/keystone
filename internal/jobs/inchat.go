@@ -72,6 +72,7 @@ func (r *Runner) StartIn(ctx context.Context, s *tenant.Store, chatID, startedRe
 	if err != nil {
 		return Task{}, err
 	}
+	chosen := model
 	if model == "" && !on {
 		if t := r.bound(); t != nil {
 			model = t.ChatModel(ctx, s, chatID)
@@ -92,9 +93,9 @@ func (r *Runner) StartIn(ctx context.Context, s *tenant.Store, chatID, startedRe
 		}
 		requestID, title := audit.NewRequestID(), r.titleOf(body.Title, text)
 		if _, err := tx.ExecContext(ctx, `INSERT INTO jobs(id, chat_id, work_chat_id, title, task, started_by, status, request_id,
-			started_request, actor, model, budget_micros, max_rounds, progress, created_at)
-			VALUES(?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?)`,
-			id, chatID, chatID, title, text, StartedByPerson, requestID, startedRequest, actor, model,
+			started_request, actor, model, chosen_model, budget_micros, max_rounds, progress, created_at)
+			VALUES(?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			id, chatID, chatID, title, text, StartedByPerson, requestID, startedRequest, actor, model, chosen,
 			budget, r.o.Config.MaxRounds, "Waiting to start", stamp()); err != nil {
 			return err
 		}
