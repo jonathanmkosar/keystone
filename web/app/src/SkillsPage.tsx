@@ -1,12 +1,15 @@
-// The Skills and Hooks settings screens (P26). A skill is how the person
-// wants a kind of work done; a hook is their own check on a tool call. Each
-// screen lists them with a switch, and makes, changes and removes them.
-// There is no mockup, so they are drawn like Styles and are provisional.
+// The Skills page (P26), a place of the side menu since decision 1098: what
+// the person's skills and hooks are, a search across both, and their forms.
+// A skill is how the person wants a kind of work done, and may name the
+// model it is done on; a hook is their own check on a tool call. There is
+// no mockup, so it is drawn like Styles and is provisional.
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Link } from "react-router";
-import { ApiError, listToolPolicies } from "./api";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Link, NavLink } from "react-router";
+import { ApiError, listModels, listToolPolicies } from "./api";
+import { Icon } from "./Icon";
 import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
+import { ModelSelect } from "./ModelSelect";
 import {
   addHook,
   addSkill,
@@ -24,7 +27,7 @@ import {
   type SkillChange,
   type SkillList,
 } from "./skillCalls";
-import { hookUse, isSkillFile, skillUse, wordsOf } from "./skillWords";
+import { findHooks, findSkills, hookUse, isSkillFile, skillModel, skillUse, wordsOf } from "./skillWords";
 import "./style-presets.css";
 import "./skills.css";
 
@@ -65,44 +68,6 @@ function Problem({ text }: { text: string }) {
     <span className="form-error" role="alert">
       {text}
     </span>
-  );
-}
-
-/** A list read from the server, or why there is none. */
-function Screen<L>({ title, short, more, read, children, onSignedOut }: { title: string; short: string; more: ReactNode[]; read: () => Promise<L>; children: (list: L, reload: () => Promise<void>) => ReactNode } & Out) {
-  const [list, setList] = useState<L>();
-  const [failed, setFailed] = useState(false);
-  const load = async () => {
-    try {
-      setList(await read());
-      setFailed(false);
-    } catch (e) {
-      if (e instanceof ApiError && e.kind === "signed-out") onSignedOut();
-      else setFailed(true);
-    }
-  };
-  useEffect(() => void load(), []);
-  return (
-    <section className="set-section">
-      <div className="set-section-head">
-        <h2 className="set-heading">{title}</h2>
-        <Brief title={title} short={short} more={more} />
-      </div>
-      {list !== undefined ? (
-        children(list, load)
-      ) : failed ? (
-        <div className="set-card set-empty">
-          <p>They could not be read. Check that the server is running.</p>
-          <button type="button" className="button" onClick={() => void load()}>
-            Try again
-          </button>
-        </div>
-      ) : (
-        <p className="set-note" role="status">
-          Loading.
-        </p>
-      )}
-    </section>
   );
 }
 
@@ -189,17 +154,13 @@ function SkillForm({ initial, limits, onSave, onCancel, onSignedOut }: { initial
   const [name, setName] = useState(initial?.name ?? "");
   const [when, setWhen] = useState(initial?.when ?? "");
   const [text, setText] = useState(initial?.instructions ?? "");
+  const [model, setModel] = useState(initial?.model ?? "");
   const { busy, error, act } = useAct(onSignedOut);
   const file = isSkillFile(text); // a pasted SKILL.md brings its own name and line
   function submit(e: FormEvent) {
     e.preventDefault();
     void act(async () => {
-      await onSave(file ? { markdown: text } : { name, when, instructions: text });
-      if (!initial) {
-        setName("");
-        setWhen("");
-        setText("");
-      }
+      await onSave({ ...(file ? { markdown: text } : { name, when, instructions: text }), model });
     }, "The skill could not be saved.");
   }
   return (
@@ -217,79 +178,9 @@ function SkillForm({ initial, limits, onSave, onCancel, onSignedOut }: { initial
       <Field label={file ? "A SKILL.md" : "How to do it, or paste a SKILL.md"}>
         <textarea className="input set-text" rows={8} value={text} disabled={busy} placeholder="The steps, what you want and what you do not." onChange={(e) => setText(e.target.value)} />
       </Field>
+      <ModelSelect label="Preferred model" none="The chat's own" value={model} onChange={setModel} disabled={busy} />
       <Buttons busy={busy} ready={text.trim() !== "" && (file || (name.trim() !== "" && when.trim() !== ""))} save={initial ? "Save" : "Add skill"} onCancel={onCancel} error={error} />
     </form>
-  );
-}
-
-export function SkillSettings({ onSignedOut }: Out) {
-  const now = Date.now();
-  return (
-    <Screen
-      title="Skills"
-      short="How you want a kind of work done."
-      more={[
-        "The agent sees each skill's name and when to use it, and reads the rest when that work comes up.",
-        "Ask it in a chat to remember how something is done, and it writes the skill. You read it and approve it, when it is new and at every change.",
-        "A skill lets nothing run that would ask you first.",
-      ]}
-      read={listSkills}
-      onSignedOut={onSignedOut}
-    >
-      {(list, reload) => (
-        <>
-          <ul className="style-list set-card">
-            {list.skills.length === 0 && <li className="set-empty">No skills yet.</li>}
-            {list.skills.map((s) => (
-              <Row
-                key={s.id}
-                id={s.id}
-                name={s.name}
-                agent={s.made_by === "agent"}
-                on={s.on}
-                line={s.when}
-                use={skillUse(s, now)}
-                onSwitch={async (on) => {
-                  await changeSkill(s.id, { on });
-                  await reload();
-                }}
-                onRemove={async () => {
-                  await removeSkill(s.id);
-                  await reload();
-                }}
-                more={s.before > 0 && <BackButton skill={s} reload={reload} onSignedOut={onSignedOut} />}
-                onSignedOut={onSignedOut}
-              >
-                {(close) => (
-                  <SkillForm
-                    initial={s}
-                    limits={list.limits}
-                    onCancel={close}
-                    onSignedOut={onSignedOut}
-                    onSave={async (c) => {
-                      await changeSkill(s.id, c);
-                      await reload();
-                      close();
-                    }}
-                  />
-                )}
-              </Row>
-            ))}
-          </ul>
-          <h3 className="set-subheading">Add a skill</h3>
-          <div className="set-card skill-new">
-            <SkillForm
-              limits={list.limits}
-              onSignedOut={onSignedOut}
-              onSave={async (c) => {
-                await addSkill(c);
-                await reload();
-              }}
-            />
-          </div>
-        </>
-      )}
-    </Screen>
   );
 }
 
@@ -331,13 +222,6 @@ function HookForm({ initial, tools, onSave, onCancel, onSignedOut }: { initial?:
     e.preventDefault();
     void act(async () => {
       await onSave({ name, does, moment, tool: tool.trim() || "*", words: wordsOf(words), from, to, say });
-      if (!initial) {
-        setName("");
-        setWords("");
-        setSay("");
-        setFrom("");
-        setTo("");
-      }
     }, "The hook could not be saved.");
   }
   return (
@@ -382,79 +266,261 @@ function HookForm({ initial, tools, onSave, onCancel, onSignedOut }: { initial?:
   );
 }
 
-export function HookSettings({ onSignedOut }: Out) {
+type Lists = { skills: SkillList; hooks: HookList };
+type Named = { name: string; label: string };
+
+function SkillRows({ list, skills, models, reload, onSignedOut }: { list: SkillList; skills: Skill[]; models: Named[] | undefined; reload: () => Promise<void> } & Out) {
   const now = Date.now();
+  return (
+    <ul className="style-list set-card" aria-label="Skills">
+      {skills.map((s) => (
+        <Row
+          key={s.id}
+          id={s.id}
+          name={s.name}
+          agent={s.made_by === "agent"}
+          on={s.on}
+          line={s.when}
+          use={[skillModel(s.model, models), skillUse(s, now)].filter(Boolean).join(" · ")}
+          onSwitch={async (on) => {
+            await changeSkill(s.id, { on });
+            await reload();
+          }}
+          onRemove={async () => {
+            await removeSkill(s.id);
+            await reload();
+          }}
+          more={s.before > 0 && <BackButton skill={s} reload={reload} onSignedOut={onSignedOut} />}
+          onSignedOut={onSignedOut}
+        >
+          {(close) => (
+            <SkillForm
+              initial={s}
+              limits={list.limits}
+              onCancel={close}
+              onSignedOut={onSignedOut}
+              onSave={async (c) => {
+                await changeSkill(s.id, c);
+                await reload();
+                close();
+              }}
+            />
+          )}
+        </Row>
+      ))}
+    </ul>
+  );
+}
+
+function HookRows({ hooks, tools, reload, onSignedOut }: { hooks: Hook[]; tools: { name: string; title: string }[]; reload: () => Promise<void> } & Out) {
+  const now = Date.now();
+  return (
+    <ul className="style-list set-card" aria-label="Hooks">
+      {hooks.map((h) => (
+        <Row
+          key={h.id}
+          id={h.id}
+          name={h.name}
+          agent={h.made_by === "agent"}
+          on={h.on}
+          line={h.says}
+          use={h.last ? <Link to={`/chats/${h.last.chat_id}`}>{hookUse(h, now)}</Link> : hookUse(h, now)}
+          onSwitch={async (on) => {
+            await changeHook(h.id, { on });
+            await reload();
+          }}
+          onRemove={async () => {
+            await removeHook(h.id);
+            await reload();
+          }}
+          onSignedOut={onSignedOut}
+        >
+          {(close) => (
+            <HookForm
+              initial={h}
+              tools={tools}
+              onCancel={close}
+              onSignedOut={onSignedOut}
+              onSave={async (c) => {
+                await changeHook(h.id, c);
+                await reload();
+                close();
+              }}
+            />
+          )}
+        </Row>
+      ))}
+    </ul>
+  );
+}
+
+const about = {
+  skills: {
+    short: "How you want a kind of work done.",
+    more: [
+      "The agent sees each skill's name and when to use it, and reads the rest when that work comes up.",
+      "Ask it in a chat to remember how something is done, and it writes the skill. You read it and approve it, when it is new and at every change.",
+      "A skill may have a preferred model. Its work is done on that one, and on the chat's own when it is not there or does not answer.",
+      "A skill lets nothing run that would ask you first.",
+    ],
+  },
+  hooks: {
+    short: "Your own checks on what the agent does.",
+    more: [
+      "A hook looks at a tool before it runs or after. It can stop it, or add a note the agent reads.",
+      "It never allows anything: what asks you first still asks.",
+      "Hooks hold in every chat, scheduled tasks included. You can ask for one in a chat, and you approve it before it is kept.",
+    ],
+  },
+};
+
+/** The page: one of the two lists with its form, or what a search found in both. */
+export function SkillsPage({ tab, onSignedOut }: { tab: "skills" | "hooks" } & Out) {
+  const [lists, setLists] = useState<Lists>();
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState("");
+  const [adding, setAdding] = useState(false);
   const [tools, setTools] = useState<{ name: string; title: string }[]>([]);
+  const [models, setModels] = useState<Named[]>();
+  const load = useCallback(async () => {
+    try {
+      const [skills, hooks] = await Promise.all([listSkills(), listHooks()]);
+      setLists({ skills, hooks });
+      setFailed(false);
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === "signed-out") onSignedOut();
+      else setFailed(true);
+    }
+  }, [onSignedOut]);
+  useEffect(() => void load(), [load]);
+  useEffect(() => setAdding(false), [tab]);
   useEffect(() => {
     listToolPolicies().then(
       (t) => setTools(t.tools.map((x) => ({ name: x.name, title: x.title || x.name }))),
       () => {}, // the box takes a name typed by hand
     );
+    listModels().then(
+      (r) => setModels(r.models.filter((m) => !m.problem).map((m) => ({ name: m.entry.name, label: m.entry.label || m.entry.name }))),
+      () => {}, // a skill's model is then shown by its name
+    );
   }, []);
+
+  const searching = query.trim() !== "";
+  const skills = lists ? findSkills(lists.skills.skills, query, models) : [];
+  const hooks = lists ? findHooks(lists.hooks.hooks, query) : [];
+  const word = tab === "skills" ? "skill" : "hook";
+  const mine = tab === "skills" ? skills.length : hooks.length;
   return (
-    <Screen<HookList>
-      title="Hooks"
-      short="Your own checks on what the agent does."
-      more={[
-        "A hook looks at a tool before it runs or after. It can stop it, or add a note the agent reads.",
-        "It never allows anything: what asks you first still asks.",
-        "Hooks hold in every chat, scheduled tasks included. You can ask for one in a chat, and you approve it before it is kept.",
-      ]}
-      read={listHooks}
-      onSignedOut={onSignedOut}
-    >
-      {(list, reload) => (
-        <>
-          <ul className="style-list set-card">
-            {list.hooks.length === 0 && <li className="set-empty">No hooks yet.</li>}
-            {list.hooks.map((h) => (
-              <Row
-                key={h.id}
-                id={h.id}
-                name={h.name}
-                agent={h.made_by === "agent"}
-                on={h.on}
-                line={h.says}
-                use={h.last ? <Link to={`/chats/${h.last.chat_id}`}>{hookUse(h, now)}</Link> : hookUse(h, now)}
-                onSwitch={async (on) => {
-                  await changeHook(h.id, { on });
-                  await reload();
-                }}
-                onRemove={async () => {
-                  await removeHook(h.id);
-                  await reload();
-                }}
-                onSignedOut={onSignedOut}
-              >
-                {(close) => (
-                  <HookForm
-                    initial={h}
-                    tools={tools}
-                    onCancel={close}
-                    onSignedOut={onSignedOut}
-                    onSave={async (c) => {
-                      await changeHook(h.id, c);
-                      await reload();
-                      close();
-                    }}
-                  />
-                )}
-              </Row>
-            ))}
-          </ul>
-          <h3 className="set-subheading">Add a hook</h3>
-          <div className="set-card skill-new">
-            <HookForm
-              tools={tools}
-              onSignedOut={onSignedOut}
-              onSave={async (c) => {
-                await addHook(c);
-                await reload();
-              }}
-            />
+    <div className="skills-page">
+      <header className="skills-head">
+        <h1 className="page-title">Skills</h1>
+        {!searching && lists && (
+          <button type="button" className="button button-primary" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+            <Icon name={adding ? "close" : "plus"} size={16} />
+            {adding ? "Close" : `New ${word}`}
+          </button>
+        )}
+      </header>
+      <div className="set-search" role="search">
+        <Icon name="search" size={18} />
+        <input
+          type="search"
+          className="input"
+          placeholder="Search skills and hooks"
+          aria-label="Search skills and hooks"
+          value={query}
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setQuery("");
+          }}
+        />
+        {query !== "" && (
+          <button type="button" className="set-search-clear" aria-label="Clear the search" onClick={() => setQuery("")}>
+            <Icon name="close" size={16} />
+          </button>
+        )}
+      </div>
+      {!lists ? (
+        failed ? (
+          <div className="set-card set-empty">
+            <p>They could not be read. Check that the server is running.</p>
+            <button type="button" className="button" onClick={() => void load()}>
+              Try again
+            </button>
           </div>
+        ) : (
+          <p className="set-note" role="status">
+            Loading.
+          </p>
+        )
+      ) : searching ? (
+        <>
+          {skills.length > 0 && (
+            <section className="skills-found">
+              <h2 className="set-subheading">Skills</h2>
+              <SkillRows list={lists.skills} skills={skills} models={models} reload={load} onSignedOut={onSignedOut} />
+            </section>
+          )}
+          {hooks.length > 0 && (
+            <section className="skills-found">
+              <h2 className="set-subheading">Hooks</h2>
+              <HookRows hooks={hooks} tools={tools} reload={load} onSignedOut={onSignedOut} />
+            </section>
+          )}
+          {skills.length + hooks.length === 0 && (
+            <p className="quiet" role="status">
+              Nothing matches.
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <nav className="sx-show skills-tabs" aria-label="Skills or hooks">
+            <NavLink to="/skills" end className={({ isActive }) => (isActive ? "sx-show-b is-on" : "sx-show-b")}>
+              Skills ({lists.skills.skills.length})
+            </NavLink>
+            <NavLink to="/skills/hooks" className={({ isActive }) => (isActive ? "sx-show-b is-on" : "sx-show-b")}>
+              Hooks ({lists.hooks.hooks.length})
+            </NavLink>
+          </nav>
+          <Brief title={tab === "skills" ? "Skills" : "Hooks"} short={about[tab].short} more={about[tab].more} />
+          {adding && (
+            <div className="set-card skill-new">
+              {tab === "skills" ? (
+                <SkillForm
+                  limits={lists.skills.limits}
+                  onSignedOut={onSignedOut}
+                  onSave={async (c) => {
+                    await addSkill(c);
+                    await load();
+                    setAdding(false);
+                  }}
+                />
+              ) : (
+                <HookForm
+                  tools={tools}
+                  onSignedOut={onSignedOut}
+                  onSave={async (c) => {
+                    await addHook(c);
+                    await load();
+                    setAdding(false);
+                  }}
+                />
+              )}
+            </div>
+          )}
+          {mine === 0 ? (
+            <div className="set-card set-empty">{tab === "skills" ? "No skills yet." : "No hooks yet."}</div>
+          ) : tab === "skills" ? (
+            <SkillRows list={lists.skills} skills={skills} models={models} reload={load} onSignedOut={onSignedOut} />
+          ) : (
+            <HookRows hooks={hooks} tools={tools} reload={load} onSignedOut={onSignedOut} />
+          )}
         </>
       )}
-    </Screen>
+    </div>
   );
 }

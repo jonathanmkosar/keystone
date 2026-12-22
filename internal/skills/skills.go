@@ -60,6 +60,9 @@ type Skill struct {
 	// agent has loaded the skill.
 	Instructions string `json:"instructions"`
 	On           bool   `json:"on"`
+	// Model is the registry name of the model the person wants the work
+	// done on, or empty for the chat's own. Only they set it.
+	Model string `json:"model,omitempty"`
 	// MadeBy is person, or agent for one the agent wrote and the person
 	// approved.
 	MadeBy  string    `json:"made_by"`
@@ -177,7 +180,7 @@ func FromMarkdown(text string) (Draft, error) {
 	return d, nil
 }
 
-const columns = `id, name, used_when, instructions, enabled, made_by, created_at, updated_at,
+const columns = `id, name, used_when, instructions, enabled, model, made_by, created_at, updated_at,
 	(SELECT count(*) FROM skill_loads l WHERE l.skill_id = skills.id),
 	coalesce((SELECT max(at) FROM skill_loads l WHERE l.skill_id = skills.id), ''),
 	(SELECT count(*) FROM skill_versions v WHERE v.skill_id = skills.id)`
@@ -185,7 +188,7 @@ const columns = `id, name, used_when, instructions, enabled, made_by, created_at
 func scan(row interface{ Scan(...any) error }) (Skill, error) {
 	var k Skill
 	var created, changed, loaded string
-	err := row.Scan(&k.ID, &k.Name, &k.When, &k.Instructions, &k.On, &k.MadeBy, &created, &changed, &k.Loads, &loaded, &k.Before)
+	err := row.Scan(&k.ID, &k.Name, &k.When, &k.Instructions, &k.On, &k.Model, &k.MadeBy, &created, &changed, &k.Loads, &loaded, &k.Before)
 	if errors.Is(err, sql.ErrNoRows) {
 		return k, ErrNotFound
 	}
@@ -359,6 +362,27 @@ func Switch(ctx context.Context, s *tenant.Store, id string, on bool) (Skill, er
 		return Skill{}, err
 	}
 	return Get(ctx, s, id)
+}
+
+// SetModel keeps which model a skill's work is done on, by its registry
+// name, or the chat's own when it is empty. The caller knows the registry.
+func SetModel(ctx context.Context, s *tenant.Store, id, model string) (Skill, error) {
+	if _, err := s.DB().ExecContext(ctx, "UPDATE skills SET model = ? WHERE id = ?", strings.TrimSpace(model), id); err != nil {
+		return Skill{}, err
+	}
+	return Get(ctx, s, id)
+}
+
+// ModelFor is the model a turn's work is wanted on: that of the newest
+// skill it loaded that names one, and empty when none does.
+func ModelFor(ctx context.Context, s *tenant.Store, turnID string) (string, error) {
+	var model string
+	err := s.DB().QueryRowContext(ctx, `SELECT k.model FROM skill_loads l JOIN skills k ON k.id = l.skill_id
+		WHERE l.turn_id = ? AND k.model <> '' ORDER BY l.seq DESC LIMIT 1`, turnID).Scan(&model)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return model, err
 }
 
 // Remove deletes a skill and its earlier versions.

@@ -72,6 +72,8 @@ func TestARouteATollAndAScreenHaveOneView(t *testing.T) {
 		{"GET", "/api/v1/agents", ""},
 		{"POST", "/api/v1/schedules/{id}/run", "scheduled"},
 		{"GET", "/api/v1/wiki-jobs", "scheduled"},
+		{"PATCH", "/api/v1/skills/{skill}", "skills"},
+		{"GET", "/api/v1/hooks", "skills"},
 		{"POST", "/api/v1/memory/forget", "memory"},
 		{"GET", "/api/v1/knowledge/embeddings", "memory"},
 		{"GET", "/api/v1/knowledge/waymarks/tokens", ""},
@@ -100,6 +102,8 @@ func TestARouteATollAndAScreenHaveOneView(t *testing.T) {
 		{"create_artifact", "", "artifacts"},
 		{"run_subagents", "", "tasks"},
 		{"start_background_task", "", "tasks"},
+		{"load_skill", "", "skills"},
+		{"save_hook", "", "skills"},
 		{"search_knowledge", KindLookup, "memory"},
 		{"anything_at_all", KindConnector, "connectors"},
 		{"create_artifact", KindConnector, "connectors"}, // a connector's tool of that name is the connector's

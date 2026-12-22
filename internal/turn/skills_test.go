@@ -10,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"keystone/internal/adapters"
 	"keystone/internal/api"
 	"keystone/internal/seam"
 	"keystone/internal/signin"
@@ -35,7 +34,7 @@ func (g *rig) serveSkills(p seam.Provider, clock func() time.Time, all ...tools.
 		g.t.Fatal(err)
 	}
 	cfg.StreamPoll = 50 * time.Millisecond
-	runner := NewRunner(Options{Install: g.install, Config: cfg, PageLimit: 50, TestProvider: p, Adapters: adapters.Set{}, Tools: reg, Clock: clock})
+	runner := NewRunner(Options{Install: g.install, Config: cfg, PageLimit: 50, TestProvider: p, Adapters: g.extra, Tools: reg, Clock: clock})
 	runner.Recover()
 	routes := append(append(append(append(Routes(runner), ApprovalRoutes(runner)...), SkillRoutes(runner)...), HookRoutes(runner)...), InspectorRoutes(runner)...)
 	h, err := api.Handler(api.Options{Install: g.install, MaxBodyBytes: 1 << 20, Heartbeat: time.Minute}, routes)

@@ -197,7 +197,7 @@ func saveHookTool() tools.Tool {
 			if err != nil {
 				return "", ownWords(err, hooks.ErrInvalid, hooks.ErrFull)
 			}
-			return fmt.Sprintf("The hook “%s” is on. %s It is in Settings, Hooks, where the person can change it, switch it off or remove it.", h.Name, h.Sentence()), nil
+			return fmt.Sprintf("The hook “%s” is on. %s It is on the Skills screen, under Hooks, where the person can change it, switch it off or remove it.", h.Name, h.Sentence()), nil
 		},
 	}
 }

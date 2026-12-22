@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hookUse, isSkillFile, skillUse, wordsOf } from "../src/skillWords.ts";
+import { findHooks, findSkills, hookUse, isSkillFile, skillModel, skillUse, wordsOf } from "../src/skillWords.ts";
 
 const now = Date.parse("2026-12-22T12:00:00Z");
 
@@ -24,4 +24,27 @@ test("words are one on a line or with commas", () => {
 test("a pasted SKILL.md is known", () => {
   assert.equal(isSkillFile("---\nname: tides\ndescription: d\n---\nLook it up."), true);
   assert.equal(isSkillFile("Look it up.\n---\nThen go."), false);
+});
+
+test("a skill says which model it prefers, and when that one is gone", () => {
+  const models = [{ name: "large", label: "Example Large" }];
+  assert.equal(skillModel(undefined, models), "");
+  assert.equal(skillModel("large", models), "Prefers Example Large");
+  assert.equal(skillModel("large", undefined), "Prefers large");
+  assert.equal(skillModel("older", models), "older is gone, so the chat's model is used");
+});
+
+test("a search reads the whole of a skill and a hook, every word of it", () => {
+  const skills = [
+    { name: "Weekly shop", when: "For the shop", instructions: "Buy oats first.", model: "large" },
+    { name: "Tides", when: "For the tide table", instructions: "Look it up." },
+  ];
+  const names = (q: string) => findSkills(skills, q, [{ name: "large", label: "Example Large" }]).map((s) => s.name);
+  assert.deepEqual(names("  "), ["Weekly shop", "Tides"]);
+  assert.deepEqual(names("OATS weekly"), ["Weekly shop"]);
+  assert.deepEqual(names("example large"), ["Weekly shop"]);
+  assert.deepEqual(names("oats tide"), []);
+  const hooks = [{ name: "Quiet nights", says: "Stops gmail_* after nine.", tool: "gmail_*", words: ["harbour"], say: "Not at night." }];
+  assert.equal(findHooks(hooks, "harbour gmail").length, 1);
+  assert.equal(findHooks(hooks, "tide").length, 0);
 });

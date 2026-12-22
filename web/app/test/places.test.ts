@@ -10,6 +10,7 @@ test("the header names the page a path opens", () => {
   assert.equal(titleFor("/projects/an-invented-project"), "Projects");
   assert.equal(titleFor("/memory/pages/p3"), "Memory");
   assert.equal(titleFor("/memory/new"), "Memory");
+  assert.equal(titleFor("/skills/hooks"), "Skills");
   assert.equal(titleFor("/chats"), "Recents");
   for (const p of places) assert.equal(titleFor(p.to), p.label);
   assert.equal(titleFor("/nowhere"), "Keystone");

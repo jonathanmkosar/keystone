@@ -11,6 +11,7 @@ import { ChatsProvider } from "./chats";
 import { Chats, Missing, Soon } from "./pages";
 import { Settings } from "./Settings";
 import { Scheduled } from "./Scheduled";
+import { SkillsPage } from "./SkillsPage";
 import { LoadingFrame } from "./Loading";
 import { Memory, MemoryFromChats, MemoryNewPage, MemoryPageScreen } from "./Memory";
 import { ProjectPage, Projects } from "./Projects";
@@ -157,6 +158,8 @@ export function App() {
           <Route path="/artifacts" element={<Artifacts />} />
           <Route path="/agents" element={<Soon title="Agents" />} />
           <Route path="/scheduled" element={<Scheduled />} />
+          <Route path="/skills" element={<SkillsPage tab="skills" onSignedOut={check} />} />
+          <Route path="/skills/hooks" element={<SkillsPage tab="hooks" onSignedOut={check} />} />
           <Route path="/memory" element={<Memory />} />
           <Route path="/memory/new" element={<MemoryNewPage />} />
           <Route path="/memory/pages/:id" element={<MemoryPageScreen />} />

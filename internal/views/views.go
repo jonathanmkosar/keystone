@@ -140,6 +140,13 @@ var list = []View{
 		Note:    "Scheduled tasks and the wiki upkeep jobs, and the tools that make and list them. Without it a person keeps their schedules, held.",
 	},
 	{
+		ID: "skills", Label: "Skills",
+		Screens: []string{"/skills"},
+		Routes:  []Rule{{Path: "skills"}, {Path: "hooks"}},
+		Tools:   []string{"load_skill", "save_skill", "save_hook"},
+		Note:    "Skills and hooks, and the tools that load and write them. Without it a person's skills are not used, and their hooks still hold.",
+	},
+	{
 		ID: "memory", Label: "Memory",
 		Screens:   []string{"/memory"},
 		Routes:    []Rule{{Path: "memory"}, {Path: "knowledge/embeddings"}},

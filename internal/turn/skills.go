@@ -256,7 +256,7 @@ func saveSkillTool() tools.Tool {
 			if err != nil {
 				return "", ownWords(err, skills.ErrInvalid, skills.ErrFull)
 			}
-			return fmt.Sprintf("The skill “%s” %s. It is in Settings, Skills, where the person can change it, switch it off or remove it.", k.Name, did), nil
+			return fmt.Sprintf("The skill “%s” %s. It is on the Skills screen, where the person can change it, switch it off or remove it.", k.Name, did), nil
 		},
 	}
 }
@@ -288,6 +288,9 @@ type SkillBody struct {
 	// Markdown is a whole SKILL.md, in place of the three.
 	Markdown *string `json:"markdown,omitempty"`
 	On       *bool   `json:"on,omitempty"`
+	// Model is the registry name of the model its work is done on. Empty is
+	// the chat's own.
+	Model *string `json:"model,omitempty"`
 }
 
 func (b SkillBody) draft(d skills.Draft) (skills.Draft, error) {
@@ -313,11 +316,11 @@ func SkillRoutes(r *Runner) []api.Route {
 		},
 		{
 			Method: "POST", Path: list, Handle: r.addSkill, Body: SkillBody{}, Reply: skills.Skill{},
-			Summary: "Keep a new skill, on: name, when and instructions, or a whole SKILL.md as markdown.",
+			Summary: "Keep a new skill, on: name, when and instructions, or a whole SKILL.md as markdown, and the model its work is done on.",
 		},
 		{
 			Method: "PATCH", Path: one, Handle: r.changeSkill, Body: SkillBody{}, Reply: skills.Skill{},
-			Summary: "Change a skill's words, or switch it on or off. The words it had are kept, and can be put back.",
+			Summary: "Change a skill's words or its model, or switch it on or off. The words it had are kept, and can be put back.",
 		},
 		{
 			Method: "POST", Path: one + "/back", Handle: r.skillBack, Reply: skills.Skill{},
@@ -363,6 +366,9 @@ func (r *Runner) addSkill(w http.ResponseWriter, req *http.Request, c api.Call) 
 	}
 	d, err := body.draft(skills.Draft{})
 	var l skills.Limits
+	if err == nil { // before anything is kept
+		err = r.skillModelNamed(req.Context(), c.Store, body.Model, "")
+	}
 	if err == nil {
 		l, err = skillLimits(req.Context(), c.Store)
 	}
@@ -372,6 +378,9 @@ func (r *Runner) addSkill(w http.ResponseWriter, req *http.Request, c api.Call) 
 	}
 	if err == nil && body.On != nil && !*body.On {
 		k, err = skills.Switch(req.Context(), c.Store, k.ID, false)
+	}
+	if err == nil && body.Model != nil {
+		k, err = skills.SetModel(req.Context(), c.Store, k.ID, *body.Model)
 	}
 	if err != nil {
 		r.skillAnswer(w, req, c, err)
@@ -391,6 +400,10 @@ func (r *Runner) changeSkill(w http.ResponseWriter, req *http.Request, c api.Cal
 	if !api.ReadJSON(w, req, &body) {
 		return
 	}
+	if err = r.skillModelNamed(ctx, c.Store, body.Model, k.Model); err != nil {
+		r.skillAnswer(w, req, c, err)
+		return
+	}
 	if body.Name != nil || body.When != nil || body.Instructions != nil || body.Markdown != nil {
 		var d skills.Draft
 		var l skills.Limits
@@ -403,6 +416,9 @@ func (r *Runner) changeSkill(w http.ResponseWriter, req *http.Request, c api.Cal
 	}
 	if err == nil && body.On != nil {
 		k, err = skills.Switch(ctx, c.Store, k.ID, *body.On)
+	}
+	if err == nil && body.Model != nil {
+		k, err = skills.SetModel(ctx, c.Store, k.ID, *body.Model)
 	}
 	if err != nil {
 		r.skillAnswer(w, req, c, err)

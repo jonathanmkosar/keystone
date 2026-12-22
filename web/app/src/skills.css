@@ -1,5 +1,41 @@
-/* The Skills and Hooks settings screens (P26), over the Styles screen's
-   list (style-presets.css). Every colour is a token. */
+/* The Skills page (P26), over the Styles screen's list (style-presets.css),
+   Settings' search box (settings-home.css) and its two-way switch
+   (settings-sections.css). Every colour is a token. */
+
+.skills-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+.skills-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.skills-tabs {
+  align-self: flex-start;
+}
+
+.skills-tabs .sx-show-b {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.skills-found {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
 /* The words have the row's whole width, with the buttons under them. */
 .set-item.skill-row {
@@ -34,4 +70,10 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .skills-page {
+    padding: 24px 16px 64px;
+  }
 }

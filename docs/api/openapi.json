@@ -27217,7 +27217,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The person's hooks, by name: their own checks around a tool call, what each does in a sentence, whether it is on, and what it did last."
+        "summary": "The person's hooks, by name: their own checks around a tool call, what each does in a sentence, whether it is on, and what it did last.",
+        "x-keystone-view": "skills"
       },
       "post": {
         "requestBody": {
@@ -27390,7 +27391,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Keep a new hook, on. Before a call it can stop it or add a note; after one it can add a note. It never allows a call."
+        "summary": "Keep a new hook, on. Before a call it can stop it or add a note; after one it can add a note. It never allows a call.",
+        "x-keystone-view": "skills"
       }
     },
     "/api/v1/hooks/{hook}": {
@@ -27435,7 +27437,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Remove a hook for good."
+        "summary": "Remove a hook for good.",
+        "x-keystone-view": "skills"
       },
       "patch": {
         "parameters": [
@@ -27618,7 +27621,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Change a hook, or switch it on or off."
+        "summary": "Change a hook, or switch it on or off.",
+        "x-keystone-view": "skills"
       }
     },
     "/api/v1/knowledge/embeddings": {
@@ -37366,6 +37370,9 @@
                           "made_by": {
                             "type": "string"
                           },
+                          "model": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -37414,7 +37421,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The person's skills, by name: what each is for, its instructions, whether it is on, and how often it was used."
+        "summary": "The person's skills, by name: what each is for, its instructions, whether it is on, and how often it was used.",
+        "x-keystone-view": "skills"
       },
       "post": {
         "requestBody": {
@@ -37426,6 +37434,9 @@
                     "type": "string"
                   },
                   "markdown": {
+                    "type": "string"
+                  },
+                  "model": {
                     "type": "string"
                   },
                   "name": {
@@ -37477,6 +37488,9 @@
                     "made_by": {
                       "type": "string"
                     },
+                    "model": {
+                      "type": "string"
+                    },
                     "name": {
                       "type": "string"
                     },
@@ -37516,7 +37530,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Keep a new skill, on: name, when and instructions, or a whole SKILL.md as markdown."
+        "summary": "Keep a new skill, on: name, when and instructions, or a whole SKILL.md as markdown, and the model its work is done on.",
+        "x-keystone-view": "skills"
       }
     },
     "/api/v1/skills/{skill}": {
@@ -37561,7 +37576,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Remove a skill for good, with its earlier versions."
+        "summary": "Remove a skill for good, with its earlier versions.",
+        "x-keystone-view": "skills"
       },
       "patch": {
         "parameters": [
@@ -37583,6 +37599,9 @@
                     "type": "string"
                   },
                   "markdown": {
+                    "type": "string"
+                  },
+                  "model": {
                     "type": "string"
                   },
                   "name": {
@@ -37634,6 +37653,9 @@
                     "made_by": {
                       "type": "string"
                     },
+                    "model": {
+                      "type": "string"
+                    },
                     "name": {
                       "type": "string"
                     },
@@ -37673,7 +37695,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Change a skill's words, or switch it on or off. The words it had are kept, and can be put back."
+        "summary": "Change a skill's words or its model, or switch it on or off. The words it had are kept, and can be put back.",
+        "x-keystone-view": "skills"
       }
     },
     "/api/v1/skills/{skill}/back": {
@@ -37721,6 +37744,9 @@
                     "made_by": {
                       "type": "string"
                     },
+                    "model": {
+                      "type": "string"
+                    },
                     "name": {
                       "type": "string"
                     },
@@ -37760,7 +37786,8 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Put back the words a skill had before its last change. It takes no body."
+        "summary": "Put back the words a skill had before its last change. It takes no body.",
+        "x-keystone-view": "skills"
       }
     },
     "/api/v1/stream/test": {

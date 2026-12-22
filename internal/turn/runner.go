@@ -457,10 +457,8 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 	}
 
 	maxOutput, thinking := r.replyRoom(ctx, s, t.ID, r.number(ctx, s, KeyMaxOutputTokens), r.number(ctx, s, KeyThinkingTokens))
-	if !m.Has(models.CapThinking) {
-		thinking = 0
-	}
 	reply := ""
+	own := skillModel{} // the model of a skill the turn loads (P26, skillmodel.go)
 	for step := 1; ; step++ {
 		if t.approvals.resume != nil { // P7-02: the step the turn paused at is answered first (approvals.go)
 			var again bool
@@ -477,11 +475,17 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 		if tail, err = r.joinSteers(s, t, tail, say); err != nil {
 			return broke("adding the message the person sent meanwhile", err)
 		}
-		messages, err := r.branch(ctx, s, t.ChatID, tail, m.Name)
+		// A skill the turn loaded may name the model its work is done on.
+		on := r.stepOn(ctx, s, t, &own, opened{m, provider, secrets})
+		messages, err := r.branch(ctx, s, t.ChatID, tail, on.m.Name)
 		if err != nil {
 			return broke("reading the chat", err)
 		}
-		req, err := r.build(ctx, s, t, step, m, provider, messages, maxOutput, thinking)
+		think := thinking
+		if !on.m.Has(models.CapThinking) {
+			think = 0
+		}
+		req, err := r.build(ctx, s, t, step, on.m, on.p, messages, maxOutput, think)
 		if err != nil {
 			if ctx.Err() != nil {
 				return nil, true // stopped while the provider counted
@@ -489,7 +493,7 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 			return broke("building the context", err)
 		}
 		t.handoff.on = step == 1 && r.mayHandOff(t)
-		out := r.call(ctx, s, t, step, m, provider, secrets, req, say)
+		out := r.call(ctx, s, t, step, on.m, on.p, on.secrets, req, say)
 		t.handoff.on = false
 		r.noteLocalCall(s, out) // P14-04: a local endpoint that did not answer (auto.go)
 		if step == 1 && r.mayReroute(t, out) {
@@ -506,6 +510,12 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 				return broke("naming its model", err)
 			}
 			step = 0
+			continue
+		}
+
+		if own.gaveUp(on.m.Name, out) {
+			r.logf("turns: %s turn %s: the skill's model %s did not answer, so the turn's own does", t.requestID, t.ID, on.m.Name)
+			step-- // the same step, on the turn's own route
 			continue
 		}
 

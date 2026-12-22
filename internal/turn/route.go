@@ -57,6 +57,14 @@ func (r *Runner) rules(ctx context.Context, s *tenant.Store) routing.Rules {
 	}
 }
 
+// opened is a model ready to be called, and the keys the audit log is to
+// remove.
+type opened struct {
+	m       models.Model
+	p       seam.Provider
+	secrets []string
+}
+
 // routed returns the model a call of one kind is meant for and a provider
 // that is the whole route: that model first, then the fallback chain,
 // each behind the budget's guard, with the monthly cap asked before every
@@ -68,11 +76,6 @@ func (r *Runner) rules(ctx context.Context, s *tenant.Store) routing.Rules {
 func (r *Runner) routed(ctx context.Context, s *tenant.Store, t row, kind routing.Kind, picked string) (models.Model, seam.Provider, []string, *TurnError) {
 	none := func(failure *TurnError) (models.Model, seam.Provider, []string, *TurnError) {
 		return models.Model{}, nil, nil, failure
-	}
-	type opened struct {
-		m       models.Model
-		p       seam.Provider
-		secrets []string
 	}
 	var first *opened
 	if kind == routing.KindChat {
@@ -90,7 +93,11 @@ func (r *Runner) routed(ctx context.Context, s *tenant.Store, t row, kind routin
 	// Fixed rule 3: a call that carries content from a sensitive space goes
 	// only to models that may read it, first or as a fallback (P6-05).
 	sensitive := r.sensitive(ctx, s, t, first != nil && first.m.MayReadSensitive())
-	route, err := r.planRoute(r.rules(ctx, s), routing.Ask{Kind: kind, Model: picked, Sensitive: sensitive}, usable, t) // P9-02: a turn's image asks for vision (uploads.go)
+	rules := r.rules(ctx, s)
+	if t.alone {
+		rules.Fallback = nil // a skill's own model (P26, skillmodel.go)
+	}
+	route, err := r.planRoute(rules, routing.Ask{Kind: kind, Model: picked, Sensitive: sensitive}, usable, t) // P9-02: a turn's image asks for vision (uploads.go)
 	if err != nil {
 		if errors.Is(err, routing.ErrSensitive) {
 			return none(&TurnError{Code: CodeSensitive, Message: "This chat holds content from a sensitive space, and none of the models it could be sent to is local or trusted, so it was not sent. Pick a local or trusted model for it."})

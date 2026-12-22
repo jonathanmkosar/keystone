@@ -421,10 +421,7 @@ export const sections: readonly SettingsSection[] = [
     group: "Agents",
     icon: "tool",
     note: "Skills, hooks, background tasks, sub-agents and research.",
-    pages: [
-      { to: "skills", label: "Skills", line: "How you want a kind of work done." },
-      { to: "hooks", label: "Hooks", line: "Your own checks on what the agent does." },
-    ],
+    pages: [{ to: "/skills", label: "Skills and hooks", line: "How you want work done, and your own checks.", leaves: true }],
   },
   {
     id: "schedules",

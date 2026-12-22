@@ -1,10 +1,10 @@
-// The model a task or a scheduled task runs with (decision 1094): a new
-// chat's own, or one of the registry that can answer a chat.
+// The model a task, a scheduled task (decision 1094) or a skill's work
+// (decision 1098) runs with: none named, or one of the registry that can answer a chat.
 import { useEffect, useState } from "react";
 import { listModels } from "./api";
 import { runsTasks } from "./schedules";
 
-export function ModelSelect({ value, onChange, disabled }: { value: string; onChange: (name: string) => void; disabled?: boolean }) {
+export function ModelSelect({ value, onChange, disabled, label = "Model", none = "The default for a new chat" }: { value: string; onChange: (name: string) => void; disabled?: boolean; label?: string; none?: string }) {
   const [models, setModels] = useState<{ name: string; label: string }[]>([]);
   useEffect(() => {
     let live = true;
@@ -23,9 +23,9 @@ export function ModelSelect({ value, onChange, disabled }: { value: string; onCh
   const known = value === "" || models.some((m) => m.name === value);
   return (
     <label className="field">
-      <span className="field-label">Model</span>
+      <span className="field-label">{label}</span>
       <select className="input" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
-        <option value="">The default for a new chat</option>
+        <option value="">{none}</option>
         {models.map((m) => (
           <option key={m.name} value={m.name}>
             {m.label}

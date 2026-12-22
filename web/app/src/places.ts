@@ -19,6 +19,7 @@ export const places: Place[] = [
   { to: "/artifacts", label: "Artifacts", icon: "artifacts" },
   { to: "/agents", label: "Agents", icon: "agents" },
   { to: "/scheduled", label: "Scheduled", icon: "scheduled" },
+  { to: "/skills", label: "Skills", icon: "skills" }, // skills and hooks (decision 1098)
   { to: "/memory", label: "Memory", icon: "memory" },
 ];
 
@@ -28,6 +29,7 @@ export function titleFor(path: string): string {
   if (path === "/settings" || path.startsWith("/settings/")) return "Settings";
   if (path.startsWith("/projects/")) return "Projects";
   if (path.startsWith("/memory/")) return "Memory";
+  if (path.startsWith("/skills/")) return "Skills";
   if (path === "/chats") return "Recents";
   if (path === "/operations") return "Operations";
   const place = places.find((p) => p.to === path);

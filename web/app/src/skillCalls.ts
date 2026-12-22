@@ -1,4 +1,4 @@
-// The calls of the Skills and Hooks settings screens (P26). The routes are
+// The calls of the Skills page (P26). The routes are
 // in docs/architecture/skills.md and hooks.md, and their shapes in
 // docs/api/openapi.json.
 
@@ -12,6 +12,8 @@ export type Skill = {
   /** How the work is done. Sent once the agent has loaded the skill. */
   instructions: string;
   on: boolean;
+  /** The registry name of the model its work is done on. Absent is the chat's own. */
+  model?: string;
   made_by: "person" | "agent";
   loads: number;
   last_loaded?: string;
@@ -21,7 +23,7 @@ export type Skill = {
 
 export type SkillLimits = { most: number; name_max_chars: number; when_max_chars: number; instructions_max_chars: number };
 export type SkillList = { skills: Skill[]; limits: SkillLimits };
-export type SkillChange = { name?: string; when?: string; instructions?: string; markdown?: string; on?: boolean };
+export type SkillChange = { name?: string; when?: string; instructions?: string; markdown?: string; on?: boolean; model?: string };
 
 export type Hook = {
   id: string;

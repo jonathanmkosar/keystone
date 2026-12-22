@@ -33,4 +33,4 @@ A stopped call is in the audit log as refused. When the hooks cannot be read, a 
 
 ## The screen
 
-Settings, Tools and research, Hooks (`web/app/src/SkillSettings.tsx`). It is provisional: there is no mockup.
+Skills in the side menu, then Hooks (`web/app/src/SkillsPage.tsx`, `/skills/hooks`), under the search it shares with skills. A person whose `skills` view is off does not see it, and their hooks still hold. It is provisional: there is no mockup.

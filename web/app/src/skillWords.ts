@@ -1,4 +1,4 @@
-// The words of the Skills and Hooks screens (P26). No imports that run, so
+// The words of the Skills page and its search (P26). No imports that run, so
 // the tests can use it as it is.
 
 import type { Hook, Skill } from "./skillCalls";
@@ -25,6 +25,33 @@ export function hookUse(h: Pick<Hook, "runs" | "last">, now: number): string {
   if (h.runs === 0 || !h.last) return "Nothing yet";
   const did = h.last.did === "stop" ? "Stopped" : "Noted";
   return `${did} ${h.last.tool} ${ago(h.last.at, now)}${h.runs > 1 ? `, ${h.runs.toLocaleString("en-US")} in all` : ""}`;
+}
+
+/** Which model a skill's work is done on, or nothing for the chat's own. models is undefined until they are read. */
+export function skillModel(model: string | undefined, models: readonly { name: string; label: string }[] | undefined): string {
+  if (!model) return "";
+  const known = models?.find((m) => m.name === model);
+  if (models && !known) return `${model} is gone, so the chat's model is used`;
+  return `Prefers ${known?.label ?? model}`;
+}
+
+/** Whether every word typed is somewhere in the texts, in any letter case. */
+function holds(query: string, texts: (string | undefined)[]): boolean {
+  const all = texts.join("\n").toLowerCase();
+  return query
+    .toLowerCase()
+    .split(/\s+/)
+    .every((w) => all.includes(w));
+}
+
+/** The skills a search finds: by name, when they are used, how the work is done, and model. */
+export function findSkills<S extends Pick<Skill, "name" | "when" | "instructions" | "model">>(all: readonly S[], query: string, models?: readonly { name: string; label: string }[]): S[] {
+  return all.filter((s) => holds(query, [s.name, s.when, s.instructions, s.model && skillModel(s.model, models)]));
+}
+
+/** The hooks a search finds: by name, what they do, the tool, the words they look for, and what they say. */
+export function findHooks<H extends Pick<Hook, "name" | "says" | "tool" | "words" | "say">>(all: readonly H[], query: string): H[] {
+  return all.filter((h) => holds(query, [h.name, h.says, h.tool, ...h.words, h.say]));
 }
 
 /** Words typed one on a line, or with commas between, as a hook looks for them. */

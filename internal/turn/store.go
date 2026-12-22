@@ -53,6 +53,9 @@ type row struct {
 	// reviewer is the model the turn's steps are reviewed with: the turn's
 	// own, once it is opened (P10-31, review.go).
 	reviewer *turnReviewer
+	// alone says the route being made is a skill's own model and nothing
+	// after it: what comes after it is the turn's own route (skillmodel.go).
+	alone bool
 }
 
 const turnColumns = `id, chat_id, status, request_id, actor, input, model, user_message_id,
