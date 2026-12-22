@@ -28510,6 +28510,36 @@
                       },
                       "type": "array"
                     },
+                    "providers": {
+                      "items": {
+                        "properties": {
+                          "adapter": {
+                            "type": "string"
+                          },
+                          "endpoint": {
+                            "type": "string"
+                          },
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "label",
+                          "adapter",
+                          "endpoint",
+                          "key"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "thinking_levels": {
                       "items": {
                         "type": "string"
@@ -28520,6 +28550,7 @@
                   "required": [
                     "models",
                     "adapters",
+                    "providers",
                     "classes",
                     "capabilities",
                     "thinking_levels",

@@ -207,6 +207,8 @@ The form adds a model or changes one: name, label, adapter, class, endpoint, mod
 
 The form does not show `ca_cert`, `cache_read` or `cache_write`. An edit keeps the values an entry already has. Paste JSON and the command line set them ([adding-a-model.md](../runbooks/adding-a-model.md)).
 
+**Providers and abilities.** Both forms start with a list of providers from the server (`models.Providers`). In Add a key it gives the name the key is kept under; in the model form it fills in the adapter, the endpoint and the key's name. Something else leaves them to the person. Each ability has a line on what it means, and ticking `embedding` or `decision`, which stand alone, clears the others (decision [1088](decisions/1088-the-forms-offer-providers-by-name-and-the-abilities-check-themselves.md)).
+
 **Paste JSON**, beside Add a model, takes one entry or several as JSON, says what it found and which names it would replace, and sends each through the form's own routes. One that is refused stays in the box with the reason (`web/app/src/ModelPaste.tsx` and `modelJson.ts`, decision [1087](decisions/1087-a-model-or-several-can-be-pasted-as-json.md)).
 
 Since P13-02 the routes take `ca_cert` as PEM text only: `POST /api/v1/models`, and `PUT` with a path the entry does not already hold, answer 400 `bad_model`, because the adapter reads a path with the server's own rights, so any person could have named another person's file or a share on another host. A path is set from the command line, and an edit that sends back the path an entry holds is taken (decision [0490](decisions/0490-a-ca-cert-path-is-set-from-the-command-line-only.md), `internal/settingsapi/cacert.go`).

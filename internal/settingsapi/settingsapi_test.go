@@ -344,7 +344,7 @@ func TestModelsNameTheirKeyAndSayWhetherItIsStored(t *testing.T) {
 	g := newRig(t)
 	var reply ModelsReply
 	g.want(g.call(g.one, "GET", "models", nil, &reply), 200, "")
-	if len(reply.Models) != 0 || len(reply.Adapters) != len(models.Adapters()) || len(reply.Classes) != 3 || reply.Max != 50 {
+	if len(reply.Models) != 0 || len(reply.Adapters) != len(models.Adapters()) || len(reply.Providers) != len(models.Providers()) || reply.Providers[0].Key != "provider.anthropic" || len(reply.Classes) != 3 || reply.Max != 50 {
 		t.Errorf("an empty registry is listed as %+v", reply)
 	}
 

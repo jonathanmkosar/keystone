@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dollars, keyWarning, modelDetails, priceSentence, whereSentence, whereTag } from "../src/modelWords.ts";
+import { abilityNotes, dollars, keyWarning, modelDetails, otherProvider, priceSentence, providerOf, tickAbility, whereSentence, whereTag } from "../src/modelWords.ts";
 import { levelName } from "../src/thinkingWords.ts";
 import type { RegisteredModel } from "../src/api.ts";
 
@@ -152,4 +152,36 @@ test("the row shows the plain name, the tag and the sentence, with the facts beh
   assert.doesNotMatch(closed, /e\.name|e\.adapter|provider_model|context_window/, "no registry name, adapter or window on the closed row");
   assert.match(row, /Edit\s*<\/button>\s*<Remove label="Remove this model"/, "Edit and Remove stay on the row");
   assert.doesNotMatch(source("../src/settings.css"), /#[0-9a-fA-F]{3,8}\b/, "no colour written by hand");
+});
+
+test("a provider is known by its adapter and its endpoint", () => {
+  const list = [
+    { name: "one", label: "Provider One", adapter: "anthropic", endpoint: "https://api.provider-one.example", key: "provider.one" },
+    { name: "two", label: "Provider Two", adapter: "chat_completions", endpoint: "https://api.provider-two.example/v1", key: "provider.two" },
+  ];
+  assert.equal(providerOf(list, "anthropic", " https://api.provider-one.example/ ")?.name, "one");
+  assert.equal(providerOf(list, "chat_completions", "https://api.provider-one.example"), undefined, "the address of one, spoken to as another");
+  assert.equal(providerOf(list, "anthropic", ""), undefined);
+  assert.ok(!list.some((p) => p.name === otherProvider));
+});
+
+test("both forms offer the providers, and each can be left for something else", () => {
+  const screen = source("../src/Settings.tsx");
+  for (const [from, to] of [["function KeyForm(", "function ModelRow("], ["function ModelForm(", "saveButton"]]) {
+    const start = screen.indexOf(from);
+    const end = screen.indexOf(to, start);
+    const form = screen.slice(start, end < 0 ? undefined : end);
+    assert.match(form, /providers\.map\(/, from);
+    assert.match(form, /Something else/, from);
+  }
+});
+
+test("an ability that stands alone clears the others, and a chat's clears it", () => {
+  const chat = ["tools", "vision", "files", "thinking"];
+  assert.deepEqual(chat.reduce((caps, c) => tickAbility(caps, c, true), [] as string[]), chat);
+  assert.deepEqual(tickAbility(chat, "decision", true), ["decision"]);
+  assert.deepEqual(tickAbility(["decision"], "embedding", true), ["embedding"]);
+  assert.deepEqual(tickAbility(["embedding"], "tools", true), ["tools"]);
+  assert.deepEqual(tickAbility(chat, "vision", false), ["tools", "files", "thinking"]);
+  for (const c of [...chat, "embedding", "decision"]) assert.ok(abilityNotes[c], c);
 });

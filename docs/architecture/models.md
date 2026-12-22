@@ -164,6 +164,10 @@ In `settings/models.json`.
 
 `adapters.Limits(registry)` reads it and returns the `models.Limits` that `Add` takes.
 
+## The providers a form offers
+
+`models.Providers()` lists the providers a form offers by name: a label, the adapter, the base address and the name its key is kept under. It is an offer and checks nothing: an entry may name any other. Decision [1088](decisions/1088-the-forms-offer-providers-by-name-and-the-abilities-check-themselves.md).
+
 ## In code
 
 ```go

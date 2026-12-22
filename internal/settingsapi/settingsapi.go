@@ -151,13 +151,25 @@ type Adapter struct {
 	InProcess bool `json:"in_process"`
 }
 
+// Provider is one provider a form offers by name, with what an entry for it
+// holds. An entry may name any other.
+type Provider struct {
+	Name     string `json:"name"`
+	Label    string `json:"label"`
+	Adapter  string `json:"adapter"`
+	Endpoint string `json:"endpoint"`
+	// Key is the name its key is kept under, never a key.
+	Key string `json:"key"`
+}
+
 // ModelsReply answers GET /api/v1/models.
 type ModelsReply struct {
 	Models []Model `json:"models"`
 	// The rest is what a form needs to offer the choices an entry has.
-	Adapters     []Adapter `json:"adapters"`
-	Classes      []string  `json:"classes"`
-	Capabilities []string  `json:"capabilities"`
+	Adapters     []Adapter  `json:"adapters"`
+	Providers    []Provider `json:"providers"`
+	Classes      []string   `json:"classes"`
+	Capabilities []string   `json:"capabilities"`
 	// ThinkingLevels are every level an entry's thinking_levels may list,
 	// lowest first (P10-17).
 	ThinkingLevels []string `json:"thinking_levels"`
@@ -575,6 +587,9 @@ func listModels(w http.ResponseWriter, r *http.Request, c api.Call) {
 	}
 	for _, a := range models.Adapters() {
 		reply.Adapters = append(reply.Adapters, Adapter{Name: a.Name, Speaks: a.Speaks, InProcess: a.InProcess})
+	}
+	for _, p := range models.Providers() {
+		reply.Providers = append(reply.Providers, Provider(p))
 	}
 	for _, class := range []models.Class{models.ClassLocal, models.ClassHosted, models.ClassTrusted} {
 		reply.Classes = append(reply.Classes, string(class))

@@ -488,6 +488,25 @@
   accent-color: var(--accent);
 }
 
+/* What a model can do: each ability with what it means under it. */
+.set-checks-noted {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+
+.set-checks-noted .set-check {
+  align-items: flex-start;
+}
+
+.set-checks-noted .set-check input {
+  flex: none;
+  margin: 2px 0 0;
+}
+
+.set-check-note {
+  display: block;
+}
+
 .set-summary {
   padding: 14px 20px;
   font-size: 14px;

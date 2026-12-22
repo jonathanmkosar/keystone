@@ -14,7 +14,37 @@
 // This file imports nothing but types, so Node's own test runner runs it as
 // it is (decision 0501): web/app/test/modelWords.test.ts.
 
-import type { RegisteredModel } from "./api";
+import type { Provider, RegisteredModel } from "./api";
+
+/** The choice in a list of providers for one it does not name. No provider's name is ever empty or this. */
+export const otherProvider = "other";
+
+/** What each ability means, beside its tick. */
+export const abilityNotes: Record<string, string> = {
+  tools: "Uses Keystone's tools, such as search and memory.",
+  vision: "Reads pictures and photos.",
+  files: "Reads PDFs and other files.",
+  thinking: "Thinks before it answers, at a level you pick.",
+  embedding: "Turns pages into numbers for search by meaning. It does not chat.",
+  decision: "Only makes Keystone's small decisions, such as which model answers. It does not chat.",
+};
+
+/** The abilities a model has alone: one made for search or for decisions does nothing else. */
+const alone = ["embedding", "decision"];
+
+/** The abilities after one tick: one that stands alone takes the others off, and a chat's takes that one off. */
+export function tickAbility(caps: string[], ability: string, on: boolean): string[] {
+  const rest = caps.filter((c) => c !== ability);
+  if (!on) return rest;
+  if (alone.includes(ability)) return [ability];
+  return [...rest.filter((c) => !alone.includes(c)), ability];
+}
+
+/** The provider an adapter and an endpoint are, or nothing when the list has none. */
+export function providerOf(providers: Provider[], adapter: string, endpoint: string): Provider | undefined {
+  const plain = (address: string) => address.trim().replace(/\/+$/, "");
+  return providers.find((p) => p.adapter === adapter && plain(p.endpoint) === plain(endpoint));
+}
 
 /** The small tag on a row. The stylesheet sets it in capitals. */
 export type WhereTag = {

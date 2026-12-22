@@ -643,8 +643,12 @@ export type RegisteredModel = {
   problem?: string;
 };
 
+/** A provider the forms offer by name, with what an entry for it holds. key is the name its key is kept under. */
+export type Provider = { name: string; label: string; adapter: string; endpoint: string; key: string };
+
 export type ModelRegistry = {
   models: RegisteredModel[];
+  providers?: Provider[];
   adapters: { name: string; speaks: string; in_process: boolean }[];
   classes: string[];
   capabilities: string[];

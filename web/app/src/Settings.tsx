@@ -16,6 +16,7 @@ import {
   type ModelRegistry,
   type Person,
   type Profile,
+  type Provider,
   type RegisteredModel,
   type SecretName,
   type Setting,
@@ -29,7 +30,7 @@ import { said, Section, sentence, useLoaded, Waiting, type Loaded } from "./Sett
 import { ChangedScreen, SearchResults, SectionScreen, type SettingsData } from "./SettingsSections";
 import { StyleSettings } from "./StyleSettings";
 import type { ThemeChoice } from "./theme";
-import { keyWarning, modelDetails, priceSentence, whereSentence, whereTag } from "./modelWords"; // a model's row in plain words (decision 1016)
+import { abilityNotes, keyWarning, modelDetails, otherProvider, priceSentence, providerOf, tickAbility, whereSentence, whereTag } from "./modelWords"; // a model's row in plain words (decision 1016)
 import { levelName, levelOrder, sortLevels } from "./thinkingWords"; // the model form's thinking levels (P10-17)
 import { UsageSettings } from "./UsageSettings";
 import { MenusSettings } from "./SettingsMenus"; // what the menus show and their order (P15-04), a page of Appearance
@@ -598,7 +599,7 @@ function ModelsAndKeys({ onSignedOut }: Props) {
             </div>
           ))}
         </div>
-        <KeyForm onSave={(name, value) => act(() => setSecret(name, value), "The key could not be stored.")} />
+        <KeyForm providers={registry.providers ?? []} onSave={(name, value) => act(() => setSecret(name, value), "The key could not be stored.")} />
       </Section>
 
       <Section
@@ -655,7 +656,9 @@ function ModelsAndKeys({ onSignedOut }: Props) {
   );
 }
 
-function KeyForm({ onSave }: { onSave: (name: string, value: string) => Promise<boolean> }) {
+function KeyForm({ providers, onSave }: { providers: Provider[]; onSave: (name: string, value: string) => Promise<boolean> }) {
+  // The provider picked: "" for none yet, or otherProvider for a name of the person's own.
+  const [picked, setPicked] = useState(providers.length > 0 ? "" : otherProvider);
   const [name, setName] = useState("");
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -667,26 +670,54 @@ function KeyForm({ onSave }: { onSave: (name: string, value: string) => Promise<
     setBusy(false);
     // The value is dropped from the page whether or not it was stored.
     setValue("");
-    if (done) setName("");
+    if (done) {
+      setName("");
+      if (providers.length > 0) setPicked("");
+    }
   }
 
   return (
     <form className="set-card set-stack" onSubmit={save}>
       <h3 className="set-subheading">Add a key</h3>
       <div className="set-grid">
-        <label className="field">
-          <span className="field-label">Name</span>
-          <input
-            className="input set-mono"
-            value={name}
-            disabled={busy}
-            placeholder="provider.example"
-            autoComplete="off"
-            spellCheck={false}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <span className="set-hint">Lower-case letters, digits, dots, dashes and underscores. Storing under a name that is taken replaces the key.</span>
-        </label>
+        {providers.length > 0 && (
+          <label className="field">
+            <span className="field-label">Provider</span>
+            <select
+              className="input"
+              value={picked}
+              disabled={busy}
+              onChange={(e) => {
+                setPicked(e.target.value);
+                setName(providers.find((p) => p.name === e.target.value)?.key ?? "");
+              }}
+            >
+              <option value="">Choose a provider</option>
+              {providers.map((p) => (
+                <option key={p.name} value={p.name}>
+                  {p.label}
+                </option>
+              ))}
+              <option value={otherProvider}>Something else</option>
+            </select>
+            <span className="set-hint">{name !== "" && picked !== otherProvider ? `Kept as ${name}. A key already kept there is replaced.` : "Whose key it is."}</span>
+          </label>
+        )}
+        {picked === otherProvider && (
+          <label className="field">
+            <span className="field-label">Name</span>
+            <input
+              className="input set-mono"
+              value={name}
+              disabled={busy}
+              placeholder="provider.example"
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <span className="set-hint">Lower-case letters, digits, dots, dashes and underscores. Storing under a name that is taken replaces the key.</span>
+          </label>
+        )}
         <label className="field">
           <span className="field-label">Key</span>
           <input
@@ -806,6 +837,9 @@ function ModelForm({
   const [busy, setBusy] = useState(false);
 
   const inProcess = registry.adapters.find((a) => a.name === adapter)?.in_process ?? false;
+  // The provider is not kept: it is read from the adapter and the endpoint, so a changed one says so.
+  const providers = registry.providers ?? [];
+  const provider = providerOf(providers, adapter, endpoint);
   const speaks = registry.adapters.find((a) => a.name === adapter)?.speaks ?? "";
 
   async function save(e: FormEvent) {
@@ -837,6 +871,33 @@ function ModelForm({
     <form className="set-card set-stack" onSubmit={save}>
       <h3 className="set-subheading">{editing ? `Edit ${editing.entry.name}` : "Add a model"}</h3>
       <div className="set-grid">
+        {providers.length > 0 && (
+          <label className="field set-wide">
+            <span className="field-label">Provider</span>
+            <select
+              className="input"
+              value={provider?.name ?? otherProvider}
+              disabled={busy}
+              onChange={(e) => {
+                const p = providers.find((x) => x.name === e.target.value);
+                setEndpoint(p?.endpoint ?? "");
+                setKey(p?.key ?? "");
+                if (!p) return;
+                setAdapter(p.adapter);
+                // Trusted is the person's own choice about a provider, so it is not undone here.
+                if (cls === "local") setCls("hosted");
+              }}
+            >
+              <option value={otherProvider}>Something else</option>
+              {providers.map((p) => (
+                <option key={p.name} value={p.name}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+            <span className="set-hint">Fills in the adapter, the endpoint and the key's name. For a model on your own network, choose Something else.</span>
+          </label>
+        )}
         <label className="field">
           <span className="field-label">Name</span>
           <input
@@ -948,19 +1009,23 @@ function ModelForm({
         </label>
         <fieldset className="set-fieldset set-wide">
           <legend className="field-label">What it can do</legend>
-          <div className="set-checks">
+          <div className="set-checks set-checks-noted">
             {registry.capabilities.map((c) => (
               <label key={c} className="set-check">
                 <input
                   type="checkbox"
                   checked={caps.includes(c)}
                   disabled={busy}
-                  onChange={(e) => setCaps(e.target.checked ? [...caps, c] : caps.filter((x) => x !== c))}
+                  onChange={(e) => setCaps(tickAbility(caps, c, e.target.checked))}
                 />
-                {c}
+                <span>
+                  {c}
+                  {abilityNotes[c] && <span className="set-hint set-check-note">{abilityNotes[c]}</span>}
+                </span>
               </label>
             ))}
           </div>
+          <span className="set-hint">A chat model can have any of tools, vision, files and thinking. Embedding and decision each stand alone, so ticking one clears the rest.</span>
         </fieldset>
         {caps.includes("thinking") && (
           // P10-17: the levels a person may pick for it in a chat. None ticked is its adapter's default.

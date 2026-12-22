@@ -568,6 +568,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1085 | [The Approvals screen can be searched, and Allow all sets every tool to Always](decisions/1085-the-approvals-screen-is-searched-and-allow-all-sets-every-tool-to-always.md) |
 | 1086 | [A request refused for thinking that no longer fits is sent once more without it](decisions/1086-a-request-refused-for-changed-thinking-is-sent-once-more-without-it.md) |
 | 1087 | [A model, or several, can be pasted as JSON](decisions/1087-a-model-or-several-can-be-pasted-as-json.md) |
+| 1088 | [The forms offer providers by name, and a model's abilities check themselves](decisions/1088-the-forms-offer-providers-by-name-and-the-abilities-check-themselves.md) |
 | 1073 | [Who wrote in Waymarks is read from its own audit log](decisions/1073-who-wrote-in-waymarks-is-read-from-its-own-audit-log.md) |
 | 1072 | [The built-in store crosses to Waymarks as sources](decisions/1072-the-built-in-store-crosses-to-waymarks-as-sources.md) |
 | 1071 | [Waymarks is connected in one step from an address and an administrator's token](decisions/1071-waymarks-is-connected-in-one-step-from-an-address-and-an-administrators-token.md) |
