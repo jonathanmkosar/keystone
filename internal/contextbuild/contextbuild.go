@@ -177,6 +177,10 @@ type Input struct {
 	// The last turn in it is the current one.
 	Messages []seam.Message
 
+	// WholeResults names the tools whose results are sent whole however
+	// old they are: a skill's instructions hold for the rest of the chat.
+	WholeResults []string
+
 	// Tools are the tools offered (P7-01).
 	Tools []seam.Tool
 	// Profile is what Keystone knows of the person (P6-04).
@@ -351,6 +355,7 @@ func Build(ctx context.Context, in Input) (seam.Request, Record, error) {
 	// The tools are offered by name, whatever order they came in, so the
 	// same set is the same bytes on every call (P5-03).
 	in.Tools = ByName(in.Tools)
+	in.Messages = shortenEarlier(in.Messages, in.Options.EarlierResultMaxChars, in.WholeResults)
 
 	// Every piece is measured once, with no margin.
 	w := weigh(in)

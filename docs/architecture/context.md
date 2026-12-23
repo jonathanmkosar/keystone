@@ -146,6 +146,7 @@ All in `settings/chats.json`, and all a person may set for themselves. The runne
 | `chats.context_recall_percent` | 15 | The most recall may take of the open room, held for it ahead of earlier turns |
 | `chats.context_summary_percent` | 10 | The same for the summary |
 | `chats.context_dropped_note` | two sentences | What the model is told when turns were left out. Empty tells it nothing |
+| `chats.context_earlier_result_max_chars` | 4000 | The most characters of one tool result from an earlier turn. The current turn's results, and a skill's instructions, are sent whole. Zero sends every result whole (decision [1099](decisions/1099-a-slow-model-is-waited-for-and-old-results-are-shortened.md)) |
 | `chats.context_recount_max` | 3 | How many times a call is packed again when the provider counts more than the estimate |
 
 `FromSettings(registry, value)` reads them, asking `value` for a tenant's own first. `CheckOptions` refuses a fill outside 1 to 100, a negative number, and shares for recall and the summary that are more than 100 together.

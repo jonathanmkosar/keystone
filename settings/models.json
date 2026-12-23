@@ -293,7 +293,7 @@
       "title": "Responses quiet time limit",
       "summary": "How long a Responses reply may go quiet before it is given up.",
       "type": "duration",
-      "default": "120s",
+      "default": "5m",
       "restart": true,
       "scope": "install",
       "description": "How long a streamed reply through the Responses adapter may send nothing before it is given up on."
@@ -333,17 +333,17 @@
       "title": "Chat Completions start time limit",
       "summary": "How long a Chat Completions endpoint may take to begin its answer.",
       "type": "duration",
-      "default": "2m",
+      "default": "10m",
       "restart": true,
       "scope": "install",
-      "description": "How long the Chat Completions adapter waits for an endpoint to start its answer. A local model that is still loading needs the time."
+      "description": "How long the Chat Completions adapter waits for an endpoint to start its answer. A local model that is still loading, or reading a long chat, needs the time. A call that runs out of it is not sent again, since the model would start reading from the beginning."
     },
     {
       "key": "chat_completions.idle_timeout",
       "title": "Chat Completions quiet time limit",
       "summary": "How long a Chat Completions reply may go quiet before it ends.",
       "type": "duration",
-      "default": "2m",
+      "default": "10m",
       "restart": true,
       "scope": "install",
       "description": "How long the Chat Completions adapter waits between two pieces of a streamed reply before it ends the call."

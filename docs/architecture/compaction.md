@@ -116,7 +116,7 @@ In `settings/chats.json`.
 | `chats.compact_prompt` | see the file | install | The instruction to the summary model. `{words}` becomes the most words. |
 | `chats.compact_message_max_chars` | 4000 | install | The most of one message the summary model is shown. |
 | `chats.compact_calls_max` | 4 | install | The most calls one job makes. |
-| `chats.compact_timeout` | 60s | install | How long a job may take. |
+| `chats.compact_timeout` | 5m | install | How long a job may take. |
 | `chats.compact_retry_after` | 10m | install | How long a chat whose summary failed waits before it is tried again. |
 | `chats.context_pinned_heading` | one sentence | tenant | The line before a pinned message sent on its own. |
 

@@ -581,6 +581,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1095 | [A message sent while it works joins at the next step](decisions/1095-a-message-sent-while-it-works-joins-at-the-next-step.md) |
 | 1096 | [A skill is words, and the person approves each one the agent writes](decisions/1096-a-skill-is-words-the-person-approves.md) |
 | 1098 | [Skills are a place of the menu, and a skill may name the model its work is done on](decisions/1098-skills-are-a-place-of-the-menu-and-may-name-a-model.md) |
+| 1099 | [A slow model is waited for, and old results are shortened](decisions/1099-a-slow-model-is-waited-for-and-old-results-are-shortened.md) |
 | 1097 | [A hook is a rule, and not a program](decisions/1097-a-hook-is-a-rule-and-not-a-program.md) |
 | 1073 | [Who wrote in Waymarks is read from its own audit log](decisions/1073-who-wrote-in-waymarks-is-read-from-its-own-audit-log.md) |
 | 1072 | [The built-in store crosses to Waymarks as sources](decisions/1072-the-built-in-store-crosses-to-waymarks-as-sources.md) |

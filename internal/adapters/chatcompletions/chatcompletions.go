@@ -28,6 +28,7 @@ import (
 	"math/rand/v2"
 	"net"
 	"net/http"
+	"net/http/httptrace"
 	"os"
 	"strconv"
 	"strings"
@@ -194,7 +195,7 @@ func (p *Provider) Stream(ctx context.Context, req seam.Request, emit func(seam.
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		if out.started || !out.failure.Retryable || attempt >= p.opts.MaxAttempts {
+		if out.started || out.slow || !out.failure.Retryable || attempt >= p.opts.MaxAttempts {
 			return p.fail(ctx, emit, out.failure)
 		}
 		wait := time.NewTimer(p.backoff(attempt, out.retryAfter))
@@ -257,6 +258,10 @@ type outcome struct {
 	failure    *seam.Error
 	started    bool
 	retryAfter time.Duration
+	// slow says the endpoint took the request and had not begun its answer
+	// in ResponseTimeout. It is not sent again here: a local model reading a
+	// long chat would begin again from the first token, and run out again.
+	slow bool
 }
 
 // maxErrorBody is how much of a refusal's body is read.
@@ -275,12 +280,18 @@ func (p *Provider) attempt(parent context.Context, body []byte, emit func(seam.E
 	if p.key != "" {
 		hreq.Header.Set("Authorization", "Bearer "+p.key)
 	}
+	// Whether the whole request went out, which tells a slow answer from a
+	// connection that could not be made.
+	var sent atomic.Bool
+	hreq = hreq.WithContext(httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{
+		WroteRequest: func(i httptrace.WroteRequestInfo) { sent.Store(i.Err == nil) },
+	}))
 	resp, err := p.client.Do(hreq)
 	if err != nil {
 		if perr := parent.Err(); perr != nil {
 			return outcome{err: perr}
 		}
-		return outcome{failure: connectFailure(err, p.opts)}
+		return outcome{failure: connectFailure(err, p.opts), slow: sent.Load() && timedOut(err)}
 	}
 	defer resp.Body.Close()
 
@@ -342,6 +353,11 @@ func (p *Provider) attempt(parent context.Context, body []byte, emit func(seam.E
 	return out
 }
 
+func timedOut(err error) bool {
+	var timeout net.Error
+	return errors.As(err, &timeout) && timeout.Timeout()
+}
+
 // connectFailure sorts an error from sending the request. The address is
 // left out of the message.
 func connectFailure(err error, opts Options) *seam.Error {
@@ -353,8 +369,7 @@ func connectFailure(err error, opts Options) *seam.Error {
 		return &seam.Error{Kind: seam.ErrUnavailable,
 			Message: "the endpoint's certificate is not trusted. If the endpoint has its own certificate authority, name it in the entry's ca_cert"}
 	}
-	var timeout net.Error
-	if errors.As(err, &timeout) && timeout.Timeout() {
+	if timedOut(err) {
 		return &seam.Error{Kind: seam.ErrUnavailable, Retryable: true,
 			Message: fmt.Sprintf("the endpoint did not answer in time (connect %s, first answer %s)", opts.ConnectTimeout, opts.ResponseTimeout)}
 	}

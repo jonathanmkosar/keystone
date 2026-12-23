@@ -407,6 +407,15 @@
       "description": "The most the summary of older history may take of a call, as a percentage of the room left after the rules, the tools and the current message. That much is held for it ahead of earlier turns."
     },
     {
+      "key": "chats.context_earlier_result_max_chars",
+      "title": "Earlier tool results",
+      "summary": "How much of each long tool result from an earlier message is sent again.",
+      "type": "int",
+      "default": "4000",
+      "scope": "tenant",
+      "description": "The most characters of one tool result, such as a web page, that a call carries once the message it answered is no longer the current one. The model is told it was shortened and may call the tool again. The chat keeps the whole result, and a skill's instructions are never shortened. Zero sends every result whole."
+    },
+    {
       "key": "chats.context_dropped_note",
       "title": "Left-out turns note",
       "summary": "What the model is told when earlier turns were left out.",
@@ -501,7 +510,7 @@
       "title": "Summary time limit",
       "summary": "How long one summary call may take.",
       "type": "duration",
-      "default": "60s",
+      "default": "5m",
       "scope": "install",
       "description": "How long one summary call may take before it is given up, and the oldest turns are left out with the note."
     },

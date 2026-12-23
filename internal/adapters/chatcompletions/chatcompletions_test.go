@@ -438,6 +438,29 @@ func TestABusyEndpointIsTriedAgainAndARefusedKeyIsNot(t *testing.T) {
 	}
 }
 
+// A local model reading a long chat may take minutes to begin. Sent again,
+// it would begin reading from the start, and run out of time again.
+func TestAnEndpointThatIsSlowToBeginIsNotAskedAgain(t *testing.T) {
+	var hits atomic.Int32
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		io.Copy(io.Discard, r.Body)
+		<-release
+	}))
+	defer srv.Close()
+	defer close(release)
+	opts := quick()
+	opts.MaxAttempts, opts.ResponseTimeout = 3, 50*time.Millisecond
+	failure, _ := failed(t, provider(t, entry(srv.URL), "", opts), ask("Hello."))
+	if failure.Kind != seam.ErrUnavailable || !failure.Retryable || !strings.Contains(failure.Message, "in time") {
+		t.Errorf("got %s, retryable %v, %q", failure.Kind, failure.Retryable, failure.Message)
+	}
+	if hits.Load() != 1 {
+		t.Errorf("the call was sent %d times, want once", hits.Load())
+	}
+}
+
 func TestTheWaitGrowsAndIsCapped(t *testing.T) {
 	p := &Provider{opts: Options{RetryBase: 100 * time.Millisecond, RetryMax: time.Second}}
 	for attempt, most := range map[int]time.Duration{1: 100 * time.Millisecond, 2: 200 * time.Millisecond, 3: 400 * time.Millisecond, 9: time.Second} {

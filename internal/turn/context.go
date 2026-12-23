@@ -71,10 +71,11 @@ func (r *Runner) build(ctx context.Context, s *tenant.Store, t row, step int, m 
 		Provider: p, Messages: messages,
 		Profile: profile, PersonMap: personMap, Recall: recalled,
 		Summary: older.text, SummaryCovers: older.covers, Pinned: older.pins,
-		SummaryRef: summaryRef(older.summary), // the inspector's name for it (P5-04)
-		Attached:   attached,
-		Project:    project,
-		Style:      style,
+		SummaryRef:   summaryRef(older.summary), // the inspector's name for it (P5-04)
+		Attached:     attached,
+		WholeResults: []string{ToolLoadSkill}, // a skill's words hold for the whole chat
+		Project:      project,
+		Style:        style,
 	})
 	if err != nil {
 		return seam.Request{}, err

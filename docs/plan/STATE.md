@@ -31,6 +31,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 | Question or input | Recommended | Assumed meanwhile | Provisional because of it |
 | --- | --- | --- | --- |
 | His try of a skill: in a chat, tell Keystone "remember how I want this done" after an errand. A card shows the skill; approve it, and ask for the same errand in a new chat (P26-01, decision 1096, agents 058) | Try it on the daily briefing | The item stays provisional | P26-01 |
+| His try of a long browser chat on the local model: send another message in one that failed with "did not answer in time" (decision 1099, agents 061) | Try it on the chat that failed | Released | Nothing |
 | His try of a skill's preferred model: Skills in the side menu, Edit a skill, pick a model. Its work should be written by that model, and by the chat's when it is off (P26-01, decision 1098, agents 060) | Try it on the daily briefing | The item stays provisional | P26-01 |
 | His try of a hook: Skills in the side menu, Hooks, or ask for one in a chat, such as no mail to an address after nine (P26-02, decision 1097, agents 058) | Try it | The item stays provisional | P26-02 |
 | His try of steering: while Keystone works on something with a few steps, send another message. It should stand under the reply, join at the next step and change what happens (P24-01, decision 1095, agents 057) | Try it on a real task | The item stays provisional | P24-01 |

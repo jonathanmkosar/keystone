@@ -129,7 +129,7 @@ In `settings/models.json`, read by `responses.DefaultOptions()` or `responses.Op
 | `responses.retry_base_delay` | 500ms | The wait before the first retry |
 | `responses.retry_max_delay` | 8s | The longest wait |
 | `responses.header_timeout` | 60s | How long to wait for the reply to begin |
-| `responses.idle_timeout` | 120s | How long a stream may send nothing |
+| `responses.idle_timeout` | 5m | How long a stream may send nothing |
 | `responses.effort_medium_from` | 4096 | The thinking budget from which effort is medium |
 | `responses.effort_high_from` | 16384 | The thinking budget from which effort is high |
 

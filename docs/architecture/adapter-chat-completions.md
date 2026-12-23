@@ -143,8 +143,8 @@ In `settings/models.json`. All are install-wide, and read by `adapters.ChatCompl
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `chat_completions.connect_timeout` | `10s` | The longest wait to connect, and again to finish the TLS handshake. |
-| `chat_completions.response_timeout` | `2m` | The longest wait for the endpoint to start its answer. A local model may be loading. |
-| `chat_completions.idle_timeout` | `2m` | The longest wait between two pieces of a reply. |
+| `chat_completions.response_timeout` | `10m` | The longest wait for the endpoint to start its answer. A local model may be loading, or reading a long chat. A call that runs out of it is not sent again (decision [1099](decisions/1099-a-slow-model-is-waited-for-and-old-results-are-shortened.md)). |
+| `chat_completions.idle_timeout` | `10m` | The longest wait between two pieces of a reply. |
 | `chat_completions.max_attempts` | `3` | How many times one call is sent at most. One means no retry. |
 | `chat_completions.retry_wait` | `500ms` | The wait before the second attempt. |
 | `chat_completions.retry_wait_max` | `8s` | The longest wait between two attempts. |

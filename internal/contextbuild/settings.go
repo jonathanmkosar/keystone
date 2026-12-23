@@ -18,6 +18,7 @@ const (
 	KeySummaryPercent  = "chats.context_summary_percent"
 	KeyDroppedNote     = "chats.context_dropped_note"
 	KeyRecountMax      = "chats.context_recount_max"
+	KeyEarlierResult   = "chats.context_earlier_result_max_chars"
 )
 
 // Options are the tunables of the packing. They come from the settings
@@ -46,6 +47,10 @@ type Options struct {
 	// RecountMax is how many times a request is packed again when the
 	// provider counts more tokens than the estimate.
 	RecountMax int
+	// EarlierResultMaxChars is the most characters of one tool result a
+	// call carries from a turn before the current one. Zero sends every
+	// result whole.
+	EarlierResultMaxChars int
 }
 
 // CheckOptions refuses options nothing can be packed with.
@@ -53,7 +58,7 @@ func CheckOptions(o Options) error {
 	switch {
 	case o.FillPercent < 1 || o.FillPercent > 100:
 		return errors.New("contextbuild: the fill must be from 1 to 100 percent")
-	case o.RecentTurnsMax < 0 || o.RecountMax < 0:
+	case o.RecentTurnsMax < 0 || o.RecountMax < 0 || o.EarlierResultMaxChars < 0:
 		return errors.New("contextbuild: a count cannot be negative")
 	case o.AttachedPercent < 0 || o.AttachedPercent > 100:
 		return errors.New("contextbuild: the share for attachments must be from 0 to 100 percent")
@@ -104,6 +109,8 @@ func FromSettings(reg []settings.Setting, value func(key string) (string, bool))
 		SummaryPercent:  whole(KeySummaryPercent),
 		DroppedNote:     text(KeyDroppedNote),
 		RecountMax:      whole(KeyRecountMax),
+
+		EarlierResultMaxChars: whole(KeyEarlierResult),
 	}
 	if firstErr != nil {
 		return Options{}, firstErr
