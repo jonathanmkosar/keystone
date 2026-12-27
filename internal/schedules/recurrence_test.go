@@ -80,6 +80,12 @@ func TestTheNextDueTimeIsRightAcrossADaylightSavingChange(t *testing.T) {
 		{"weekly on two days, the nearer first", Recurrence{Kind: KindWeekly, Time: "09:15", Days: []string{"thu", "mon"}}, lisbon, utc(t, "2026-11-24T10:00:00Z"), "2026-11-26T09:15:00Z"},
 		{"a time later today runs today", daily("21:00"), lisbon, utc(t, "2026-11-25T08:00:00Z"), "2026-11-25T21:00:00Z"},
 		{"a time that is now runs tomorrow", daily("08:00"), lisbon, utc(t, "2026-11-25T08:00:00Z"), "2026-11-26T08:00:00Z"},
+		// Monthly keeps to its day, and to the last day of a shorter month.
+		{"monthly, later this month", Recurrence{Kind: KindMonthly, Time: "09:00", Day: 28}, lisbon, utc(t, "2026-11-25T08:00:00Z"), "2026-11-28T09:00:00Z"},
+		{"monthly, its time today has passed", Recurrence{Kind: KindMonthly, Time: "07:00", Day: 25}, lisbon, utc(t, "2026-12-25T08:00:00Z"), "2027-01-25T07:00:00Z"},
+		{"monthly on the 31st in February", Recurrence{Kind: KindMonthly, Time: "09:00", Day: 31}, lisbon, utc(t, "2027-01-31T10:00:00Z"), "2027-02-28T09:00:00Z"},
+		{"and in March, on the 31st again", Recurrence{Kind: KindMonthly, Time: "09:00", Day: 31}, ny, utc(t, "2027-02-28T15:00:00Z"), "2027-03-31T13:00:00Z"},
+		{"monthly in the skipped hour", Recurrence{Kind: KindMonthly, Time: "02:30", Day: 14}, ny, utc(t, "2027-03-01T00:00:00Z"), "2027-03-14T07:30:00Z"},
 		{"once, still to come", Recurrence{Kind: KindOnce, Time: "09:00", Date: "2026-12-01"}, lisbon, utc(t, "2026-11-25T08:00:00Z"), "2026-12-01T09:00:00Z"},
 		{"once, in the skipped hour", Recurrence{Kind: KindOnce, Time: "02:10", Date: "2027-03-14"}, ny, utc(t, "2027-03-01T00:00:00Z"), "2027-03-14T07:10:00Z"},
 	} {
@@ -178,6 +184,9 @@ func TestARecurrenceIsReadAndSaidInWords(t *testing.T) {
 		{Recurrence{Kind: KindWeekdays, Time: "07:00"}, "Weekdays at 07:00"},
 		{Recurrence{Kind: KindWeekly, Time: "18:30", Days: []string{"thu", "Mon"}}, "Mondays and Thursdays at 18:30"},
 		{Recurrence{Kind: KindWeekly, Time: "18:30", Days: []string{"sat", "mon", "wed"}}, "Mondays, Wednesdays and Saturdays at 18:30"},
+		{Recurrence{Kind: KindMonthly, Time: "09:00", Day: 1}, "Every month on the 1st at 09:00"},
+		{Recurrence{Kind: KindMonthly, Time: "09:00", Day: 12}, "Every month on the 12th at 09:00"},
+		{Recurrence{Kind: KindMonthly, Time: "09:00", Day: 31}, "Every month on the 31st, or the last day, at 09:00"},
 		{Recurrence{Kind: KindOnce, Time: "09:00", Date: "2026-12-01"}, "Once, on Tue 1 Dec 2026 at 09:00"},
 	} {
 		if got := Says(c.r); got != c.says {
@@ -193,6 +202,8 @@ func TestARecurrenceIsReadAndSaidInWords(t *testing.T) {
 		{Kind: KindWeekly, Time: "07:00"},
 		{Kind: KindWeekly, Time: "07:00", Days: []string{"someday"}},
 		{Kind: KindOnce, Time: "07:00", Date: "1 December"},
+		{Kind: KindMonthly, Time: "07:00"},
+		{Kind: KindMonthly, Time: "07:00", Day: 32},
 	} {
 		if _, err := readRule(bad); err == nil {
 			t.Errorf("%+v was read", bad)

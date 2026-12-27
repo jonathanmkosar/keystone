@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -51,7 +52,9 @@ func scanSchedule(sc interface{ Scan(...any) error }) (row, error) {
 		return row{}, err
 	}
 	rec := Recurrence{Kind: kind, Time: fmt.Sprintf("%02d:%02d", hour, minute), Minute: minute, Date: onDate}
-	if days != "" {
+	if day, err := strconv.Atoi(days); err == nil && kind == KindOnce {
+		rec.Kind, rec.Day = KindMonthly, day // see stored
+	} else if days != "" {
 		rec.Days = strings.Split(days, ",")
 	}
 	if r.rule, err = readRule(rec); err != nil {
@@ -72,10 +75,19 @@ func scanSchedule(sc interface{ Scan(...any) error }) (row, error) {
 }
 
 // stored is a rule's columns: kind, hour, minute, days and on_date.
+//
+// The table's kinds have no monthly (decision 1100): a monthly rule is kept
+// as once, with its day of the month in days, which a one-time rule leaves
+// empty. A binary from before monthly reads such a row as a one-time
+// schedule, so after a switch back it runs once more at most and is never
+// taken for a daily one. on_date is a day only that binary reads.
 func (ru rule) stored() (kind string, hour, minute int, days, onDate string) {
 	var names []string
 	for _, d := range ru.days {
 		names = append(names, nameOf(d))
+	}
+	if ru.kind == KindMonthly {
+		return KindOnce, ru.hour, ru.minute, strconv.Itoa(ru.monthDay), fmt.Sprintf("2000-01-%02d", ru.monthDay)
 	}
 	if ru.kind == KindOnce {
 		onDate = ru.date.Format("2006-01-02")

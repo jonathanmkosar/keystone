@@ -1418,13 +1418,15 @@ export async function setAgentsPaused(on: boolean): Promise<AgentsSwitchState> {
 // ---------------------------------------------------------------------------
 
 export type Recurrence = {
-  kind: "hourly" | "daily" | "weekdays" | "weekly" | "once";
+  kind: "hourly" | "daily" | "weekdays" | "weekly" | "monthly" | "once";
   /** HH:MM, for every kind but hourly. */
   time?: string;
   /** Minutes past the hour, for hourly. */
   minute?: number;
   /** mon … sun, for weekly. */
   days?: string[];
+  /** The day of the month, 1 to 31, for monthly. */
+  day?: number;
   /** YYYY-MM-DD, for once. */
   date?: string;
 };

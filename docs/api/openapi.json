@@ -34118,6 +34118,9 @@
                               "date": {
                                 "type": "string"
                               },
+                              "day": {
+                                "type": "integer"
+                              },
                               "days": {
                                 "items": {
                                   "type": "string"
@@ -34239,6 +34242,9 @@
                     "properties": {
                       "date": {
                         "type": "string"
+                      },
+                      "day": {
+                        "type": "integer"
                       },
                       "days": {
                         "items": {
@@ -34391,6 +34397,9 @@
                       "properties": {
                         "date": {
                           "type": "string"
+                        },
+                        "day": {
+                          "type": "integer"
                         },
                         "days": {
                           "items": {
@@ -34587,6 +34596,9 @@
                             "properties": {
                               "date": {
                                 "type": "string"
+                              },
+                              "day": {
+                                "type": "integer"
                               },
                               "days": {
                                 "items": {
@@ -34811,6 +34823,9 @@
                             "properties": {
                               "date": {
                                 "type": "string"
+                              },
+                              "day": {
+                                "type": "integer"
                               },
                               "days": {
                                 "items": {
@@ -35162,6 +35177,9 @@
                             "date": {
                               "type": "string"
                             },
+                            "day": {
+                              "type": "integer"
+                            },
                             "days": {
                               "items": {
                                 "type": "string"
@@ -35290,6 +35308,9 @@
                     "properties": {
                       "date": {
                         "type": "string"
+                      },
+                      "day": {
+                        "type": "integer"
                       },
                       "days": {
                         "items": {
@@ -35442,6 +35463,9 @@
                       "properties": {
                         "date": {
                           "type": "string"
+                        },
+                        "day": {
+                          "type": "integer"
                         },
                         "days": {
                           "items": {
@@ -35640,6 +35664,9 @@
                         "date": {
                           "type": "string"
                         },
+                        "day": {
+                          "type": "integer"
+                        },
                         "days": {
                           "items": {
                             "type": "string"
@@ -35836,6 +35863,9 @@
                       "properties": {
                         "date": {
                           "type": "string"
+                        },
+                        "day": {
+                          "type": "integer"
                         },
                         "days": {
                           "items": {

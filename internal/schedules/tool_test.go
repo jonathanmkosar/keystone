@@ -107,6 +107,7 @@ func TestCreateScheduleTakesEveryKindAndRefusesWhatTheScreenRefuses(t *testing.T
 		{"kind": "hourly", "minute": 15},
 		{"kind": "weekdays", "time": "07:30"},
 		{"kind": "weekly", "time": "08:00", "days": []string{"mon", "thu"}},
+		{"kind": "monthly", "time": "09:00", "day": 1},
 		{"kind": "once", "time": "09:00", "date": "2026-12-24"},
 	} {
 		text, err := runTool(t, g, sv.sched, g.test.ID, CreateToolName, map[string]any{"name": "Note " + rec["kind"].(string), "prompt": harbourPrompt, "recurrence": rec})
@@ -131,8 +132,20 @@ func TestCreateScheduleTakesEveryKindAndRefusesWhatTheScreenRefuses(t *testing.T
 	}
 	var list SchedulesReply
 	sv.call(g.test.ID, "GET", "schedules", nil, 200, &list)
-	if len(list.Schedules) != 4 {
-		t.Errorf("the person has %d schedules, want the 4 that were not refused", len(list.Schedules))
+	if len(list.Schedules) != 5 {
+		t.Fatalf("the person has %d schedules, want the 5 that were not refused", len(list.Schedules))
+	}
+	// A monthly one is read back from the record as it was made, and is due
+	// again the month after.
+	monthly := list.Schedules[3]
+	if monthly.Recurrence.Kind != KindMonthly || monthly.Recurrence.Day != 1 || monthly.Recurrence.Date != "" || len(monthly.Recurrence.Days) != 0 ||
+		monthly.Says != "Every month on the 1st at 09:00" || monthly.Next == nil || !monthly.Next.Equal(inZone(t, "America/Winnipeg", "2027-01-01T09:00")) {
+		t.Errorf("the monthly schedule reads back as %+v", monthly)
+	}
+	g.clock.set(inZone(t, "America/Winnipeg", "2027-01-01T09:01"))
+	sv.sched.Wake()
+	if got := sv.settle(g.test.ID, monthly.ID, 1); got.Schedule.Next == nil || !got.Schedule.Next.Equal(inZone(t, "America/Winnipeg", "2027-02-01T09:00")) {
+		t.Errorf("after its run the monthly schedule is next due at %v", got.Schedule.Next)
 	}
 }
 

@@ -16,7 +16,7 @@ What this package keeps is each schedule, its next due time, and a row for each 
 
 ## When a schedule is due
 
-A schedule recurs in one of five ways:
+A schedule recurs in one of six ways:
 
 | Kind | Fields | Due |
 | --- | --- | --- |
@@ -24,6 +24,7 @@ A schedule recurs in one of five ways:
 | `daily` | `time` | Every day at `time`, HH:MM. |
 | `weekdays` | `time` | Monday to Friday at `time`. |
 | `weekly` | `days`, `time` | On each of `days` (`mon` … `sun`) at `time`. |
+| `monthly` | `day`, `time` | On `day` of every month, 1 to 31, at `time`; in a month without that day, on its last. |
 | `once` | `date`, `time` | On `date` (YYYY-MM-DD) at `time`, and never again. |
 
 Times are **wall-clock times in the person's time zone**: the tenant setting `agents.time_zone`, an IANA name such as `Europe/Lisbon`, empty for the zone of the computer Keystone runs on. A name that is no zone Keystone knows is said on the screen, and the computer's zone is used. The zone database is compiled into the binary (`time/tzdata`), so Windows, which has none, knows every name; a machine that has its own, as macOS does, is read first, so the same zone can have newer rules on one machine than on another (decision [1027](decisions/1027-a-test-reads-a-zones-clock-and-does-not-write-its-offset-down.md)). Across a change of the clocks (decision [0342](decisions/0342-times-are-wall-clock-times-in-the-persons-zone.md)):
@@ -130,7 +131,7 @@ Every path starts with `/api/v1`. `{id}` is a schedule's id, sixteen hex charact
 
 Decision 1084. Two tools, in `internal/schedules/tool.go`, registered by `internal/app/tools.go` when the server has a scheduler, and owned by the `scheduled` view (a person without it is offered neither):
 
-- **`create_schedule`**: name, prompt, recurrence (the routes' `Recurrence`: hourly at `minute`, daily, weekdays, weekly on `days`, or once on `date`, at `time`, in the person's zone) and an optional model. It calls `Scheduler.Create`, so every check, limit and refusal of `POST /schedules` holds, and a refusal reaches the model in the route's words. It changes something, so it is not read-only: it runs under the normal approval rule, a card unless the person sets it to always, and its card says the schedule's name and when it runs. Its result is Keystone's own words: what was made, its id, when it runs, its first run in words ("tomorrow, Monday 21 December 2026 at 08:00 (in 9 hours 41 minutes)"), and that the person can change, pause or delete it on the Scheduled screen.
+- **`create_schedule`**: name, prompt, recurrence (the routes' `Recurrence`: hourly at `minute`, daily, weekdays, weekly on `days`, monthly on `day`, or once on `date`, at `time`, in the person's zone) and an optional model. It calls `Scheduler.Create`, so every check, limit and refusal of `POST /schedules` holds, and a refusal reaches the model in the route's words. It changes something, so it is not read-only: it runs under the normal approval rule, a card unless the person sets it to always, and its card says the schedule's name and when it runs. Its result is Keystone's own words: what was made, its id, when it runs, its first run in words ("tomorrow, Monday 21 December 2026 at 08:00 (in 9 hours 41 minutes)"), and that the person can change, pause or delete it on the Scheduled screen.
 - **`list_schedules`**: read-only. Each schedule's name, id, when it runs, its next run or that it is paused, its model, its last run's status and its prompt, cut to 300 characters; and whether every schedule is held.
 
 **`change_schedule`** (`internal/schedules/change.go`, decision [1090](decisions/1090-a-tasks-steps-are-reviewed-by-what-the-task-was-asked.md)) edits, pauses, resumes, runs or deletes a schedule by its id. An edit keeps what it does not name. A new prompt carries the marks of the chat it was written in, as a schedule made by `create_schedule` does.

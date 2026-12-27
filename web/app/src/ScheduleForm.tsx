@@ -13,6 +13,7 @@ const kinds: { kind: Kind; label: string }[] = [
   { kind: "daily", label: "Every day" },
   { kind: "weekdays", label: "Weekdays, Monday to Friday" },
   { kind: "weekly", label: "On chosen days of the week" },
+  { kind: "monthly", label: "Every month" },
   { kind: "hourly", label: "Every hour" },
   { kind: "once", label: "Once" },
 ];
@@ -60,6 +61,7 @@ export function ScheduleForm({
   const [time, setTime] = useState(r?.time ?? "07:00");
   const [minute, setMinute] = useState(String(r?.minute ?? 0));
   const [days, setDays] = useState<string[]>(r?.days ?? ["mon"]);
+  const [day, setDay] = useState(String(r?.day ?? new Date().getDate()));
   const [date, setDate] = useState(r?.date ?? today());
   const [model, setModel] = useState(from?.model ?? draft?.model ?? "");
   const [incognito, setIncognito] = useState(from?.incognito ?? false);
@@ -79,6 +81,7 @@ export function ScheduleForm({
     if (kind === "hourly") recurrence.minute = Number(minute) || 0;
     else recurrence.time = time;
     if (kind === "weekly") recurrence.days = dayNames.map((d) => d.key).filter((k) => days.includes(k));
+    if (kind === "monthly") recurrence.day = Number(day) || 0;
     if (kind === "once") recurrence.date = date;
     const body: ScheduleBody = { name, prompt, recurrence, incognito };
     if (model) body.model = model;
@@ -138,6 +141,12 @@ export function ScheduleForm({
           <label className="field">
             <span className="field-label">At</span>
             <input className="input sched-short" type="time" value={time} onChange={(e) => setTime(e.target.value)} required />
+          </label>
+        )}
+        {kind === "monthly" && (
+          <label className="field">
+            <span className="field-label">Day of the month</span>
+            <input className="input sched-short" type="number" min={1} max={31} value={day} onChange={(e) => setDay(e.target.value)} required />
           </label>
         )}
         {kind === "once" && (

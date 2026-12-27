@@ -19,6 +19,8 @@ const (
 	KindWeekdays = "weekdays"
 	// KindWeekly runs on each of Days at Time.
 	KindWeekly = "weekly"
+	// KindMonthly runs once a month, on Day at Time.
+	KindMonthly = "monthly"
 	// KindOnce runs once, on Date at Time.
 	KindOnce = "once"
 )
@@ -35,7 +37,7 @@ var dayNames = []struct {
 
 // Recurrence says when a schedule is due, in the person's time zone.
 type Recurrence struct {
-	// Kind is hourly, daily, weekdays, weekly or once.
+	// Kind is hourly, daily, weekdays, weekly, monthly or once.
 	Kind string `json:"kind"`
 	// Time is the time of day, HH:MM on a 24-hour clock, for every kind but
 	// hourly.
@@ -45,6 +47,9 @@ type Recurrence struct {
 	// Days are the days of a weekly recurrence: mon, tue, wed, thu, fri,
 	// sat, sun.
 	Days []string `json:"days,omitempty"`
+	// Day is the day of the month, 1 to 31, for monthly. In a month with
+	// fewer days it is the last one.
+	Day int `json:"day,omitempty"`
 	// Date is the day of a one-time recurrence, YYYY-MM-DD.
 	Date string `json:"date,omitempty"`
 }
@@ -54,6 +59,7 @@ type rule struct {
 	kind         string
 	hour, minute int
 	days         []time.Weekday // weekly only, in the order of dayNames
+	monthDay     int            // monthly only, 1 to 31
 	date         time.Time      // once only: the day, at midnight UTC
 }
 
@@ -73,9 +79,9 @@ func readRule(r Recurrence) (rule, error) {
 		}
 		ru.minute = r.Minute
 		return ru, nil
-	case KindDaily, KindWeekdays, KindWeekly, KindOnce:
+	case KindDaily, KindWeekdays, KindWeekly, KindMonthly, KindOnce:
 	default:
-		return bad("kind is hourly, daily, weekdays, weekly or once")
+		return bad("kind is hourly, daily, weekdays, weekly, monthly or once")
 	}
 	var err error
 	if ru.hour, ru.minute, err = clock(r.Time); err != nil {
@@ -96,6 +102,11 @@ func readRule(r Recurrence) (rule, error) {
 		if len(want) > 0 || len(ru.days) == 0 {
 			return bad("a weekly schedule names one or more days, as mon, tue, wed, thu, fri, sat and sun")
 		}
+	case KindMonthly:
+		if r.Day < 1 || r.Day > 31 {
+			return bad("a monthly schedule runs on a day of the month, 1 to 31")
+		}
+		ru.monthDay = r.Day
 	case KindOnce:
 		d, err := time.Parse("2006-01-02", strings.TrimSpace(r.Date))
 		if err != nil {
@@ -132,6 +143,7 @@ func (ru rule) recurrence() Recurrence {
 	for _, d := range ru.days {
 		r.Days = append(r.Days, nameOf(d))
 	}
+	r.Day = ru.monthDay
 	if ru.kind == KindOnce {
 		r.Date = ru.date.Format("2006-01-02")
 	}
@@ -180,6 +192,8 @@ func (ru rule) next(after time.Time, loc *time.Location) time.Time {
 			return at
 		}
 		return time.Time{}
+	case KindMonthly:
+		return ru.nextMonthly(after, loc)
 	}
 	start := after.In(loc)
 	// Eight days reach every day of the week once more; a run due later on
@@ -206,6 +220,20 @@ func (ru rule) on(d time.Weekday) bool {
 		return slices.Contains(ru.days, d)
 	}
 	return true
+}
+
+// nextMonthly is the first time after `after` on the rule's day of a month,
+// or on the month's last day when it has no such day.
+func (ru rule) nextMonthly(after time.Time, loc *time.Location) time.Time {
+	start := after.In(loc)
+	for i := 0; i <= 2; i++ {
+		first := time.Date(start.Year(), start.Month()+time.Month(i), 1, 12, 0, 0, 0, time.UTC)
+		day := min(ru.monthDay, first.AddDate(0, 1, -1).Day())
+		if at := wallTime(first.Year(), first.Month(), day, ru.hour, ru.minute, loc); at.After(after) {
+			return at
+		}
+	}
+	return time.Time{}
 }
 
 // nextHourly is the first instant after `after` at `minute` past an hour on
@@ -296,6 +324,11 @@ func Says(r Recurrence) string {
 		return "Every day at " + at
 	case KindWeekdays:
 		return "Weekdays at " + at
+	case KindMonthly:
+		if ru.monthDay > 28 {
+			return fmt.Sprintf("Every month on the %s, or the last day, at %s", ordinal(ru.monthDay), at)
+		}
+		return fmt.Sprintf("Every month on the %s at %s", ordinal(ru.monthDay), at)
 	case KindOnce:
 		return fmt.Sprintf("Once, on %s at %s", ru.date.Format("Mon 2 Jan 2006"), at)
 	}
@@ -311,4 +344,20 @@ func Says(r Recurrence) string {
 		list = strings.Join(names[:len(names)-1], ", ") + " and " + names[len(names)-1]
 	}
 	return list + " at " + at
+}
+
+// ordinal is a day of the month as it is said: 1st, 2nd, 3rd, 11th, 21st.
+func ordinal(n int) string {
+	end := "th"
+	if n < 11 || n > 13 {
+		switch n % 10 {
+		case 1:
+			end = "st"
+		case 2:
+			end = "nd"
+		case 3:
+			end = "rd"
+		}
+	}
+	return strconv.Itoa(n) + end
 }
