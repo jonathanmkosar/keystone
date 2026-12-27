@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { listModels } from "./api";
 import { runsTasks } from "./schedules";
 
-export function ModelSelect({ value, onChange, disabled, label = "Model", none = "The default for a new chat" }: { value: string; onChange: (name: string) => void; disabled?: boolean; label?: string; none?: string }) {
+export function ModelSelect({ value, onChange, disabled, label = "Model", none = "The default for a new chat", asRow = false }: { value: string; onChange: (name: string) => void; disabled?: boolean; label?: string; none?: string; /** As a row of a card, its name at the left. */ asRow?: boolean }) {
   const [models, setModels] = useState<{ name: string; label: string }[]>([]);
   useEffect(() => {
     let live = true;
@@ -22,9 +22,9 @@ export function ModelSelect({ value, onChange, disabled, label = "Model", none =
   }, []);
   const known = value === "" || models.some((m) => m.name === value);
   return (
-    <label className="field">
-      <span className="field-label">{label}</span>
-      <select className="input" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+    <label className={asRow ? "sched-line" : "field"}>
+      <span className={asRow ? "sched-line-name" : "field-label"}>{label}</span>
+      <select className={asRow ? "sched-pick" : "input"} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
         <option value="">{none}</option>
         {models.map((m) => (
           <option key={m.name} value={m.name}>

@@ -106,6 +106,14 @@ const shapes = {
   ),
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   caret: <path d="m9 6 6 6-6 6" />,
+  play: <path d="M8 5v14l11-7z" />,
+  repeat: (
+    <>
+      <path d="M19.5 13a7.5 7.5 0 1 1-2.2-6.3L20 9.4" />
+      <path d="M20 4.5v5h-5" />
+    </>
+  ),
+  forward: <path d="M4 6v12l8-6zM12 6v12l8-6z" />,
   star: <path d="m12 4 2.5 5.1 5.5.8-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.5-.8z" />,
   pencil: (
     <>

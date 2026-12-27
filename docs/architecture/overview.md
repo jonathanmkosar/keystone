@@ -583,6 +583,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1098 | [Skills are a place of the menu, and a skill may name the model its work is done on](decisions/1098-skills-are-a-place-of-the-menu-and-may-name-a-model.md) |
 | 1099 | [A slow model is waited for, and old results are shortened](decisions/1099-a-slow-model-is-waited-for-and-old-results-are-shortened.md) |
 | 1100 | [A task can run every month](decisions/1100-a-task-can-run-every-month.md) |
+| 1101 | [The Scheduled screen has the iPhone app's cards](decisions/1101-the-scheduled-screen-has-the-iphone-apps-cards.md) |
 | 1097 | [A hook is a rule, and not a program](decisions/1097-a-hook-is-a-rule-and-not-a-program.md) |
 | 1073 | [Who wrote in Waymarks is read from its own audit log](decisions/1073-who-wrote-in-waymarks-is-read-from-its-own-audit-log.md) |
 | 1072 | [The built-in store crosses to Waymarks as sources](decisions/1072-the-built-in-store-crosses-to-waymarks-as-sources.md) |

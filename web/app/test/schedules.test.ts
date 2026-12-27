@@ -1,7 +1,7 @@
 // The proof of what the Scheduled screen works out for itself (P8-03, drawn
 // to the owner's canvas boards, decision 1013): how a time reads, the strip
 // under a task's head when its latest run failed and when it offers
-// Reconnect Google, what a schedule with no model runs on, the words and
+// Reconnect Google, how often in a few words, the words and
 // the time of the pause toast, and the styles being drawn from the tokens.
 // Invented names only.
 
@@ -17,14 +17,17 @@ import {
   failedStrip,
   googleReconnect,
   lastSaid,
+  nextSays,
+  ordinal,
   pausedOne,
   pausedWords,
   pill,
   plainTimes,
+  repeats,
+  runLine,
   runTime,
   timeOf,
   toastStays,
-  unsetModel,
   when,
   whenAt,
   why,
@@ -169,13 +172,32 @@ test("Google's sign-in is known from the new chat screen's own button, and nothi
   assert.equal(googleReconnect(readSuggestions({ on: false, suggestions: [reconnect] })), null, "with suggestions off the server says nothing");
 });
 
-test("a schedule that names no model reads Auto only when its runs start on Auto", () => {
-  const settings = (values: Record<string, string>) => (key: string) => values[key];
-  assert.equal(unsetModel(settings({ "router.auto_default": "true", "router.ladder": "small-local, middle-hosted<=100000" })), "Auto");
-  assert.equal(unsetModel(settings({ "router.auto_default": "true", "router.ladder": "" })), "The default for a new chat", "no ladder: Auto is not offered");
-  assert.equal(unsetModel(settings({ "router.auto_default": "true", "router.ladder": " , " })), "The default for a new chat");
-  assert.equal(unsetModel(settings({ "router.auto_default": "false", "router.ladder": "small-local" })), "The default for a new chat");
-  assert.equal(unsetModel(settings({})), "The default for a new chat", "before the settings are read");
+test("how often reads in a few words, on the person's clock", () => {
+  assert.equal(repeats({ kind: "daily", time: "05:34" }, true), "Daily at 5:34 AM");
+  assert.equal(repeats({ kind: "daily", time: "18:30" }, false), "Daily at 18:30");
+  assert.equal(repeats({ kind: "weekdays", time: "00:05" }, true), "Weekdays at 12:05 AM");
+  assert.equal(repeats({ kind: "weekly", time: "12:00", days: ["thu", "mon"] }, true), "Weekly on Mon and Thu at 12:00 PM");
+  assert.equal(repeats({ kind: "weekly", time: "07:00", days: ["mon", "wed", "sun"] }, false), "Weekly on Mon, Wed and Sun at 7:00");
+  assert.equal(repeats({ kind: "monthly", time: "09:00", day: 22 }, true), "Monthly on the 22nd at 9:00 AM");
+  assert.equal(repeats({ kind: "hourly", minute: 0 }, true), "Hourly");
+  assert.equal(repeats({ kind: "hourly", minute: 15 }, true), "Hourly at 15 past");
+  assert.equal(repeats({ kind: "once", date: "2026-12-24", time: "09:00" }, true), "Once on 24 Dec 2026 at 9:00 AM");
+  assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 30, 31].map(ordinal), ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "30th", "31st"]);
+});
+
+test("the next run, or why there is none", () => {
+  const s = { enabled: true, held: false, next: "2026-12-04T07:00:00Z", recurrence: { kind: "daily" as const, time: "07:00" } };
+  assert.equal(nextSays(s, now, true), "Tomorrow at 7:00 AM");
+  assert.equal(nextSays(s, now, false), "Tomorrow at 7:00");
+  assert.equal(nextSays({ ...s, enabled: false }, now), "Paused");
+  assert.equal(nextSays({ ...s, held: true }, now), "Held");
+  assert.equal(nextSays({ ...s, next: undefined, recurrence: { kind: "once" } }, now), "Its time has passed");
+});
+
+test("a run's line says how it went, when, how long and what it cost", () => {
+  const done = run({ due: "2026-12-03T07:00:00Z", began: "2026-12-03T07:00:01Z", ended: "2026-12-03T07:00:49Z", spent_micros: 40000 });
+  assert.equal(runLine(done, true), "Done · 7:00 AM · 48 s · $0.04");
+  assert.equal(runLine({ ...done, spent_micros: 0 }, false), "Done · 7:00 · 48 s");
 });
 
 test("pausing scheduled runs: the words, and how long the toast stays", () => {
@@ -209,7 +231,7 @@ test("the screen's styles are drawn from the tokens", () => {
   assert.match(css, /\.sched-head \{[^}]*border-bottom: 3px double var\(--c2\)/, "the double copper rule under the page header");
   assert.match(css, /\.sched-toast \{[^}]*background: var\(--key\);[^}]*color: var\(--page\)/);
   assert.match(css, /\.sched-failed-says \{[^}]*color: var\(--err\)/);
-  assert.match(css, /\.sched-facts \{[^}]*background: var\(--raised\)/);
+  assert.match(css, /\.sched-card \{[^}]*background: var\(--raised\)/);
   assert.doesNotMatch(css, /text-transform: uppercase/, "labels are in sentence case");
   assert.match(css, /@media \(max-width: 760px\)/);
 });

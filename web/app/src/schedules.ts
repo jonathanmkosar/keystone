@@ -5,7 +5,7 @@
 // read from the text itself, never turned into the browser's zone: the
 // person sees their zone's clock wherever the browser is.
 
-import type { ScheduleRun } from "./api";
+import type { Recurrence, Schedule, ScheduleRun } from "./api";
 
 type Wall = { year: number; month: number; day: number; hour: number; minute: number; offset: number };
 
@@ -98,6 +98,73 @@ export function capital(words: string): string {
  */
 export function plainTimes(words: string): string {
   return words.replace(/\b0(\d:[0-5]\d)\b/g, "$1");
+}
+
+/** Whether this browser's person reads the clock with AM and PM. */
+export const twelve: boolean = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12 ?? false;
+
+/**
+ * Words with every time of day in them as the person writes one: "Weekdays
+ * at 18:30" reads "Weekdays at 6:30 PM" where the clock has AM and PM.
+ */
+export function clocked(words: string, half = twelve): string {
+  if (!half) return plainTimes(words);
+  return words.replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g, (_, h: string, m: string) => {
+    const hour = Number(h);
+    return `${hour % 12 === 0 ? 12 : hour % 12}:${m} ${hour < 12 ? "AM" : "PM"}`;
+  });
+}
+
+/** A day of the month as it is said: 1st, 2nd, 3rd, 11th, 21st. */
+export function ordinal(day: number): string {
+  const end = day >= 11 && day <= 13 ? "th" : (["th", "st", "nd", "rd"][day % 10] ?? "th");
+  return `${day}${end}`;
+}
+
+/** How often, in a few words: "Daily at 5:34 AM", "Weekly on Mon and Thu at 6:30 PM". */
+export function repeats(r: Recurrence, half = twelve): string {
+  const at = r.time ? ` at ${clocked(r.time, half)}` : "";
+  switch (r.kind) {
+    case "hourly":
+      return r.minute ? `Hourly at ${r.minute} past` : "Hourly";
+    case "daily":
+      return `Daily${at}`;
+    case "weekdays":
+      return `Weekdays${at}`;
+    case "weekly": {
+      const names = dayNames.filter((d) => r.days?.includes(d.key)).map((d) => d.short);
+      if (names.length === 0) return `Weekly${at}`;
+      const said = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+      return `Weekly on ${said}${at}`;
+    }
+    case "monthly":
+      return `Monthly on the ${ordinal(r.day ?? 1)}${at}`;
+    case "once": {
+      const w = r.date ? wall(`${r.date}T00:00Z`) : null;
+      return w ? `Once on ${w.day} ${months[w.month - 1]} ${w.year}${at}` : `Once${at}`;
+    }
+  }
+}
+
+/** When a task runs next, or the word for why it does not. */
+export function nextSays(s: Pick<Schedule, "enabled" | "held" | "next" | "recurrence">, now = Date.now(), half = twelve): string {
+  if (!s.enabled) return "Paused";
+  if (s.held) return "Held";
+  if (s.next) return clocked(capital(whenAt(s.next, now)), half);
+  return s.recurrence.kind === "once" ? "Its time has passed" : "None";
+}
+
+/** The line under a run's day: how it went, when, how long it took and what it cost. */
+export function runLine(r: ScheduleRun, half = twelve): string {
+  return [
+    pill(r).label,
+    clocked(timeOf(runTime(r)), half),
+    r.trigger === "now" ? "Run now" : "",
+    took(r.began, r.ended),
+    r.spent_micros > 0 ? dollars(r.spent_micros) : "",
+  ]
+    .filter((x) => x !== "")
+    .join(" · ");
 }
 
 /** How long between two times: "48 s", "3 min", "1 h 5 min". */
@@ -193,7 +260,7 @@ function sentence(words: string): string {
 /** What the strip under a task's head says when its latest run failed. */
 export type FailedStrip = {
   says: string;
-  /** Where the person signs Google in again, when that is what the run wants. Empty: the strip offers only Run it again. */
+  /** Where the person signs Google in again, when that is what the run wants. Empty: the strip offers nothing; Run now is on the page. */
   reconnect: string;
 };
 
@@ -203,8 +270,7 @@ export type FailedStrip = {
  * the person signs Google in again, given only while the server says
  * Google's sign-in is gone (googleReconnect); the strip offers it when the
  * run gave no reason of its own or its reason names Google. A run that
- * failed for anything else says its own reason, and the strip offers only
- * Run it again.
+ * failed for anything else says its own reason.
  */
 export function failedStrip(runs: readonly ScheduleRun[], google: string | null, now = Date.now()): FailedStrip | null {
   const r = runs[0];
@@ -265,17 +331,6 @@ export function googleReconnect(
     if (s.kind === "needs_you" && s.source === "connector" && s.label === "Reconnect Google" && s.action.type === "open" && s.action.to) return s.action.to;
   }
   return null;
-}
-
-/**
- * What a schedule that names no model runs on. The server puts such a run
- * on Auto when router.auto_default is on and the person has a ladder
- * (P14-06, docs/architecture/unattended-auto.md); otherwise it uses the
- * model a new chat would. `value` reads a setting by its key.
- */
-export function unsetModel(value: (key: string) => string | undefined): string {
-  const ladder = (value("router.ladder") ?? "").split(",").some((name) => name.trim() !== "");
-  return value("router.auto_default") === "true" && ladder ? "Auto" : "The default for a new chat";
 }
 
 /**

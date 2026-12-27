@@ -1,13 +1,12 @@
 // The Scheduled screen (P8-03): every scheduled task, with how its last run
-// went and when it runs next; the chosen one with its switch, Run now,
-// Edit, Delete, a strip when its latest run failed, its facts, its prompt
-// and its runs, each run a chat; Pause scheduled runs, with a toast that
-// has Undo and a line that stays; and the form that makes and changes one.
-// From the owner's canvas boards Scheduled and ScheduledStates (decision
-// 1013), in the tokens. docs/architecture/schedules.md has the server's
+// went and when it runs next; the chosen one with Run now, Edit, Delete, a
+// card when its latest run failed, its instructions, its details with the
+// switch, and its runs, each run a chat; Pause scheduled runs, with a toast
+// that has Undo and a line that stays; and the form that makes and changes
+// one. The task and its form have the iPhone app's cards (decision 1101). docs/architecture/schedules.md has the server's
 // side.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import {
   ApiError,
@@ -27,29 +26,31 @@ import {
 } from "./api";
 import { AgentsSwitch } from "./AgentsSwitch";
 import { useChats } from "./chats";
-import { Icon } from "./Icon";
+import { Icon, type IconName } from "./Icon";
+import { Info } from "./Info";
 import { durationMs } from "./location";
 import { ScheduleForm } from "./ScheduleForm";
 import { loadSuggestions } from "./Suggestions";
 import { WikiJobs } from "./WikiJobs";
 import {
   capital,
+  clocked,
+  dayOf,
   dollars,
   failedBanners,
   failedStrip,
   googleReconnect,
   lastSaid,
+  nextSays,
   open,
   pausedOne,
   pausedWords,
   pill,
-  plainTimes,
+  repeats,
+  runLine,
   runTime,
   toastStays,
-  took,
-  unsetModel,
   when,
-  whenAt,
   why,
   zoneWords,
   type Tone,
@@ -82,12 +83,12 @@ function Row({ s, chosen, onChoose }: { s: Schedule; chosen: boolean; onChoose: 
   let next = "";
   if (!s.enabled) next = "paused by you";
   else if (s.held) next = "held";
-  else if (s.next) next = `next: ${when(s.next)}`;
+  else if (s.next) next = `next: ${clocked(when(s.next))}`;
   else if (s.recurrence.kind === "once") next = "its time has passed";
   return (
     <button type="button" className={chosen ? "sched-row is-chosen" : "sched-row"} aria-current={chosen ? "true" : undefined} onClick={onChoose}>
       <span className="sched-row-name">{s.name}</span>
-      <span className="sched-row-says">{plainTimes(s.says)}</span>
+      <span className="sched-row-says">{repeats(s.recurrence)}</span>
       <span className="sched-row-foot">
         {!s.enabled ? <Pill label="Paused" tone="idle" /> : last ? <Pill label={last.label} tone={last.tone} /> : <Pill label="Not run yet" tone="idle" />}
         <span className="sched-mono">{next}</span>
@@ -96,44 +97,71 @@ function Row({ s, chosen, onChoose }: { s: Schedule; chosen: boolean; onChoose: 
   );
 }
 
-/** Each run's budget in words: the schedule's own, or the person's for scheduled runs (P8-05). */
-function runBudget(s: Schedule, fallback: string): string {
-  if (s.budget_usd !== undefined) return `${dollars(Math.round(s.budget_usd * 1e6))} a run, this schedule's own`;
-  if (s.run_budget_micros !== undefined) return `${dollars(s.run_budget_micros)} a run, your budget for scheduled runs`;
-  return fallback ? `$${fallback} a run` : "Your budget for scheduled runs, each run";
-}
-
-function RunRow({ r }: { r: ScheduleRun }) {
-  const p = pill(r);
-  const line = why(r);
+/** One row of the Details card: an icon, its name, and what it says. */
+function Fact({ icon, name, children }: { icon: IconName; name: string; children: ReactNode }) {
   return (
-    <tr>
-      <td className="sched-when">
-        {capital(when(runTime(r)))}
-        {r.trigger === "now" && <div className="sched-small quiet">Run now</div>}
-      </td>
-      <td>
-        <Pill label={p.label} tone={p.tone} />
-        {line && <div className="sched-why">{line}</div>}
-      </td>
-      <td className="sched-mono">{took(r.began, r.ended)}</td>
-      <td className="sched-mono">{r.steps}</td>
-      <td className="sched-mono">{dollars(r.spent_micros)}</td>
-      <td>
-        {r.chat_id && r.status !== "gone" && (
-          <Link to={`/chats/${r.chat_id}`} className="sched-open">
-            {r.waiting ? "Answer" : "Open"}
-          </Link>
-        )}
-      </td>
-    </tr>
+    <div className="sched-line">
+      <Icon name={icon} />
+      <span className="sched-line-name">{name}</span>
+      <span className="sched-line-says">{children}</span>
+    </div>
   );
 }
 
+/** The instructions, cut after a few lines when they are long. */
+function Instructions({ words }: { words: string }) {
+  const [all, setAll] = useState(false);
+  const [long, setLong] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (el && !all) setLong(el.scrollHeight > el.clientHeight + 1);
+  }, [words, all]);
+  return (
+    <div className="sched-card sched-prompt">
+      <div ref={box} className={all ? "" : long ? "sched-cut is-long" : "sched-cut"}>
+        {words}
+      </div>
+      {(long || all) && (
+        <button type="button" className="sched-text-button" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? "Show less" : "Show more"}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function RunRow({ r }: { r: ScheduleRun }) {
+  const line = clocked(why(r));
+  const tone = pill(r).tone;
+  const says = (
+    <>
+      <span className="sched-run-text">
+        <span className="sched-run-day">{capital(dayOf(runTime(r)))}</span>
+        <span className="sched-run-line">{runLine(r)}</span>
+        {line && <span className="sched-run-line">{line}</span>}
+      </span>
+      {(tone === "bad" || tone === "busy" || tone === "warn") && <span className={`sched-dot is-${tone}`} aria-hidden="true" />}
+    </>
+  );
+  return (
+    <li>
+      {r.chat_id && r.status !== "gone" ? (
+        <Link to={`/chats/${r.chat_id}`} className="sched-run" title={r.waiting ? "Answer" : "Open"}>
+          {says}
+        </Link>
+      ) : (
+        <div className="sched-run">{says}</div>
+      )}
+    </li>
+  );
+}
+
+/** How many runs the page shows before View all. */
+const runsShown = 5;
+
 function Detail({
   reply,
-  budget,
-  unset,
   google,
   onChanged,
   onPaused,
@@ -141,9 +169,6 @@ function Detail({
   onDeleted,
 }: {
   reply: ScheduleReply;
-  budget: string;
-  /** What a schedule that names no model runs on: "Auto", or the default for a new chat. */
-  unset: string;
   /** Where the person signs Google in again, while the server says its sign-in is gone. */
   google: string | null;
   onChanged: () => void;
@@ -152,11 +177,12 @@ function Detail({
   onEdit: () => void;
   onDeleted: () => void;
 }) {
-  const { schedule: s, runs, zone } = reply;
+  const { schedule: s, runs } = reply;
   const { refresh: refreshChats } = useChats();
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const [all, setAll] = useState(false);
   const underWay = runs.some(open);
 
   async function act(what: string, f: () => Promise<unknown>, fallback: string) {
@@ -182,90 +208,27 @@ function Detail({
     );
   }
 
-  let next = "";
-  if (!s.enabled) next = "Paused: it starts no run until you turn it on.";
-  else if (s.held) next = `Held, with every schedule, by ${pausedWords.pause} or by the switch that pauses every agent. Resume them to let it run.`;
-  else if (s.next) next = `Next run ${whenAt(s.next)}.`;
-  else if (s.recurrence.kind === "once") next = "Its time has passed.";
-  const says = plainTimes(s.says);
   const strip = failedStrip(runs, google);
 
   return (
     <section className="sched-detail" aria-label={s.name}>
       <div className="sched-detail-head">
-        <div className="sched-title">
-          <h2 className="sched-name">
-            <svg className="sched-stone" width="14" height="18" viewBox="0 0 14 18" aria-hidden="true">
-              <path d="M0 0h14l-3 18H3z" />
-            </svg>
-            {s.name}
-          </h2>
-          <p className="sched-next" role="status">
-            {says && `${says}, ${zoneWords(zone)}. `}
-            {next}
-          </p>
-        </div>
+        <h2 className="sched-name">{s.name}</h2>
         <div className="sched-tools">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={s.enabled}
-            aria-label={s.enabled ? `${s.name} is on` : `${s.name} is paused`}
-            className={s.enabled ? "set-switch is-on" : "set-switch"}
-            disabled={busy !== ""}
-            onClick={() =>
-              void act(
-                "switch",
-                async () => {
-                  await setScheduleEnabled(s.id, !s.enabled);
-                  if (s.enabled) onPaused(s);
-                },
-                "It did not change. Try again.",
-              )
-            }
-          >
-            <span className="set-switch-knob" />
-            <span className="set-switch-text">{s.enabled ? "On" : "Paused"}</span>
-          </button>
-          <button
-            type="button"
-            className="button"
-            disabled={busy !== "" || underWay}
-            title={underWay ? "A run is under way" : undefined}
-            onClick={runNow}
-          >
+          <span className="sched-capsule">
+            <button type="button" className="icon-button" aria-label={`Edit ${s.name}`} title="Edit" disabled={busy !== ""} onClick={onEdit}>
+              <Icon name="pencil" />
+            </button>
+            <button type="button" className="icon-button" aria-label={`Delete ${s.name}`} title="Delete" disabled={busy !== ""} onClick={() => setConfirming(true)}>
+              <Icon name="trash" />
+            </button>
+          </span>
+          <button type="button" className="sched-big" disabled={busy !== "" || underWay} title={underWay ? "A run is under way" : undefined} onClick={runNow}>
+            <Icon name="play" size={18} />
             {busy === "run" ? "Starting" : "Run now"}
-          </button>
-          <button type="button" className="button" disabled={busy !== ""} onClick={onEdit}>
-            <Icon name="pencil" size={16} />
-            Edit
-          </button>
-          <button type="button" className="icon-button" aria-label={`Delete ${s.name}`} title="Delete" disabled={busy !== ""} onClick={() => setConfirming(true)}>
-            <Icon name="trash" />
           </button>
         </div>
       </div>
-      {strip && (
-        <div className="sched-failed">
-          <p className="sched-failed-says" role="status">
-            <svg className="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="8" />
-              <path d="M12 8v5M12 16v.5" />
-            </svg>
-            <span>{strip.says}</span>
-          </p>
-          <div className="sched-actions">
-            {strip.reconnect && (
-              <Link to={strip.reconnect} className="button button-primary">
-                Reconnect Google
-              </Link>
-            )}
-            <button type="button" className="button" disabled={busy !== "" || underWay} onClick={runNow}>
-              {busy === "run" ? "Starting" : "Run it again"}
-            </button>
-          </div>
-        </div>
-      )}
       {confirming && (
         <div className="sched-confirm" role="alertdialog" aria-label="Delete this scheduled task">
           <p>Delete “{s.name}”? Its runs' chats stay in your chats. A run under way goes on.</p>
@@ -300,52 +263,98 @@ function Detail({
           {problem}
         </p>
       )}
-      <div className="sched-facts">
-        <div>
-          <p className="sched-label">Schedule</p>
-          <div>{says}</div>
+      {strip && (
+        <div className="sched-card sched-strip" role="status">
+          <span className="sched-dot is-bad" aria-hidden="true" />
+          <span className="sched-strip-says">{strip.says}</span>
+          {strip.reconnect && (
+            <Link to={strip.reconnect} className="button">
+              Reconnect Google
+            </Link>
+          )}
         </div>
-        <div>
-          <p className="sched-label">Model</p>
-          <div>{s.model || unset}</div>
-        </div>
-        <div>
-          <p className="sched-label">Budget</p>
-          <div>{runBudget(s, budget)}</div>
-        </div>
-        <div>
-          <p className="sched-label">If a run is missed</p>
-          <div>It runs once when Keystone is back, marked late</div>
-        </div>
-      </div>
-      <div className="sched-prompt">{s.prompt}</div>
-      {s.incognito && <p className="quiet sched-small">Incognito: no memory is kept, and each run's chat is deleted once you leave it or it sits idle.</p>}
+      )}
       <div>
-        <p className="sched-label">Runs</p>
+        <h3 className="sched-label">Instructions</h3>
+        <Instructions key={s.id} words={s.prompt} />
+      </div>
+      <div>
+        <h3 className="sched-label">Details</h3>
+        <div className="sched-card">
+          <Fact icon="scheduled" name="Active">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={s.enabled}
+              aria-label={s.enabled ? `${s.name} is on` : `${s.name} is paused`}
+              className={s.enabled ? "set-switch is-on" : "set-switch"}
+              disabled={busy !== ""}
+              onClick={() =>
+                void act(
+                  "switch",
+                  async () => {
+                    await setScheduleEnabled(s.id, !s.enabled);
+                    if (s.enabled) onPaused(s);
+                  },
+                  "It did not change. Try again.",
+                )
+              }
+            >
+              <span className="set-switch-knob" />
+            </button>
+          </Fact>
+          <Fact icon="calendar" name="Next run">
+            {nextSays(s)}
+          </Fact>
+          <Fact icon="repeat" name="Repeats">
+            {repeats(s.recurrence)}
+          </Fact>
+          {s.model && (
+            <Fact icon="layers" name="Model">
+              {s.model}
+            </Fact>
+          )}
+          {s.budget_usd !== undefined && (
+            <Fact icon="usage" name="Budget">
+              {dollars(Math.round(s.budget_usd * 1e6))} a run
+            </Fact>
+          )}
+          {s.incognito && (
+            <Fact icon="person" name="Incognito">
+              On
+            </Fact>
+          )}
+          <Link to="/settings/approvals" className="sched-line">
+            <Icon name="forward" />
+            <span className="sched-line-name">Permission</span>
+            <span className="sched-line-says">
+              Your approvals
+              <Icon name="caret" size={16} />
+            </span>
+          </Link>
+        </div>
+        {s.held && <p className="quiet sched-small sched-under">Every scheduled run is paused.</p>}
+      </div>
+      <div>
+        <div className="sched-history-head">
+          <h3 className="sched-label">
+            History{" "}
+            <Info title="History" points={["Each run is a chat of its own.", "If Keystone was off when a run was due, it runs once when it is back, marked late."]} />
+          </h3>
+          {runs.length > runsShown && (
+            <button type="button" className="sched-text-button" aria-expanded={all} onClick={() => setAll(!all)}>
+              {all ? "Show less" : "View all"}
+            </button>
+          )}
+        </div>
         {runs.length === 0 ? (
-          <p className="quiet sched-small">No runs yet. Each run is a chat of its own, titled by the schedule and the date.</p>
+          <p className="quiet sched-small sched-under">No runs yet.</p>
         ) : (
-          <div className="sched-table-wrap">
-            <table className="sched-table">
-              <thead>
-                <tr>
-                  <th>When</th>
-                  <th>Result</th>
-                  <th>Took</th>
-                  <th>Steps</th>
-                  <th>Cost</th>
-                  <th>
-                    <span className="sched-hide">Chat</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {runs.map((r) => (
-                  <RunRow key={r.id} r={r} />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="sched-runs">
+            {(all ? runs : runs.slice(0, runsShown)).map((r) => (
+              <RunRow key={r.id} r={r} />
+            ))}
+          </ul>
         )}
       </div>
     </section>
@@ -365,8 +374,6 @@ export function Scheduled() {
   const [mode, setMode] = useState<"view" | "new" | "edit">(params.has("new") ? "new" : "view");
   const [list, setList] = useState<Loaded<SchedulesReply>>({ state: "loading" });
   const [detail, setDetail] = useState<ScheduleReply | null>(null);
-  const [budget, setBudget] = useState("");
-  const [unset, setUnset] = useState(() => unsetModel(() => undefined));
   const [toastMs, setToastMs] = useState(0); // interface.scheduled_pause_toast; 0 until it is read: no toast
   const [toast, setToast] = useState<Toast | null>(null);
   const [google, setGoogle] = useState<string | null>(null);
@@ -417,9 +424,6 @@ export function Scheduled() {
       ({ settings }) => {
         if (!live.current) return;
         const value = (key: string) => settings.find((x) => x.key === key)?.value;
-        const b = value("agents.schedule_budget_usd");
-        if (b !== undefined) setBudget(b);
-        setUnset(unsetModel(value));
         setToastMs(toastStays(durationMs(value("interface.scheduled_pause_toast") ?? "")));
       },
       () => {},
@@ -548,7 +552,7 @@ export function Scheduled() {
   const full = list.state === "ready" && list.data.schedules.length >= list.data.max;
 
   return (
-    <div className="sched">
+    <div className={mode === "view" ? "sched" : "sched is-form"}>
       <header className="sched-head">
         <h1 className="page-title">Scheduled</h1>
         <div className="sched-actions">
@@ -674,8 +678,6 @@ export function Scheduled() {
             {mode === "view" && detail && (
               <Detail
                 reply={detail}
-                budget={budget}
-                unset={unset}
                 google={google}
                 onChanged={() => void changed()}
                 onPaused={pausedSchedule}

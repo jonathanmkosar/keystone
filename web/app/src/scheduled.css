@@ -204,59 +204,8 @@
   padding: 24px 28px 48px;
 }
 
-.sched-detail,
-.sched-form {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  max-width: 920px;
-}
-
-.sched-detail-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.sched-title {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.sched-name {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font: 600 24px/30px var(--font-serif);
-  letter-spacing: -0.01em;
-}
-
-/* The keystone before a task's name. */
-.sched-stone {
-  flex: none;
-  fill: var(--c3);
-}
-
-.sched-tools {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.sched-next {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 21px;
-}
-
-/* The strip under a task's head when its latest run failed. */
+/* The strip at the top of the screen for a task whose latest run failed: it
+   names the task. */
 .sched-failed {
   display: flex;
   align-items: center;
@@ -286,38 +235,251 @@
   margin-top: 1px;
 }
 
-/* The same strip at the top of the screen, for another task whose latest
-   run failed: it names the task. */
 .sched-banner {
   margin: 12px 28px 0;
 }
 
-.sched-facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-  gap: 16px;
-  padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--raised);
-  font-size: 14px;
-  line-height: 21px;
+.sched-detail,
+.sched-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 720px;
 }
 
+.sched-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sched-name {
+  min-width: 0;
+  margin: 0;
+  font: 600 20px/28px var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
+.sched-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sched-capsule {
+  display: inline-flex;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--raised);
+}
+
+/* Run now, Create and Save: the one thing to press. */
+.sched-big {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 23px;
+  background: var(--ink);
+  color: var(--page);
+  font: 600 15px var(--font-sans);
+  cursor: pointer;
+}
+
+.sched-big.is-quiet {
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.sched-big:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* The small name over a card. */
 .sched-label {
-  margin: 0 0 4px;
+  display: block;
+  margin: 0;
+  padding: 0 20px 8px;
   color: var(--muted);
-  font: 500 12px/16px var(--font-sans);
+  font: 400 14px/20px var(--font-sans);
+}
+
+/* A card: a filled ground with round corners and no edge, its rows apart by
+   a line that starts under their words. */
+.sched-card {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 24px;
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.sched-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 4px 20px;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 22px;
+  text-decoration: none;
+}
+
+.sched-line + .sched-line::before,
+.sched-line + .sched-days::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 20px;
+  left: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.sched-line > .ico {
+  flex: none;
+}
+
+.sched-line-name {
+  flex: 1 0 auto;
+  max-width: 62%;
+}
+
+/* A row that is only its words has all of it. */
+.sched-line-name:last-child,
+.sched-more > summary > .sched-line-name {
+  max-width: none;
+}
+
+.sched-line-says {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* The switch has no words of its own here, so no gap for them. */
+.sched-line-says .set-switch {
+  gap: 0;
+}
+
+a.sched-line:hover {
+  text-decoration: none;
+}
+
+a.sched-line:hover .sched-line-says {
+  color: var(--ink);
+}
+
+/* What is chosen or typed in a row, at its right. */
+.sched-pick {
+  min-width: 0;
+  max-width: 60%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--sunk);
+  color: var(--ink);
+  font: 400 16px var(--font-sans);
+}
+
+select.sched-pick {
+  border-right: 8px solid transparent;
+  background-clip: border-box;
+}
+
+.sched-line-says .sched-pick {
+  width: 110px;
+  max-width: 100%;
+}
+
+.sched-type {
+  padding: 14px 20px;
+  font: 400 16px/24px var(--font-sans);
+}
+
+.sched-type::placeholder {
+  color: var(--muted);
+}
+
+.sched-prompt-input {
+  min-height: 140px;
+  resize: vertical;
 }
 
 .sched-prompt {
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: var(--sunk);
-  font-size: 14px;
-  line-height: 22px;
+  padding: 16px 20px;
+  font-size: 16px;
+  line-height: 25px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.sched-cut {
+  max-height: 150px;
+  overflow: hidden;
+}
+
+.sched-cut.is-long {
+  mask-image: linear-gradient(black 70%, transparent);
+}
+
+.sched-text-button {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 400 14px var(--font-sans);
+  cursor: pointer;
+}
+
+.sched-text-button:hover {
+  color: var(--ink);
+}
+
+.sched-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+}
+
+.sched-strip-says {
+  flex: 1 1 220px;
+  overflow-wrap: anywhere;
+}
+
+.sched-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.sched-dot.is-bad {
+  background: var(--err);
+}
+
+.sched-under {
+  margin: 8px 20px 0;
 }
 
 .sched-small {
@@ -325,59 +487,94 @@
   line-height: 20px;
 }
 
-.sched-table-wrap {
-  position: relative;
-  overflow-x: auto;
+.sched-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 20px;
 }
 
-.sched-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
+.sched-runs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.sched-table th {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-  font: 500 12px/16px var(--font-sans);
-  text-align: left;
+.sched-run {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  border-radius: 16px;
+  color: var(--ink);
+  text-decoration: none;
 }
 
-.sched-table td {
-  padding: 11px 12px;
-  border-bottom: 1px solid var(--line);
-  vertical-align: top;
-}
-
-.sched-table tbody tr:first-child {
+a.sched-run:hover {
   background: var(--raised);
+  text-decoration: none;
 }
 
-.sched-when {
-  font-weight: 500;
-  white-space: nowrap;
+.sched-run-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.sched-why {
-  margin-top: 4px;
-  max-width: 420px;
+.sched-run-day {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.sched-run-line {
   color: var(--muted);
-  font-size: 13px;
-  line-height: 19px;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.sched-days {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 20px;
+}
+
+.sched-day {
+  flex: 1 0 40px;
+  min-height: 40px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--sunk);
+  color: var(--ink);
+  font: 500 13px var(--font-sans);
+  cursor: pointer;
+}
+
+.sched-day.is-on {
+  background: var(--accent);
+  color: var(--on);
+}
+
+.sched-more > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.sched-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sched-more[open] > summary > .ico:last-child {
+  transform: rotate(180deg);
 }
 
 .sched-open {
   font-size: 14px;
-  white-space: nowrap;
-}
-
-.sched-hide {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
   white-space: nowrap;
 }
 
@@ -387,7 +584,7 @@
   gap: 10px;
   padding: 12px 14px;
   border: 1px solid var(--err);
-  border-radius: 8px;
+  border-radius: 20px;
   background: var(--raised);
   font-size: 14px;
 }
@@ -402,72 +599,6 @@
 .button-danger-outline {
   border-color: var(--err);
   color: var(--err);
-}
-
-.sched-form-row {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.sched-form-row .field {
-  flex: 1 1 180px;
-}
-
-.sched-short {
-  max-width: 160px;
-}
-
-.sched-prompt-input {
-  min-height: 112px;
-  padding: 10px 12px;
-  line-height: 22px;
-  resize: vertical;
-}
-
-.sched-days {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.sched-days legend {
-  width: 100%;
-  margin-bottom: 6px;
-}
-
-.sched-day {
-  min-width: 48px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--strong);
-  border-radius: 8px;
-  background: var(--page);
-  color: var(--ink);
-  font: 500 14px var(--font-sans);
-  cursor: pointer;
-}
-
-.sched-day.is-on {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on);
-}
-
-.sched-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-}
-
-.sched-check input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--accent);
 }
 
 @media (max-width: 760px) {
@@ -493,17 +624,20 @@
     border-bottom: 1px solid var(--line);
   }
 
-  /* Steps is the column a phone can do without. */
-  .sched-table th:nth-child(4),
-  .sched-table td:nth-child(4) {
+  /* While a task is made or changed, the form is all there is. */
+  .sched.is-form :is(.sched-head, .sched-list, .sched-banner, .sched-zone, .agents-switch) {
     display: none;
   }
 
-  .sched-table th,
-  .sched-table td {
-    padding-left: 8px;
-    padding-right: 8px;
+  .sched-days {
+    gap: 4px;
+    padding: 8px 14px;
   }
+
+  .sched-day {
+    flex-basis: 34px;
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

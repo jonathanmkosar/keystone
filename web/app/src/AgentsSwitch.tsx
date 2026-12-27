@@ -11,6 +11,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ApiError, getAgentsSwitch, setAgentsPaused, type AgentsSwitchState } from "./api";
 import { Icon } from "./Icon";
+import { Info } from "./Info";
 import "./agents-switch.css";
 
 let known: AgentsSwitchState | null = null;
@@ -64,12 +65,17 @@ export function AgentsSwitch({ quiet = false, onChange }: { quiet?: boolean; onC
 
   if (!state || (quiet && !state.paused)) return null;
   const words = state.paused
-    ? `Every agent is paused: background tasks and scheduled runs wait where they stopped, and no schedule starts a run. Your own chats go on.${state.working > 0 ? ` ${state.working} still stopping.` : ""}`
-    : "Background tasks and scheduled runs go on by themselves. Pausing stops them all within seconds; nothing is lost, and they go on when you resume.";
+    ? `Every agent is paused.${state.working > 0 ? ` ${state.working} still stopping.` : ""}`
+    : "Tasks and scheduled runs go on by themselves.";
+  const more = state.paused
+    ? ["Background tasks and scheduled runs wait where they stopped, and no schedule starts a run.", "Your own chats go on."]
+    : ["Pausing stops every background task and scheduled run within seconds.", "Nothing is lost, and they go on when you resume."];
   return (
     <div className={state.paused ? "agents-switch is-paused" : "agents-switch"} role="status">
       <Icon name="agents" size={16} />
-      <p className="agents-switch-words">{words}</p>
+      <p className="agents-switch-words">
+        {words} <Info title="Agents" points={more} />
+      </p>
       <button type="button" className={state.paused ? "button button-primary" : "button"} disabled={busy} onClick={() => void flip(!state.paused)}>
         {busy ? (state.paused ? "Resuming" : "Pausing") : state.paused ? "Resume all agents" : "Pause all agents"}
       </button>

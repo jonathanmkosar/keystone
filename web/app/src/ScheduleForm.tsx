@@ -3,19 +3,22 @@
 // server checks every field again and says what it refused.
 
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { ModelSelect } from "./ModelSelect";
 import { ApiError, type Recurrence, type Schedule, type ScheduleBody } from "./api";
-import { dayNames } from "./schedules";
+import { Icon } from "./Icon";
+import { Info } from "./Info";
+import { dayNames, ordinal, repeats } from "./schedules";
 
 type Kind = Recurrence["kind"];
 
 const kinds: { kind: Kind; label: string }[] = [
-  { kind: "daily", label: "Every day" },
-  { kind: "weekdays", label: "Weekdays, Monday to Friday" },
-  { kind: "weekly", label: "On chosen days of the week" },
-  { kind: "monthly", label: "Every month" },
-  { kind: "hourly", label: "Every hour" },
   { kind: "once", label: "Once" },
+  { kind: "hourly", label: "Hourly" },
+  { kind: "daily", label: "Daily" },
+  { kind: "weekdays", label: "Weekdays" },
+  { kind: "weekly", label: "Weekly" },
+  { kind: "monthly", label: "Monthly" },
 ];
 
 function today(): string {
@@ -58,7 +61,7 @@ export function ScheduleForm({
   const [name, setName] = useState(from?.name ?? draft?.name ?? "");
   const [prompt, setPrompt] = useState(from?.prompt ?? draft?.prompt ?? "");
   const [kind, setKind] = useState<Kind>(r?.kind ?? "daily");
-  const [time, setTime] = useState(r?.time ?? "07:00");
+  const [time, setTime] = useState(r?.time ?? "09:00");
   const [minute, setMinute] = useState(String(r?.minute ?? 0));
   const [days, setDays] = useState<string[]>(r?.days ?? ["mon"]);
   const [day, setDay] = useState(String(r?.day ?? new Date().getDate()));
@@ -74,15 +77,22 @@ export function ScheduleForm({
     setDays((d) => (d.includes(key) ? d.filter((x) => x !== key) : [...d, key]));
   }
 
+  // How often, with the fields its kind has and no others.
+  const recurrence: Recurrence = { kind };
+  if (kind === "hourly") recurrence.minute = Number(minute) || 0;
+  else recurrence.time = time;
+  if (kind === "weekly") recurrence.days = dayNames.map((d) => d.key).filter((k) => days.includes(k));
+  if (kind === "monthly") recurrence.day = Number(day) || 0;
+  if (kind === "once") recurrence.date = date;
+
+  // Save waits for a name, instructions and, for a task being changed, a change.
+  const now = JSON.stringify([name, prompt, recurrence, model, incognito, budget]);
+  const [before] = useState(now);
+  const canSave = name.trim() !== "" && prompt.trim() !== "" && (!from || now !== before);
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     setProblem("");
-    const recurrence: Recurrence = { kind };
-    if (kind === "hourly") recurrence.minute = Number(minute) || 0;
-    else recurrence.time = time;
-    if (kind === "weekly") recurrence.days = dayNames.map((d) => d.key).filter((k) => days.includes(k));
-    if (kind === "monthly") recurrence.day = Number(day) || 0;
-    if (kind === "once") recurrence.date = date;
     const body: ScheduleBody = { name, prompt, recurrence, incognito };
     if (model) body.model = model;
     if (budget.trim() !== "") {
@@ -104,106 +114,136 @@ export function ScheduleForm({
 
   return (
     <form className="sched-form" onSubmit={(e) => void submit(e)} aria-label={from ? `Change ${from.name}` : "New scheduled task"}>
-      <h2 className="sched-name">{from ? `Change “${from.name}”` : "New scheduled task"}</h2>
-      <label className="field">
-        <span className="field-label">Name</span>
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Morning brief" required />
+      <h2 className="sched-name">{from ? "Edit scheduled task" : "New scheduled task"}</h2>
+      <label>
+        <span className="sched-label">Name</span>
+        <input className="sched-card sched-type" value={name} onChange={(e) => setName(e.target.value)} placeholder="Scheduled task name" required />
       </label>
-      <label className="field">
-        <span className="field-label">Prompt: the message each run sends, in a new chat</span>
+      <label>
+        <span className="sched-label">Instructions</span>
         <textarea
-          className="input sched-prompt-input"
+          className="sched-card sched-type sched-prompt-input"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           rows={5}
-          placeholder="Tell me what needs me today."
+          placeholder="What should Keystone do each time this runs?"
           required
         />
       </label>
-      <ModelSelect value={model} onChange={setModel} />
-      <div className="sched-form-row">
-        <label className="field">
-          <span className="field-label">How often</span>
-          <select className="input" value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
-            {kinds.map((k) => (
-              <option key={k.kind} value={k.kind}>
-                {k.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        {kind === "hourly" ? (
-          <label className="field">
-            <span className="field-label">Minutes past the hour</span>
-            <input className="input sched-short" type="number" min={0} max={59} value={minute} onChange={(e) => setMinute(e.target.value)} />
-          </label>
-        ) : (
-          <label className="field">
-            <span className="field-label">At</span>
-            <input className="input sched-short" type="time" value={time} onChange={(e) => setTime(e.target.value)} required />
-          </label>
-        )}
-        {kind === "monthly" && (
-          <label className="field">
-            <span className="field-label">Day of the month</span>
-            <input className="input sched-short" type="number" min={1} max={31} value={day} onChange={(e) => setDay(e.target.value)} required />
-          </label>
-        )}
-        {kind === "once" && (
-          <label className="field">
-            <span className="field-label">On</span>
-            <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-          </label>
-        )}
+      <div className="sched-card">
+        <ModelSelect value={model} onChange={setModel} none="Default" asRow />
+        <div className="sched-line">
+          <span className="sched-line-name">Permission</span>
+          <span className="sched-line-says">
+            Your approvals
+            <Info
+              title="Permission"
+              points={["A run follows the same approvals as your chats.", <Link key="to" to="/settings/approvals">Change what each tool may do</Link>]}
+            />
+          </span>
+        </div>
       </div>
-      {kind === "weekly" && (
-        <fieldset className="sched-days">
-          <legend className="field-label">On these days</legend>
-          {dayNames.map((d) => (
-            <button
-              key={d.key}
-              type="button"
-              className={days.includes(d.key) ? "sched-day is-on" : "sched-day"}
-              aria-pressed={days.includes(d.key)}
-              onClick={() => toggleDay(d.key)}
-            >
-              {d.short}
+      <div>
+        <span className="sched-label">Schedule</span>
+        <div className="sched-card">
+          <div className="sched-line" role="status">
+            <Icon name="scheduled" />
+            <span className="sched-line-name">{repeats(recurrence)}</span>
+          </div>
+          <label className="sched-line">
+            <span className="sched-line-name quiet">Repeats</span>
+            <select className="sched-pick" value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
+              {kinds.map((k) => (
+                <option key={k.kind} value={k.kind}>
+                  {k.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          {kind === "weekly" && (
+            <div className="sched-days" role="group" aria-label="Days">
+              {dayNames.map((d) => (
+                <button
+                  key={d.key}
+                  type="button"
+                  className={days.includes(d.key) ? "sched-day is-on" : "sched-day"}
+                  aria-pressed={days.includes(d.key)}
+                  onClick={() => toggleDay(d.key)}
+                >
+                  {d.short}
+                </button>
+              ))}
+            </div>
+          )}
+          {kind === "monthly" && (
+            <label className="sched-line">
+              <span className="sched-line-name quiet">Day of the month</span>
+              <select className="sched-pick" value={day} onChange={(e) => setDay(e.target.value)}>
+                {Array.from({ length: 31 }, (_, i) => (
+                  <option key={i} value={i + 1}>
+                    {ordinal(i + 1)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {kind === "once" && (
+            <label className="sched-line">
+              <span className="sched-line-name quiet">Date</span>
+              <input className="sched-pick" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+            </label>
+          )}
+          {kind === "hourly" ? (
+            <label className="sched-line">
+              <span className="sched-line-name quiet">Minutes past the hour</span>
+              <input className="sched-pick" type="number" min={0} max={59} value={minute} onChange={(e) => setMinute(e.target.value)} />
+            </label>
+          ) : (
+            <label className="sched-line">
+              <span className="sched-line-name quiet">Time</span>
+              <input className="sched-pick" type="time" value={time} onChange={(e) => setTime(e.target.value)} required />
+            </label>
+          )}
+        </div>
+        <p className="quiet sched-small sched-under">
+          Times are in {zoneLabel}.{kind === "monthly" && Number(day) > 28 && " A shorter month runs it on its last day."}
+        </p>
+      </div>
+      <details className="sched-card sched-more" open={incognito || budget !== "" || undefined}>
+        <summary className="sched-line">
+          <Icon name="settings" />
+          <span className="sched-line-name">More options</span>
+          <Icon name="chevron" />
+        </summary>
+        <div className="sched-line">
+          <label className="sched-line-name" htmlFor="sched-budget">
+            Budget for each run, in dollars
+          </label>
+          <span className="sched-line-says">
+            <input id="sched-budget" className="sched-pick" type="number" min={0} step="0.01" inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Yours" />
+            <Info title="Budget" points={["Empty uses your budget for scheduled runs.", "At the budget, a run goes on with a local model or stops and says so."]} />
+          </span>
+        </div>
+        <div className="sched-line">
+          <span className="sched-line-name">Incognito</span>
+          <span className="sched-line-says">
+            <button type="button" role="switch" aria-checked={incognito} aria-label="Incognito" className={incognito ? "set-switch is-on" : "set-switch"} onClick={() => setIncognito(!incognito)}>
+              <span className="set-switch-knob" />
             </button>
-          ))}
-        </fieldset>
-      )}
-      <p className="quiet sched-small">Times are in {zoneLabel}. A time that has passed today runs next time, not now.</p>
-      <label className="field">
-        <span className="field-label">Budget for each run, in US dollars</span>
-        <input
-          className="input sched-short"
-          type="number"
-          min={0}
-          step="0.01"
-          inputMode="decimal"
-          value={budget}
-          onChange={(e) => setBudget(e.target.value)}
-          placeholder="Yours"
-          aria-describedby="sched-budget-hint"
-        />
-        <span id="sched-budget-hint" className="quiet sched-small">
-          Empty uses your budget for scheduled runs. At the budget, a run goes on with a local model or stops and says so.
-        </span>
-      </label>
-      <label className="sched-check">
-        <input type="checkbox" checked={incognito} onChange={(e) => setIncognito(e.target.checked)} />
-        Incognito: no memory is kept, and each run's chat is deleted once you leave it or it sits idle
-      </label>
+            <Info title="Incognito" points={["No memory is kept.", "Each run's chat is deleted once you leave it or it sits idle."]} />
+          </span>
+        </div>
+      </details>
       {problem && (
         <p className="form-error" role="alert">
           {problem}
         </p>
       )}
       <div className="sched-actions">
-        <button type="submit" className="button button-primary" disabled={busy}>
-          {busy ? "Saving" : from ? "Save changes" : "Make it"}
+        <button type="submit" className="sched-big" disabled={busy || !canSave}>
+          {busy ? "Saving" : from ? "Save" : "Create"}
         </button>
-        <button type="button" className="button" onClick={onCancel} disabled={busy}>
+        <button type="button" className="sched-big is-quiet" onClick={onCancel} disabled={busy}>
           Cancel
         </button>
       </div>
