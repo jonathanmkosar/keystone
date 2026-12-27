@@ -126,6 +126,7 @@ func (in *Install) Remove(id string) (Removed, error) {
 		return Removed{}, fmt.Errorf("tenant %s: its folder could not be moved aside, which happens when the server has it open, so nothing was removed. Stop the server and remove again: %w", id, err)
 	}
 	in.forget(id)
+	res.Leftover = in.removeWaymarks(id)
 	if err := os.RemoveAll(aside); err != nil {
 		res.Leftover = aside
 	}
@@ -158,10 +159,29 @@ func (in *Install) RemoveLeftover(id string) (Removed, error) {
 		return Removed{}, fmt.Errorf("the folder of %s could not be moved aside, which happens when a program has it open: %w", id, err)
 	}
 	in.forget(id)
+	res.Leftover = in.removeWaymarks(id)
 	if err := os.RemoveAll(aside); err != nil {
 		res.Leftover = aside
 	}
 	return res, nil
+}
+
+// WaymarksFolder is the folder, in the data folder, of the Waymarks Keystone
+// runs for its people: <id> is an instance's own data folder, with what
+// Keystone keeps about it in files named after the id beside it
+// (internal/knowledge/waymarks/keeper).
+const WaymarksFolder = "waymarks"
+
+// removeWaymarks deletes the Waymarks Keystone ran for a person who is gone,
+// and returns what it could not delete, or "".
+func (in *Install) removeWaymarks(id string) string {
+	at := filepath.Join(in.dir, WaymarksFolder, id)
+	for _, end := range []string{"", ".new", ".json", ".json.tmp", ".pid"} {
+		if os.RemoveAll(at+end) != nil {
+			return at + end
+		}
+	}
+	return ""
 }
 
 // moveAside renames a person's folder to a name nothing opens, in one

@@ -212,10 +212,11 @@ func runServe(args []string, out, errw io.Writer) int {
 		return 2
 	}
 
-	api, err := openAPI(*data, keeper, errw)
+	api, stopWork, err := openAPI(*data, keeper, errw)
 	if err != nil {
 		return fail(err)
 	}
+	defer endWork(stopWork)
 	// The install's own server.address, set by the admin (P15-03), when
 	// --address was not given: openAPI has read keystone.json by now.
 	if !flagGiven(fl, "address") {
@@ -243,9 +244,26 @@ func runServe(args []string, out, errw io.Writer) int {
 // the shipped settings. keeper is the secrets.keeper setting: the tenant
 // package reads no setting, so the server tells it where an install with
 // no master key yet keeps one. The server's own log goes to log.
-func openAPI(dataDir, keeper string, log io.Writer) (http.Handler, error) {
-	h, _, err := openAPIWith(dataDir, nil, keeper, log)
-	return h, err
+func openAPI(dataDir, keeper string, log io.Writer) (http.Handler, func(), error) {
+	return openAPIWith(dataDir, nil, keeper, log)
+}
+
+// workGrace is how long the server's own work has to end once its
+// connections are closed. The release script ends a server that is still
+// there ten seconds after it was asked to stop, and closing the connections
+// may take five of them.
+const workGrace = 4 * time.Second
+
+// endWork stops the server's work and waits for it, workGrace at most. What
+// a stop cuts short goes on at the next start, as after a stop with no
+// warning.
+func endWork(stop func()) {
+	done := make(chan struct{})
+	go func() { stop(); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(workGrace):
+	}
 }
 
 // openAPIWith is openAPI with k as the keeper of the install master key

@@ -30,6 +30,46 @@
       "description": "The address your browser opens Waymarks at, from the small icon at the end of the sidebar's Memory row, such as https://waymarks.example.com. Empty uses the Waymarks address, which only works on the machine Keystone runs on when that is 127.0.0.1. Only an http or https address is linked. The link opens Waymarks' own page in a new tab: you sign in to Waymarks there, and it remembers you for as long as its own sign-in lasts."
     },
     {
+      "key": "knowledge.waymarks_for_everyone",
+      "title": "Waymarks for everyone",
+      "summary": "Keystone runs a Waymarks for each person who has no memory yet.",
+      "type": "bool",
+      "default": "false",
+      "restart": true,
+      "scope": "install",
+      "description": "When on, Keystone makes a Waymarks of their own for each person whose knowledge store is none and who has given no Waymarks address, runs it on this computer, and connects them to it. A person on the built-in store or on a Waymarks of their own is left as they are. It needs the Waymarks program (Waymarks program). A Waymarks keeps its pages as plain files in the data folder: Keystone's encryption at rest does not cover them. Turned off, Keystone stops running them and deletes nothing."
+    },
+    {
+      "key": "knowledge.waymarks_program",
+      "title": "Waymarks program",
+      "summary": "The Waymarks program Keystone runs for everyone.",
+      "type": "string",
+      "default": "",
+      "restart": true,
+      "scope": "install",
+      "description": "The whole path of the Waymarks program that Waymarks for everyone runs. Empty is a program named waymarks beside Keystone's own, where a release made with --waymarks puts it."
+    },
+    {
+      "key": "knowledge.waymarks_check_every",
+      "title": "Waymarks check",
+      "summary": "How often Keystone looks that each person's Waymarks runs.",
+      "type": "duration",
+      "default": "30s",
+      "restart": true,
+      "scope": "install",
+      "description": "How often Keystone looks at each Waymarks it runs, to start one that ended and to make one for a person who was added. One that keeps failing is tried less often, up to every ten minutes."
+    },
+    {
+      "key": "knowledge.waymarks_start_wait",
+      "title": "Waymarks start limit",
+      "summary": "How long a Waymarks may take to start.",
+      "type": "duration",
+      "default": "30s",
+      "restart": true,
+      "scope": "install",
+      "description": "How long Keystone waits for a Waymarks it is making or starting to answer, before it stops it and tries again later."
+    },
+    {
       "key": "knowledge.waymarks_timeout",
       "title": "Waymarks time limit",
       "summary": "How long Keystone waits for an answer from Waymarks.",

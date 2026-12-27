@@ -1,6 +1,7 @@
 package wikijobs
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -8,6 +9,7 @@ import (
 	"keystone/internal/api"
 	"keystone/internal/knowledge"
 	"keystone/internal/knowledge/waymarks"
+	"keystone/internal/tenant"
 	"keystone/internal/tenantsettings"
 	"keystone/settings"
 )
@@ -91,43 +93,62 @@ func (r *Runner) connect(w http.ResponseWriter, req *http.Request, c api.Call) {
 		api.Error(w, req, http.StatusBadRequest, "bad_token", "give one Waymarks token, an administrator's")
 		return
 	}
-	base, err := checkAddress(body.Address)
-	if err != nil {
-		api.Error(w, req, http.StatusBadRequest, "bad_address", "give the address of your Waymarks alone, such as http://127.0.0.1:7878, with no name, password, ? or #")
+	out, err := r.Connect(req.Context(), c.Store, c.RequestID, body.Address, token, body.Jobs)
+	var bad *ConnectError
+	switch {
+	case errors.As(err, &bad):
+		api.Error(w, req, bad.Status, bad.Code, bad.Words)
 		return
-	}
-	ctx := req.Context()
-	admin, err := dialAt(ctx, c.Store, base, token)
-	if err != nil {
+	case err != nil:
 		r.failed(w, req, c, err)
 		return
+	}
+	api.WriteJSON(w, http.StatusOK, out)
+}
+
+// ConnectError is a refusal of Connect in words for the person. It never
+// holds a token.
+type ConnectError struct {
+	Status      int
+	Code, Words string
+}
+
+func (e *ConnectError) Error() string { return e.Words }
+
+// Connect connects a person's Keystone to the Waymarks at an address, as the
+// top of this file says, for the route above and for the Waymarks Keystone
+// runs itself (internal/knowledge/waymarks/keeper). A store that did not
+// answer is no error: the reply says so and Switched is false.
+func (r *Runner) Connect(ctx context.Context, s *tenant.Store, requestID, address, token string, jobs bool) (ConnectReply, error) {
+	base, err := checkAddress(address)
+	if err != nil {
+		return ConnectReply{}, &ConnectError{http.StatusBadRequest, "bad_address", "give the address of your Waymarks alone, such as http://127.0.0.1:7878, with no name, password, ? or #"}
+	}
+	admin, err := dialAt(ctx, s, base, token)
+	if err != nil {
+		return ConnectReply{}, err
 	}
 	// Nothing is saved until the Waymarks at that address has answered
 	// that the token is an administrator's.
 	if err := checkAdmin(ctx, admin); err != nil {
 		if errors.Is(err, errNotAdmin) {
-			api.Error(w, req, http.StatusConflict, "not_admin", admin.scrub(err.Error()))
-			return
+			return ConnectReply{}, &ConnectError{http.StatusConflict, "not_admin", admin.scrub(err.Error())}
 		}
-		api.Error(w, req, http.StatusBadGateway, "waymarks", admin.scrub(err.Error()))
-		return
+		return ConnectReply{}, &ConnectError{http.StatusBadGateway, "waymarks", admin.scrub(err.Error())}
 	}
 	reg, err := settings.Registry()
 	if err != nil {
-		r.failed(w, req, c, err)
-		return
+		return ConnectReply{}, err
 	}
-	if err := tenantsettings.Set(ctx, c.Store, reg, tenantsettings.Person, waymarks.SettingAddress, base); err != nil {
-		r.failed(w, req, c, err)
-		return
+	if err := tenantsettings.Set(ctx, s, reg, tenantsettings.Person, waymarks.SettingAddress, base); err != nil {
+		return ConnectReply{}, err
 	}
-	done, failed := r.setUpWith(ctx, c, admin, body.Jobs)
+	done, failed := r.setUpWith(ctx, s, requestID, admin, jobs)
 	out := ConnectReply{Address: base, Roles: done.Roles, Jobs: done.Jobs, Search: done.Search}
 
-	was, err := r.setting(ctx, c.Store, knowledge.SettingAdapter)
+	was, err := r.setting(ctx, s, knowledge.SettingAdapter)
 	if err != nil {
-		r.failed(w, req, c, err)
-		return
+		return ConnectReply{}, err
 	}
 	out.Adapter = was
 	switch {
@@ -135,7 +156,7 @@ func (r *Runner) connect(w http.ResponseWriter, req *http.Request, c api.Call) {
 		out.Store.Problem = "Waymarks was not asked, because a token above could not be made."
 	default:
 		// As a chat opens it: by name, with the tokens just kept.
-		store, err := knowledge.Open(ctx, waymarks.Name, c.Store)
+		store, err := knowledge.Open(ctx, waymarks.Name, s)
 		if err == nil {
 			var entries []knowledge.Entry
 			entries, err = store.Catalog(ctx)
@@ -148,18 +169,17 @@ func (r *Runner) connect(w http.ResponseWriter, req *http.Request, c api.Call) {
 		}
 		out.Store.Answers = true
 		if was != StoreWaymarks {
-			if err := tenantsettings.Set(ctx, c.Store, reg, tenantsettings.Person, knowledge.SettingAdapter, StoreWaymarks); err != nil {
-				r.failed(w, req, c, err)
-				return
+			if err := tenantsettings.Set(ctx, s, reg, tenantsettings.Person, knowledge.SettingAdapter, StoreWaymarks); err != nil {
+				return ConnectReply{}, err
 			}
 			out.Adapter, out.Switched = StoreWaymarks, true
 		}
 	}
-	r.logf("%s Waymarks connected for tenant %s: adapter %s, switched %v, the store answers %v", c.RequestID, c.Store.TenantID(), out.Adapter, out.Switched, out.Store.Answers)
-	r.forgetTokens(c.Store.TenantID())
+	r.logf("%s Waymarks connected for tenant %s: adapter %s, switched %v, the store answers %v", requestID, s.TenantID(), out.Adapter, out.Switched, out.Store.Answers)
+	r.forgetTokens(s.TenantID())
 	// The jobs' schedules follow the store they keep, at the runner's
 	// next look.
 	r.Wake()
 	r.o.Schedules.Wake()
-	api.WriteJSON(w, http.StatusOK, out)
+	return out, nil
 }

@@ -24,6 +24,7 @@ import (
 	"keystone/internal/connectors"
 	"keystone/internal/debugfile"
 	"keystone/internal/jobs"
+	"keystone/internal/knowledge/waymarks/keeper"
 	"keystone/internal/moneyapi"
 	"keystone/internal/notify"
 	"keystone/internal/operations"
@@ -129,6 +130,9 @@ type Config struct {
 	// wiki keeps the wiki jobs' schedules and writes their answers. Handler
 	// and routes make it, after the scheduler; Handler starts it.
 	wiki *wikijobs.Runner
+	// Waymarks is what the Waymarks Keystone runs for each person runs
+	// with (P12-06), in settings/knowledge.json.
+	Waymarks keeper.Config
 	// Operations is what the sampler of every person's limits runs with
 	// (P11-03), in settings/core.json.
 	Operations operations.Config
@@ -233,6 +237,10 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	}
 	// The wiki upkeep jobs' settings (P8-06), in settings/agents.json.
 	if c.WikiJobs, err = wikijobs.ReadConfig(get); err != nil {
+		return Config{}, err
+	}
+	// The Waymarks Keystone runs for each person (P12-06), in settings/knowledge.json.
+	if c.Waymarks, err = keeper.ReadConfig(get); err != nil {
 		return Config{}, err
 	}
 	// The sampler's settings for Operations (P11-03), in settings/core.json.
@@ -497,6 +505,8 @@ func Handler(c Config) (http.Handler, error) {
 	// answers (P8-06).
 	c.wiki = c.newWiki(log)
 	c.wiki.Start(c.runner)
+	// Then each person's own Waymarks is run, when the admin turned it on (P12-06).
+	c.keepWaymarks(log)
 	// Then every person's limits are recorded now and every
 	// operations.snapshot_every, for Operations' trends (P11-03).
 	operations.Start(c.runner, c.Install, c.Operations, log, c.Clock)

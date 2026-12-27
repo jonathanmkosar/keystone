@@ -22,6 +22,18 @@ Since P12-01 a person sets none of what follows by hand. On the Memory screen th
 
 The pasted token is kept nowhere and is in no answer, log line or audit entry. It answers 400 `bad_token` or `bad_address`, 409 `not_admin`, and 502 `waymarks` when nothing answers as Waymarks does. What the built-in store holds is sent across after, by a step of its own ([knowledge-crossing.md](knowledge-crossing.md)). One case is not left as it was: a person already on one Waymarks who connects another, and whose second one fails part way, has the second one's address saved. Connecting again puts it right.
 
+## A Waymarks for everyone
+
+With the install's `knowledge.waymarks_for_everyone` on, `internal/knowledge/waymarks/keeper` runs a Waymarks for each person whose store is none and who has given no address (P12-06, decision [1107](decisions/1107-keystone-runs-a-waymarks-for-each-person-who-has-no-memory.md)). It ships off.
+
+- It looks at every person at the start and every `knowledge.waymarks_check_every`: it makes the folder with `waymarks init`, starts `waymarks serve` on `127.0.0.1` and a port the system picks, and connects the person with the same step as above, `wikijobs.Runner.Connect`. One that ended is started again; one that keeps failing is tried less often, up to every ten minutes, and the log says why once.
+- `data/waymarks/<tenant id>/` is Waymarks' own folder. `<tenant id>.json` beside it holds the address and whether Keystone is connected, and `<tenant id>.pid` the running process.
+- The program is `knowledge.waymarks_program`, or the one named `waymarks` beside Keystone's own. With neither, nothing is made and the log says so.
+- A person who gives another address has theirs stopped and nothing deleted. A person who sets their store to none stays without one.
+- The instances end with the server. One left by a killed server is found by its pid file and its folder, and ended first. On Windows that last step is not built.
+
+Not built yet: a person's backup does not hold their Waymarks, and its own pages open only on the computer Keystone runs on.
+
 ## What a tenant sets
 
 | Setting | Default | What it is |

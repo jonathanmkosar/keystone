@@ -590,6 +590,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1104 | [The first feed is SimpleFIN](decisions/1104-the-first-feed-is-simplefin.md) |
 | 1105 | [A person's money is read by a model on their own machines](decisions/1105-a-persons-money-is-read-by-a-model-on-their-own-machines.md) |
 | 1106 | [One Google client for everyone, set by the admin](decisions/1106-one-google-client-for-everyone-set-by-the-admin.md) |
+| 1107 | [Keystone runs a Waymarks for each person who has no memory](decisions/1107-keystone-runs-a-waymarks-for-each-person-who-has-no-memory.md) |
 | 1097 | [A hook is a rule, and not a program](decisions/1097-a-hook-is-a-rule-and-not-a-program.md) |
 | 1073 | [Who wrote in Waymarks is read from its own audit log](decisions/1073-who-wrote-in-waymarks-is-read-from-its-own-audit-log.md) |
 | 1072 | [The built-in store crosses to Waymarks as sources](decisions/1072-the-built-in-store-crosses-to-waymarks-as-sources.md) |

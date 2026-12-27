@@ -31,6 +31,9 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 | Question or input | Recommended | Assumed meanwhile | Provisional because of it |
 | --- | --- | --- | --- |
 | The Google client on Admin → Google: make it in Google's page with the return address shown there, and save its ID and secret (P12-05, decision 1106, agents 065) | Publish it "In production", so a sign-in does not end after seven days | Tested against a stand-in Google; the item stays provisional | P12-05 |
+| May Keystone keep a person's Waymarks as plain files, when their Keystone data is encrypted on disk (P12-06, decision 1107) | Yes, on a computer whose disk is encrypted | Built, and off until answered | Turning on Waymarks for everyone |
+| May the owner's token of a Waymarks Keystone made be kept in the person's vault (decision 1107) | Yes: no one else holds it | As recommended | The same |
+| Who of the people already here is given a Waymarks (decision 1107) | Only those with no memory | As recommended | The same |
 | His accounts on the Money page: make a SimpleFIN account, connect the banks there, make a setup token, and paste it on Money, Add. And one payroll report as CSV, to see that its headings are read (P30-01, decisions 1103 and 1104, core 042) | SimpleFIN first; Plaid only for a bank it lacks | The page works from files; the item stays provisional | P30-01 |
 | His try of a skill: in a chat, tell Keystone "remember how I want this done" after an errand. A card shows the skill; approve it, and ask for the same errand in a new chat (P26-01, decision 1096, agents 058) | Try it on the daily briefing | The item stays provisional | P26-01 |
 | His try of a long browser chat on the local model: send another message in one that failed with "did not answer in time" (decision 1099, agents 061) | Try it on the chat that failed | Released | Nothing |
@@ -261,6 +264,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 ## Done
 
 - P12-05, Google for everyone, built on the owner's word of December 27, 2026, provisional on his Google client: one client set by the admin, and a sign-in the phone app can finish (agents 065, decision 1106).
+- P12-06, Waymarks for everyone, in progress and off: Keystone makes, runs, connects and ends a Waymarks for each person with no memory (knowledge 022, decision 1107). Left: the backup and the restore, and Waymarks' own pages through Keystone.
 - P30-01 Money, built on the owner's word of December 27, 2026, provisional on his accounts: spending, budgets, balances and payroll from SimpleFIN and files (core 042, decisions 1102 to 1105).
 - P26-01 skills and P26-02 hooks, built before the sandbox on the owner's word of December 22, 2026, as words and rules and not code; provisional on his try (agents 058, decisions 1096 and 1097). P7-05 is closed by P26-01.
 - P24-01 steering, built out of the plan's order on the owner's word of December 22, 2026, provisional on his try: a message sent while a turn works joins at its next step, is answered after it, or stops it (agents 057, decision 1095).

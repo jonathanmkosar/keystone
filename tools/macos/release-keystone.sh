@@ -32,6 +32,11 @@
 # --stop-only stops the server and leaves the hold in place, for a restore;
 # run start-keystone.sh afterwards and delete bin/keystone.hold.
 #
+# --waymarks <folder> names a checkout of Waymarks. Its program is built into
+# the same slot as Keystone's, where Keystone finds it when the admin turns
+# Waymarks for everyone on (P12-06). A later release without it takes the
+# live slot's program along, so it is given again only to update Waymarks.
+#
 # Only a Keystone of this checkout is ever stopped. When something else
 # listens on the port, the release says so and stops nothing.
 
@@ -41,7 +46,8 @@ switch_back=0
 restore=''
 data=''
 keep_copies=3
-usage='usage: release-keystone.sh [--address host:port] [--stop-only | --switch-back [--restore folder]] [--data folder] [--keep-copies n]'
+waymarks=''
+usage='usage: release-keystone.sh [--address host:port] [--waymarks checkout] [--stop-only | --switch-back [--restore folder]] [--data folder] [--keep-copies n]'
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --address) address="${2:?--address needs a host and a port}"; shift 2 ;;
@@ -49,6 +55,7 @@ while [ "$#" -gt 0 ]; do
         --switch-back) switch_back=1; shift ;;
         --restore) restore="${2:?--restore needs a folder}"; shift 2 ;;
         --data) data="${2:?--data needs a folder}"; shift 2 ;;
+        --waymarks) waymarks="${2:?--waymarks needs a folder}"; shift 2 ;;
         --keep-copies) keep_copies="${2:?--keep-copies needs a number}"; shift 2 ;;
         *) echo "$usage" >&2; exit 2 ;;
     esac
@@ -273,6 +280,17 @@ rm -rf "$next"
 mkdir -p "$next" || exit 1
 run_go build -o "$next/keystone" ./cmd/keystone || die 'The build failed. The live server was not touched.'
 source_migrations > "$next/migrations.txt"
+if [ -n "$waymarks" ]; then
+    [ -d "$waymarks/cmd/waymarks" ] || die "$waymarks is not a checkout of Waymarks. The live server was not touched."
+    (cd "$waymarks" && go build -o "$next/waymarks" ./cmd/waymarks) ||
+        die 'The build of Waymarks failed. The live server was not touched.'
+    for f in "$waymarks"/internal/store/migrations/*.sql; do
+        [ -f "$f" ] && basename "$f"
+    done > "$next/waymarks-migrations.txt"
+elif [ -n "$live" ] && [ -x "$bin/$live/waymarks" ]; then
+    cp -p "$bin/$live/waymarks" "$bin/$live/waymarks-migrations.txt" "$next/" ||
+        die 'The Waymarks program of the live build could not be taken along. The live server was not touched.'
+fi
 commit=$(cd "$repo" && git rev-parse --short HEAD)
 if [ -n "$(cd "$repo" && git status --porcelain)" ]; then commit="$commit with changes not committed"; fi
 printf '%s\n' "$commit" > "$next/commit.txt"
@@ -291,6 +309,12 @@ if had=$(slot_migrations "$live"); then
     [ "$new_count" -gt 0 ] && migrates=1
 elif [ -n "$live" ]; then
     migrates=1
+fi
+# A newer Waymarks changes the databases of the ones Keystone runs, which are
+# in the data folder and are copied with the rest.
+if [ -n "$live" ] && [ -f "$bin/$live/waymarks-migrations.txt" ] && [ -f "$next/waymarks-migrations.txt" ]; then
+    more=$(grep -vxF -f "$bin/$live/waymarks-migrations.txt" "$next/waymarks-migrations.txt" | grep -c .)
+    if [ "$more" -gt 0 ]; then migrates=1; new_count=$((new_count + more)); fi
 fi
 slot_dir="$bin/$idle"
 rm -rf "$slot_dir"

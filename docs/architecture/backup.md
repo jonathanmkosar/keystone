@@ -85,3 +85,7 @@ The passphrase is read from standard input, one line, never from an argument, an
 - Restoring a tenant under a new id, beside the one it was made from.
 - A screen or a route. Backups are made at the command line.
 - The backup of a whole install at once. Each tenant is backed up by itself.
+
+## A person's Waymarks
+
+A backup of a person does not hold the Waymarks Keystone runs for them (P12-06) yet. Until it does, `waymarks backup --data data/waymarks/<tenant id> --to <folder>` makes one, under a passphrase of its own.

@@ -301,7 +301,7 @@ func (r *Runner) setup(w http.ResponseWriter, req *http.Request, c api.Call) {
 		api.Error(w, req, http.StatusBadGateway, "waymarks", admin.scrub(err.Error()))
 		return
 	}
-	out, _ := r.setUpWith(ctx, c, admin, true)
+	out, _ := r.setUpWith(ctx, c.Store, c.RequestID, admin, true)
 	r.forgetTokens(c.Store.TenantID())
 	r.o.Schedules.Wake()
 	api.WriteJSON(w, http.StatusOK, out)
@@ -311,12 +311,12 @@ func (r *Runner) setup(w http.ResponseWriter, req *http.Request, c api.Call) {
 // knowledge store's reader and intake, then each Waymarks job when jobs is
 // set, then search by meaning. It stops at the first that fails, and
 // failed says one did.
-func (r *Runner) setUpWith(ctx context.Context, c api.Call, admin *client, jobs bool) (out SetupReply, failed bool) {
+func (r *Runner) setUpWith(ctx context.Context, s *tenant.Store, requestID string, admin *client, jobs bool) (out SetupReply, failed bool) {
 	out = SetupReply{Roles: []SetupJob{}, Jobs: []SetupJob{}}
 	// The knowledge store's own reader and intake first: without the
 	// reader nothing of Waymarks is read, a job's pages included.
 	for _, k := range roles() {
-		got, _ := r.setUpOrKeep(ctx, c.Store, admin, k)
+		got, _ := r.setUpOrKeep(ctx, s, admin, k)
 		out.Roles = append(out.Roles, got)
 		if got.Problem != "" {
 			failed = true
@@ -327,7 +327,7 @@ func (r *Runner) setUpWith(ctx context.Context, c api.Call, admin *client, jobs 
 		if !jobs || failed || j.Store != StoreWaymarks || j.Secret == "" {
 			continue
 		}
-		got, changed := r.setUpOrKeep(ctx, c.Store, admin, j)
+		got, changed := r.setUpOrKeep(ctx, s, admin, j)
 		out.Jobs = append(out.Jobs, got)
 		if got.Problem != "" {
 			failed = true
@@ -337,12 +337,12 @@ func (r *Runner) setUpWith(ctx context.Context, c api.Call, admin *client, jobs 
 			continue
 		}
 		// Its schedule follows now that it can run.
-		if _, err := r.sync(ctx, c.Store, j); err != nil {
-			r.logf("%s the schedule of the wiki job %s after its setup: %v", c.RequestID, j.Name, err)
+		if _, err := r.sync(ctx, s, j); err != nil {
+			r.logf("%s the schedule of the wiki job %s after its setup: %v", requestID, j.Name, err)
 		}
 	}
 	if !failed {
-		out.Search = r.setUpSearch(ctx, c.Store, admin, c.RequestID)
+		out.Search = r.setUpSearch(ctx, s, admin, requestID)
 	}
 	return out, failed
 }
