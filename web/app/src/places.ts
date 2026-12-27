@@ -20,6 +20,7 @@ export const places: Place[] = [
   { to: "/agents", label: "Agents", icon: "agents" },
   { to: "/scheduled", label: "Scheduled", icon: "scheduled" },
   { to: "/skills", label: "Skills", icon: "skills" }, // skills and hooks (decision 1098)
+  { to: "/money", label: "Money", icon: "money" }, // P30
   { to: "/memory", label: "Memory", icon: "memory" },
 ];
 

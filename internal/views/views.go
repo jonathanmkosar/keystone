@@ -147,6 +147,13 @@ var list = []View{
 		Note:    "Skills and hooks, and the tools that load and write them. Without it a person's skills are not used, and their hooks still hold.",
 	},
 	{
+		ID: "money", Label: "Money",
+		Screens: []string{"/money"},
+		Routes:  []Rule{{Path: "money"}},
+		Tools:   []string{"read_money"},
+		Note:    "The person's accounts, spending and budgets, and the tool that reads them. Without it their feeds are still read.",
+	},
+	{
 		ID: "memory", Label: "Memory",
 		Screens:   []string{"/memory"},
 		Routes:    []Rule{{Path: "memory"}, {Path: "knowledge/embeddings"}},

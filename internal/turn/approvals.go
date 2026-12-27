@@ -15,6 +15,7 @@ import (
 	"keystone/internal/knowledge"
 	"keystone/internal/knowledge/recall"
 	"keystone/internal/models"
+	"keystone/internal/moneyapi"
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
@@ -195,6 +196,7 @@ func (r *Runner) resumeStep(ctx context.Context, s *tenant.Store, t *row, m mode
 	}
 	r.lookupTools(ctx, s, *t, p, m, r.offered(ctx, s, m))
 	r.attachedTools(ctx, s, *t, p, m, nil)    // and open_attached_chat (P5-06, attach.go)
+	r.moneyTool(ctx, s, *t, p, m)             // and read_money (P30, money.go)
 	r.connectorTools(ctx, s, *t, m, nil, nil) // and the connectors' tools (P7-04)
 	calls := seam.ToolCalls(seam.Message{Role: msg.Role, Blocks: msg.Blocks})
 	tail, again, failure, stopped = r.toolStep(ctx, s, *t, at.step, at.messageID, calls, say)
@@ -523,6 +525,10 @@ func (r *Runner) noteOutside(s *tenant.Store, t row, c tools.Call, res tools.Res
 	case lookup && c.Name == recall.LookupSearch:
 		if res.Status == tools.StatusOK && sourceLine.MatchString(seam.Text(seam.Message{Blocks: res.Block.Content})) {
 			clause = "this chat read a search of your knowledge store that named a source"
+		}
+	case lookup && c.Name == moneyapi.ToolName:
+		if res.Ran { // P30: a payee and a wallet's note are other people's words
+			clause = "this chat read your transactions, which hold other people's words"
 		}
 	case lookup:
 	default:

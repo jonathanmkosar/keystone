@@ -115,6 +115,7 @@ const headings: [prefix: string, heading: string][] = [
   ["chats.turn_", "Models"],
   ["interface.", "Appearance"], // P10-18: how the interface behaves, such as Ctrl+F in a chat
 
+  ["money.", "Money"], // P30
   ["usage.", "Usage and spending"],
   ["operations.", "Operations"],
 
@@ -333,11 +334,12 @@ export type SectionId =
   | "tools"
   | "schedules"
   | "connections"
+  | "money"
   | "activity"
   | "system";
 
 /** The icons a section may wear. Each is a name in Icon.tsx. */
-export type SectionIcon = "person" | "sun" | "chats" | "approve" | "thinking" | "memory" | "tool" | "scheduled" | "plug" | "usage" | "settings";
+export type SectionIcon = "person" | "sun" | "chats" | "approve" | "thinking" | "memory" | "tool" | "scheduled" | "plug" | "money" | "usage" | "settings";
 
 /**
  * A screen of its own that a section opens: Models and keys, Styles,
@@ -443,6 +445,14 @@ export const sections: readonly SettingsSection[] = [
     ],
   },
   {
+    id: "money",
+    name: "Money",
+    group: "Activity",
+    icon: "money",
+    note: "How often your accounts are read, and which models may read them.",
+    pages: [{ to: "/money", label: "Money", line: "Your spending, accounts and budgets.", leaves: true }],
+  },
+  {
     id: "activity",
     name: "Usage and operations",
     group: "Activity",
@@ -498,6 +508,7 @@ const headingSections: Record<string, SectionId> = {
   "Web search and pages": "connections",
   Google: "connections",
   Weather: "connections",
+  Money: "money",
   "Usage and spending": "activity",
   Operations: "activity",
 };

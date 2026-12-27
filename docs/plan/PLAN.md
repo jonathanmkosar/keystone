@@ -208,6 +208,7 @@ Phases group the work; they are not a queue. Several lanes build at once, an ite
 | 27. The repair loop | Problems sorted by cause and fixed at the right level; every fix adds a case. | A planted fault of each cause ends where it should. |
 | 28. Memory as a plug-in | Waymarks set up by one script, its name out of the harness, several stores at once, export and import. | The `verify` check finds no store named outside an adapter, and an export loses nothing. |
 | 29. The lock | Passkeys set up in the app, bring your own key, and working while away only with the person's yes. Planned after phase 22 is in daily use; the owner has not said whether it is inside this goal. | The locked drill passes. |
+| 30. Money | A person's spending, budgets, balances and payroll in one place, from SimpleFIN and files, on the page, the phone and in a chat. It only reads. Asked for by the owner on December 27, 2026. | A month's totals match the accounts' own, with each purchase counted once. |
 
 The owner has a chat he can use at the end of phase 4, with memory at the end of phase 6, and agents at the end of phase 8.
 

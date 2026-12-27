@@ -24,6 +24,7 @@ import (
 	"keystone/internal/connectors"
 	"keystone/internal/debugfile"
 	"keystone/internal/jobs"
+	"keystone/internal/moneyapi"
 	"keystone/internal/notify"
 	"keystone/internal/operations"
 	"keystone/internal/research"
@@ -154,6 +155,9 @@ type Config struct {
 	// Notify is what notices on the phone are sent with (P22-04): the
 	// install's settings in settings/notify.json.
 	Notify notify.Config
+	// Money is how often feeds are looked for and how large a statement may
+	// be (P30).
+	Money moneyapi.Config
 	// NotifyReach is how Apple's push service is reached. It is not a
 	// setting: nil means the network; a check gives a stand-in's
 	// (notify/apnstest).
@@ -162,6 +166,9 @@ type Config struct {
 	// before the task runner, research and the turn runner, which are
 	// given its Func (notify.go).
 	notifier *notify.Notifier
+	// money reads the person's feeds and serves the Money page (P30).
+	// Handler and routes make it when it is nil.
+	money *moneyapi.Keeper
 }
 
 // Defaults returns the configuration as the settings registry ships it,
@@ -244,6 +251,10 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	if c.Access, err = access.ReadOptions(get); err != nil {
 		return Config{}, err
 	}
+	// Money (P30), in settings/money.json.
+	if c.Money, err = moneyapi.ReadConfig(get); err != nil {
+		return Config{}, err
+	}
 	// Notices on the phone (P22-04), in settings/notify.json.
 	if c.Notify, err = notify.ReadConfig(get); err != nil {
 		return Config{}, err
@@ -310,6 +321,9 @@ func routes(c Config, log *api.Log) []api.Route {
 	c.Connectors.Install = c.Install
 	if c.notifier == nil {
 		c.notifier = c.newNotifier(log) // notices on the phone (P22-04), before the runners that tell it
+	}
+	if c.money == nil {
+		c.money = moneyapi.New(moneyapi.Options{Install: c.Install, Config: c.Money, Logf: log.Printf, Now: c.Clock}) // P30
 	}
 	if c.jobs == nil {
 		c.jobs = c.newJobs(log) // background tasks (P8-01), before the turn runner and its tools
@@ -392,6 +406,8 @@ func routes(c Config, log *api.Log) []api.Route {
 	// Notices on the phone (P22-04): the person's phones, the app's word
 	// that it is open, and a test notice.
 	all = append(all, notify.Routes(c.notifier)...)
+	// Money (P30): the person's accounts, what they report, and the files.
+	all = append(all, c.money.Routes()...)
 	// The admin account's routes (P15-01), behind the admin door. They are
 	// given the one view of people, and never the install (decision 0644).
 	all = append(all, adminapi.Routes(adminapi.Options{View: adminview.New(c.Install), Open: c.openAdmin, Accounts: c.Admin, SecureCookie: c.SecureCookie, Log: log})...)
@@ -432,6 +448,9 @@ func Handler(c Config) (http.Handler, error) {
 	log := api.NewLog(c.Log)
 	if c.notifier == nil {
 		c.notifier = c.newNotifier(log) // notices on the phone (P22-04), before the runners that tell it
+	}
+	if c.money == nil {
+		c.money = moneyapi.New(moneyapi.Options{Install: c.Install, Config: c.Money, Logf: log.Printf, Now: c.Clock}) // P30
 	}
 	if c.jobs == nil {
 		c.jobs = c.newJobs(log) // background tasks (P8-01), before the turn runner and its tools
@@ -484,6 +503,9 @@ func Handler(c Config) (http.Handler, error) {
 	// provider, and search providers out of the rotation are soft-tested
 	// now and every web.test_tick (P7-06).
 	web.StartSweep(c.runner, c.Install, c.Web, log.Printf)
+	// Then each person's connected accounts are read when they are due
+	// (P30).
+	c.money.Start(c.runner)
 	return api.Handler(api.Options{
 		Install:      c.Install,
 		Log:          log,

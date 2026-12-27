@@ -30,6 +30,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 | Question or input | Recommended | Assumed meanwhile | Provisional because of it |
 | --- | --- | --- | --- |
+| His accounts on the Money page: make a SimpleFIN account, connect the banks there, make a setup token, and paste it on Money, Add. And one payroll report as CSV, to see that its headings are read (P30-01, decisions 1103 and 1104, core 042) | SimpleFIN first; Plaid only for a bank it lacks | The page works from files; the item stays provisional | P30-01 |
 | His try of a skill: in a chat, tell Keystone "remember how I want this done" after an errand. A card shows the skill; approve it, and ask for the same errand in a new chat (P26-01, decision 1096, agents 058) | Try it on the daily briefing | The item stays provisional | P26-01 |
 | His try of a long browser chat on the local model: send another message in one that failed with "did not answer in time" (decision 1099, agents 061) | Try it on the chat that failed | Released | Nothing |
 | His try of a skill's preferred model: Skills in the side menu, Edit a skill, pick a model. Its work should be written by that model, and by the chat's when it is off (P26-01, decision 1098, agents 060) | Try it on the daily briefing | The item stays provisional | P26-01 |
@@ -258,6 +259,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P30-01 Money, built on the owner's word of December 27, 2026, provisional on his accounts: spending, budgets, balances and payroll from SimpleFIN and files (core 042, decisions 1102 to 1105).
 - P26-01 skills and P26-02 hooks, built before the sandbox on the owner's word of December 22, 2026, as words and rules and not code; provisional on his try (agents 058, decisions 1096 and 1097). P7-05 is closed by P26-01.
 - P24-01 steering, built out of the plan's order on the owner's word of December 22, 2026, provisional on his try: a message sent while a turn works joins at its next step, is answered after it, or stops it (agents 057, decision 1095).
 - P22-04 notices on the phone, the server's half, merged and released on December 20, 2026, provisional on the owner's Apple key: `internal/notify`, the `/me/devices` routes, the three events, `tenant notify key`, the `notices` check, `docs/runbooks/notices.md` (core 039, decisions 1078 to 1082). A held or incognito chat never sends its title. Next: the iPhone app's half, in its own repo, and a Notices heading on the web settings screen so `notify.on` and `notify.titles` can be everyday.

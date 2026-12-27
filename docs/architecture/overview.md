@@ -40,6 +40,7 @@ The design is in [`docs/plan/PLAN.md`](../plan/PLAN.md). This page says what exi
 | Calls with no chat | `internal/aside` | A model call Keystone makes outside any conversation, such as sorting a message or writing a brief: always sensitive, routed only to local and trusted models, refused a second time in the call, and recorded as every call is. A guard of fixed rule 3. | [aside-calls.md](aside-calls.md) |
 | Leave for a task | `internal/tools/leave`, `internal/tools/approval`, `internal/turn` | One answer from the person lets the tools its card named run without asking, for a while, in that chat. Anything that reaches other people still asks | [task-leave.md](task-leave.md) |
 | Skills | `internal/skills`, `internal/turn` (`skills.go`) | How a person wants a kind of work done, named in every call and loaded when the work comes up; one the agent writes is kept only on the person's answer, each time | [skills.md](skills.md) |
+| Money | `internal/money`, `internal/moneyapi`, `internal/turn` (`money.go`) | What a person's accounts report, from SimpleFIN and files: spending, budgets, balances and payroll. It only reads. [money.md](money.md) |
 | Hooks | `internal/hooks`, `internal/turn` (`hooks.go`) | The person's own checks around a tool call: one can stop it or add a note, and never allow it | [hooks.md](hooks.md) |
 | Steering | `internal/turn` (`steer.go`) | A message sent while a turn works joins it at its next step, is answered after it, or stops it; a card that waits closes for it, and a call that would change something waits until it is read | [steering.md](steering.md) |
 | The review of a step | `internal/tools/review`, `internal/tools/approval`, `internal/turn` (`review.go`, `always.go`) | A tool the person set to always runs after outside content when Keystone's own review of the step, given the person's words and the call and nothing the chat read, clears it; any other step asks. A card can be answered Always, which sets its connector's tools to always for good | [step-review.md](step-review.md) |
@@ -584,6 +585,10 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1099 | [A slow model is waited for, and old results are shortened](decisions/1099-a-slow-model-is-waited-for-and-old-results-are-shortened.md) |
 | 1100 | [A task can run every month](decisions/1100-a-task-can-run-every-month.md) |
 | 1101 | [The Scheduled screen has the iPhone app's cards](decisions/1101-the-scheduled-screen-has-the-iphone-apps-cards.md) |
+| 1102 | [Money is a part of Keystone, and only reads](decisions/1102-money-is-a-part-of-keystone-and-only-reads.md) |
+| 1103 | [A statement can be added as a file](decisions/1103-a-statement-can-be-added-as-a-file.md) |
+| 1104 | [The first feed is SimpleFIN](decisions/1104-the-first-feed-is-simplefin.md) |
+| 1105 | [A person's money is read by a model on their own machines](decisions/1105-a-persons-money-is-read-by-a-model-on-their-own-machines.md) |
 | 1097 | [A hook is a rule, and not a program](decisions/1097-a-hook-is-a-rule-and-not-a-program.md) |
 | 1073 | [Who wrote in Waymarks is read from its own audit log](decisions/1073-who-wrote-in-waymarks-is-read-from-its-own-audit-log.md) |
 | 1072 | [The built-in store crosses to Waymarks as sources](decisions/1072-the-built-in-store-crosses-to-waymarks-as-sources.md) |

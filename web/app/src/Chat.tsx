@@ -34,6 +34,7 @@ import { Suggestions } from "./Suggestions"; // P10-21: the quick buttons under 
 import { ArchivedNote } from "./ChatMenu"; // P10-15: the chat's menu, find and outline
 import { FindBar } from "./FindBar";
 import { Outline } from "./Outline";
+import { MoneyCard } from "./MoneyCard";
 import { InView } from "./ViewGuard"; // P15-04: what a view the person lacks owns is not drawn
 
 /** New chat: the greeting over a composer. The first message makes the chat. */
@@ -99,6 +100,7 @@ export function Start({ person }: { person: Person }) {
       {narrow && <InView id="memory"><WaymarksNotice /></InView>}
       {narrow && <InView id="operations"><OperationsNotice /></InView>}
       <div className="composer-column">
+        {narrow && !incognito && <InView id="money"><MoneyCard /></InView>}
         {narrow && quick}
         <InView id="tasks"><ResearchHint newChatFor={person.id} /></InView>
         <Composer
@@ -120,6 +122,7 @@ export function Start({ person }: { person: Person }) {
           </p>
         )}
         {!narrow && quick}
+        {!narrow && !incognito && <InView id="money"><MoneyCard /></InView>}
       </div>
       {!narrow && <InView id="memory"><WaymarksNotice /></InView>}
       {!narrow && <InView id="operations"><OperationsNotice /></InView>}

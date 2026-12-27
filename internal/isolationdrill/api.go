@@ -87,7 +87,18 @@ func (g *rig) pathValue(path, name string) string {
 	case "version":
 		return "2"
 	case "file":
+		if strings.HasPrefix(path, api.Prefix+"money/") {
+			return f.moneyFile
+		}
 		return f.projectFile
+	case "row":
+		return f.moneyRow
+	case "account":
+		return f.moneyAccount
+	case "connection":
+		return f.moneyConnection
+	case "rule":
+		return f.moneyRule
 	case "kind":
 		return "page"
 	case "ref":
@@ -193,6 +204,14 @@ func (g *rig) bodyFor(method, path string) (string, []byte) {
 		return `{"value":"America/Winnipeg"}`, nil
 	case "POST /api/v1/styles":
 		return jsonOf(map[string]string{"name": styleName, "instructions": "The second person's own style."}), nil
+	case "PATCH /api/v1/money/rows/{row}":
+		return `{"category":"Taken","always":true}`, nil
+	case "PATCH /api/v1/money/accounts/{account}":
+		return `{"name":"Taken"}`, nil
+	case "PUT /api/v1/money/budgets":
+		return `{"category":"Taken","month":"2026-11","cents":100}`, nil
+	case "POST /api/v1/money/files":
+		return "", []byte("Date,Description,Amount\n2026-11-04,Quay Kiosk,-3.00\n")
 	case "POST /api/v1/skills", "PATCH /api/v1/skills/{skill}":
 		return `{"name":"Taken","when":"Taken.","instructions":"The second person's own skill."}`, nil
 	case "POST /api/v1/hooks", "PATCH /api/v1/hooks/{hook}":
@@ -233,6 +252,10 @@ func (g *rig) queryFor(method, path string) string {
 		q.Set("after", "0")
 	case "GET /api/v1/stream/test":
 		q.Set("count", "1")
+	case "GET /api/v1/money/rows":
+		q.Set("account", f.moneyAccount)
+	case "POST /api/v1/money/files":
+		q.Set("account", f.moneyAccount)
 	case "POST /api/v1/chats/{id}/uploads", "POST /api/v1/projects/{id}/files":
 		q.Set("name", "../../"+g.one.id+"/files/"+f.upload)
 	}

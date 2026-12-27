@@ -17,6 +17,7 @@ import (
 	"keystone/internal/api"
 	"keystone/internal/audit"
 	"keystone/internal/installsettings"
+	"keystone/internal/moneyapi"
 	"keystone/internal/schedules"
 	"keystone/internal/secrets"
 	"keystone/internal/settingsapi"
@@ -164,7 +165,10 @@ func TestEveryViewRuleCoversARealRoute(t *testing.T) {
 			t.Errorf("%s is not served, or is a view's own", open)
 		}
 	}
-	// Every tool a view names is a tool the server has.
+	// Every tool a view names is a tool the server has. read_money is not in
+	// the registry: a turn makes it for each call that may have it, and its
+	// own tests are in internal/turn (P30).
+	made := map[string]bool{moneyapi.ToolName: true}
 	c.Install, _ = tenant.OpenWithKeeper(t.TempDir(), secrets.NewMemoryKeeper())
 	log := api.NewLog(nil)
 	c.jobs, c.subagents = c.newJobs(log), c.newSubagents(log)
@@ -176,7 +180,7 @@ func TestEveryViewRuleCoversARealRoute(t *testing.T) {
 	}
 	for _, v := range views.List() {
 		for _, name := range v.Tools {
-			if _, ok := reg.Get(name); !ok {
+			if _, ok := reg.Get(name); !ok && !made[name] {
 				t.Errorf("the view %s owns the tool %s, and the server has no such tool", v.ID, name)
 			}
 		}

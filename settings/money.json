@@ -1,0 +1,100 @@
+{
+  "lane": "money",
+  "settings": [
+    {
+      "key": "money.read_every",
+      "title": "How often accounts are read",
+      "summary": "How long Keystone waits before it reads your accounts again.",
+      "type": "duration",
+      "default": "6h",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "How long after one read of a connected feed the next one starts by itself, such as 6h. A bank reports to SimpleFIN about once a day, so more often brings little. Refresh on the Money page reads at once."
+    },
+    {
+      "key": "money.hosted_models",
+      "title": "Hosted models may read your money",
+      "summary": "Off, only a model on your own machines sees it in a chat.",
+      "type": "bool",
+      "default": "false",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "Whether a model that runs on someone else's machines may read your balances and transactions in a chat. Off, only a model marked local or trusted may, and a chat that has read them stays with such models from then on."
+    },
+    {
+      "key": "money.stale_after",
+      "title": "When an account is out of date",
+      "summary": "How old a balance may be before the page says so.",
+      "type": "duration",
+      "default": "72h",
+      "scope": "tenant",
+      "description": "How old a connected account's balance may be, such as 72h, before the Money page and the agent say that it is out of date. Banks often report nothing over a weekend."
+    },
+    {
+      "key": "money.categories",
+      "title": "Categories offered",
+      "summary": "The categories offered for a transaction.",
+      "type": "string",
+      "default": "Bills, Car, Childcare, Clothing, Dining, Entertainment, Fees, Gifts, Groceries, Health, Home, Income, Insurance, Kids, Pets, Shopping, Subscriptions, Travel, Utilities",
+      "scope": "tenant",
+      "description": "The categories offered when you give a transaction one, separated by commas, beside every one you have used. You can always type another. One that starts with Income counts as money in."
+    },
+    {
+      "key": "money.first_days",
+      "title": "Days in the first read",
+      "summary": "How far back the first read of a feed goes.",
+      "type": "int",
+      "default": "90",
+      "scope": "tenant",
+      "description": "How many days back the first read of a new connection asks for. SimpleFIN gives at most about 90, and a bank may give fewer. Older months can come from a statement."
+    },
+    {
+      "key": "money.days",
+      "title": "Days in each later read",
+      "summary": "How far back each later read of a feed goes.",
+      "type": "int",
+      "default": "30",
+      "scope": "tenant",
+      "description": "How many days back each read after the first asks for, so that a transaction a bank posts late, or changes, is still found."
+    },
+    {
+      "key": "money.calls_a_day",
+      "title": "Reads in a day",
+      "summary": "The most times a feed is read in one day.",
+      "type": "int",
+      "default": "20",
+      "scope": "tenant",
+      "description": "The most times one connection is read in any 24 hours, Refresh included. SimpleFIN allows about 24 and switches off a token that goes over."
+    },
+    {
+      "key": "money.tick",
+      "title": "Look for accounts to read",
+      "summary": "How often the server looks for feeds that are due.",
+      "type": "duration",
+      "default": "5m",
+      "scope": "install",
+      "restart": true,
+      "description": "How often the server looks for connected feeds whose next read is due. 0s reads none by itself, and Refresh still works."
+    },
+    {
+      "key": "money.read_timeout",
+      "title": "Wait for a feed",
+      "summary": "How long one read of a feed may take.",
+      "type": "duration",
+      "default": "90s",
+      "scope": "install",
+      "restart": true,
+      "description": "How long one read of a feed may take before it counts as failed. SimpleFIN can take half a minute for many accounts."
+    },
+    {
+      "key": "money.file_max_bytes",
+      "title": "Largest statement",
+      "summary": "The most bytes one statement or report may be.",
+      "type": "int",
+      "default": "20000000",
+      "scope": "install",
+      "restart": true,
+      "description": "The most bytes one statement or payroll report you add may be."
+    }
+  ]
+}

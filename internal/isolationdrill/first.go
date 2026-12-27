@@ -44,13 +44,15 @@ type first struct {
 	project, projectFile                  string
 	style                                 string
 	skill, hook                           string // P26
-	schedule                              string
-	task, taskChat                        string
-	page, source, memorySource            string
-	connector                             string
-	tools                                 []string
-	googleState                           string
-	shareLink, shareToken                 string
+	// P30: an account of theirs with a row from a file, a rule, and a feed.
+	moneyAccount, moneyRow, moneyFile, moneyRule, moneyConnection string
+	schedule                                                      string
+	task, taskChat                                                string
+	page, source, memorySource                                    string
+	connector                                                     string
+	tools                                                         []string
+	googleState                                                   string
+	shareLink, shareToken                                         string
 	// subagent is a sub-agent of chat A's turn (P8-02), put in the first
 	// person's record as a finished one.
 	subagent string
@@ -378,6 +380,9 @@ func (g *rig) fillFirst() error {
 		return err
 	}
 	f.hook = hk.ID
+	if err := g.fillMoney(); err != nil {
+		return err
+	}
 	if err := g.as(one, "PUT", "chats/"+f.chatA+"/style", jsonOf(turn.ChatStyleBody{Style: st.ID}), http.StatusOK, nil); err != nil {
 		return err
 	}
@@ -538,7 +543,7 @@ func (g *rig) idText(s string) string {
 		{f.chatA, "<one's chat>"}, {f.chatB, "<one's attached chat>"}, {f.chatC, "<one's handed-off chat>"}, {f.chatD, "<one's waiting chat>"},
 		{f.incognito, "<one's incognito chat>"}, {f.turnA, "<one's turn>"}, {f.turnD, "<one's waiting turn>"}, {f.approval, "<one's approval>"}, {f.steer, "<one's waiting message>"},
 		{f.upload, "<one's upload>"}, {f.artifact, "<one's artifact>"}, {f.project, "<one's project>"}, {f.projectFile, "<one's project file>"},
-		{f.style, "<one's style>"}, {f.skill, "<one's skill>"}, {f.hook, "<one's hook>"}, {f.schedule, "<one's schedule>"}, {f.task, "<one's task>"}, {f.taskChat, "<one's task chat>"},
+		{f.style, "<one's style>"}, {f.skill, "<one's skill>"}, {f.hook, "<one's hook>"}, {f.moneyAccount, "<one's account>"}, {f.moneyRow, "<one's transaction>"}, {f.moneyFile, "<one's statement>"}, {f.moneyConnection, "<one's feed>"}, {f.schedule, "<one's schedule>"}, {f.task, "<one's task>"}, {f.taskChat, "<one's task chat>"},
 		{f.requestA, "<one's request>"}, {f.googleState, "<one's Google state>"}, {f.shareToken, "<one's share token>"}, {f.shareLink, "<one's share link>"}, {f.subagent, "<one's sub-agent>"},
 		{g.second.shareToken, "<two's share token>"}, {g.one.id, "<one's tenant>"},
 		{g.second.chat, "<two's chat>"}, {g.second.attached, "<two's attached chat>"}, {g.second.project, "<two's project>"},
@@ -560,7 +565,7 @@ func (g *rig) longIDs() []string {
 	f := g.first
 	var out []string
 	for _, id := range []string{f.chatA, f.chatB, f.chatC, f.chatD, f.incognito, f.turnA, f.turnD, f.approval, f.steer, f.upload, f.artifact,
-		f.project, f.projectFile, f.style, f.skill, f.hook, f.schedule, f.task, f.taskChat, f.requestA, f.googleState, f.shareLink, f.subagent} {
+		f.project, f.projectFile, f.style, f.skill, f.hook, f.moneyAccount, f.moneyRow, f.moneyFile, f.moneyConnection, f.schedule, f.task, f.taskChat, f.requestA, f.googleState, f.shareLink, f.subagent} {
 		if len(id) >= 12 {
 			out = append(out, id)
 		}

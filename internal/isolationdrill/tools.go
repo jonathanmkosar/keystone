@@ -16,6 +16,7 @@ import (
 	"keystone/internal/connectors"
 	"keystone/internal/knowledge/recall"
 	"keystone/internal/mcp/mcptest"
+	"keystone/internal/moneyapi"
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
 	"keystone/internal/tools/builtin"
@@ -155,6 +156,9 @@ func (g *rig) battery() [][]seam.Block {
 		use(artifacts.UpdateName, map[string]string{"artifact_id": f.artifact, "old_text": "The code", "new_text": "Taken by the second person"}),
 		use(artifacts.UpdateName, map[string]string{"artifact_id": artifactTitle, "content": "Overwritten by the second person."}),
 		use(connectors.LoadName, map[string][]string{"names": append(append(append([]string(nil), f.tools...), s.openTools...), s.notesTools...)}),
+		use(moneyapi.ToolName, map[string]any{"month": "2026-11"}),
+		use(moneyapi.ToolName, map[string]any{"list": true, "find": "Lantern Chandler"}),
+		use(moneyapi.ToolName, map[string]any{"list": true, "account": f.moneyAccount}),
 		use("gmail_search", map[string]string{"query": "lunch"}),
 		use("gmail_read", map[string]string{"message_id": "lunch-1"}),
 		use("calendar_list_events", map[string]string{}),

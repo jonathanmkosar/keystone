@@ -30513,6 +30513,1085 @@
         "x-keystone-view": "settings.models"
       }
     },
+    "/api/v1/money": {
+      "get": {
+        "parameters": [
+          {
+            "description": "YYYY-MM. Empty is this month.",
+            "in": "query",
+            "name": "month",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "Overview": {
+                      "properties": {
+                        "accounts": {
+                          "items": {
+                            "properties": {
+                              "Account": {
+                                "properties": {
+                                  "available_cents": {
+                                    "type": "integer"
+                                  },
+                                  "balance_at": {
+                                    "format": "date-time",
+                                    "type": "string"
+                                  },
+                                  "balance_cents": {
+                                    "type": "integer"
+                                  },
+                                  "connection_id": {
+                                    "type": "string"
+                                  },
+                                  "counted": {
+                                    "type": "boolean"
+                                  },
+                                  "currency": {
+                                    "type": "string"
+                                  },
+                                  "due_day": {
+                                    "type": "integer"
+                                  },
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "org": {
+                                    "type": "string"
+                                  },
+                                  "seen": {
+                                    "format": "date-time",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "kind",
+                                  "currency",
+                                  "counted",
+                                  "seen"
+                                ],
+                                "type": "object"
+                              },
+                              "due": {
+                                "type": "string"
+                              },
+                              "stale": {
+                                "type": "boolean"
+                              },
+                              "through": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "Account"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "before_cents": {
+                          "type": "integer"
+                        },
+                        "categories": {
+                          "items": {
+                            "properties": {
+                              "budget_cents": {
+                                "type": "integer"
+                              },
+                              "category": {
+                                "type": "string"
+                              },
+                              "rows": {
+                                "type": "integer"
+                              },
+                              "spent_cents": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "category",
+                              "spent_cents",
+                              "rows"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "connections": {
+                          "items": {
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "problem": {
+                                "type": "string"
+                              },
+                              "read": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "says": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "tried": {
+                                "format": "date-time",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "kind",
+                              "name"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "imports": {
+                          "items": {
+                            "properties": {
+                              "account_id": {
+                                "type": "string"
+                              },
+                              "added": {
+                                "type": "integer"
+                              },
+                              "at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "known": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "kind",
+                              "name",
+                              "added",
+                              "known",
+                              "at"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "in_cents": {
+                          "type": "integer"
+                        },
+                        "month": {
+                          "type": "string"
+                        },
+                        "months": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "payroll": {
+                          "properties": {
+                            "day": {
+                              "type": "string"
+                            },
+                            "last": {
+                              "items": {
+                                "properties": {
+                                  "day": {
+                                    "type": "string"
+                                  },
+                                  "gross_cents": {
+                                    "type": "integer"
+                                  },
+                                  "net_cents": {
+                                    "type": "integer"
+                                  },
+                                  "tax_cents": {
+                                    "type": "integer"
+                                  },
+                                  "worker": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "day",
+                                  "worker"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "year": {
+                              "type": "string"
+                            },
+                            "year_gross_cents": {
+                              "type": "integer"
+                            },
+                            "year_net_cents": {
+                              "type": "integer"
+                            },
+                            "year_tax_cents": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "day",
+                            "last",
+                            "year",
+                            "year_gross_cents",
+                            "year_net_cents",
+                            "year_tax_cents"
+                          ],
+                          "type": "object"
+                        },
+                        "spent_cents": {
+                          "type": "integer"
+                        },
+                        "wallet": {
+                          "properties": {
+                            "in_cents": {
+                              "type": "integer"
+                            },
+                            "out_cents": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "in_cents",
+                            "out_cents"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "month",
+                        "months",
+                        "currency",
+                        "in_cents",
+                        "spent_cents",
+                        "before_cents",
+                        "categories",
+                        "accounts",
+                        "connections",
+                        "imports"
+                      ],
+                      "type": "object"
+                    },
+                    "hosted": {
+                      "type": "boolean"
+                    },
+                    "offered": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "reading": {
+                      "type": "boolean"
+                    },
+                    "today": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "Overview",
+                    "today",
+                    "reading",
+                    "offered",
+                    "hosted"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The signed-in person's money for a month: what came in and was spent, by category with its budget, wallets, payroll, and every account with its balance and how fresh it is. Amounts are whole cents.",
+        "x-keystone-view": "money"
+      }
+    },
+    "/api/v1/money/accounts/{account}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Deletes an account and its transactions from Keystone. One that is still connected comes back at the next read. Answers 204.",
+        "x-keystone-view": "money"
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "counted": {
+                    "type": "boolean"
+                  },
+                  "due_day": {
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Changes an account's name, its kind, the day its payment is due, or whether it is in the totals. Answers 204.",
+        "x-keystone-view": "money"
+      }
+    },
+    "/api/v1/money/budgets": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "category": {
+                    "type": "string"
+                  },
+                  "cents": {
+                    "type": "integer"
+                  },
+                  "month": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "category",
+                  "month",
+                  "cents"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Sets what a category may cost each month from a month on, 0 for none. Answers 204.",
+        "x-keystone-view": "money"
+      }
+    },
+    "/api/v1/money/connections": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "setup_token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "setup_token"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "problem": {
+                      "type": "string"
+                    },
+                    "read": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "says": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "tried": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "name"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Connects SimpleFIN with a setup token, which is traded for a read-only address kept in the person's vault, and starts the first read (201).",
+        "x-keystone-view": "money"
+      }
+    },
+    "/api/v1/money/connections/{connection}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Disconnects a feed and forgets its address. Its accounts stay as they last were. Answers 204.",
+        "x-keystone-view": "money"
+      }
+    },
+    "/api/v1/money/files": {
+      "post": {
+        "parameters": [
+          {
+            "description": "The file's name.",
+            "in": "query",
+            "name": "name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "true to read it and keep nothing.",
+            "in": "query",
+            "name": "look",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "true to turn every amount round.",
+            "in": "query",
+            "name": "flip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The account it is of.",
+            "in": "query",
+            "name": "account",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Or the name of a new one.",
+            "in": "query",
+            "name": "new_account",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "And its kind.",
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "first": {
+                      "items": {
+                        "properties": {
+                          "cents": {
+                            "type": "integer"
+                          },
+                          "day": {
+                            "type": "string"
+                          },
+                          "payee": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "day",
+                          "payee",
+                          "cents"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "in_cents": {
+                      "type": "integer"
+                    },
+                    "kept": {
+                      "properties": {
+                        "account_id": {
+                          "type": "string"
+                        },
+                        "added": {
+                          "type": "integer"
+                        },
+                        "at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "known": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "name",
+                        "added",
+                        "known",
+                        "at"
+                      ],
+                      "type": "object"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "left": {
+                      "type": "integer"
+                    },
+                    "out_cents": {
+                      "type": "integer"
+                    },
+                    "rows": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "rows",
+                    "left",
+                    "in_cents",
+                    "out_cents",
+                    "first"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Adds a statement, a Venmo statement or a payroll report. The body is the CSV file's bytes; its headings say which it is. What is there already is not added twice.",
+        "x-keystone-view": "money"
+      }
+    },
+    "/api/v1/money/files/{file}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Takes a file back, with what it brought. Answers 204.",
+        "x-keystone-view": "money"
+      }
+    },
+    "/api/v1/money/read": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Reads the person's feeds now, in the background, as far as the day's limit allows. Answers 202.",
+        "x-keystone-view": "money"
+      }
+    },
+    "/api/v1/money/rows": {
+      "get": {
+        "parameters": [
+          {
+            "description": "YYYY-MM. Empty is every month.",
+            "in": "query",
+            "name": "month",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "An account's id.",
+            "in": "query",
+            "name": "account",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "A category, or Transfer for moves between accounts.",
+            "in": "query",
+            "name": "category",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "true for what has no category.",
+            "in": "query",
+            "name": "none",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Words in the payee, the memo, the note or the category.",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The next of the page before.",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Up to 500; 100 when left out.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "next": {
+                      "type": "string"
+                    },
+                    "rows": {
+                      "items": {
+                        "properties": {
+                          "account": {
+                            "type": "string"
+                          },
+                          "account_id": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "string"
+                          },
+                          "category_by": {
+                            "type": "string"
+                          },
+                          "cents": {
+                            "type": "integer"
+                          },
+                          "counts_as": {
+                            "type": "string"
+                          },
+                          "day": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "memo": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "payee": {
+                            "type": "string"
+                          },
+                          "with": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "account_id",
+                          "account",
+                          "day",
+                          "cents",
+                          "payee"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "rows"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The person's transactions, the newest first.",
+        "x-keystone-view": "money"
+      }
+    },
+    "/api/v1/money/rows/{row}": {
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "row",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "always": {
+                    "type": "boolean"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Gives one transaction a category or a note, or every one of its payee's a category. Transfer leaves it out of the totals. Answers 204.",
+        "x-keystone-view": "money"
+      }
+    },
+    "/api/v1/money/rules": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "rules": {
+                      "items": {
+                        "properties": {
+                          "category": {
+                            "type": "string"
+                          },
+                          "words": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "words",
+                          "category"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "rules"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The payees that always get a category.",
+        "x-keystone-view": "money"
+      }
+    },
+    "/api/v1/money/rules/{rule}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Forgets a rule, named by its words. Answers 204.",
+        "x-keystone-view": "money"
+      }
+    },
     "/api/v1/openapi.json": {
       "get": {
         "responses": {
