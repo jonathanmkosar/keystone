@@ -16,6 +16,7 @@ import (
 	"keystone/internal/artifacts"
 	"keystone/internal/audit"
 	"keystone/internal/jobs"
+	"keystone/internal/moneyapi"
 	"keystone/internal/schedules"
 	"keystone/internal/signin"
 	"keystone/internal/subagents"
@@ -158,13 +159,14 @@ func viewsList() (problems []string, err error) {
 		}
 	}
 	// The server's own tools: those the shipped registry holds, and those
-	// only a running server adds.
+	// only a running server adds, or a turn makes for a call that may have
+	// it (read_money).
 	reg, err := app.Tools(c)
 	if err != nil {
 		return nil, err
 	}
 	known := map[string]bool{jobs.ToolName: true, subagents.ToolName: true, turn.ProposeResearchTool: true, artifacts.CreateName: true,
-		schedules.CreateToolName: true, schedules.ListToolName: true, schedules.ChangeToolName: true}
+		schedules.CreateToolName: true, schedules.ListToolName: true, schedules.ChangeToolName: true, moneyapi.ToolName: true}
 	for _, t := range reg.List() {
 		known[t.Name] = true
 	}

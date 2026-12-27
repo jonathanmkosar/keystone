@@ -186,7 +186,7 @@ func (k *Keeper) changeAccount(w http.ResponseWriter, r *http.Request, c api.Cal
 }
 
 func (k *Keeper) removeAccount(w http.ResponseWriter, r *http.Request, c api.Call) {
-	k.done(w, r, c, money.RemoveAccount(r.Context(), c.Store, r.PathValue("account")))
+	k.done(w, r, c, money.ForgetAccount(r.Context(), c.Store, r.PathValue("account")))
 }
 
 func (k *Keeper) connect(w http.ResponseWriter, r *http.Request, c api.Call) {

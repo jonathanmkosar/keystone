@@ -462,10 +462,10 @@ func ChangeAccount(ctx context.Context, s *tenant.Store, id string, c AccountCha
 	})
 }
 
-// RemoveAccount deletes an account and its rows. A connected one comes back
+// ForgetAccount deletes an account and its rows. A connected one comes back
 // at the next read; the caller says so, or has the person leave it out of
 // the totals instead.
-func RemoveAccount(ctx context.Context, s *tenant.Store, id string) error {
+func ForgetAccount(ctx context.Context, s *tenant.Store, id string) error {
 	return inTx(ctx, s, func(tx *sql.Tx) error {
 		if _, err := tx.ExecContext(ctx, "DELETE FROM money_rows WHERE account_id = ?", id); err != nil {
 			return err

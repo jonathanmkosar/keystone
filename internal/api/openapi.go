@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -142,9 +143,34 @@ func schemaOf(t reflect.Type, depth int) object {
 			if name == "-" {
 				continue
 			}
+			// A struct held with no name of its own is written as its fields, as
+			// encoding/json writes it; a field of the outer one goes before.
+			if inner := f.Type; f.Anonymous && name == "" {
+				if inner.Kind() == reflect.Pointer {
+					inner = inner.Elem()
+				}
+				if inner.Kind() == reflect.Struct && inner != timeType {
+					held := schemaOf(inner, depth+1)
+					heldProps, _ := held["properties"].(object)
+					heldNeeds, _ := held["required"].([]string)
+					for _, k := range heldNeeds { // in the order of its fields
+						if _, own := props[k]; !own && f.Type.Kind() != reflect.Pointer {
+							required = append(required, k)
+						}
+					}
+					for k, v := range heldProps {
+						if _, own := props[k]; !own {
+							props[k] = v
+						}
+					}
+					continue
+				}
+			}
 			if name == "" {
 				name = f.Name
 			}
+			// A field a held struct gave before has this one's own rule now.
+			required = slices.DeleteFunc(required, func(n string) bool { return n == name })
 			props[name] = schemaOf(f.Type, depth+1)
 			if !strings.Contains(opts, "omitempty") && !strings.Contains(opts, "omitzero") {
 				required = append(required, name)

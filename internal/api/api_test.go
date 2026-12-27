@@ -646,6 +646,26 @@ func TestTheDocumentDescribesTheRoutes(t *testing.T) {
 	}
 }
 
+// A struct held with no name of its own is written as its fields, as the
+// answer itself is, and a field of the outer one goes before.
+func TestSchemaWritesAHeldStructAsItsFields(t *testing.T) {
+	type Held struct {
+		ID   string `json:"id"`
+		Kind string `json:"kind"`
+		Due  string `json:"due,omitempty"`
+	}
+	type outer struct {
+		Held
+		Kind  int  `json:"kind,omitempty"`
+		Stale bool `json:"stale"`
+	}
+	raw, _ := json.Marshal(schemaOf(reflect.TypeOf(outer{}), 0))
+	const want = `{"properties":{"due":{"type":"string"},"id":{"type":"string"},"kind":{"type":"integer"},"stale":{"type":"boolean"}},"required":["id","stale"],"type":"object"}`
+	if string(raw) != want {
+		t.Errorf("the schema is\n%s\nwant\n%s", raw, want)
+	}
+}
+
 func TestSchemaFollowsTheJSONTags(t *testing.T) {
 	type inner struct {
 		When time.Time `json:"when"`
