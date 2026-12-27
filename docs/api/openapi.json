@@ -1261,6 +1261,185 @@
         "x-keystone-admin": true
       }
     },
+    "/api/v1/admin/google": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "return": {
+                      "type": "string"
+                    },
+                    "return_path": {
+                      "type": "string"
+                    },
+                    "secret_set": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "secret_set",
+                    "return",
+                    "return_path"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Forget the Google client. Sign-ins made with it stop working until one is set again.",
+        "x-keystone-admin": true
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "return": {
+                      "type": "string"
+                    },
+                    "return_path": {
+                      "type": "string"
+                    },
+                    "secret_set": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "secret_set",
+                    "return",
+                    "return_path"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "The Google client everyone on the install signs in with: its id, whether its secret is stored (never the secret), and the return address.",
+        "x-keystone-admin": true
+      },
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "return": {
+                    "type": "string"
+                  },
+                  "secret": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "return": {
+                      "type": "string"
+                    },
+                    "return_path": {
+                      "type": "string"
+                    },
+                    "secret_set": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "secret_set",
+                    "return",
+                    "return_path"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Set the Google client everyone signs in with. The secret goes to the install vault and is never shown again; left out, the one stored for the same id stays. 400 bad_client says what is not right.",
+        "x-keystone-admin": true
+      }
+    },
     "/api/v1/admin/install": {
       "get": {
         "responses": {
@@ -26854,6 +27033,9 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "return": {
+                    "type": "string"
+                  },
                   "services": {
                     "items": {
                       "type": "string"
@@ -26904,7 +27086,7 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Start a Google sign-in with PKCE for Gmail, Calendar or both, and answer with Google's sign-in address. Google sends the browser back to the page at /settings/connectors/google, or to agents.google_redirect_url.",
+        "summary": "Start a Google sign-in with PKCE for Gmail, Calendar or both, and answer with Google's sign-in address. Google sends the browser back to the page at /settings/connectors/google, or to the fixed return address when there is one. With return app, that page hands the state and the code to the phone app.",
         "x-keystone-view": "settings.connectors"
       }
     },

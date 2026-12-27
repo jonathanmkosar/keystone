@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"keystone/internal/google"
+	"keystone/internal/googleclient"
 	"keystone/internal/mcp"
 	"keystone/internal/tenant"
 	"keystone/internal/tenantsettings"
@@ -79,36 +80,56 @@ var (
 	registryErr  error
 )
 
-// googleClient reads the person's OAuth client: its id from their
-// settings and its secret from their vault. missing says, in words, what
-// is not there yet.
-func googleClient(ctx context.Context, s *tenant.Store) (google.Client, []string) {
+// notSetUp is what is missing while there is no client, in words.
+const notSetUp = "Google's client ID and secret, on Admin → Google"
+
+// googleClient is the OAuth client a person signs in with: their own, when
+// they were given both an id and a secret, else the install's, which the
+// admin sets on Admin → Google (decision 1106). The two are never mixed:
+// an id goes only with its own secret. missing says, in words, what is not
+// there yet.
+func (o Options) googleClient(ctx context.Context, s *tenant.Store) (c google.Client, missing []string) {
 	registryOnce.Do(func() { registry, registryErr = settings.Registry() })
-	var c google.Client
-	var missing []string
 	if registryErr == nil {
 		c.ID, _ = tenantsettings.Get(ctx, s, registry, KeyGoogleClientID)
 	}
-	c.ID = strings.TrimSpace(c.ID)
-	if c.ID == "" {
-		missing = append(missing, "the OAuth client's id, in the setting "+KeyGoogleClientID)
+	if c.ID = strings.TrimSpace(c.ID); c.ID != "" {
+		if v, ok, err := s.Secrets().Get(GoogleClientSecret); err == nil && ok && v != "" {
+			c.Secret = v
+			return c, nil
+		}
 	}
-	if v, ok, err := s.Secrets().Get(GoogleClientSecret); err == nil && ok && v != "" {
-		c.Secret = v
-	} else {
-		missing = append(missing, "the OAuth client's secret, stored as "+GoogleClientSecret)
+	if shared := o.sharedGoogle(); shared.Set() {
+		return google.Client{ID: shared.ID, Secret: shared.Secret}, nil
 	}
-	return c, missing
+	if c.ID != "" {
+		return c, []string{"the secret of this person's own client, stored as " + GoogleClientSecret}
+	}
+	return c, []string{notSetUp}
 }
 
-// googleRedirectSetting is the admin's fixed redirect address, or "".
-func googleRedirectSetting(ctx context.Context, s *tenant.Store) string {
-	registryOnce.Do(func() { registry, registryErr = settings.Registry() })
-	if registryErr != nil {
-		return ""
+// sharedGoogle is the install's client, or a zero one.
+func (o Options) sharedGoogle() googleclient.Client {
+	if o.Install == nil {
+		return googleclient.Client{}
 	}
-	v, _ := tenantsettings.Get(ctx, s, registry, KeyGoogleRedirect)
-	return strings.TrimSpace(v)
+	c, err := googleclient.Load(o.Install)
+	if err != nil {
+		return googleclient.Client{}
+	}
+	return c
+}
+
+// googleRedirectSetting is the fixed address Google sends a browser back
+// to: the person's own setting, else the install's, or "".
+func (o Options) googleRedirectSetting(ctx context.Context, s *tenant.Store) string {
+	registryOnce.Do(func() { registry, registryErr = settings.Registry() })
+	if registryErr == nil {
+		if v, _ := tenantsettings.Get(ctx, s, registry, KeyGoogleRedirect); strings.TrimSpace(v) != "" {
+			return strings.TrimSpace(v)
+		}
+	}
+	return o.sharedGoogle().Return
 }
 
 // tokenCache is what every copy of one ReadOptions shares: the access
@@ -254,7 +275,7 @@ func (o Options) googleReachFor(s *tenant.Store, c Connector) (reach, error) {
 	if !ok || refresh == "" {
 		return reach{}, errNoGoogle
 	}
-	client, missing := googleClient(context.Background(), s)
+	client, missing := o.googleClient(context.Background(), s)
 	if len(missing) > 0 {
 		return reach{}, fmt.Errorf("Google is not set up on this install: it needs %s", strings.Join(missing, ", and "))
 	}

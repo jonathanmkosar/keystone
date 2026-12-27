@@ -149,7 +149,7 @@ func tokenCall(ctx context.Context, hc *http.Client, e Endpoints, c Client, form
 			}
 			return Grant{}, errors.New("Google did not take the sign-in's code: it was used, or too much time passed. Connect again")
 		case "invalid_client", "unauthorized_client":
-			return Grant{}, errors.New("Google did not accept Keystone's OAuth client: check agents.google_client_id and the client secret stored as google.client_secret")
+			return Grant{}, errors.New("Google did not accept Keystone's OAuth client: the admin checks the client ID and secret on Admin → Google")
 		}
 		code := ""
 		if shortCode(body.Error) {

@@ -15,6 +15,7 @@ import (
 	"keystone/internal/chat"
 	"keystone/internal/google"
 	"keystone/internal/google/googletest"
+	"keystone/internal/googleclient"
 	"keystone/internal/secrets"
 	"keystone/internal/signin"
 	"keystone/internal/tenant"
@@ -86,6 +87,7 @@ func googleRouteRig(t *testing.T, o Options) *routeRig {
 			g.two = made.ID
 		}
 	}
+	o.Install = in // the install's own Google client (decision 1106)
 	if g.h, err = api.Handler(api.Options{Install: in, MaxBodyBytes: 1 << 20, Heartbeat: time.Minute}, Routes(o)); err != nil {
 		t.Fatal(err)
 	}
@@ -211,6 +213,79 @@ func TestTheGoogleMigrationKeepsWhatWasThere(t *testing.T) {
 	}
 }
 
+// One client serves everyone (decision 1106): a person with none of their
+// own uses the install's, one with their own keeps it, and the two are
+// never mixed. A sign-in the phone app started says so in its state.
+func TestEveryoneConnectsWithTheInstallsClient(t *testing.T) {
+	stand := googletest.New()
+	o := googleOptions(t, stand)
+	g := googleRouteRig(t, o)
+	const back = "https://keystone.example" + GoogleRedirectPath
+	if err := googleclient.Save(g.install, googleclient.Client{ID: googletest.ClientID, Secret: googletest.ClientSecret, Return: back}); err != nil {
+		t.Fatal(err)
+	}
+	for _, who := range []string{g.one, g.two} {
+		var st GoogleStatus
+		g.want(g.call(who, "GET", "google", nil, &st), http.StatusOK, "")
+		if !st.SetUp || len(st.Missing) != 0 || st.Redirect != back {
+			t.Errorf("with the install's client the status is %+v", st)
+		}
+	}
+	if st := g.connectGoogle(stand, g.one); !st.Connected || st.Email != googletest.Email {
+		t.Errorf("the sign-in with the install's client gave %+v", st)
+	}
+	var row Row
+	g.want(g.call(g.one, "POST", "connectors/gmail/check", nil, &row), http.StatusOK, "")
+	if row.Problem != "" {
+		t.Errorf("Gmail with the install's client: %s", row.Problem)
+	}
+
+	// The phone app: no Origin, and the state says where the page sends it.
+	var start GoogleStartReply
+	g.want(g.call(g.two, "POST", "google/start", GoogleStartBody{Return: "app"}, &start), http.StatusOK, "")
+	u, _ := url.Parse(start.URL)
+	if state := u.Query().Get("state"); !strings.HasPrefix(state, AppState) || start.Redirect != back {
+		t.Errorf("the app's sign-in has the state %q and the return address %q", state, start.Redirect)
+	}
+	at, err := stand.Authorize(start.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bu, _ := url.Parse(at)
+	var st GoogleStatus
+	g.want(g.post(g.two, "google/finish", GoogleFinishBody{State: bu.Query().Get("state"), Code: bu.Query().Get("code")}, &st), http.StatusOK, "")
+	if !st.Connected {
+		t.Errorf("the app's sign-in gave %+v", st)
+	}
+	g.want(g.post(g.two, "google/start", GoogleStartBody{Return: "elsewhere"}, nil), http.StatusBadRequest, "bad_request")
+
+	// A person's own id with no secret of its own does not borrow the
+	// install's secret: the install's pair is used whole.
+	g.with(g.two, func(s *tenant.Store) {
+		reg, _ := settings.Registry()
+		if err := tenantsettings.Set(bg(), s, reg, tenantsettings.Admin, KeyGoogleClientID, "their-own-id"); err != nil {
+			t.Fatal(err)
+		}
+	})
+	asked := func() string {
+		g.want(g.post(g.two, "google/start", GoogleStartBody{}, &start), http.StatusOK, "")
+		u, _ := url.Parse(start.URL)
+		return u.Query().Get("client_id")
+	}
+	if id := asked(); id != googletest.ClientID {
+		t.Errorf("with half a client of their own the id is %q", id)
+	}
+	g.with(g.two, func(s *tenant.Store) { s.Secrets().Set(GoogleClientSecret, "their-own-word") })
+	if id := asked(); id != "their-own-id" {
+		t.Errorf("with a client of their own the id is %q", id)
+	}
+	for _, said := range g.said {
+		if strings.Contains(said, googletest.ClientSecret) || strings.Contains(said, "their-own-word") {
+			t.Fatal("an answer holds a client secret")
+		}
+	}
+}
+
 func TestConnectGoogle(t *testing.T) {
 	stand := googletest.New()
 	o := googleOptions(t, stand)
@@ -219,7 +294,7 @@ func TestConnectGoogle(t *testing.T) {
 	// Not set up: what is missing is named, and nothing starts.
 	var st GoogleStatus
 	g.want(g.call(g.one, "GET", "google", nil, &st), http.StatusOK, "")
-	if st.SetUp || len(st.Missing) != 2 || st.Connected || len(st.Services) != 2 || st.RedirectPath != GoogleRedirectPath {
+	if st.SetUp || len(st.Missing) != 1 || st.Connected || len(st.Services) != 2 || st.RedirectPath != GoogleRedirectPath {
 		t.Errorf("before it is set up the status is %+v", st)
 	}
 	g.want(g.post(g.one, "google/start", GoogleStartBody{}, nil), http.StatusConflict, "not_set_up")

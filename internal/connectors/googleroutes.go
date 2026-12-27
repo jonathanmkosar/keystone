@@ -59,7 +59,18 @@ type GoogleService struct {
 // none means both.
 type GoogleStartBody struct {
 	Services []string `json:"services"`
+	// Return is "app" when the phone app asks: the page Google sends the
+	// system's browser back to then hands the state and the code to the app,
+	// which finishes the sign-in with its own session.
+	Return string `json:"return,omitempty"`
 }
+
+// AppState is how a state of a sign-in the phone app started begins. The
+// page at the return address knows by it to send the browser on to the
+// app's own address, keystone://google, with what Google sent. The code is
+// of no use there without the verifier, which never leaves the server, and
+// a session of the same person.
+const AppState = "app."
 
 // GoogleStartReply is where to send the browser.
 type GoogleStartReply struct {
@@ -84,7 +95,7 @@ func googleRoutes(o Options) []api.Route {
 		{Method: "GET", Path: root, Handle: h.status, Reply: GoogleStatus{},
 			Summary: "The person's Google sign-in for the Gmail and Calendar connectors: whether Google is set up on this install and what is missing, the account connected, and each service. Never a token."},
 		{Method: "POST", Path: root + "/start", Handle: h.start, Body: GoogleStartBody{}, Reply: GoogleStartReply{},
-			Summary: "Start a Google sign-in with PKCE for Gmail, Calendar or both, and answer with Google's sign-in address. Google sends the browser back to the page at /settings/connectors/google, or to agents.google_redirect_url."},
+			Summary: "Start a Google sign-in with PKCE for Gmail, Calendar or both, and answer with Google's sign-in address. Google sends the browser back to the page at /settings/connectors/google, or to the fixed return address when there is one. With return app, that page hands the state and the code to the phone app."},
 		{Method: "POST", Path: root + "/finish", Handle: h.finish, Body: GoogleFinishBody{}, Reply: GoogleStatus{},
 			Summary: "Finish a Google sign-in with the state and code Google sent the browser back with: the refresh token is kept in the person's vault, and the Gmail and Calendar connectors are added for what was granted."},
 		{Method: "DELETE", Path: root, Handle: h.disconnect, Reply: GoogleStatus{},
@@ -95,8 +106,8 @@ func googleRoutes(o Options) []api.Route {
 type googleHandlers struct{ o Options }
 
 func (h googleHandlers) googleStatus(ctx context.Context, s *tenant.Store) (GoogleStatus, error) {
-	_, missing := googleClient(ctx, s)
-	st := GoogleStatus{SetUp: len(missing) == 0, Missing: missing, Scopes: []string{}, RedirectPath: GoogleRedirectPath, Redirect: googleRedirectSetting(ctx, s)}
+	_, missing := h.o.googleClient(ctx, s)
+	st := GoogleStatus{SetUp: len(missing) == 0, Missing: missing, Scopes: []string{}, RedirectPath: GoogleRedirectPath, Redirect: h.o.googleRedirectSetting(ctx, s)}
 	if st.Missing == nil {
 		st.Missing = []string{}
 	}
@@ -170,12 +181,12 @@ func (h googleHandlers) start(w http.ResponseWriter, r *http.Request, c api.Call
 	if len(services) == 0 {
 		services = []string{string(google.Gmail), string(google.Calendar)}
 	}
-	client, missing := googleClient(ctx, c.Store)
+	client, missing := h.o.googleClient(ctx, c.Store)
 	if len(missing) > 0 {
 		api.Error(w, r, http.StatusConflict, "not_set_up", "Google is not set up on this install: the admin adds "+strings.Join(missing, ", and "))
 		return
 	}
-	redirect, ok := redirectFor(r, googleRedirectSetting(ctx, c.Store))
+	redirect, ok := redirectFor(r, h.o.googleRedirectSetting(ctx, c.Store))
 	if !ok {
 		api.Error(w, r, http.StatusBadRequest, "no_redirect", "Keystone cannot tell the address Google should send you back to: the admin sets "+KeyGoogleRedirect)
 		return
@@ -183,6 +194,14 @@ func (h googleHandlers) start(w http.ResponseWriter, r *http.Request, c api.Call
 	state, err := google.NewSecret()
 	if err != nil {
 		failed(w, r)
+		return
+	}
+	switch b.Return {
+	case "":
+	case "app":
+		state = AppState + state
+	default:
+		api.Error(w, r, http.StatusBadRequest, "bad_request", "return is app, or left out")
 		return
 	}
 	verifier, err := google.NewSecret()
@@ -258,7 +277,7 @@ func (h googleHandlers) finish(w http.ResponseWriter, r *http.Request, c api.Cal
 		api.Error(w, r, http.StatusBadRequest, "bad_request", "Google sent no code back")
 		return
 	}
-	client, missing := googleClient(ctx, s)
+	client, missing := h.o.googleClient(ctx, s)
 	if len(missing) > 0 {
 		api.Error(w, r, http.StatusConflict, "not_set_up", "Google is not set up on this install: the admin adds "+strings.Join(missing, ", and "))
 		return

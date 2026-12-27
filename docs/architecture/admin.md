@@ -79,6 +79,7 @@ Every function of the view takes an `adminview.Asker` (the admin account's id, t
 | `GET /api/v1/admin/session` | admin | Which account is signed in, and until when. |
 | `DELETE /api/v1/admin/session` | admin | Sign out and forget the cookie. |
 | `GET /api/v1/admin/people` | admin | Every person: id, name, added, last sign-in. Each person's log records the read. P15-02 adds the numbers to the same rows. |
+| `GET`, `PUT`, `DELETE /api/v1/admin/google` | admin | The Google client everyone connects with: its id, whether its secret is stored, and the return address ([google.md](google.md), decision 1106). It is the install's, so no person's log has it. |
 | `GET /api/v1/admin/passkeys` | admin | The account's own passkeys. |
 | `POST /api/v1/admin/passkeys/prompt` | admin | A prompt to add a passkey, with the user and the algorithms for `parseCreationOptionsFromJSON()`. 400 `passkeys_off`. |
 | `POST /api/v1/admin/passkeys` | admin | Add the passkey the browser made: `name`, `rawId`, `clientDataJSON`, `authenticatorData`, `publicKey`, each base64url. |

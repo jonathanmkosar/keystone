@@ -54,6 +54,7 @@ import (
 func init() {
 	componentDocs["internal/google"] = "docs/architecture/google.md"
 	componentDocs["internal/google/googletest"] = "docs/architecture/google.md"
+	componentDocs["internal/googleclient"] = "docs/architecture/google.md"
 	networkAllowed["internal/google"] = "calls Google's OAuth, Gmail and Calendar endpoints at the addresses in settings, through the client the connectors give it; its tests call the stand-in on this machine only"
 	networkAllowed["internal/google/googletest"] = "a stand-in Google served on this machine, for tests and verify; never in the server Keystone ships"
 	networkAllowed["tools/verify"] += "; the Google step serves a stand-in Google on this machine and calls nothing else"

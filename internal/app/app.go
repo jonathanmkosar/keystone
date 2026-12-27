@@ -421,6 +421,7 @@ func routes(c Config, log *api.Log) []api.Route {
 	// The door a new person sets their password at, with a setup code (P15-02).
 	all = append(all, setupapi.Routes(setupapi.Options{Install: c.Install, SignIn: c.SignIn, SecureCookie: c.SecureCookie, Log: log})...)
 	// Settings from the browser (P15-03): a person's tenant-admin settings and the install's values.
+	all = append(all, adminapi.GoogleRoutes(adminapi.Options{View: adminview.New(c.Install), Log: log})...) // decision 1106
 	all = append(all, adminapi.SettingsRoutes(adminapi.Options{View: adminview.New(c.Install), Log: log})...)
 	// The admin's connectors, for everyone or one person (P7-10), through a
 	// view handed the connectors' checks and reach, never the package.

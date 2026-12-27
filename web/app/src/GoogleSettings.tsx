@@ -115,8 +115,6 @@ export function GoogleSettings({ onSignedOut, onChanged }: { onSignedOut: () => 
     }
   }
 
-  const redirect = status ? status.redirect || window.location.origin + status.redirect_path : "";
-
   return (
     <section className="set-section" data-section="google">
       <div className="set-section-head">
@@ -141,19 +139,12 @@ export function GoogleSettings({ onSignedOut, onChanged }: { onSignedOut: () => 
         <div className="set-card set-stack">
           {!status.set_up && (
             <>
-              <p className="google-line">Google is not set up on this install yet. The admin sets it up, and then you can connect your account here.</p>
-              <details className="for-admin">
-                <summary>For the admin</summary>
-                <p>Still to add:</p>
-                <ul className="google-missing">
-                  {status.missing.map((m) => (
-                    <li key={m}>{m}</li>
-                  ))}
-                </ul>
-                <p>The OAuth client must have this return address registered:</p>
-                <code className="con-command">{redirect}</code>
-                <p>The steps are in docs/runbooks/google.md.</p>
-              </details>
+              <p className="google-line">Not set up here yet. The admin does it once, for everyone.</p>
+              <div className="set-row">
+                <a className="button set-small" href="/admin/google">
+                  Set it up as the admin
+                </a>
+              </div>
             </>
           )}
           {status.set_up && status.connected && (

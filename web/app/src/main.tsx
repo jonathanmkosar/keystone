@@ -14,11 +14,17 @@ import { AdminApp, isAdminPath } from "./AdminApp";
 // A new person's setup page, with the code an admin gave them (P15-02).
 import { isSetupPath, SetupPage } from "./SetupPage";
 
+// A Google sign-in the phone app started goes back to the app (decision
+// 1106): nobody may be signed in to this browser, so it is before the app.
+import { backToApp } from "./googleClientWords";
+import { BackToApp } from "./BackToApp";
+
 const path = window.location.pathname;
+const toApp = backToApp(path, window.location.search);
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      {isSharedPath(path) ? <SharedPage /> : isAdminPath(path) ? <AdminApp /> : isSetupPath(path) ? <SetupPage /> : <App />}
+      {toApp ? <BackToApp to={toApp} /> : isSharedPath(path) ? <SharedPage /> : isAdminPath(path) ? <AdminApp /> : isSetupPath(path) ? <SetupPage /> : <App />}
     </BrowserRouter>
   </StrictMode>,
 );

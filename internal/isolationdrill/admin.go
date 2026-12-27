@@ -502,6 +502,9 @@ func (d *adminDrill) adminCalls() []struct{ route, path, body string } {
 		{"PUT " + a + "web-search/{name}", a + "web-search/" + sharedSearch, jsonOf(map[string]any{"monthly_quota": 100})},
 		{"DELETE " + a + "web-search/{name}", a + "web-search/" + sharedSearch, ""},
 		{"DELETE " + a + "default-connectors/{name}", a + "default-connectors/" + sharedConnector, ""},
+		{"PUT " + a + "google", a + "google", jsonOf(adminapi.GoogleBody{ID: "drill-google-id", Secret: "drill-google-word"})}, // decision 1106
+		{"GET " + a + "google", a + "google", ""},
+		{"DELETE " + a + "google", a + "google", ""},
 		{"POST " + a + "people", a + "people", `{"name":"Drill Person Three"}`},
 		{"POST " + a + "people/{id}/setup-code", a + person + "/setup-code", "{}"},
 		{"POST " + a + "people/{id}/disable", a + person + "/disable", "{}"},

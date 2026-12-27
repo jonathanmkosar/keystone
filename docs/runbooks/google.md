@@ -1,6 +1,6 @@
 # Switching on Gmail and Google Calendar
 
-Keystone ships with no Google OAuth client. The owner makes one in his own Google Cloud project, gives Keystone its id and secret, and then each person connects their own Google account from Settings → Connectors. How it works is in [`docs/architecture/google.md`](../architecture/google.md). In the steps below, `keystone.example` stands for the address Keystone is reached at; the real hostname is kept out of this repo.
+Keystone ships with no Google OAuth client. The admin makes one in their own Google Cloud project, gives it to Keystone once on Admin → Google, and then each person connects their own Google account from Settings → Connectors. How it works is in [`docs/architecture/google.md`](../architecture/google.md). In the steps below, `keystone.example` stands for the address Keystone is reached at; the real hostname is kept out of this repo.
 
 The Google Cloud console's screens move from time to time. The names below are the console's as of November 2026.
 
@@ -23,19 +23,18 @@ The Google Cloud console's screens move from time to time. The names below are t
 
    No JavaScript origin is needed. Create it, and keep the window with the **client id** and **client secret** open.
 
-## 2. Give Keystone the client (for each person who will connect)
+## 2. Give Keystone the client (once, for everyone)
 
-The tenant id comes from `go run ./tools/tenant list`. From the main checkout, with the data folder Keystone uses:
+1. Open **Admin → Google** at the address people use, such as `https://keystone.example/admin/google`, and sign in as the admin.
+2. **Copy the return address** it shows. It must be on the client in Google exactly (step 1.6).
+3. Paste the JSON file Google offers with the client, or type the client ID and the client secret. Press **Save**.
+
+Nothing needs a restart. The secret is kept in the install vault and is not shown again.
+
+For one person with a client of their own, the terminal still works, and theirs is used before the shared one:
 
     go run ./tools/tenant setting set <tenant-id> agents.google_client_id <the client id>
-
-Copy the client secret, then pipe it in, so it is never on the command line or in the shell's history:
-
-    Get-Clipboard | go run ./tools/tenant secret set <tenant-id> google.client_secret
-
-Repeat both for each person. One client serves the whole household. Nothing needs a restart: Keystone reads both when the person connects. If the page ever says it cannot tell the return address, set it outright:
-
-    go run ./tools/tenant setting set <tenant-id> agents.google_redirect_url https://keystone.example/settings/connectors/google
+    go run ./tools/tenant secret set <tenant-id> google.client_secret     (the secret on standard input)
 
 ## 3. Connect (each person, in the browser)
 
@@ -63,8 +62,8 @@ Both programs can use the sign-in side by side. Disconnecting in either one revo
 
 | The page says | What to do |
 | --- | --- |
-| Google is not set up on this install | Step 2 is missing for this person: the setting, the secret, or both. |
-| Google did not accept Keystone's OAuth client | The client id or secret was mistyped, or the client was deleted. Store them again. |
-| `redirect_uri_mismatch` on Google's page | The return address shown in the Google section is not registered on the client exactly. Add it in step 1.6. |
+| Google is not set up on this install | Step 2 is not done yet. |
+| Google did not accept Keystone's OAuth client | The client id or secret was mistyped, or the client was deleted. Save them again on Admin → Google. |
+| `redirect_uri_mismatch` on Google's page | The return address shown on Admin → Google is not registered on the client exactly. Add it in step 1.6. |
 | Google no longer accepts your sign-in | The sign-in was revoked, or it expired after seven days in Testing. Connect again, or publish the app (step 1.4). |
 | This sign-in was not started here, or took too long | Press Connect Google again; a sign-in has ten minutes. |

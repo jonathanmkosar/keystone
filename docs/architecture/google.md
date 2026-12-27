@@ -1,6 +1,6 @@
 # Gmail and Google Calendar
 
-Folders: `internal/google` (the OAuth client, and the Gmail and Calendar tools as plain data and functions), `internal/google/googletest` (a stand-in Google for tests and `verify`), the connectors' side in `internal/connectors/google.go` and `googleroutes.go`, the migration `20261125T190000_google_connectors.sql`, and the screen in `web/app/src/GoogleSettings.tsx`
+Folders: `internal/google` (the OAuth client, and the Gmail and Calendar tools as plain data and functions), `internal/google/googletest` (a stand-in Google for tests and `verify`), `internal/googleclient` (the install's client), the connectors' side in `internal/connectors/google.go` and `googleroutes.go`, the migration `20261125T190000_google_connectors.sql`, and the screen in `web/app/src/GoogleSettings.tsx`
 
 Gmail and Google Calendar are two connectors of P7-04's kind, named `gmail` and `calendar`, with a third transport, `google`. They sit in the person's `connectors` table like any other, so the tools menu, the switches per chat, the policies on Settings → Approvals, `load_tools`, the outside mark and the audit path are all [connectors.md](connectors.md)'s. Their tools are Keystone's own Go functions, run in process, not an MCP server. One Google sign-in serves both.
 
@@ -59,7 +59,7 @@ A person can untick a scope on Google's consent screen; a service whose scopes w
 3. **The return address is a page, not an API route**: the page's own origin plus `/settings/connectors/google`, or `agents.google_redirect_url` when the admin set one. The session cookie is SameSite=Strict, so a browser coming back from Google does not send it; the page, once loaded, posts `POST /api/v1/google/finish` with the code and the state, with the session, and takes them out of the address bar. No door route is added.
 4. The server finds the state in the signed-in person's own table (another person's state is not there), takes it out (it is used once), trades the code with the verifier and the same return address at Google's token endpoint, stores the refresh token in the person's vault as `connector.google`, keeps the account's address and the granted scopes in `google_accounts`, and adds or switches on the `gmail` and `calendar` connectors for what was granted, with their tools. A connector of another kind already named `gmail` or `calendar` is left alone and named on the screen.
 
-**Tokens.** The refresh token is in the vault, never in a setting, a log, a result, an event or the audit log. `reachFor` in `internal/connectors/open.go` is the one place a token is read: for a Google connector it reads the refresh token, the client's id (`agents.google_client_id`) and secret (`google.client_secret`), and gives the call a function that hands over an access token, kept in memory (a cache shared by the server's pool and routes) and refreshed a minute before it would stop working. The refresh token, the client's secret and every access token handed out are taken out of every result and error, as "(the token, removed)". A refresh Google refuses (`invalid_grant`) asks the person to connect again; **Check now** on the screen asks for a fresh token and keeps the problem.
+**Tokens.** The refresh token is in the vault, never in a setting, a log, a result, an event or the audit log. `reachFor` in `internal/connectors/open.go` is the one place a token is read: for a Google connector it reads the refresh token and the client (below), and gives the call a function that hands over an access token, kept in memory (a cache shared by the server's pool and routes) and refreshed a minute before it would stop working. The refresh token, the client's secret and every access token handed out are taken out of every result and error, as "(the token, removed)". A refresh Google refuses (`invalid_grant`) asks the person to connect again; **Check now** on the screen asks for a fresh token and keeps the problem.
 
 **Disconnect** (`DELETE /api/v1/google`) revokes the refresh token at Google, removes the two connectors and their tools' policies, and takes the sign-in out of the vault and the tables.
 
@@ -70,12 +70,15 @@ A person can untick a scope on Google's consent screen; a service whose scopes w
 A person may already have signed in to Google with the same client in another program on this machine, as the owner had in New Keystone for Calendar. `connectors.AdoptGoogle` takes that sign-in over, from `tools/tenant connector google <tenant-id> <account address> <scope> ...` with the refresh token on standard input: the token goes into the vault as `connector.google`, `google_accounts` gets the address and the scopes, and the connector of each service the scopes cover is added or switched on, by the same code a sign-in made here uses (`ensureGoogle`). A service the scopes do not cover is left alone, so a Calendar sign-in brings Calendar and not Gmail. It calls nothing; `tools/tenant connector check <tenant-id> calendar` is what proves the token to Google. The token is bound to the client it was made with, so the client id and secret in the person's settings and vault must be that client's. It is command line only: nobody signed in through the browser can hand Keystone a token.
 ## The OAuth client
 
-Keystone ships with no OAuth client. The owner makes one in the Google Cloud console and gives it to Keystone:
+Keystone ships with no OAuth client. The admin makes one in the Google Cloud console and sets it once, for everyone, on **Admin → Google** (`web/app/src/AdminGoogle.tsx`, decision [1106](decisions/1106-one-google-client-for-everyone-set-by-the-admin.md)). `internal/googleclient` keeps its id, its secret and the return address as one entry of the install vault, `google.client`, so the three change together. `PUT /api/v1/admin/google` takes them and no answer holds the secret. The page shows the return address to register, and reads the id and the secret out of the JSON file Google offers with a new client.
 
-- its **id** as the tenant-admin setting `agents.google_client_id`, for each person who connects (`go run ./tools/tenant setting set <tenant-id> agents.google_client_id <id>`);
-- its **secret** in that person's vault as `google.client_secret` (`go run ./tools/tenant secret set <tenant-id> google.client_secret`, from standard input).
+A person can still have a client of their own: the tenant-admin setting `agents.google_client_id` with `google.client_secret` in their vault. It is used when both are there. Half of one is not completed with the install's: an id goes only with its own secret. `agents.google_redirect_url`, when set for a person, goes before the install's return address.
 
-Until both are there, Settings → Connectors says Google is not set up and names what is missing, and `start` answers `409 not_set_up`. The steps for the owner are in the [Google runbook](../runbooks/google.md).
+With neither, Settings → Connectors says Google is not set up, with a button to Admin → Google, and `start` answers `409 not_set_up`. The steps are in the [Google runbook](../runbooks/google.md).
+
+### A sign-in the phone app starts
+
+Google refuses a web view, so the app opens Google's page in the system's sign-in browser, which does not hold the app's session. The app asks `start` with `"return": "app"`, and the state then begins with `app.`. The page at the return address sees that before it asks who is signed in (`backToApp` in `web/app/src/googleClientWords.ts`, `BackToApp.tsx`), and sends the browser on to `keystone://google` with the state and the code, or Google's error, and nothing else. The app posts them to `finish` with its own session. The code is of no use to another app that took the address: the verifier never leaves the server, and the state is found only in the table of the person who started.
 
 ## The routes
 
@@ -110,7 +113,7 @@ In `settings/agents.json`.
 
 | Key | Default | Scope | Meaning |
 | --- | --- | --- | --- |
-| `agents.google_client_id` | empty | tenant-admin | The OAuth client's id. Empty: not set up. |
+| `agents.google_client_id` | empty | tenant-admin | The id of a client of this person's own. Empty: the install's client is used. |
 | `agents.google_redirect_url` | empty | tenant-admin | The return address, as registered on the client. Empty: the page's origin with `/settings/connectors/google`. |
 | `agents.google_auth_endpoint` | `https://accounts.google.com/o/oauth2/v2/auth` | install | Google's sign-in page. |
 | `agents.google_token_endpoint` | `https://oauth2.googleapis.com/token` | install | The token endpoint. |

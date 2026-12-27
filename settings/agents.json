@@ -384,11 +384,11 @@
     {
       "key": "agents.google_client_id",
       "title": "Google client ID",
-      "summary": "The Google client a person's Gmail and Calendar sign in with.",
+      "summary": "A Google client of this person's own.",
       "type": "string",
       "default": "",
       "scope": "tenant-admin",
-      "description": "The id of the Google OAuth client this person's Gmail and Calendar connectors sign in with, from the Google Cloud console. Empty means Google is not set up for them. The client's secret is stored in their vault as google.client_secret, never here."
+      "description": "The id of the Google OAuth client this person's Gmail and Calendar connectors sign in with, from the Google Cloud console. Empty means the client the admin set for everyone on Admin, Google. A client here needs its own secret in their vault, as google.client_secret, never here."
     },
     {
       "key": "agents.google_redirect_url",
@@ -397,7 +397,7 @@
       "type": "string",
       "default": "",
       "scope": "tenant-admin",
-      "description": "The address Google sends the browser back to after this person signs in, as registered on the OAuth client, such as https://keystone.example/settings/connectors/google. Empty means the address of the page Connect Google was pressed on, with /settings/connectors/google."
+      "description": "The address Google sends the browser back to after this person signs in, as registered on the OAuth client, such as https://keystone.example/settings/connectors/google. Empty means the address on Admin, Google, and with none there, the page Connect Google was pressed on."
     },
     {
       "key": "agents.google_auth_endpoint",
