@@ -244,40 +244,43 @@ func runServe(args []string, out, errw io.Writer) int {
 // package reads no setting, so the server tells it where an install with
 // no master key yet keeps one. The server's own log goes to log.
 func openAPI(dataDir, keeper string, log io.Writer) (http.Handler, error) {
-	return openAPIWith(dataDir, nil, keeper, log)
+	h, _, err := openAPIWith(dataDir, nil, keeper, log)
+	return h, err
 }
 
 // openAPIWith is openAPI with k as the keeper of the install master key
 // when it is not nil. Tests pass one held in memory, so that sealing a
-// person at start (P15-06) never touches this machine's key store.
-func openAPIWith(dataDir string, k secrets.Keeper, keeper string, log io.Writer) (http.Handler, error) {
+// person at start (P15-06) never touches this machine's key store. They
+// also call the function it returns, which stops the work the server
+// started and waits for it, before the data folder is removed.
+func openAPIWith(dataDir string, k secrets.Keeper, keeper string, log io.Writer) (http.Handler, func(), error) {
 	in, err := tenant.OpenWithKeeper(dataDir, k)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	in.NewInstallKeeper(keeper)
 	if err := encryptAtStart(in, dataDir, log); err != nil { // P15-06: atrest.go
-		return nil, err
+		return nil, nil, err
 	}
 	// The install's own setting values in keystone.json, before any setting is read (P15-03).
 	if err := installsettings.Load(in); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	c, err := app.Defaults()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	reg, err := settings.Registry()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	set, err := adapters.Real(reg)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	c.Install, c.Log, c.Adapters = in, log, set
 	app.SeedBuiltins(c) // P7-11: weather for everyone, when the install has none
-	return app.Handler(c)
+	return app.Open(c)
 }
 
 // serve listens on address and serves h until ctx is done. It prints the

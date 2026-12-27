@@ -46,10 +46,11 @@ func testServer(t *testing.T) (string, string, *bytes.Buffer) {
 	s.Close()
 
 	log := &bytes.Buffer{}
-	api, err := openAPIWith(data, secrets.NewMemoryKeeper(), "file", log)
+	api, stop, err := openAPIWith(data, secrets.NewMemoryKeeper(), "file", log)
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(stop) // after the server is closed, and before the folder is removed
 	srv := httptest.NewServer(handler(api))
 	t.Cleanup(srv.Close)
 	return srv.URL, made.ID, log
