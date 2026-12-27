@@ -188,6 +188,9 @@ func runRestore(in *tenant.Install, args []string, stdin io.Reader, typed bool, 
 	fmt.Fprintf(out, "%s tenant %s (%s) from a backup made %s: %d files, %d secrets, now under this install's master key.\n",
 		verb, r.Tenant.ID, r.Tenant.Name, r.MadeAt.Format(time.RFC3339), r.Files, r.Secrets)
 	fmt.Fprintln(out, "Every session it had is ended: sign in again with the password it had when the backup was made.")
+	if r.OldWaymarks != "" {
+		fmt.Fprintf(out, "The Waymarks they had was moved to %s. It may hold pages the backup does not. Delete it when you no longer want it.\n", r.OldWaymarks)
+	}
 	if r.Leftover != "" {
 		fmt.Fprintf(out, "The replaced tenant's old folder could not be removed: %s. Remove it once nothing has it open.\n", r.Leftover)
 	}

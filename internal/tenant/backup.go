@@ -31,12 +31,16 @@ import (
 // values in.
 
 const (
-	manifestName   = "manifest.json"
-	tenantPrefix   = "tenant/"
-	backupFormat   = "keystone tenant backup"
-	backupVersion  = 1
-	maxManifest    = 1 << 20
-	maxSecretsFile = 16 << 20
+	manifestName  = "manifest.json"
+	tenantPrefix  = "tenant/"
+	backupFormat  = "keystone tenant backup"
+	backupVersion = 1
+	// backupWithWaymarks is the version of a backup that holds the person's
+	// Waymarks as well (P12-06). An earlier Keystone says it needs a newer
+	// one, and does not restore the person without it.
+	backupWithWaymarks = 2
+	maxManifest        = 1 << 20
+	maxSecretsFile     = 16 << 20
 )
 
 // takenApart are the files at the top of a tenant's folder that a backup
@@ -73,6 +77,8 @@ type BackupInfo struct {
 	Bytes int64
 	// Secrets is how many secrets the tenant had stored.
 	Secrets int
+	// Waymarks says it holds the Waymarks Keystone runs for them.
+	Waymarks bool
 }
 
 // manifest is the first entry of every backup.
@@ -141,7 +147,14 @@ func (in *Install) Backup(id string, w io.Writer, passphrase string, o BackupOpt
 		return BackupInfo{}, err
 	}
 	info.Secrets = count
-	m := manifest{Format: backupFormat, Version: backupVersion, MadeAt: info.MadeAt,
+	version := backupVersion
+	if info.Waymarks, err = in.hasWaymarks(id); err != nil {
+		return BackupInfo{}, err
+	}
+	if info.Waymarks {
+		version = backupWithWaymarks
+	}
+	m := manifest{Format: backupFormat, Version: version, MadeAt: info.MadeAt,
 		Tenant: info.Tenant, Migrations: applied, Secrets: hasSecrets}
 	raw, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
@@ -204,6 +217,22 @@ func (in *Install) Backup(id string, w io.Writer, passphrase string, o BackupOpt
 	if err != nil {
 		return BackupInfo{}, err
 	}
+	if info.Waymarks {
+		// A folder of its own: the one above may be sealed by the VFS under
+		// this person's keys.
+		plain, err := os.MkdirTemp(in.dir, ".backup-")
+		if err != nil {
+			return BackupInfo{}, err
+		}
+		defer os.RemoveAll(plain)
+		if err := in.backupWaymarks(id, plain, func(name string, size int64, mod time.Time, r io.Reader) error {
+			info.Files++
+			info.Bytes += size
+			return bw.File(name, size, mod, r)
+		}); err != nil {
+			return BackupInfo{}, err
+		}
+	}
 	return info, bw.Close()
 }
 
@@ -258,7 +287,7 @@ func checkBackup(r io.Reader, passphrase string, early func(Tenant) error) (chec
 	}
 	c := checked{reader: br}
 	var m manifest
-	haveManifest, haveDB := false, false
+	haveManifest, haveDB, haveWaymarks := false, false, false
 	for {
 		e, err := br.Next()
 		if errors.Is(err, io.EOF) {
@@ -284,6 +313,17 @@ func checkBackup(r io.Reader, passphrase string, early func(Tenant) error) (chec
 				if err := early(m.Tenant); err != nil {
 					return checked{}, err
 				}
+			}
+			continue
+		}
+		if theirs, err := waymarksEntry(e.Name, e.Dir, e.Size); err != nil {
+			return checked{}, err
+		} else if theirs {
+			haveWaymarks = haveWaymarks || e.Name == waymarksPrefix+waymarksDB
+			c.info.Files++
+			c.info.Bytes += e.Size
+			if m.Version < backupWithWaymarks {
+				return checked{}, damaged("%q is outside the tenant's folder", e.Name)
 			}
 			continue
 		}
@@ -318,6 +358,8 @@ func checkBackup(r io.Reader, passphrase string, early func(Tenant) error) (chec
 		return checked{}, damaged("it holds nothing")
 	case !haveDB:
 		return checked{}, damaged("it holds no database")
+	case haveWaymarks != (m.Version == backupWithWaymarks):
+		return checked{}, damaged("its manifest and its contents disagree about the person's Waymarks")
 	case m.Secrets != (c.secrets != nil):
 		return checked{}, damaged("its manifest and its contents disagree about the secrets")
 	}
@@ -330,7 +372,7 @@ func checkBackup(r io.Reader, passphrase string, early func(Tenant) error) (chec
 		}
 		c.info.Secrets = n
 	}
-	c.info.Tenant, c.info.MadeAt = m.Tenant, m.MadeAt
+	c.info.Tenant, c.info.MadeAt, c.info.Waymarks = m.Tenant, m.MadeAt, haveWaymarks
 	c.sum = h.Sum(nil)
 	return c, nil
 }
@@ -345,12 +387,12 @@ func readManifest(raw []byte) (manifest, error) {
 	if m.Format != backupFormat {
 		return manifest{}, damaged("its manifest is not a Keystone tenant backup's")
 	}
-	if m.Version > backupVersion {
+	if m.Version > backupWithWaymarks {
 		return manifest{}, errors.New("this backup was made by a newer Keystone: use a newer binary to restore it")
 	}
 	name := strings.TrimSpace(m.Tenant.Name)
 	switch {
-	case m.Version != backupVersion:
+	case m.Version != backupVersion && m.Version != backupWithWaymarks:
 		return manifest{}, damaged("its manifest has no version this binary knows")
 	case !idShape.MatchString(m.Tenant.ID):
 		return manifest{}, damaged("its manifest names no tenant id")
@@ -393,6 +435,9 @@ type Restored struct {
 	// Leftover names the replaced tenant's old folder when it could not
 	// be removed afterwards. The restore itself is complete.
 	Leftover string
+	// OldWaymarks names the folder the replaced tenant's Waymarks was moved
+	// to. It holds pages the backup may not have, so it is not deleted.
+	OldWaymarks string
 }
 
 // Restore brings the tenant in a backup into this install, under this
@@ -433,10 +478,20 @@ func (in *Install) Restore(r io.ReadSeeker, passphrase string, o RestoreOptions)
 			os.RemoveAll(stage) // ours alone: MkdirTemp above made it
 		}
 	}()
+	stage2 := ""
+	if c.info.Waymarks {
+		if err := os.MkdirAll(filepath.Join(in.dir, WaymarksFolder), 0o700); err != nil {
+			return Restored{}, err
+		}
+		if stage2, err = os.MkdirTemp(filepath.Join(in.dir, WaymarksFolder), "."+t.ID+".restore-"); err != nil {
+			return Restored{}, err
+		}
+		defer os.RemoveAll(stage2) // ours alone: MkdirTemp above made it
+	}
 	if _, err := r.Seek(0, io.SeekStart); err != nil {
 		return Restored{}, err
 	}
-	if err := extract(r, c, stage, sealed); err != nil {
+	if err := extract(r, c, stage, stage2, sealed); err != nil {
 		return Restored{}, err
 	}
 	// A sealed backup's folder opens with the keys from its own secrets
@@ -456,6 +511,9 @@ func (in *Install) Restore(r io.ReadSeeker, passphrase string, o RestoreOptions)
 	in.forgetKeys(t.ID) // the data key may be the backup's, not the replaced tenant's
 	placed = true
 	res.BackupInfo = c.info
+	if res.OldWaymarks, err = in.placeWaymarks(stage2, t.ID); err != nil {
+		return res, fmt.Errorf("tenant %s was restored, and their Waymarks could not be put in place. Stop the server and restore again with --replace: %w", t.ID, err)
+	}
 	return res, nil
 }
 
@@ -480,9 +538,10 @@ func (in *Install) mayRestore(t Tenant, replace, lock bool) error {
 	return nil
 }
 
-// extract reads the backup a second time into stage. Every entry must be
+// extract reads the backup a second time, the tenant's folder into stage and
+// their Waymarks into stage2, which is "" when it holds none. Every entry must be
 // the one the first read saw, and the file must hash the same.
-func extract(r io.Reader, c checked, stage string, sealed []byte) error {
+func extract(r io.Reader, c checked, stage, stage2 string, sealed []byte) error {
 	h := sha256.New()
 	br, err := c.reader.Reopen(io.TeeReader(r, h))
 	if err != nil {
@@ -493,6 +552,13 @@ func extract(r io.Reader, c checked, stage string, sealed []byte) error {
 		return err
 	}
 	defer root.Close()
+	var root2 *os.Root
+	if stage2 != "" {
+		if root2, err = os.OpenRoot(stage2); err != nil {
+			return err
+		}
+		defer root2.Close()
+	}
 	changed := damaged("the file changed while it was being restored")
 	i := 0
 	for {
@@ -507,6 +573,21 @@ func extract(r io.Reader, c checked, stage string, sealed []byte) error {
 			return changed
 		}
 		i++
+		if theirs, err := waymarksEntry(e.Name, e.Dir, e.Size); err != nil {
+			return err
+		} else if theirs {
+			if root2 == nil {
+				return changed
+			}
+			name := filepath.FromSlash(e.Name)
+			if err := root2.MkdirAll(filepath.Dir(name), 0o700); err != nil {
+				return err
+			}
+			if err := writeNew(root2, name, br); err != nil {
+				return fmt.Errorf("%s: %w", e.Name, err)
+			}
+			continue
+		}
 		rel, ok := strings.CutPrefix(e.Name, tenantPrefix)
 		if !ok {
 			continue // the manifest

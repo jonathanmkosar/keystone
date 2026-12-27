@@ -88,4 +88,8 @@ The passphrase is read from standard input, one line, never from an argument, an
 
 ## A person's Waymarks
 
-A backup of a person does not hold the Waymarks Keystone runs for them (P12-06) yet. Until it does, `waymarks backup --data data/waymarks/<tenant id> --to <folder>` makes one, under a passphrase of its own.
+A backup of a person for whom Keystone runs a Waymarks holds it too (P12-06, `internal/tenant/waymarks.go`), in the same sealed file: `waymarks/waymarks.db`, copied whole by SQLite while the instance runs, the source files named by their hash under `waymarks/sources/`, and `waymarks.json`, what Keystone keeps about it. Waymarks makes the rest again, and its own backup takes the same. Such a file has version 2 in its manifest, so an earlier Keystone says it needs a newer one and does not restore the person without it. A backup of anyone else is version 1, as before.
+
+A restore puts it in place after the person, and it runs at the next start with nothing to connect. When the person is replaced, the Waymarks they had is moved to `data/waymarks/<tenant id>.replaced-<time>` and never deleted, as it may hold pages the backup does not; the command names it. Removing the person deletes it.
+
+A Waymarks of a person's own is not in their backup: it is not Keystone's.

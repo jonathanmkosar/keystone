@@ -32,7 +32,9 @@ With the install's `knowledge.waymarks_for_everyone` on, `internal/knowledge/way
 - A person who gives another address has theirs stopped and nothing deleted. A person who sets their store to none stays without one.
 - The instances end with the server. One left by a killed server is found by its pid file and its folder, and ended first. On Windows that last step is not built.
 
-Not built yet: a person's backup does not hold their Waymarks, and its own pages open only on the computer Keystone runs on.
+A person's backup holds their Waymarks, and a restore brings it back ([backup.md](backup.md)).
+
+Not built yet: its own pages open only on the computer Keystone runs on.
 
 ## What a tenant sets
 

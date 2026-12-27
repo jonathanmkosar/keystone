@@ -454,7 +454,7 @@ func TestARestoreRefusesABackupThatIsNotRight(t *testing.T) {
 	future := good()
 	future.Migrations = append(future.Migrations, "20991231T000000_from_a_newer_keystone.sql")
 	newer := good()
-	newer.Version = backupVersion + 1
+	newer.Version = backupWithWaymarks + 1
 	otherID := good()
 	otherID.Tenant.ID = "0123456789abcdef"
 	noName := good()

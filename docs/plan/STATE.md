@@ -264,7 +264,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 ## Done
 
 - P12-05, Google for everyone, built on the owner's word of December 27, 2026, provisional on his Google client: one client set by the admin, and a sign-in the phone app can finish (agents 065, decision 1106).
-- P12-06, Waymarks for everyone, in progress and off: Keystone makes, runs, connects and ends a Waymarks for each person with no memory (knowledge 022, decision 1107). Left: the backup and the restore, and Waymarks' own pages through Keystone.
+- P12-06, Waymarks for everyone, in progress and off: Keystone makes, runs, connects and ends a Waymarks for each person with no memory (knowledge 022, decision 1107). A person's backup holds it (knowledge 023). Left: Waymarks' own pages through Keystone.
 - P30-01 Money, built on the owner's word of December 27, 2026, provisional on his accounts: spending, budgets, balances and payroll from SimpleFIN and files (core 042, decisions 1102 to 1105).
 - P26-01 skills and P26-02 hooks, built before the sandbox on the owner's word of December 22, 2026, as words and rules and not code; provisional on his try (agents 058, decisions 1096 and 1097). P7-05 is closed by P26-01.
 - P24-01 steering, built out of the plan's order on the owner's word of December 22, 2026, provisional on his try: a message sent while a turn works joins at its next step, is answered after it, or stops it (agents 057, decision 1095).
