@@ -30,7 +30,7 @@ var ToolNames = []string{CreateToolName, ListToolName, ChangeToolName}
 
 const createDescription = "Make a scheduled task: a prompt Keystone sends by itself at a set time, or again and again, in the person's time zone. " +
 	"Each run is a chat of its own, with the same tools, and its result is in that chat. " +
-	"Use it for anything the person wants done at a time or on a repeat: every morning at 8, weekdays at 7:30, every Monday, the 1st of each month, every hour, or once on a later date. " +
+	"Use it for anything wanted at a time or on a repeat. " +
 	"Do not use start_background_task for that: a background task runs once, now. " +
 	"Call list_schedules first, so you do not make one that already exists. " +
 	"Write the prompt so it stands alone, with everything a run needs, because a run does not see this conversation; it can read this chat's artifacts with read_artifact. " +
@@ -43,11 +43,11 @@ const createSchema = `{"type":"object","properties":{` +
 	`"name":{"type":"string","description":"The schedule's name, a few words on one line. Each run's chat is titled with it and the date."},` +
 	`"prompt":{"type":"string","description":"The message each run sends, in full. It must stand alone: a run does not see this conversation."},` +
 	`"recurrence":{"type":"object","description":"When it runs, in the person's time zone.","properties":{` +
-	`"kind":{"type":"string","enum":["hourly","daily","weekdays","weekly","monthly","once"],"description":"hourly: every hour at minute. daily: every day at time. weekdays: Monday to Friday at time. weekly: on days at time. monthly: on day at time. once: on date at time."},` +
-	`"time":{"type":"string","description":"The time of day, HH:MM on a 24-hour clock, such as 08:00. For every kind but hourly."},` +
+	`"kind":{"type":"string","enum":["hourly","daily","weekdays","weekly","monthly","once"],"description":"weekdays: Monday to Friday."},` +
+	`"time":{"type":"string","description":"HH:MM on a 24-hour clock. For every kind but hourly."},` +
 	`"minute":{"type":"integer","minimum":0,"maximum":59,"description":"For hourly: the minute past each hour."},` +
 	`"days":{"type":"array","items":{"type":"string","enum":["mon","tue","wed","thu","fri","sat","sun"]},"description":"For weekly: the days it runs."},` +
-	`"day":{"type":"integer","minimum":1,"maximum":31,"description":"For monthly: the day of the month. In a shorter month it runs on the last day."},` +
+	`"day":{"type":"integer","minimum":1,"maximum":31,"description":"For monthly: the day of the month."},` +
 	`"date":{"type":"string","description":"For once: the day, YYYY-MM-DD."}},"required":["kind"]},` +
 	`"model":{"type":"string","description":"Optional: the name of a model in the person's registry for its runs. Leave it out for a new chat's own."}},` +
 	`"required":["name","prompt","recurrence"]}`

@@ -14,8 +14,9 @@ import (
 // be green before a commit and before a release. The full list runs after
 // the release (decision 1004). The quick gate is the build, vet, the tests
 // (Go runs again only the packages a change reaches), the checks that read
-// the tree, and the checks on tenant isolation and the fixed rules, which
-// are never left for later.
+// the tree, the checks on tenant isolation and the fixed rules, which are
+// never left for later, and the sub-agents check, which is the one that
+// sees when the tools' words no longer fit a small model's window.
 var quickChecks = map[string]bool{
 	"build":             true,
 	"vet":               true,
@@ -28,6 +29,7 @@ var quickChecks = map[string]bool{
 	"tenant isolation":  true,
 	"fixed rules":       true,
 	"no keys in output": true,
+	"sub-agents":        true,
 }
 
 // neverLeftForLater are the checks the quick gate may not drop.
