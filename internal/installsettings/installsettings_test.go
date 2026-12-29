@@ -3,6 +3,7 @@ package installsettings
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"keystone/internal/secrets"
@@ -210,5 +211,30 @@ func TestAPersonsDefaultIsTheirsUntilTheyChoose(t *testing.T) {
 	defer s.Close()
 	if err := tenantsettings.Set(ctx, s, reg, tenantsettings.Admin, personKey, "light"); !errors.Is(err, tenantsettings.ErrNotAllowed) {
 		t.Errorf("the admin set a person's own setting: %v", err)
+	}
+}
+
+// A setting that names a program Keystone runs is set on this computer only
+// (decision 1021): a stolen admin session must not choose what runs here.
+func TestASettingThatNamesAProgramIsSetOnThisComputer(t *testing.T) {
+	reg, err := settings.Registry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, st := range reg {
+		if st.Scope != settings.ScopeInstall || !strings.HasSuffix(st.Key, "_program") {
+			continue
+		}
+		found = true
+		if !OnThisComputerOnly(st.Key) {
+			t.Errorf("%s can be changed from the admin's screen", st.Key)
+		}
+	}
+	if !found {
+		t.Error("no setting names a program: this test looks at nothing")
+	}
+	if OnThisComputerOnly("knowledge.waymarks_for_everyone") {
+		t.Error("the admin cannot turn Waymarks for everyone on from the screen")
 	}
 }

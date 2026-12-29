@@ -100,4 +100,4 @@ Rows are drawn from the registry by scope and name no setting, so a setting anot
 
 ## Settings set on this computer only
 
-Eleven install settings are refused from the admin's screen (`installsettings.OnThisComputerOnly`, decision 1021): Google's endpoints, the three Cloudflare Access settings, the two addresses Keystone listens on, and where the master key is kept. A stolen admin session must not reach them. They are set with `go run ./tools/tenant install set <key> <value>`, taken away with `install clear <key>` and read with `install get <key>`.
+Twelve install settings are refused from the admin's screen (`installsettings.OnThisComputerOnly`, decision 1021): Google's endpoints, the three Cloudflare Access settings, the two addresses Keystone listens on, where the master key is kept, and the Waymarks program Keystone runs. A stolen admin session must not reach them. They are set with `go run ./tools/tenant install set <key> <value>`, taken away with `install clear <key>` and read with `install get <key>`.

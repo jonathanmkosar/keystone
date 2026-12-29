@@ -304,6 +304,7 @@ var onThisComputer = map[string]bool{
 	"server.address":                  true,
 	"server.also_address":             true,
 	"secrets.keeper":                  true,
+	"knowledge.waymarks_program":      true,
 }
 
 // OnThisComputerOnly reports whether a setting is changed only on this
