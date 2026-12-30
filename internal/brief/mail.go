@@ -265,8 +265,19 @@ func (k *Keeper) order(tenantID string, now time.Time, lines []line, most int) (
 			mid = append(mid, r...)
 		}
 	}
+	// What the person confirmed and is due has room first. Without that, mail
+	// that asks a model to put it first could push it out (P22-15).
+	room := make([]bool, len(mid))
+	for _, sure := range []bool{true, false} {
+		for i, l := range mid {
+			if l.sure == sure && !l.left && most > 0 {
+				room[i] = true
+				most--
+			}
+		}
+	}
 	for i := range mid {
-		mid[i].left = mid[i].left || i >= most
+		mid[i].left = !room[i]
 	}
 	return append(append(before, mid...), after...), byModel
 }

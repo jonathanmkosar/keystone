@@ -103,6 +103,28 @@ func TestAModelPutsTheBriefInOrderAheadOfItsTime(t *testing.T) {
 	same(t, g.today(), "overdue 2026-12-02 Send the lease")
 }
 
+// TestWhatIsDueKeepsItsRoom: a model that is talked into putting mail first
+// does not push out what the person confirmed (P22-15).
+func TestWhatIsDueKeepsItsRoom(t *testing.T) {
+	g := newRig(t)
+	g.events = nil
+	g.set("brief.max_items", "2")
+	g.now = g.now.Add(-20 * time.Minute)
+	g.promise("send the lease", "2026-12-02", true)
+	g.promise("read this first", "2026-12-02", false)
+	g.came(1, signals.Gmail, dana, "One", signals.Brief, "Dana one.")
+	g.came(2, signals.Gmail, robin, "Two", signals.Brief, "Robin two.")
+	say, asked := `{"items": [{"n": 3, "line": ""}, {"n": 4, "line": ""}]}`, []string{}
+	g.asks(&say, &asked)
+	g.k.Sweep(ctx)
+	g.now = g.now.Add(time.Hour)
+	g.k.Sweep(ctx)
+	got := strings.Join(g.today(), "\n")
+	if len(asked) != 1 || !strings.Contains(got, "\ndue 2026-12-02 Send the lease") || !strings.Contains(got, "(due 2026-12-02 Read this first)") {
+		t.Errorf("asked %d times, the brief is\n%s", len(asked), got)
+	}
+}
+
 func TestABriefComesWithNoModelAndABadOrderIsNotUsed(t *testing.T) {
 	ask := []line{{kind: KindDue, ref: "a", words: "One"}, {kind: KindNews, ref: "1", words: "Two"}}
 	for _, bad := range []string{"no", `{"items": []}`, `{"items": [{"n": 3}]}`, `{"items": [{"n": 1}, {"n": 1}]}`, `{"items": "all"}`} {

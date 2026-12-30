@@ -274,6 +274,9 @@ const (
 
 // line is one line before it is kept.
 type line struct {
+	// sure says the person confirmed it and it is due: it has room before
+	// anything else (P22-15).
+	sure                         bool
 	kind, ref, at, words, detail string
 	left                         bool // there was no room, or a model left it out
 }
@@ -350,10 +353,10 @@ func (k *Keeper) gather(ctx context.Context, s *tenant.Store, p Person, now time
 		l := line{ref: it.ID, at: it.Due, words: Say(it)}
 		switch {
 		case it.Due != "" && it.Due < today.Format(day):
-			l.kind = KindOverdue
+			l.kind, l.sure = KindOverdue, it.Confirmed
 			over = append(over, l)
 		case it.Due != "" && it.Due <= until:
-			l.kind = KindDue
+			l.kind, l.sure = KindDue, it.Confirmed
 			due = append(due, l)
 		case !it.Confirmed && !stopped["kind/"+KindAsk]:
 			l.kind = KindAsk

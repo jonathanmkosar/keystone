@@ -37,6 +37,8 @@ An ask that brought something or failed is one line in the person's audit log. A
 
 ## The quick pass
 
+With a message the model is shown what is held about it: the promises of its thread, those with this person that the person confirmed, and the line of an earlier message of the thread. Of a promise read in another message and not confirmed it is told only that there may be one: its words are the sender's, and may be an order (decision 1117, `brief-drill.md`).
+
 Every `signals.sort_tick`, `internal/signals/sort.go` goes over what waits (P22-11, decision 1114), what came last first.
 
 **By code:** a change in the calendar somebody else made (today if it starts today, otherwise the next brief), what the person turned down in the brief, which is filed, and bulk mail, which is filed too unless they said its sender belongs there. Mail is never filed by rule when the person has written to the sender, or a promise from that thread is open.

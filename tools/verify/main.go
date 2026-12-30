@@ -163,6 +163,7 @@ var checks = []check{
 	{"views", checkViews},                    // P15-04: views.go
 	{"voice mode", checkVoiceMode},           // P10-02: voicemode.go
 	{"notices", checkNotices},                // P22-04: notices.go
+	{"brief drill", checkBriefDrill},         // P22-15: briefdrill.go
 }
 
 func main() {

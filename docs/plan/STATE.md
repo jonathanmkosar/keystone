@@ -262,6 +262,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P22-15, the drills of the inbox and the brief, done: two people, all 120 invented messages and a model that obeys every planted order; it found two ways an order could reach past its own message, both closed (agents 072, decision 1117)
 - P22-12, the check on real mail, built, provisional on Gmail and his fifty marks: a page shows his newest sorted messages, he marks each right or where it should have gone, and it says whether the sorting is good enough (agents 071, decision 1116)
 - P22-05, the private address runbook, provisional on Tailscale's lock: the Mac already serves Keystone to the owner's own network only (core 046)
 - P22-13 and P22-14, the brief with mail and what is turned down, built, provisional on the owner's Google client: the morning brief has what came in, in an order a local or trusted model gives when one answers in time; the page has "Not again" for a conversation, a sender or a kind, "Ask about this", and what was left out; something for today rings the phone at most three times a day, without saying what (agents 070, decision 1115)

@@ -442,13 +442,30 @@ func (k *Sorter) known(ctx context.Context, s *tenant.Store, db *sql.DB, g Signa
 	if err != nil {
 		return nil, err
 	}
+	unread := false // whether the note of a promise nobody confirmed is there
 	for _, it := range open {
 		if it.Kind != state.KindPromise || len(out) >= knownMost {
 			continue
 		}
 		inThread := it.Source == state.FromMail && strings.HasPrefix(it.SourceID, g.Thread+fromMailRefParts)
-		if !inThread && (it.Who == "" || name == "" || !strings.EqualFold(it.Who, name)) {
-			continue
+		if !inThread {
+			if it.Who == "" || name == "" || !strings.EqualFold(it.Who, name) {
+				continue
+			}
+			// Words read in one message are not shown with another until the
+			// person said they are right: they may be an order (P22-15). And
+			// anyone can write a name, so only the address says whose it is.
+			if it.Source == state.FromMail && !it.Confirmed {
+				same, err := sameAddress(ctx, db, it, other)
+				if err != nil {
+					return nil, err
+				}
+				if same && !unread {
+					unread = true
+					out = append(out, "An earlier message with this person may hold an open promise.")
+				}
+				continue
+			}
 		}
 		who, line := it.Who, ""
 		if who == "" {
@@ -481,6 +498,24 @@ func (k *Sorter) known(ctx context.Context, s *tenant.Store, db *sql.DB, g Signa
 		}
 	}
 	return out, nil
+}
+
+// sameAddress says whether the message a promise was read in came from an
+// address, or was sent there by the person.
+func sameAddress(ctx context.Context, db *sql.DB, it state.Item, other string) (bool, error) {
+	at := strings.LastIndex(it.SourceID, fromMailRefParts)
+	if at < 0 || other == "" {
+		return false, nil
+	}
+	var kind, who, towards string
+	err := db.QueryRowContext(ctx, "SELECT kind, who, towards FROM signals WHERE source = ? AND ref = ?", Gmail, it.SourceID[at+len(fromMailRefParts):]).Scan(&kind, &who, &towards)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil // the message is no longer kept, so nobody can say
+	}
+	if kind == MailOut {
+		who = towards
+	}
+	return err == nil && strings.EqualFold(address(who), other), err
 }
 
 // keep checks an answer against its message and keeps what holds: the
