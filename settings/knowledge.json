@@ -27,7 +27,7 @@
       "type": "string",
       "default": "",
       "scope": "tenant",
-      "description": "The address your browser opens Waymarks at, from the small icon at the end of the sidebar's Memory row, such as https://waymarks.example.com. Empty uses the Waymarks address, which only works on the machine Keystone runs on when that is 127.0.0.1. Only an http or https address is linked. The link opens Waymarks' own page in a new tab: you sign in to Waymarks there, and it remembers you for as long as its own sign-in lasts."
+      "description": "The address your browser opens Waymarks at, from the small icon at the end of the sidebar's Memory row, such as https://waymarks.example.com. Empty opens the Waymarks Keystone runs for you inside Keystone, when it runs one, and otherwise uses the Waymarks address, which only works on the machine Keystone runs on when that is 127.0.0.1. Only an http or https address is linked. An address given here opens in a new tab: you sign in to Waymarks there, and it remembers you for as long as its own sign-in lasts."
     },
     {
       "key": "knowledge.waymarks_for_everyone",

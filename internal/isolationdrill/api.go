@@ -23,7 +23,7 @@ import (
 	"keystone/internal/wikijobs"
 )
 
-var param = regexp.MustCompile(`\{([a-z_]+)\}`)
+var param = regexp.MustCompile(`\{([a-z_]+)(?:\.\.\.)?\}`)
 
 // skipped are routes the walk with the first person's ids leaves out, and
 // why. Each takes no id of a person's anywhere, and acts on the caller's
@@ -100,6 +100,8 @@ func (g *rig) pathValue(path, name string) string {
 		return f.moneyConnection
 	case "rule":
 		return f.moneyRule
+	case "path":
+		return "v1/home" // Waymarks takes no id of Keystone's: whose it is comes of the session
 	case "kind":
 		return "page"
 	case "ref":
@@ -143,7 +145,7 @@ func (g *rig) pathValue(path, name string) string {
 func (g *rig) fill(path string, own bool) string {
 	n := 0
 	return param.ReplaceAllStringFunc(path, func(m string) string {
-		name := m[1 : len(m)-1]
+		name := strings.TrimSuffix(m[1:len(m)-1], "...")
 		n++
 		if own && n == 1 && name == "id" {
 			switch {

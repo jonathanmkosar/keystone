@@ -162,7 +162,7 @@ var list = []View{
 	{
 		ID: "memory", Label: "Memory",
 		Screens:   []string{"/memory"},
-		Routes:    []Rule{{Path: "memory"}, {Path: "knowledge/embeddings"}},
+		Routes:    []Rule{{Path: "memory"}, {Path: "knowledge/embeddings"}, {Path: "waymarks"}},
 		ToolKinds: []string{KindLookup},
 		Note:      "What Keystone remembers, the knowledge store's lookups, and the memory pass.",
 	},

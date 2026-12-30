@@ -80,7 +80,8 @@ type Route struct {
 	// Method is GET, POST, PUT, PATCH or DELETE.
 	Method string
 	// Path starts with Prefix. A part in braces, such as {id}, is read in
-	// the handler with r.PathValue("id").
+	// the handler with r.PathValue("id"). A last part such as {path...} is
+	// the rest of the path, slashes and all.
 	Path string
 	// Summary says in one line what the route does.
 	Summary string
@@ -152,7 +153,7 @@ type Options struct {
 
 var (
 	methods   = map[string]bool{"GET": true, "POST": true, "PUT": true, "PATCH": true, "DELETE": true}
-	pathShape = regexp.MustCompile(`^/api/v1/[a-z0-9_.-]+(/([a-z0-9_.-]+|\{[a-z_]+\}))*$`)
+	pathShape = regexp.MustCompile(`^/api/v1/[a-z0-9_.-]+(/([a-z0-9_.-]+|\{[a-z_]+\}))*(/\{[a-z_]+\.\.\.\})?$`)
 )
 
 // Check reports what is wrong with a list of routes: a route outside the

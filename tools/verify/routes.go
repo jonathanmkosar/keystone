@@ -54,7 +54,7 @@ const (
 	walkPasswordTwo = "walk person two's phrase"
 )
 
-var routePart = regexp.MustCompile(`\{[a-z_]+\}`)
+var routePart = regexp.MustCompile(`\{[a-z_]+(\.\.\.)?\}`)
 
 // walker calls routes on one data folder.
 type walker struct {

@@ -25,6 +25,7 @@ import (
 	"keystone/internal/installsettings"
 	"keystone/internal/secrets"
 	"keystone/internal/tenant"
+	"keystone/internal/waymarksweb"
 	"keystone/settings"
 	"keystone/web"
 )
@@ -42,7 +43,7 @@ func handler(api http.Handler) http.Handler {
 		h.Set("Content-Security-Policy", "default-src 'self'")
 		h.Set("Permissions-Policy", "microphone=(self)")  // dictation, from Keystone's own pages only (decision 0500)
 		h.Add("Permissions-Policy", "geolocation=(self)") // location per message, on a tap, from Keystone's own pages only (decision 0602)
-		if api != nil && (r.URL.Path == "/api" || strings.HasPrefix(r.URL.Path, "/api/")) {
+		if api != nil && (under(r.URL.Path, "/api") || under(r.URL.Path, waymarksweb.Base)) {
 			api.ServeHTTP(w, r)
 			return
 		}
@@ -90,6 +91,10 @@ func handler(api http.Handler) http.Handler {
 		files.ServeHTTP(w, r)
 	})
 }
+
+// under reports whether a path is at one, or beneath it. It is how the API's paths and
+// those of the Waymarks Keystone runs (P12-06) are told from its own page's.
+func under(p, at string) bool { return p == at || strings.HasPrefix(p, at+"/") }
 
 var (
 	pageOnce  sync.Once

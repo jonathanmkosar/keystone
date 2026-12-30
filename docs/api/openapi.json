@@ -42712,6 +42712,160 @@
         "summary": "The page a reply's diagram is drawn in, inside a sandboxed frame: the same for every diagram, holding the renderer and no diagram, served with a policy of its own that fetches and sends nothing, runs that one script and gives the page no origin."
       }
     },
+    "/api/v1/waymarks": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "open": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "open"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Where the person's own Waymarks opens inside Keystone, or nothing when Keystone runs none for them (Waymarks for everyone).",
+        "x-keystone-view": "memory"
+      }
+    },
+    "/api/v1/waymarks/{path}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "A call of Waymarks' own pages, passed to the Waymarks Keystone runs for the signed-in person and to no other. The path after waymarks/ is one of Waymarks' own, which start with v1/. It answers as Waymarks answers. The person's owner token is added here and is never sent back.",
+        "x-keystone-view": "memory"
+      },
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "A call of Waymarks' own pages, passed to the Waymarks Keystone runs for the signed-in person and to no other. The path after waymarks/ is one of Waymarks' own, which start with v1/. It answers as Waymarks answers. The person's owner token is added here and is never sent back.",
+        "x-keystone-view": "memory"
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "A call of Waymarks' own pages, passed to the Waymarks Keystone runs for the signed-in person and to no other. The path after waymarks/ is one of Waymarks' own, which start with v1/. It answers as Waymarks answers. The person's owner token is added here and is never sent back.",
+        "x-keystone-view": "memory"
+      },
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "A call of Waymarks' own pages, passed to the Waymarks Keystone runs for the signed-in person and to no other. The path after waymarks/ is one of Waymarks' own, which start with v1/. It answers as Waymarks answers. The person's owner token is added here and is never sent back.",
+        "x-keystone-view": "memory"
+      }
+    },
     "/api/v1/web-search": {
       "get": {
         "responses": {

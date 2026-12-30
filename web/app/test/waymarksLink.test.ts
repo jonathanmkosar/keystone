@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { waymarksLink } from "../src/waymarksLink.ts";
+import { waymarksLink, waymarksTarget } from "../src/waymarksLink.ts";
 
 const on = { key: "knowledge.adapter", value: "waymarks" };
 
@@ -21,4 +21,14 @@ test("only an http or https address with no name or password is linked", () => {
   for (const value of ["javascript:alert(1)", "data:text/html,hi", "file:///c:/x", "https://someone:secret@wiki.example.com", "not an address"]) {
     assert.equal(waymarksLink([on, { key: "knowledge.waymarks_web_address", value }]), "", value);
   }
+});
+
+test("the Waymarks Keystone runs opens inside Keystone, unless the person gave an address of their own", () => {
+  const kept = { key: "knowledge.waymarks_address", value: "http://127.0.0.1:50123" };
+  assert.equal(waymarksLink([on, kept], "/waymarks/"), "/waymarks/");
+  assert.equal(waymarksLink([on, kept, { key: "knowledge.waymarks_web_address", value: "https://wiki.example.com" }], "/waymarks/"), "https://wiki.example.com/");
+  assert.equal(waymarksLink([{ key: "knowledge.adapter", value: "built-in" }], "/waymarks/"), "");
+  assert.equal(waymarksLink([on, kept], "//other.example/"), "http://127.0.0.1:50123/");
+  assert.deepEqual(waymarksTarget("/waymarks/"), {});
+  assert.equal(waymarksTarget("https://wiki.example.com/").target, "_blank");
 });

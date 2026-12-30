@@ -34,14 +34,23 @@ With the install's `knowledge.waymarks_for_everyone` on, `internal/knowledge/way
 
 A person's backup holds their Waymarks, and a restore brings it back ([backup.md](backup.md)).
 
-Not built yet: its own pages open only on the computer Keystone runs on.
+### Its own pages, inside Keystone
+
+A person's Waymarks opens at `/waymarks/` on Keystone's own address, from any device that reaches Keystone, with no second sign-in (`internal/waymarksweb`, decision [1118](decisions/1118-a-persons-waymarks-opens-on-keystones-own-address.md)). The icon on the Memory row and Open Waymarks on the Memory screen lead there, and the arrow at the top of Waymarks leads back.
+
+- **The pages** are Waymarks' built files, read from any instance that runs. They are the same for everyone and hold nothing, so like Keystone's own page they need no session. Keystone fills in three tags the page has for this: where it is, where its calls go, and the way out. A Waymarks from before those tags is not opened, and the page says so.
+- **The calls** are `/api/v1/waymarks/v1/...`, routes like any other: signed in, recorded before they run, part of the Memory view. Each goes to the instance of the person signed in and to no other, with its owner's token from their vault. The browser never has the token, and Waymarks never has Keystone's cookie. Only Waymarks' `/v1/` is reachable, not its MCP door or its metrics.
+- **What comes back** is JSON, a stream or a download. Anything else is made a download, with a policy that runs nothing, so a file kept in Waymarks never opens as a page on Keystone's address. A redirect, a cookie and a 401 are not passed on.
+- `GET /api/v1/waymarks` says where it opens, or nothing when Keystone runs none for the person.
+
+A person on a Waymarks of their own opens it at its own address, as before.
 
 ## What a tenant sets
 
 | Setting | Default | What it is |
 | --- | --- | --- |
 | `knowledge.waymarks_address` | empty | Where the instance is, such as `http://127.0.0.1:7878`. `http` or `https`, a host, and maybe a path the instance is served under. A name, a password, a `?` or a `#` in it is refused. |
-| `knowledge.waymarks_web_address` | empty | Where the small icon at the end of the sidebar's Memory row opens Waymarks' own page in the browser, such as `https://waymarks.example.com`. Empty uses `knowledge.waymarks_address`. Only the interface reads it (`web/app/src/waymarksLink.ts`), and only an http or https address with no name or password is linked. The person signs in to Waymarks on its own page; Keystone hands it no sign-in. |
+| `knowledge.waymarks_web_address` | empty | Where the small icon at the end of the sidebar's Memory row opens Waymarks' own page in the browser, such as `https://waymarks.example.com`. Empty opens the one Keystone runs for the person inside Keystone, or else uses `knowledge.waymarks_address`. Only the interface reads it (`web/app/src/waymarksLink.ts`), and only an http or https address with no name or password is linked. The person signs in to Waymarks on its own page; Keystone hands it no sign-in. The one Keystone runs needs none. |
 | `knowledge.waymarks_timeout` | `5s` | How long one request may take, from `100ms` to `2m`. |
 | `knowledge.waymarks_token_check_every` | `5m` | How long an answer on whether Waymarks knows Keystone's tokens stands, from `0s` to `24h` ([wiki-jobs.md](wiki-jobs.md), decision 1018). |
 | `knowledge.waymarks_search_max_results` | 20 | The limit of a search that names none, from 1 to 100. Waymarks allows 100 at most. |

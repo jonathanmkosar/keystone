@@ -34,6 +34,7 @@ var networkAllowed = map[string]string{
 	"internal/knowledge/waymarks": "calls the tenant's own Waymarks instance, at the address in that tenant's settings; its tests call a fake one on this machine",
 
 	"internal/knowledge/waymarks/keeper": "picks a free port on this machine and asks each Waymarks it started there whether it answers; it calls no other address",
+	"internal/waymarksweb":               "passes a signed-in person's calls to the Waymarks Keystone runs for them on 127.0.0.1, and reads its pages there; an address that is not this machine's is refused",
 
 	"internal/adapters/anthropic": "calls the endpoint a registry entry names, over HTTP; its tests call a server on this machine",
 

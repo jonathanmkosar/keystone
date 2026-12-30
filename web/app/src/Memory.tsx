@@ -24,6 +24,7 @@ import {
   memoryExportURL,
   memoryOverview,
   newMemoryPage,
+  ownWaymarks,
   readMemoryPage,
   removeMemoryPage,
   reviseMemoryPage,
@@ -35,6 +36,7 @@ import {
   type Remembered,
 } from "./memoryCalls";
 import { byTitle, exportWords, factsOf, groupChoices, groupFrom, groupName, groupShown, hasPages, importWords, inOrder, memorySwitches, revisedWords, updatedWords, type SwitchRow } from "./memoryPages";
+import { waymarksLink, waymarksTarget } from "./waymarksLink";
 import "./memory.css";
 
 type Loaded = { state: "loading" } | { state: "ready"; memory: MemoryOverview } | { state: "failed"; why: string };
@@ -452,6 +454,21 @@ export function Memory() {
   const [params, setParams] = useSearchParams();
   const pick = useRef<HTMLInputElement>(null);
   const now = new Date();
+  const [waymarks, setWaymarks] = useState("");
+
+  // Where Waymarks' own pages open, while the memory is in Waymarks.
+  const inWaymarks = loaded.state === "ready" && loaded.memory.store.adapter === "waymarks";
+  useEffect(() => {
+    if (!inWaymarks) return;
+    let live = true;
+    Promise.all([listSettings(), ownWaymarks().catch(() => "")]).then(
+      ([r, inside]) => live && setWaymarks(waymarksLink(r.settings, inside)),
+      () => {}, // no settings: no link
+    );
+    return () => {
+      live = false;
+    };
+  }, [inWaymarks]);
 
   // A page that was just removed says so once, here.
   useEffect(() => {
@@ -526,6 +543,14 @@ export function Memory() {
       <div className="mem-col">
         <header className="mem-top">
           <h1 className="page-title">Memory</h1>
+          {waymarks && (
+            <span className="mem-top-actions">
+              <a className="button" href={waymarks} {...waymarksTarget(waymarks)}>
+                <Icon name="open" size={16} />
+                Open Waymarks
+              </a>
+            </span>
+          )}
           {m.store.can_write_pages && (
             <span className="mem-top-actions">
               <input

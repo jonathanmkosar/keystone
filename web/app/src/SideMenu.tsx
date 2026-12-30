@@ -50,7 +50,8 @@ import {
 import { ChatsLoading } from "./Loading";
 import { InView } from "./ViewGuard"; // P15-04
 import { useHasView } from "./viewsCalls";
-import { waymarksLink } from "./waymarksLink";
+import { ownWaymarks } from "./memoryCalls";
+import { waymarksLink, waymarksTarget } from "./waymarksLink";
 import "./side-menu.css";
 
 /** A place at the top of the menu. Shell.tsx lists them, for its titles too. */
@@ -219,10 +220,10 @@ export function SideMenu({ person, places, onClose }: { person: Person; places: 
   useEffect(() => {
     if (inSettings) return;
     let live = true;
-    listSettings().then(
-      (r) => {
+    Promise.all([listSettings(), ownWaymarks().catch(() => "")]).then(
+      ([r, inside]) => {
         if (!live) return;
-        setWaymarks(waymarksLink(r.settings));
+        setWaymarks(waymarksLink(r.settings, inside));
         setLimit(recentsLimit(r.settings));
       },
       () => {}, // no settings: no link, and the default count
@@ -338,7 +339,7 @@ export function SideMenu({ person, places, onClose }: { person: Person; places: 
           return (
             <div key={p.to} className="nav-with-end">
               {link}
-              <a href={waymarks} className="icon-button nav-end" target="_blank" rel="noopener noreferrer" aria-label="Open Waymarks in a new tab" title="Open Waymarks">
+              <a href={waymarks} className="icon-button nav-end" {...waymarksTarget(waymarks)} aria-label="Open Waymarks" title="Open Waymarks">
                 <Icon name="open" size={16} />
               </a>
             </div>

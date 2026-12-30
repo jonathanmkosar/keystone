@@ -66,6 +66,7 @@ var componentDocs = map[string]string{
 	"internal/knowledge/waymarks": "docs/architecture/knowledge-waymarks.md",
 
 	"internal/knowledge/waymarks/keeper": "docs/architecture/knowledge-waymarks.md",
+	"internal/waymarksweb":               "docs/architecture/knowledge-waymarks.md",
 	"internal/knowledge/crossing":        "docs/architecture/knowledge-crossing.md",
 
 	"internal/adapters/anthropic": "docs/architecture/adapter-anthropic.md",

@@ -262,6 +262,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P12-06, Waymarks for everyone, provisional and off until the owner turns it on: Keystone makes, runs, connects, backs up and ends a Waymarks for each person with no memory (knowledge 022, 023, decision 1107), and its own pages open inside Keystone at `/waymarks/`, with no second sign-in (knowledge 026, decision 1118)
 - P22-15, the drills of the inbox and the brief, done: two people, all 120 invented messages and a model that obeys every planted order; it found two ways an order could reach past its own message, both closed (agents 072, decision 1117)
 - P22-12, the check on real mail, built, provisional on Gmail and his fifty marks: a page shows his newest sorted messages, he marks each right or where it should have gone, and it says whether the sorting is good enough (agents 071, decision 1116)
 - P22-05, the private address runbook, provisional on Tailscale's lock: the Mac already serves Keystone to the owner's own network only (core 046)
@@ -272,7 +273,6 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 - P22-07, P22-08 and P22-09, goals and promises, the problems list and the first morning brief, done: the memory pass notes what a person means to do and has promised, a brief is written each morning by code from that and their calendar, and what goes wrong by itself is on a list (agents 066, decisions 1110 and 1111). Next for the brief: its iPhone screens, then P22-06, P22-10 and on, which bring mail.
 - P22-02, the second sealed file and one way to walk people, done: `watch.db` for what Keystone gathers by itself, and `Install.Each` with its check. Decisions 1108 and 1109, core 045. Next for the morning brief: P22-07 goals and promises, P22-08 the problems list, then P22-09 the first brief by code alone.
 - P12-05, Google for everyone, built on the owner's word of December 27, 2026, provisional on his Google client: one client set by the admin, and a sign-in the phone app can finish (agents 065, decision 1106).
-- P12-06, Waymarks for everyone, in progress and off: Keystone makes, runs, connects and ends a Waymarks for each person with no memory (knowledge 022, decision 1107). A person's backup holds it (knowledge 023). Left: Waymarks' own pages through Keystone.
 - P30-01 Money, built on the owner's word of December 27, 2026, provisional on his accounts: spending, budgets, balances and payroll from SimpleFIN and files (core 042, decisions 1102 to 1105).
 - P26-01 skills and P26-02 hooks, built before the sandbox on the owner's word of December 22, 2026, as words and rules and not code; provisional on his try (agents 058, decisions 1096 and 1097). P7-05 is closed by P26-01.
 - P24-01 steering, built out of the plan's order on the owner's word of December 22, 2026, provisional on his try: a message sent while a turn works joins at its next step, is answered after it, or stops it (agents 057, decision 1095).

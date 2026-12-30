@@ -4,16 +4,20 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"keystone/internal/api"
 	"keystone/internal/backup"
 	"keystone/internal/knowledge"
 	"keystone/internal/knowledge/waymarks"
 	"keystone/internal/secrets"
+	"keystone/internal/signin"
 	"keystone/internal/tenant"
 	"keystone/internal/tenantsettings"
 	"keystone/settings"
@@ -37,14 +41,15 @@ func TestEveryoneIsGivenARealWaymarks(t *testing.T) {
 	}
 	log := &bytes.Buffer{}
 	// Made on the first start, and started again on the second.
-	stop := startWithWaymarks(t, in, bin, log)
+	h, stop := startWithWaymarks(t, in, bin, log)
 	var source knowledge.Source
 	withPersonsStore(t, in, p.ID, log, func(ctx context.Context, store knowledge.Store) (err error) {
 		source, err = store.AddSource(ctx, knowledge.NewSource{Space: "personal", Name: "An invented note", Facts: []knowledge.Fact{{Text: "The invented boat is blue."}}})
 		return err
 	})
+	opensInsideKeystone(t, h, in, p.ID)
 	stop()
-	stop = startWithWaymarks(t, in, bin, log)
+	_, stop = startWithWaymarks(t, in, bin, log)
 	kept := func(ctx context.Context, store knowledge.Store) error {
 		got, err := store.ReadSource(ctx, source.ID)
 		if err == nil && !strings.Contains(got.Text, "The invented boat is blue.") {
@@ -69,7 +74,7 @@ func TestEveryoneIsGivenARealWaymarks(t *testing.T) {
 	if _, err := other.Restore(bytes.NewReader(file.Bytes()), passphrase, tenant.RestoreOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	stopOther := startWithWaymarks(t, other, bin, log)
+	_, stopOther := startWithWaymarks(t, other, bin, log)
 	withPersonsStore(t, other, p.ID, log, kept)
 	withPersonsStore(t, in, p.ID, log, kept)
 	stopOther()
@@ -80,7 +85,7 @@ func TestEveryoneIsGivenARealWaymarks(t *testing.T) {
 }
 
 // startWithWaymarks starts a server that gives everyone a Waymarks.
-func startWithWaymarks(t *testing.T, in *tenant.Install, bin string, log *bytes.Buffer) func() {
+func startWithWaymarks(t *testing.T, in *tenant.Install, bin string, log *bytes.Buffer) (http.Handler, func()) {
 	t.Helper()
 	c, err := Defaults()
 	if err != nil {
@@ -88,13 +93,51 @@ func startWithWaymarks(t *testing.T, in *tenant.Install, bin string, log *bytes.
 	}
 	c.Install, c.Log = in, log
 	c.Waymarks.On, c.Waymarks.Program, c.Waymarks.Every = true, bin, 100*time.Millisecond
-	_, stop, err := Open(c)
+	h, stop, err := Open(c)
 	if err != nil {
 		t.Fatal(err)
 	}
 	stop = sync.OnceFunc(stop)
 	t.Cleanup(stop)
-	return stop
+	return h, stop
+}
+
+// opensInsideKeystone reads the real Waymarks' page and its first call as a
+// signed-in person's browser does.
+func opensInsideKeystone(t *testing.T, h http.Handler, in *tenant.Install, id string) {
+	t.Helper()
+	s, err := in.Store(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	c, err := Defaults()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const password = "an invented person's phrase"
+	if err := signin.SetPassword(s, password, c.SignIn); err != nil {
+		t.Fatal(err)
+	}
+	token, _, err := signin.SignIn(s, password, c.SignIn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]string{
+		"/waymarks/":                    `name="waymarks-api" content="/api/v1/waymarks"`,
+		"/api/v1/waymarks":              `"open":"/waymarks/"`,
+		"/api/v1/waymarks/v1/whoami":    `"owner"`,
+		"/api/v1/waymarks/v1/sources":   "An invented note",
+		"/api/v1/waymarks/v1/not-there": "not",
+	} {
+		r := httptest.NewRequest("GET", path, nil)
+		r.AddCookie(&http.Cookie{Name: api.CookieName, Value: token})
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if !strings.Contains(w.Body.String(), want) {
+			t.Errorf("%s: %d, no %s in %s", path, w.Code, want, w.Body)
+		}
+	}
 }
 
 // withPersonsStore runs f on the person's store as a chat opens it, as soon

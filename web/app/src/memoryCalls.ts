@@ -6,6 +6,12 @@
 import { ApiError, call, errorFrom, type OpenChat } from "./api";
 import type { ImportDone } from "./memoryPages";
 
+/** Where the person's own Waymarks opens inside Keystone (P12-06), or "" when Keystone runs none for them. */
+export async function ownWaymarks(): Promise<string> {
+  const got = (await call("GET", "/api/v1/waymarks")) as { open?: unknown } | null;
+  return typeof got?.open === "string" ? got.open : "";
+}
+
 export type MemoryStore = {
   /** none, built-in or waymarks. */
   adapter: string;

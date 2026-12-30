@@ -16,7 +16,7 @@ import (
 
 type object = map[string]any
 
-var pathParam = regexp.MustCompile(`\{([a-z_]+)\}`)
+var pathParam = regexp.MustCompile(`\{([a-z_]+)(\.\.\.)?\}`)
 
 // Document returns the OpenAPI document for routes, as indented JSON that
 // is the same every time for the same routes.
@@ -70,10 +70,11 @@ func Document(routes []Route, version string) ([]byte, error) {
 		if rt.View != "" { // P15-04: the view the route is the own route of
 			op["x-keystone-view"] = rt.View
 		}
-		item, _ := paths[rt.Path].(object)
+		at := strings.Replace(rt.Path, "...}", "}", 1) // OpenAPI has no words for the rest of a path
+		item, _ := paths[at].(object)
 		if item == nil {
 			item = object{}
-			paths[rt.Path] = item
+			paths[at] = item
 		}
 		item[strings.ToLower(rt.Method)] = op
 	}

@@ -49,6 +49,7 @@ import (
 	"keystone/internal/usagereport"
 	"keystone/internal/viewsapi"
 	"keystone/internal/visuals"
+	"keystone/internal/waymarksweb"
 	"keystone/internal/wikijobs"
 	"keystone/settings"
 )
@@ -136,6 +137,8 @@ type Config struct {
 	// Waymarks is what the Waymarks Keystone runs for each person runs
 	// with (P12-06), in settings/knowledge.json.
 	Waymarks keeper.Config
+	// waymarks runs them. Handler makes it when they are on.
+	waymarks *keeper.Keeper
 	// Operations is what the sampler of every person's limits runs with
 	// (P11-03), in settings/core.json.
 	Operations operations.Config
@@ -428,6 +431,7 @@ func routes(c Config, log *api.Log) []api.Route {
 		c.wiki = c.newWiki(log)
 	}
 	all = append(all, wikijobs.Routes(c.wiki)...)
+	all = append(all, waymarksweb.Routes(c.instances())...) // each person's own Waymarks, opened inside Keystone (P12-06)
 	// Operations and Monitor (P11-03).
 	all = append(all, operations.Routes(operations.Options{Schedules: c.schedules.List, Log: log, Now: c.Clock})...)
 	// The new chat screen's suggestions (P10-21): rules over what is kept, with no model call.
@@ -486,7 +490,8 @@ func routes(c Config, log *api.Log) []api.Route {
 	return all
 }
 
-// Handler returns the handler for everything under /api/.
+// Handler returns the handler for everything under /api/, and for the pages
+// of the Waymarks Keystone runs, under waymarksweb.Base.
 func Handler(c Config) (http.Handler, error) {
 	log := api.NewLog(c.Log)
 	if c.notifier == nil {
@@ -544,7 +549,7 @@ func Handler(c Config) (http.Handler, error) {
 	c.wiki = c.newWiki(log)
 	c.wiki.Start(c.runner)
 	// Then each person's own Waymarks is run, when the admin turned it on (P12-06).
-	c.keepWaymarks(log)
+	c.waymarks = c.keepWaymarks(log)
 	// Then every person's limits are recorded now and every
 	// operations.snapshot_every, for Operations' trends (P11-03).
 	operations.Start(c.runner, c.Install, c.Operations, log, c.Clock)
@@ -562,7 +567,7 @@ func Handler(c Config) (http.Handler, error) {
 	c.newSorter(log).Start(c.runner)
 	// And what was newly learned is compared with what was known (P22-06).
 	c.newFacts(log).Start(c.runner)
-	return api.Handler(api.Options{
+	h, err := api.Handler(api.Options{
 		Install:      c.Install,
 		Log:          log,
 		MaxBodyBytes: c.MaxBodyBytes,
@@ -571,6 +576,10 @@ func Handler(c Config) (http.Handler, error) {
 		// P15-04: a route of a view the person lacks is refused (views.go).
 		ViewOff: c.viewOff(),
 	}, routes(c, log))
+	if err != nil {
+		return nil, err
+	}
+	return withWaymarksPages(h, c.instances()), nil
 }
 
 // OpenAPI returns the OpenAPI document for the routes Keystone serves. It

@@ -249,6 +249,37 @@ func (k *Keeper) person(id string) *person {
 	return p
 }
 
+// setRun changes which instance is a person's. The keeper's own loop is the
+// only one that does, so it reads p.run without the lock.
+func (k *Keeper) setRun(p *person, run *running) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	p.run = run
+}
+
+// Address is where the person's instance answers, or "" when none runs.
+func (k *Keeper) Address(id string) string {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	if p := k.people[id]; p != nil && p.run != nil && p.run.alive() {
+		return p.run.address
+	}
+	return ""
+}
+
+// Any is where any instance answers, or "" when none runs. Their pages'
+// files are all of the one program.
+func (k *Keeper) Any() string {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	for _, p := range k.people {
+		if p.run != nil && p.run.alive() {
+			return p.run.address
+		}
+	}
+	return ""
+}
+
 func (k *Keeper) all() map[string]*person {
 	k.mu.Lock()
 	defer k.mu.Unlock()
@@ -321,7 +352,7 @@ func (k *Keeper) look(ctx context.Context, program, id string, p *person) error 
 	case address != "" && address != was.Address:
 		// A Waymarks of the person's own, given before or since.
 		stop(p.run)
-		p.run = nil
+		k.setRun(p, nil)
 		return nil
 	case !made && (address != "" || adapter != knowledge.None):
 		return nil
@@ -336,7 +367,7 @@ func (k *Keeper) look(ctx context.Context, program, id string, p *person) error 
 		if err != nil {
 			return err
 		}
-		p.run = run
+		k.setRun(p, run)
 	}
 	if was.Connected && was.Address == p.run.address {
 		return nil
