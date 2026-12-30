@@ -8,6 +8,7 @@
       "type": "bool",
       "default": "true",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "Whether Keystone sends a short notice to the phones you added in the Keystone app, through Apple's push service, when something wants you while you are not looking: a card that waits for your answer, a reply that finished, a scheduled task or research that finished. Nothing is sent until a phone is added and the install has its Apple key. Off, no notice is sent to any of your phones."
     },
     {
@@ -15,9 +16,9 @@
       "title": "What sends a notice",
       "summary": "Which events send a notice to your phone.",
       "type": "string",
-      "default": "approval,reply,job",
+      "default": "approval,reply,job,brief",
       "scope": "tenant",
-      "description": "The events that send a notice, separated by commas: approval for a card that waits for your answer, reply for a reply that finished, and job for a scheduled task, a background task or research that finished. Leaving one out stops its notices. A word that is none of these is ignored."
+      "description": "The events that send a notice, separated by commas: approval for a card that waits for your answer, reply for a reply that finished, job for a scheduled task, a background task or research that finished, and brief for your morning brief. Leaving one out stops its notices. A word that is none of these is ignored."
     },
     {
       "key": "notify.after",
@@ -44,6 +45,7 @@
       "type": "string",
       "default": "",
       "scope": "tenant",
+      "tier": "everyday",
       "description": "The hours, in your time zone, when no notice is sent, as two times of day such as 21:00-07:00. A reply or a finished task in those hours sends one notice for its chat when they end, if Keystone is still running then; a waiting card is sent at once when the next setting allows it. Empty means no quiet hours. A value that does not read as two times is taken as empty."
     },
     {

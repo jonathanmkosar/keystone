@@ -147,6 +147,12 @@ var list = []View{
 		Note:    "Skills and hooks, and the tools that load and write them. Without it a person's skills are not used, and their hooks still hold.",
 	},
 	{
+		ID: "brief", Label: "Today",
+		Screens: []string{"/brief"},
+		Routes:  []Rule{{Path: "brief"}, {Path: "state"}},
+		Note:    "The morning brief, and the person's goals and promises behind it. Without it no brief is written.",
+	},
+	{
 		ID: "money", Label: "Money",
 		Screens: []string{"/money"},
 		Routes:  []Rule{{Path: "money"}},

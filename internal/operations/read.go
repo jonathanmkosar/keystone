@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"keystone/internal/problems"
 	"keystone/internal/schedules"
 	"keystone/internal/tenant"
 	"keystone/settings"
@@ -24,6 +25,9 @@ type Report struct {
 	Models    ModelsPart    `json:"models"`
 	Traces    []Trace       `json:"traces"`
 	Limits    []Limit       `json:"limits"`
+	// Problems are what went wrong while Keystone worked by itself, the
+	// newest first (P22-08).
+	Problems []problems.Problem `json:"problems"`
 	// Crossed is how many limits are at or past their watch level.
 	Crossed int `json:"crossed"`
 }
@@ -54,6 +58,9 @@ func Read(ctx context.Context, s *tenant.Store, reg []settings.Setting, src Sour
 		return Report{}, err
 	}
 	if out.Traces, err = readTraces(ctx, s, cfg); err != nil {
+		return Report{}, err
+	}
+	if out.Problems, err = problems.List(ctx, s); err != nil {
 		return Report{}, err
 	}
 	return out, nil

@@ -1,0 +1,15 @@
+package main
+
+// The morning brief and what it is written from (P22-07 to P22-09). Each
+// keeps its rows inside one tenant's store. internal/state and
+// internal/problems read no setting and open no connection, so they are
+// guards of fixed rule 1.
+func init() {
+	const doc = "docs/architecture/brief.md"
+	componentDocs["internal/brief"] = doc
+	componentDocs["internal/state"] = doc
+	componentDocs["internal/problems"] = doc
+	componentDocs["internal/turn/heard.go"] = doc
+	componentDocs["internal/connectors/agenda.go"] = doc
+	fixedRuleGuards["rules.tenant_isolation"] = append(fixedRuleGuards["rules.tenant_isolation"], "internal/state", "internal/problems")
+}

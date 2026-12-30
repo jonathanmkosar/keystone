@@ -1,0 +1,72 @@
+{
+  "lane": "brief",
+  "settings": [
+    {
+      "key": "brief.on",
+      "title": "Morning brief",
+      "summary": "Keystone writes you a short brief each morning.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "Whether Keystone writes you a brief each day: your calendar for today and tomorrow, and what is due or was promised. It is written on this server from your own calendar and list, and no model reads it. Off, none is written, and the page still opens."
+    },
+    {
+      "key": "brief.time",
+      "title": "When the brief is ready",
+      "summary": "The time of day your brief is written.",
+      "type": "string",
+      "default": "07:00",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "The time of day, in your time zone, when the day's brief is written, such as 07:00. If the server was off then, the brief is written when it starts again the same day. A value that does not read as a time is taken as 07:00."
+    },
+    {
+      "key": "brief.due_ahead",
+      "title": "Days ahead for what is due",
+      "summary": "How many days ahead a promise is in the brief.",
+      "type": "int",
+      "default": "2",
+      "scope": "tenant",
+      "description": "How many days before its day something you promised, or were promised, is in the brief, from 0 for the day itself to 30. What is overdue is in it until you mark it done, drop it or stop it."
+    },
+    {
+      "key": "brief.max_items",
+      "title": "Most promises in a brief",
+      "summary": "The most lines about promises in one brief.",
+      "type": "int",
+      "default": "7",
+      "scope": "tenant",
+      "description": "The most lines one brief has about what is overdue, due or to be confirmed, from 1 to 50. The rest stay on your list. Your calendar is not counted."
+    },
+    {
+      "key": "brief.from_chats",
+      "title": "Listen for promises in chats",
+      "summary": "Keystone notes goals and promises you mention.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "Whether the memory pass that reads a finished exchange also notes the goals and promises in it, for your list and your brief. It is the same model call, so it costs little more. An incognito chat is never read. Off, the list holds only what you add."
+    },
+    {
+      "key": "brief.state_prompt",
+      "title": "Goals and promises instructions",
+      "summary": "What the memory model is told about promises.",
+      "type": "string",
+      "default": "In the same JSON object also give two more lists, \"goals\" and \"promises\", taken only from what the person wrote. A goal is something the person says they are working toward over days or longer: {\"text\": \"...\", \"by\": \"...\"}. A promise is something the person said they will do for someone, or something a named person said they will do for them: {\"owes\": \"me\" when the person will do it and \"them\" when it is owed to the person, \"who\": \"the other person's name, or empty\", \"what\": \"a short phrase that starts with a verb, such as send the lease\", \"by\": \"the person's own words for when, such as Friday, or empty\", \"stated\": true when it was said outright and false when you worked it out}. Never turn \"by\" into a date. A question, an idea, a request to the assistant and anything the assistant offered are neither. Leave both lists empty when there is none, which is most of the time. The form is then: {\"facts\": [], \"goals\": [], \"promises\": []}.",
+      "scope": "install",
+      "description": "The instruction added to the memory pass's own when a person listens for goals and promises. The answer must stay one JSON object with the lists facts, goals and promises. Code works out the day from the words in by."
+    },
+    {
+      "key": "brief.tick",
+      "title": "How often briefs are looked at",
+      "summary": "How often Keystone looks for a brief that is due.",
+      "type": "duration",
+      "default": "1m",
+      "scope": "install",
+      "restart": true,
+      "description": "How often Keystone looks for a person whose brief is due, such as 1m. 0s writes no brief by itself."
+    }
+  ]
+}

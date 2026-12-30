@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"keystone/internal/api"
+	"keystone/internal/problems"
 	"keystone/internal/schedules"
 	"keystone/internal/tenant"
 	"keystone/settings"
@@ -23,7 +24,7 @@ type Options struct {
 	Now func() time.Time
 }
 
-// Routes returns Operations' three routes. Each acts for the signed-in
+// Routes returns Operations' routes. Each acts for the signed-in
 // person, on the store the shell hands it, so a person sees their own
 // tenant and no one else's (fixed rule 1).
 func Routes(o Options) []api.Route {
@@ -48,6 +49,10 @@ func Routes(o Options) []api.Route {
 			Query:   []api.Param{{Name: "before", Description: "The next of the page before. Absent for the newest page."}},
 			Reply:   TasksPage{},
 		},
+		{
+			Method: "DELETE", Path: api.Prefix + "operations/problems/{problem}", Handle: o.clearProblem,
+			Summary: "Takes a problem off your list once you have seen it. It comes back if it happens again. Answers 204.",
+		},
 	}
 }
 
@@ -70,6 +75,18 @@ func (o Options) report(w http.ResponseWriter, r *http.Request, c api.Call) {
 		return
 	}
 	api.WriteJSON(w, http.StatusOK, rep)
+}
+
+func (o Options) clearProblem(w http.ResponseWriter, r *http.Request, c api.Call) {
+	ended, err := problems.End(r.Context(), c.Store, r.PathValue("problem"), o.now())
+	switch {
+	case err != nil:
+		o.fail(w, r, c, err)
+	case !ended:
+		api.Error(w, r, http.StatusNotFound, "not_found", problems.ErrNotFound.Error())
+	default:
+		w.WriteHeader(http.StatusNoContent)
+	}
 }
 
 func (o Options) watch(w http.ResponseWriter, r *http.Request, c api.Call) {

@@ -87,6 +87,10 @@ type Options struct {
 	// Prompt is the instruction to the model: knowledge.memory_prompt.
 	// {max} becomes MaxFacts.
 	Prompt string
+	// Also is a second instruction for the same answer, put after Prompt:
+	// the goals and promises Keystone listens for (P22-07). Facts leaves
+	// what it brings alone. Empty asks for nothing more.
+	Also string
 	// SourceName names the source: knowledge.memory_source_name. {title}
 	// becomes the chat's title and {date} the day of the turn.
 	SourceName string
@@ -169,6 +173,9 @@ func (x Exchange) title() string {
 // prompt as the system text, and one message holding the exchange.
 func Request(o Options, x Exchange) seam.Request {
 	system := strings.ReplaceAll(o.Prompt, "{max}", strconv.Itoa(o.MaxFacts))
+	if also := strings.TrimSpace(o.Also); also != "" {
+		system += "\n\n" + also
+	}
 	var b strings.Builder
 	b.WriteString("The exchange is from the chat \"" + x.title() + "\", on " + x.day() + ".\n\n")
 	b.WriteString("The person wrote:\n" + said(x.Person, o.MessageMaxChars) + "\n\n")

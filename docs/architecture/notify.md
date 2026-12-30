@@ -97,7 +97,7 @@ In `settings/notify.json`.
 | Setting | Scope | Default | What |
 | --- | --- | --- | --- |
 | `notify.on` | person | true | whether notices go at all |
-| `notify.kinds` | person | `approval,reply,job` | the events that send one |
+| `notify.kinds` | person | `approval,reply,job,brief` | the events that send one |
 | `notify.after` | person | 30s | a reply quicker than this sends none |
 | `notify.gap` | person | 2m | at most one notice for each chat in this time |
 | `notify.quiet_hours` | person | empty | two times of day; replies and tasks wait for their end |

@@ -35,6 +35,7 @@ import (
 	"keystone/internal/audit"
 	"keystone/internal/knowledge/memory"
 	"keystone/internal/knowledge/recall"
+	"keystone/internal/problems"
 	"keystone/internal/tenant"
 	"keystone/internal/tenantsettings"
 	"keystone/settings"
@@ -51,6 +52,9 @@ const (
 	// KindJob is a scheduled task, a background task or research that
 	// finished, with its result in the chat.
 	KindJob Kind = "job"
+	// KindBrief is the morning brief, ready to be read (P22-09). It is about
+	// no chat.
+	KindBrief Kind = "brief"
 	// KindTest is the one notice POST /api/v1/me/devices/{id}/test sends.
 	KindTest Kind = "test"
 )
@@ -61,6 +65,7 @@ var Words = map[Kind]string{
 	KindApproval: "Keystone needs your answer",
 	KindReply:    "Your reply is ready",
 	KindJob:      "Your task is done",
+	KindBrief:    "Your morning brief is ready",
 	KindTest:     "Notices from Keystone are on",
 }
 
@@ -95,6 +100,9 @@ type Event struct {
 	Watched bool
 	// Took is how long a reply took, from the person's message to its end.
 	Took time.Duration
+	// Asked says the person set the time this happens at, so quiet hours do
+	// not stop it: a brief on time.
+	Asked bool
 }
 
 // Func is what the turn runner, the task runner and research are given to
@@ -245,7 +253,7 @@ func (n *Notifier) personOf(ctx context.Context, s *tenant.Store) (person, error
 	p.titles, _ = strconv.ParseBool(get(KeyTitles))
 	for _, k := range strings.Split(get(KeyKinds), ",") {
 		switch k := Kind(strings.TrimSpace(k)); k {
-		case KindApproval, KindReply, KindJob:
+		case KindApproval, KindReply, KindJob, KindBrief:
 			p.kinds = append(p.kinds, k)
 		}
 	}
@@ -268,7 +276,7 @@ func (n *Notifier) personOf(ctx context.Context, s *tenant.Store) (person, error
 // settings and what their screens have open, and sends it in the
 // background. It never blocks for Apple's answer.
 func (n *Notifier) Notify(s *tenant.Store, e Event) {
-	if n == nil || s == nil || e.ChatID == "" {
+	if n == nil || s == nil || e.ChatID == "" && e.Kind != KindBrief {
 		return
 	}
 	ctx := context.Background()
@@ -289,6 +297,7 @@ const (
 	skipHeld     = "held for the end of quiet hours"
 	skipNoKey    = "the install has no APNs key"
 	skipNoChat   = "the chat is gone"
+	skipQuiet    = "it came late and in quiet hours"
 )
 
 // decide is Notify's rule. fromHeld says the event was held through quiet
@@ -321,6 +330,12 @@ func (n *Notifier) decide(ctx context.Context, s *tenant.Store, e Event, fromHel
 	if len(devices) == 0 {
 		return skipNoDevice
 	}
+	if e.ChatID == "" { // the brief: no chat to look at, no title, and one a day
+		if p.quiet.In(now) && !e.Asked {
+			return skipQuiet
+		}
+		return n.sendKeyed(s, Notice{Kind: e.Kind}, devices, e.RequestID)
+	}
 	for _, d := range devices {
 		if d.Open && d.OpenChat == e.ChatID {
 			return skipWatched
@@ -348,6 +363,16 @@ func (n *Notifier) decide(ctx context.Context, s *tenant.Store, e Event, fromHel
 	} else if ok && p.gap > 0 && now.Sub(sent) < p.gap && !now.Before(sent) {
 		return skipGap
 	}
+	notice := Notice{Kind: e.Kind, ChatID: e.ChatID}
+	if p.titles && !held {
+		notice.ChatTitle = title
+	}
+	return n.sendKeyed(s, notice, devices, e.RequestID)
+}
+
+// sendKeyed sends a notice with the install's key, when it has one, and
+// notes the chat it was about. It returns why nothing was sent, or "".
+func (n *Notifier) sendKeyed(s *tenant.Store, notice Notice, devices []Device, requestID string) string {
 	key, err := LoadKey(n.o.Install)
 	if err != nil {
 		n.mu.Lock()
@@ -359,14 +384,12 @@ func (n *Notifier) decide(ctx context.Context, s *tenant.Store, e Event, fromHel
 		}
 		return skipNoKey
 	}
-	if err := noteChat(ctx, s, e.ChatID, now); err != nil {
-		return "the notice could not be noted: " + err.Error()
+	if notice.ChatID != "" {
+		if err := noteChat(context.Background(), s, notice.ChatID, n.now()); err != nil {
+			return "the notice could not be noted: " + err.Error()
+		}
 	}
-	notice := Notice{Kind: e.Kind, ChatID: e.ChatID}
-	if p.titles && !held {
-		notice.ChatTitle = title
-	}
-	n.sendAll(s.TenantID(), key, notice, devices, e.RequestID)
+	n.sendAll(s.TenantID(), key, notice, devices, requestID)
 	return ""
 }
 
@@ -510,8 +533,8 @@ func (nt Notice) Payload() []byte {
 	if nt.Kind == KindApproval {
 		aps["interruption-level"] = "time-sensitive"
 	}
-	if nt.Kind == KindTest {
-		aps["thread-id"] = "keystone-test"
+	if nt.ChatID == "" {
+		aps["thread-id"] = "keystone-" + string(nt.Kind)
 	}
 	body := map[string]any{"aps": aps, "keystone_kind": string(nt.Kind)}
 	if nt.ChatID != "" {
@@ -598,6 +621,7 @@ func (n *Notifier) sendOne(ctx context.Context, s *tenant.Store, key Key, nt Not
 	if _, err := audit.Append(context.WithoutCancel(ctx), s, entry, d.token); err != nil {
 		n.logf("notices: %s tenant %s: the send's end could not be recorded: %v", requestID, s.TenantID(), err)
 	}
+	n.noteProblem(ctx, s, out)
 	if out.Outcome == "gone" {
 		if err := RemoveDevice(ctx, s, d.ID); err != nil && !errors.Is(err, ErrNoDevice) {
 			n.logf("notices: %s tenant %s: removing device %s, which Apple says is gone: %v", requestID, s.TenantID(), d.ID, err)
@@ -608,6 +632,27 @@ func (n *Notifier) sendOne(ctx context.Context, s *tenant.Store, key Key, nt Not
 		n.logf("notices: %s tenant %s: noting the send to device %s: %v", requestID, s.TenantID(), d.ID, err)
 	}
 	return out
+}
+
+// ProblemSend is the problem of notices that did not reach Apple's service,
+// or that it refused (P22-08).
+const ProblemSend = "notify.send"
+
+// noteProblem puts a send that failed on the person's list of problems, and
+// takes it off when one goes through again.
+func (n *Notifier) noteProblem(ctx context.Context, s *tenant.Store, out Outcome) {
+	var err error
+	switch out.Outcome {
+	case "sent":
+		_, err = problems.End(ctx, s, ProblemSend, n.now())
+	case "failed":
+		err = problems.Raise(ctx, s, ProblemSend, "A notice did not reach your phone: Apple's push service did not answer.", "", n.now())
+	case "refused":
+		err = problems.Raise(ctx, s, ProblemSend, "A notice did not reach your phone: Apple's push service refused it. "+out.Reason, "", n.now())
+	}
+	if err != nil {
+		n.logf("notices: tenant %s: noting a send on the problems list: %v", s.TenantID(), err)
+	}
 }
 
 // pushWithRenew sends with the install's token, and once more with a new

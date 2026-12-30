@@ -6774,6 +6774,449 @@
         "summary": "The entries of the signed-in person's own audit log that admin accounts' calls left: who read or changed what of theirs, through which route, and when. Oldest first, a page at a time."
       }
     },
+    "/api/v1/brief": {
+      "get": {
+        "parameters": [
+          {
+            "description": "YYYY-MM-DD. Empty is today.",
+            "in": "query",
+            "name": "day",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "brief": {
+                      "properties": {
+                        "day": {
+                          "type": "string"
+                        },
+                        "items": {
+                          "items": {
+                            "properties": {
+                              "at": {
+                                "type": "string"
+                              },
+                              "chat_id": {
+                                "type": "string"
+                              },
+                              "detail": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "line": {
+                                "type": "string"
+                              },
+                              "ref": {
+                                "type": "string"
+                              },
+                              "tap": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "ref",
+                              "line"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "written": {
+                          "format": "date-time",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "written",
+                        "items"
+                      ],
+                      "type": "object"
+                    },
+                    "days": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "time": {
+                      "type": "string"
+                    },
+                    "today": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "today",
+                    "days",
+                    "on",
+                    "time"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The signed-in person's morning brief for a day: today and tomorrow on their calendar, what is overdue or due, what waits for their word, and what went wrong. Written by code, with no model.",
+        "x-keystone-view": "brief"
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "brief": {
+                      "properties": {
+                        "day": {
+                          "type": "string"
+                        },
+                        "items": {
+                          "items": {
+                            "properties": {
+                              "at": {
+                                "type": "string"
+                              },
+                              "chat_id": {
+                                "type": "string"
+                              },
+                              "detail": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "line": {
+                                "type": "string"
+                              },
+                              "ref": {
+                                "type": "string"
+                              },
+                              "tap": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "ref",
+                              "line"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "written": {
+                          "format": "date-time",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "written",
+                        "items"
+                      ],
+                      "type": "object"
+                    },
+                    "days": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "time": {
+                      "type": "string"
+                    },
+                    "today": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "today",
+                    "days",
+                    "on",
+                    "time"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Writes today's brief now, or writes it again. What was pressed on a line stays. No notice is sent.",
+        "x-keystone-view": "brief"
+      }
+    },
+    "/api/v1/brief/stopped": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "stopped": {
+                      "items": {
+                        "properties": {
+                          "at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "line": {
+                            "type": "string"
+                          },
+                          "ref": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "ref",
+                          "line",
+                          "at"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "stopped"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "What the person asked not to be told of again.",
+        "x-keystone-view": "brief"
+      }
+    },
+    "/api/v1/brief/stopped/{about}/{ref}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "about",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Lets something stopped be in the brief again. Answers 204.",
+        "x-keystone-view": "brief"
+      }
+    },
+    "/api/v1/brief/tap": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "day": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "ref": {
+                    "type": "string"
+                  },
+                  "tap": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "day",
+                  "kind",
+                  "ref",
+                  "tap"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "brief": {
+                      "properties": {
+                        "day": {
+                          "type": "string"
+                        },
+                        "items": {
+                          "items": {
+                            "properties": {
+                              "at": {
+                                "type": "string"
+                              },
+                              "chat_id": {
+                                "type": "string"
+                              },
+                              "detail": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "line": {
+                                "type": "string"
+                              },
+                              "ref": {
+                                "type": "string"
+                              },
+                              "tap": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "ref",
+                              "line"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "written": {
+                          "format": "date-time",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "written",
+                        "items"
+                      ],
+                      "type": "object"
+                    },
+                    "days": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "time": {
+                      "type": "string"
+                    },
+                    "today": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "today",
+                    "days",
+                    "on",
+                    "time"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Marks a line done, dismissed or stopped, or takes that back with an empty tap. Done closes the goal or promise behind it. Stopped keeps it out of later briefs. Answers with the day's brief.",
+        "x-keystone-view": "brief"
+      }
+    },
     "/api/v1/chats": {
       "get": {
         "parameters": [
@@ -32056,6 +32499,41 @@
                       ],
                       "type": "object"
                     },
+                    "problems": {
+                      "items": {
+                        "properties": {
+                          "first": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "key": {
+                            "type": "string"
+                          },
+                          "last": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "link": {
+                            "type": "string"
+                          },
+                          "times": {
+                            "type": "integer"
+                          },
+                          "what": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "what",
+                          "times",
+                          "first",
+                          "last"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "schedules": {
                       "properties": {
                         "enabled": {
@@ -32289,6 +32767,7 @@
                     "models",
                     "traces",
                     "limits",
+                    "problems",
                     "crossed"
                   ],
                   "type": "object"
@@ -32309,6 +32788,37 @@
           }
         },
         "summary": "Operations and Monitor: your background tasks and scheduled runs by state, with the newest, the stuck and the failed; your schedules with their next and last runs; each model's calls, errors, refusals and median time over operations.health_window, with its last error; your newest traces, each turn or run with its calls, tool steps, tokens, cost and outcome; and every limit (the monthly cap, the memory reserve, the disk, your database, files and artifacts, and the budget of each run under way) with its share used, its watch level and its trend.",
+        "x-keystone-view": "operations"
+      }
+    },
+    "/api/v1/operations/problems/{problem}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "problem",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Takes a problem off your list once you have seen it. It comes back if it happens again. Answers 204.",
         "x-keystone-view": "operations"
       }
     },
@@ -38815,6 +39325,453 @@
         },
         "summary": "Put back the words a skill had before its last change. It takes no body.",
         "x-keystone-view": "skills"
+      }
+    },
+    "/api/v1/state": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "closed": {
+                      "items": {
+                        "properties": {
+                          "changed": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "chat_id": {
+                            "type": "string"
+                          },
+                          "closed": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "confirmed": {
+                            "type": "boolean"
+                          },
+                          "created": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "due": {
+                            "type": "string"
+                          },
+                          "due_words": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "owes": {
+                            "type": "string"
+                          },
+                          "sensitive": {
+                            "type": "boolean"
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "source_id": {
+                            "type": "string"
+                          },
+                          "stated": {
+                            "type": "boolean"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "who": {
+                            "type": "string"
+                          },
+                          "words": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "words",
+                          "status",
+                          "source",
+                          "stated",
+                          "confirmed",
+                          "sensitive",
+                          "created",
+                          "changed"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "open": {
+                      "items": {
+                        "properties": {
+                          "changed": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "chat_id": {
+                            "type": "string"
+                          },
+                          "closed": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "confirmed": {
+                            "type": "boolean"
+                          },
+                          "created": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "due": {
+                            "type": "string"
+                          },
+                          "due_words": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "owes": {
+                            "type": "string"
+                          },
+                          "sensitive": {
+                            "type": "boolean"
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "source_id": {
+                            "type": "string"
+                          },
+                          "stated": {
+                            "type": "boolean"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "who": {
+                            "type": "string"
+                          },
+                          "words": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "words",
+                          "status",
+                          "source",
+                          "stated",
+                          "confirmed",
+                          "sensitive",
+                          "created",
+                          "changed"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "today": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "today",
+                    "open",
+                    "closed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "What Keystone thinks the person is working toward, and what was promised by them or to them, with where each came from and whether they have confirmed it.",
+        "x-keystone-view": "brief"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "due": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "owes": {
+                    "type": "string"
+                  },
+                  "who": {
+                    "type": "string"
+                  },
+                  "words": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "words"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "changed": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "closed": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "confirmed": {
+                      "type": "boolean"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "due": {
+                      "type": "string"
+                    },
+                    "due_words": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "owes": {
+                      "type": "string"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "source_id": {
+                      "type": "string"
+                    },
+                    "stated": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "who": {
+                      "type": "string"
+                    },
+                    "words": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "words",
+                    "status",
+                    "source",
+                    "stated",
+                    "confirmed",
+                    "sensitive",
+                    "created",
+                    "changed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Adds a goal or a promise (201).",
+        "x-keystone-view": "brief"
+      }
+    },
+    "/api/v1/state/{item}": {
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "confirmed": {
+                    "type": "boolean"
+                  },
+                  "due": {
+                    "type": "string"
+                  },
+                  "owes": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "who": {
+                    "type": "string"
+                  },
+                  "words": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "changed": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "closed": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "confirmed": {
+                      "type": "boolean"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "due": {
+                      "type": "string"
+                    },
+                    "due_words": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "owes": {
+                      "type": "string"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "source_id": {
+                      "type": "string"
+                    },
+                    "stated": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "who": {
+                      "type": "string"
+                    },
+                    "words": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "words",
+                    "status",
+                    "source",
+                    "stated",
+                    "confirmed",
+                    "sensitive",
+                    "created",
+                    "changed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Corrects a goal or promise, confirms it, or marks it done, dropped or open. One that is dropped stays on record, so it is not raised again.",
+        "x-keystone-view": "brief"
       }
     },
     "/api/v1/stream/test": {

@@ -18,6 +18,7 @@ import { Memory, MemoryFromChats, MemoryNewPage, MemoryPageScreen } from "./Memo
 import { ProjectPage, Projects } from "./Projects";
 import { Operations } from "./Operations";
 import { useTheme, type ThemeChoice } from "./theme";
+import { StatePage, TodayPage } from "./Today";
 import { ViewGuard } from "./ViewGuard"; // P15-04: a screen of a view the person does not have says so
 import { useViewsOf } from "./viewsCalls";
 
@@ -159,6 +160,8 @@ export function App() {
           <Route path="/artifacts" element={<Artifacts />} />
           <Route path="/agents" element={<Soon title="Agents" />} />
           <Route path="/scheduled" element={<Scheduled />} />
+          <Route path="/brief" element={<TodayPage onSignedOut={check} />} />
+          <Route path="/brief/list" element={<StatePage onSignedOut={check} />} />
           <Route path="/money" element={<Money onSignedOut={check} />} />
           <Route path="/skills" element={<SkillsPage tab="skills" onSignedOut={check} />} />
           <Route path="/skills/hooks" element={<SkillsPage tab="hooks" onSignedOut={check} />} />

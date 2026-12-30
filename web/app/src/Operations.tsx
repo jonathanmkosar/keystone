@@ -18,6 +18,7 @@ import { openInspector } from "./Inspector";
 import {
   amount,
   dollars,
+  clearProblem,
   readOperations,
   readTasksPage,
   withEarlier,
@@ -272,20 +273,20 @@ export function Operations({ onSignedOut }: { onSignedOut?: () => void }) {
       {loaded.state === "failed" && (
         <p className="quiet">{loaded.signedOut ? "You are signed out. Sign in, then open this page again." : "The report could not be read. Check that the server is running, then read it again."}</p>
       )}
-      {loaded.state === "ready" && <Report report={loaded.report} now={now} />}
+      {loaded.state === "ready" && <Report report={loaded.report} now={now} onSeen={(key) => void clearProblem(key).catch(() => undefined).then(load)} />}
       {loaded.state === "ready" && <ConnectorsWatch read={loaded.read} />}
       {loaded.state === "ready" && <SearchWatch read={loaded.read} />}
     </div>
   );
 }
 
-function Report({ report, now }: { report: OpsReport; now: number }) {
+function Report({ report, now, onSeen }: { report: OpsReport; now: number; onSeen: (key: string) => void }) {
   const limits = report.limits.filter((l) => !l.key.startsWith("run:"));
   const runs = report.limits.filter((l) => l.key.startsWith("run:"));
   return (
     <>
       <Tiles report={report} now={now} />
-      <Attention report={report} now={now} />
+      <Attention report={report} now={now} onSeen={onSeen} />
       <section className="ops-section" aria-label="Room to grow">
         <h2 className="ops-over">Room to grow</h2>
         <LimitTable limits={limits} now={now} label="Room to grow, a table" />
@@ -375,7 +376,7 @@ function Tiles({ report, now }: { report: OpsReport; now: number }) {
 
 type AttentionRow = { key: string; tone: string; state: string; what: ReactNode; why: string; when: string; go?: ReactNode };
 
-function Attention({ report, now }: { report: OpsReport; now: number }) {
+function Attention({ report, now, onSeen }: { report: OpsReport; now: number; onSeen: (key: string) => void }) {
   const rows: AttentionRow[] = [];
   for (const l of report.limits) {
     if (!l.crossed) continue;
@@ -435,6 +436,24 @@ function Attention({ report, now }: { report: OpsReport; now: number }) {
       why: s.last_run.error ? sentence(s.last_run.error) : "Its last run did not finish.",
       when: ago(s.last_run.started, now),
       go: <Link to="/scheduled">Scheduled</Link>,
+    });
+  }
+  for (const p of report.problems ?? []) {
+    rows.push({
+      key: "problem-" + p.key,
+      tone: "warn",
+      state: "Problem",
+      what: p.what,
+      why: p.times === 1 ? "Once." : `${p.times} times since ${ago(p.first, now)}.`,
+      when: ago(p.last, now),
+      go: (
+        <>
+          {p.link && <Link to={p.link}>Look</Link>}{" "}
+          <button type="button" className="button" onClick={() => onSeen(p.key)}>
+            Seen
+          </button>
+        </>
+      ),
     });
   }
   return (

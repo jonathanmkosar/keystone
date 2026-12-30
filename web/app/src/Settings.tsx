@@ -166,6 +166,7 @@ export function Settings(props: Props) {
               <Route path="tools" element={<SectionPage id="tools" shared={shared} />} />
               <Route path="schedules" element={<SectionPage id="schedules" shared={shared} />} />
               <Route path="connections" element={<SectionPage id="connections" shared={shared} />} />
+              <Route path="brief" element={<SectionPage id="brief" shared={shared} />} />
               <Route path="money" element={<SectionPage id="money" shared={shared} />} />
               <Route path="activity" element={<SectionPage id="activity" shared={shared} />} />
               <Route path="system" element={<SectionPage id="system" shared={shared} />} />

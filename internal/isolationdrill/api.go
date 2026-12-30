@@ -14,6 +14,7 @@ import (
 
 	"keystone/internal/api"
 	"keystone/internal/audit"
+	"keystone/internal/brief"
 	"keystone/internal/schedules"
 	"keystone/internal/seam"
 	"keystone/internal/shareapi"
@@ -102,7 +103,16 @@ func (g *rig) pathValue(path, name string) string {
 	case "kind":
 		return "page"
 	case "ref":
+		if strings.HasPrefix(path, api.Prefix+"brief/") {
+			return f.promise
+		}
 		return f.page
+	case "about":
+		return "state"
+	case "item":
+		return f.promise
+	case "problem":
+		return drillProblem
 	case "key":
 		return "agents.time_zone"
 	case "name":
@@ -210,6 +220,12 @@ func (g *rig) bodyFor(method, path string) (string, []byte) {
 		return `{"name":"Taken"}`, nil
 	case "PUT /api/v1/money/budgets":
 		return `{"category":"Taken","month":"2026-11","cents":100}`, nil
+	case "POST /api/v1/brief/tap":
+		return jsonOf(brief.TapBody{Day: f.briefDay, Kind: brief.KindOverdue, Ref: f.promise, Tap: brief.TapDone}), nil
+	case "POST /api/v1/state":
+		return `{"kind":"goal","words":"Taken"}`, nil
+	case "PATCH /api/v1/state/{item}":
+		return `{"status":"dropped"}`, nil
 	case "POST /api/v1/money/files":
 		return "", []byte("Date,Description,Amount\n2026-11-04,Quay Kiosk,-3.00\n")
 	case "POST /api/v1/skills", "PATCH /api/v1/skills/{skill}":

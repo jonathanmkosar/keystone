@@ -74,7 +74,7 @@ test("about ten sections in the four groups of the owner's map, in order", () =>
       ["You", ["Profile", "Appearance"]],
       ["Chats", ["Chats and styles", "Approvals", "Models and thinking", "Memory and knowledge"]],
       ["Agents", ["Tools and research", "Scheduled tasks", "Connectors and web search"]],
-      ["Activity", ["Money", "Usage and operations", "System and limits"]],
+      ["Activity", ["Morning brief and notices", "Money", "Usage and operations", "System and limits"]],
     ],
   );
   assert.deepEqual(ids, [...sectionScreens], "each section is a route of Settings (settingsHome.ts)");
@@ -169,6 +169,7 @@ test("only a handful of each section's settings are everyday, and they are the o
     tools: ["agents.paused", "agents.research_budget_ask", "agents.tools_enabled", "research.suggest"],
     schedules: ["agents.schedule_budget_usd", "agents.schedules_paused", "agents.time_zone"],
     connections: ["weather.home", "weather.units"],
+    brief: ["brief.from_chats", "brief.on", "brief.time", "notify.on", "notify.quiet_hours"],
     money: ["money.hosted_models", "money.read_every"],
     activity: ["usage.report_period"],
     system: [],

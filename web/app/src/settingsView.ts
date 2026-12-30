@@ -115,6 +115,8 @@ const headings: [prefix: string, heading: string][] = [
   ["chats.turn_", "Models"],
   ["interface.", "Appearance"], // P10-18: how the interface behaves, such as Ctrl+F in a chat
 
+  ["brief.", "Morning brief"], // P22-09
+  ["notify.", "Notices on your phone"], // P22-04
   ["money.", "Money"], // P30
   ["usage.", "Usage and spending"],
   ["operations.", "Operations"],
@@ -334,12 +336,13 @@ export type SectionId =
   | "tools"
   | "schedules"
   | "connections"
+  | "brief"
   | "money"
   | "activity"
   | "system";
 
 /** The icons a section may wear. Each is a name in Icon.tsx. */
-export type SectionIcon = "person" | "sun" | "chats" | "approve" | "thinking" | "memory" | "tool" | "scheduled" | "plug" | "money" | "usage" | "settings";
+export type SectionIcon = "person" | "sun" | "chats" | "approve" | "thinking" | "memory" | "tool" | "scheduled" | "plug" | "today" | "money" | "usage" | "settings";
 
 /**
  * A screen of its own that a section opens: Models and keys, Styles,
@@ -445,6 +448,14 @@ export const sections: readonly SettingsSection[] = [
     ],
   },
   {
+    id: "brief",
+    name: "Morning brief and notices",
+    group: "Activity",
+    icon: "today",
+    note: "When your brief is written, what it listens for, and what your phone is told.",
+    pages: [{ to: "/brief", label: "Today", line: "Your morning brief, goals and promises.", leaves: true }],
+  },
+  {
     id: "money",
     name: "Money",
     group: "Activity",
@@ -508,6 +519,8 @@ const headingSections: Record<string, SectionId> = {
   "Web search and pages": "connections",
   Google: "connections",
   Weather: "connections",
+  "Morning brief": "brief",
+  "Notices on your phone": "brief",
   Money: "money",
   "Usage and spending": "activity",
   Operations: "activity",

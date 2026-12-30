@@ -21,6 +21,7 @@ import (
 	"keystone/internal/adminview"
 	"keystone/internal/api"
 	"keystone/internal/artifacts"
+	"keystone/internal/brief"
 	"keystone/internal/connectors"
 	"keystone/internal/debugfile"
 	"keystone/internal/jobs"
@@ -162,6 +163,8 @@ type Config struct {
 	// Money is how often feeds are looked for and how large a statement may
 	// be (P30).
 	Money moneyapi.Config
+	// Brief is the morning brief's settings (P22-09).
+	Brief brief.Config
 	// NotifyReach is how Apple's push service is reached. It is not a
 	// setting: nil means the network; a check gives a stand-in's
 	// (notify/apnstest).
@@ -173,6 +176,8 @@ type Config struct {
 	// money reads the person's feeds and serves the Money page (P30).
 	// Handler and routes make it when it is nil.
 	money *moneyapi.Keeper
+	// brief writes each person's morning brief and serves its page (P22-09).
+	brief *brief.Keeper
 }
 
 // Defaults returns the configuration as the settings registry ships it,
@@ -259,6 +264,10 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	if c.Access, err = access.ReadOptions(get); err != nil {
 		return Config{}, err
 	}
+	// The morning brief (P22-09), in settings/brief.json.
+	if c.Brief, err = brief.ReadConfig(get); err != nil {
+		return Config{}, err
+	}
 	// Money (P30), in settings/money.json.
 	if c.Money, err = moneyapi.ReadConfig(get); err != nil {
 		return Config{}, err
@@ -332,6 +341,9 @@ func routes(c Config, log *api.Log) []api.Route {
 	}
 	if c.money == nil {
 		c.money = moneyapi.New(moneyapi.Options{Install: c.Install, Config: c.Money, Logf: log.Printf, Now: c.Clock}) // P30
+	}
+	if c.brief == nil {
+		c.brief = c.newBrief(log) // P22-09, after the notifier that tells of it
 	}
 	if c.jobs == nil {
 		c.jobs = c.newJobs(log) // background tasks (P8-01), before the turn runner and its tools
@@ -416,6 +428,8 @@ func routes(c Config, log *api.Log) []api.Route {
 	all = append(all, notify.Routes(c.notifier)...)
 	// Money (P30): the person's accounts, what they report, and the files.
 	all = append(all, c.money.Routes()...)
+	// The morning brief, and the goals and promises behind it (P22-07, P22-09).
+	all = append(all, c.brief.Routes()...)
 	// The admin account's routes (P15-01), behind the admin door. They are
 	// given the one view of people, and never the install (decision 0644).
 	all = append(all, adminapi.Routes(adminapi.Options{View: adminview.New(c.Install), Open: c.openAdmin, Accounts: c.Admin, SecureCookie: c.SecureCookie, Log: log})...)
@@ -460,6 +474,9 @@ func Handler(c Config) (http.Handler, error) {
 	}
 	if c.money == nil {
 		c.money = moneyapi.New(moneyapi.Options{Install: c.Install, Config: c.Money, Logf: log.Printf, Now: c.Clock}) // P30
+	}
+	if c.brief == nil {
+		c.brief = c.newBrief(log) // P22-09, after the notifier that tells of it
 	}
 	if c.jobs == nil {
 		c.jobs = c.newJobs(log) // background tasks (P8-01), before the turn runner and its tools
@@ -517,6 +534,8 @@ func Handler(c Config) (http.Handler, error) {
 	// Then each person's connected accounts are read when they are due
 	// (P30).
 	c.money.Start(c.runner)
+	// Then each person's morning brief is written at its time (P22-09).
+	c.brief.Start(c.runner)
 	return api.Handler(api.Options{
 		Install:      c.Install,
 		Log:          log,

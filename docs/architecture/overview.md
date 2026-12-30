@@ -40,6 +40,7 @@ The design is in [`docs/plan/PLAN.md`](../plan/PLAN.md). This page says what exi
 | Calls with no chat | `internal/aside` | A model call Keystone makes outside any conversation, such as sorting a message or writing a brief: always sensitive, routed only to local and trusted models, refused a second time in the call, and recorded as every call is. A guard of fixed rule 3. | [aside-calls.md](aside-calls.md) |
 | Leave for a task | `internal/tools/leave`, `internal/tools/approval`, `internal/turn` | One answer from the person lets the tools its card named run without asking, for a while, in that chat. Anything that reaches other people still asks | [task-leave.md](task-leave.md) |
 | Skills | `internal/skills`, `internal/turn` (`skills.go`) | How a person wants a kind of work done, named in every call and loaded when the work comes up; one the agent writes is kept only on the person's answer, each time | [skills.md](skills.md) |
+| Morning brief | `internal/brief`, `internal/state`, `internal/problems`, `internal/turn` (`heard.go`) | A brief each morning from the calendar and from goals and promises, written by code, and the list of what went wrong. [brief.md](brief.md) |
 | Money | `internal/money`, `internal/moneyapi`, `internal/turn` (`money.go`) | What a person's accounts report, from SimpleFIN and files: spending, budgets, balances and payroll. It only reads. [money.md](money.md) |
 | Hooks | `internal/hooks`, `internal/turn` (`hooks.go`) | The person's own checks around a tool call: one can stop it or add a note, and never allow it | [hooks.md](hooks.md) |
 | Steering | `internal/turn` (`steer.go`) | A message sent while a turn works joins it at its next step, is answered after it, or stops it; a card that waits closes for it, and a call that would change something waits until it is read | [steering.md](steering.md) |
@@ -590,6 +591,8 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1104 | [The first feed is SimpleFIN](decisions/1104-the-first-feed-is-simplefin.md) |
 | 1105 | [A person's money is read by a model on their own machines](decisions/1105-a-persons-money-is-read-by-a-model-on-their-own-machines.md) |
 | 1106 | [One Google client for everyone, set by the admin](decisions/1106-one-google-client-for-everyone-set-by-the-admin.md) |
+| 1111 | [The first brief is written by code, and rings once](decisions/1111-the-first-brief-is-written-by-code-and-rings-once.md) |
+| 1110 | [Goals and promises are heard in the memory pass's own call](decisions/1110-goals-and-promises-are-heard-in-the-memory-passs-own-call.md) |
 | 1109 | [Work for every person goes through one walk](decisions/1109-work-for-every-person-goes-through-one-walk.md) |
 | 1108 | [What Keystone gathers by itself is in a second sealed file](decisions/1108-what-keystone-gathers-by-itself-is-in-a-second-sealed-file.md) |
 | 1107 | [Keystone runs a Waymarks for each person who has no memory](decisions/1107-keystone-runs-a-waymarks-for-each-person-who-has-no-memory.md) |

@@ -261,6 +261,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P22-07, P22-08 and P22-09, goals and promises, the problems list and the first morning brief, done: the memory pass notes what a person means to do and has promised, a brief is written each morning by code from that and their calendar, and what goes wrong by itself is on a list (agents 066, decisions 1110 and 1111). Next for the brief: its iPhone screens, then P22-06, P22-10 and on, which bring mail.
 - P22-02, the second sealed file and one way to walk people, done: `watch.db` for what Keystone gathers by itself, and `Install.Each` with its check. Decisions 1108 and 1109, core 045. Next for the morning brief: P22-07 goals and promises, P22-08 the problems list, then P22-09 the first brief by code alone.
 - P12-05, Google for everyone, built on the owner's word of December 27, 2026, provisional on his Google client: one client set by the admin, and a sign-in the phone app can finish (agents 065, decision 1106).
 - P12-06, Waymarks for everyone, in progress and off: Keystone makes, runs, connects and ends a Waymarks for each person with no memory (knowledge 022, decision 1107). A person's backup holds it (knowledge 023). Left: Waymarks' own pages through Keystone.

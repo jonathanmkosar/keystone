@@ -165,7 +165,16 @@ export type OpsReport = {
   traces: OpsTrace[];
   limits: OpsLimit[];
   crossed: number;
+  /** What went wrong while Keystone worked by itself. A server from before it sends none. */
+  problems?: OpsProblem[];
 };
+
+export type OpsProblem = { key: string; what: string; link?: string; times: number; first: string; last: string };
+
+/** Takes a problem off the list. It comes back if it happens again. */
+export async function clearProblem(key: string): Promise<void> {
+  await call("DELETE", `/api/v1/operations/problems/${encodeURIComponent(key)}`);
+}
 
 export type OpsWatch = { at: string; crossed: OpsLimit[] };
 

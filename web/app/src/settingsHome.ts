@@ -19,6 +19,7 @@ export const sectionScreens: readonly string[] = [
   "tools",
   "schedules",
   "connections",
+  "brief",
   "money",
   "activity",
   "system",

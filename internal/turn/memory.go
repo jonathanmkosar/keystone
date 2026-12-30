@@ -291,15 +291,18 @@ func (r *Runner) memoryPass(s *tenant.Store, p memory.Pass) {
 		broke("The model's answer was not the facts that were asked for.", err)
 		return
 	}
+	// Fixed rule 3 again, after the call: if the chat was sent sensitive
+	// content while the model read, its facts are taken to be sensitive too,
+	// and Add refuses them from a model that may not read such content.
+	sensitive := held || r.sensitive(bg, s, t, false)
+	if o.Also != "" && (!sensitive || out.model.MayReadSensitive()) {
+		r.heard(bg, s, t, x, seam.Text(out.resp.Message), sensitive)
+	}
 	if len(read.Facts) == 0 {
 		end(memory.StatusDone, "")
 		return
 	}
 
-	// Fixed rule 3 again, after the call: if the chat was sent sensitive
-	// content while the model read, its facts are taken to be sensitive too,
-	// and Add refuses them from a model that may not read such content.
-	sensitive := held || r.sensitive(bg, s, t, false)
 	if sensitive && !held {
 		if space, err = memory.Target(ctx, ks, true, o); err != nil {
 			end(memory.StatusSkipped, nowhere(o))
@@ -460,6 +463,9 @@ func (r *Runner) memoryOptions(ctx context.Context, s *tenant.Store) (memory.Opt
 		FactMaxChars:    whole(memory.SettingFactMaxChars),
 		MessageMaxChars: whole(memory.SettingMessageMaxChars),
 		MaxOutputTokens: whole(memory.SettingMaxOutputTokens),
+	}
+	if r.setting(ctx, s, SettingFromChats) == "true" {
+		o.Also = r.setting(ctx, s, SettingStatePrompt)
 	}
 	timeout, err := time.ParseDuration(r.setting(ctx, s, memory.SettingTimeout))
 	if err != nil || timeout < memoryTimeoutMin || timeout > memoryTimeoutMax {

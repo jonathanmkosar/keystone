@@ -136,6 +136,12 @@ const shapes = {
       <path d="M16 14.5h.01" />
     </>
   ),
+  today: (
+    <>
+      <path d="M5 6.5h14v13H5zM5 10.5h14M9 4v4M15 4v4" />
+      <path d="m9.5 15 2 2 3.5-3.5" />
+    </>
+  ),
   skills: <path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" />,
   plug: <path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" />,
   // Gmail and Calendar's steps (P12-02).

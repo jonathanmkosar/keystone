@@ -1,0 +1,105 @@
+// The words of the Today page (P22-07, P22-09), as plain functions.
+
+import type { BriefItem, BriefKind, StateItem, Today } from "./briefCalls";
+
+const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+const at = (day: string) => {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, (m ?? 1) - 1, d));
+};
+
+/** Whole days from one day to another; below 0 for one before. */
+export function daysUntil(day: string, today: string): number {
+  return Math.round((at(day).getTime() - at(today).getTime()) / 86_400_000);
+}
+
+/** "Wednesday, December 2". */
+export function longDay(day: string): string {
+  const d = at(day);
+  return `${weekdays[d.getUTCDay()]}, ${months[d.getUTCMonth()]} ${d.getUTCDate()}`;
+}
+
+/** A day said from today: "today", "Friday", "3 days ago", "Dec 20". */
+export function nearDay(day: string, today: string): string {
+  const n = daysUntil(day, today);
+  if (n === 0) return "today";
+  if (n === 1) return "tomorrow";
+  if (n === -1) return "yesterday";
+  if (n < 0 && n > -31) return `${-n} days ago`;
+  const d = at(day);
+  if (n > 0 && n < 7) return weekdays[d.getUTCDay()];
+  const short = `${months[d.getUTCMonth()].slice(0, 3)} ${d.getUTCDate()}`;
+  return day.slice(0, 4) === today.slice(0, 4) ? short : `${short}, ${day.slice(0, 4)}`;
+}
+
+/** 09:00 as "9:00 AM". */
+export function clock(time: string): string {
+  const [h, m] = time.split(":").map(Number);
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
+/** What is beside a line: its time, or the day it is due. */
+export function besideWords(item: Pick<BriefItem, "kind" | "at">, today: string): string {
+  if (item.kind === "today" || item.kind === "tomorrow") return item.at ? clock(item.at) : "All day";
+  if (item.kind === "overdue" || item.kind === "due") return item.at ? nearDay(item.at, today) : "";
+  return "";
+}
+
+export type Part = { name: string; items: BriefItem[] };
+
+const parts: { name: string; kinds: BriefKind[] }[] = [
+  { name: "On your calendar", kinds: ["today"] },
+  { name: "Due", kinds: ["overdue", "due"] },
+  { name: "Is this right?", kinds: ["ask"] },
+  { name: "Tomorrow", kinds: ["tomorrow"] },
+  { name: "Went wrong", kinds: ["problem"] },
+];
+
+/** The brief's lines by part, leaving out the parts with none and the lines dismissed. */
+export function partsOf(items: BriefItem[]): Part[] {
+  return parts.map((p) => ({ name: p.name, items: items.filter((i) => p.kinds.includes(i.kind) && i.tap !== "dismissed") })).filter((p) => p.items.length > 0);
+}
+
+/** How many lines still want the person: not the calendar's, and none that was pressed. */
+export function waitingIn(items: BriefItem[]): number {
+  return items.filter((i) => !i.tap && (i.kind === "overdue" || i.kind === "due" || i.kind === "ask")).length;
+}
+
+/** What the page says when the day has no brief. */
+export function noBriefWords(t: Pick<Today, "on" | "time" | "today">, day: string): string {
+  if (day !== t.today) return "No brief was written that day.";
+  return t.on ? `Your brief is written at ${clock(t.time)}.` : "The morning brief is off.";
+}
+
+/** The card's words on the new chat screen: the next event and what is due. Empty when there is nothing to say. */
+export function cardWords(items: BriefItem[], now: string): { main: string; under: string } | undefined {
+  const next = items.find((i) => i.kind === "today" && !i.tap && i.at && i.at >= now);
+  const waiting = waitingIn(items);
+  const due = waiting === 0 ? "" : waiting === 1 ? "1 thing waits for you" : `${waiting} things wait for you`;
+  if (next) return { main: `${clock(next.at ?? "")} ${next.line}`, under: due };
+  return due ? { main: due, under: "" } : undefined;
+}
+
+/** Whose it is and when, under a goal or promise. */
+export function underWords(s: StateItem, today: string): string {
+  const who = s.kind === "goal" ? "" : s.owes === "me" ? (s.who ? `You told ${s.who}` : "You said you would") : s.who ? `${s.who} told you` : "Promised to you";
+  const late = s.due && daysUntil(s.due, today) < 0 && s.status === "open";
+  const when = s.due ? `${late ? "was due" : "due"} ${nearDay(s.due, today)}` : s.due_words ? `“${s.due_words}”` : "";
+  const line = [who, when, s.stated ? "" : "worked out, not said outright"].filter(Boolean).join(" · ");
+  return line.charAt(0).toUpperCase() + line.slice(1);
+}
+
+export type StateGroup = { name: string; items: StateItem[] };
+
+/** The open list as the page has it: what Keystone asks about first. */
+export function stateGroups(open: StateItem[]): StateGroup[] {
+  const sure = open.filter((s) => s.confirmed);
+  return [
+    { name: "Is this right?", items: open.filter((s) => !s.confirmed) },
+    { name: "You promised", items: sure.filter((s) => s.kind === "promise" && s.owes === "me") },
+    { name: "Promised to you", items: sure.filter((s) => s.kind === "promise" && s.owes !== "me") },
+    { name: "Goals", items: sure.filter((s) => s.kind === "goal") },
+  ].filter((g) => g.items.length > 0);
+}

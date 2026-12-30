@@ -461,3 +461,28 @@ func TestQuietHoursRead(t *testing.T) {
 		t.Error("empty is not no quiet hours")
 	}
 }
+
+// The morning brief's notice is about no chat and holds none of its words
+// (P22-09). Quiet hours do not stop the one the person set a time for, and
+// stop one that comes late.
+func TestTheBriefsNoticeSaysOnlyThatItIsReady(t *testing.T) {
+	r := newRig(t, true)
+	r.register(tokenOne, notify.EnvProduction)
+	r.set(notify.KeyQuietHours, "11:00-13:00") // it is noon
+	if got := r.notify(notify.Event{Kind: notify.KindBrief}); len(got) != 0 {
+		t.Errorf("a late brief in quiet hours sent %d", len(got))
+	}
+	got := r.notify(notify.Event{Kind: notify.KindBrief, Asked: true})
+	if len(got) != 1 {
+		t.Fatalf("a brief on time sent %d, want 1", len(got))
+	}
+	aps, _ := got[0].Payload["aps"].(map[string]any)
+	alert, _ := aps["alert"].(map[string]any)
+	if alert["title"] != "Your morning brief is ready" || alert["body"] != nil || aps["thread-id"] != "keystone-brief" || got[0].Payload["keystone_kind"] != "brief" || got[0].Payload["chat_id"] != nil {
+		t.Errorf("the notice is %v", got[0].Payload)
+	}
+	r.set(notify.KeyKinds, "approval,reply,job")
+	if got := r.notify(notify.Event{Kind: notify.KindBrief, Asked: true}); len(got) != 0 {
+		t.Errorf("left out of notify.kinds it sent %d", len(got))
+	}
+}

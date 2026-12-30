@@ -17,6 +17,7 @@ A part of Keystone a person may or may not have. It is plain data (`views.View`)
 | `artifacts` | | `/artifacts` | `artifacts…`, `chats/{id}/artifacts…`, `chats/{id}/visuals…` | `create_artifact`, `update_artifact`, `read_artifact` |
 | `tasks` | | `/agents` | `chats/{id}/tasks…`, `chats/{id}/subagents…`, `chats/{id}/research…`, `research…` | `start_background_task`, `run_subagents`, `propose_research` |
 | `scheduled` | | `/scheduled` | `schedules…`, `wiki-jobs…` | |
+| `brief` | | `/brief` | `brief…`, `state…` | |
 | `money` | | `/money` | `money…` | `read_money` |
 | `skills` | | `/skills` | `skills…`, `hooks…` | `load_skill`, `save_skill`, `save_hook` |
 | `memory` | | `/memory` | `memory…`, `knowledge/embeddings…` | every knowledge lookup |

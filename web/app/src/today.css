@@ -1,0 +1,86 @@
+/* The Today page (P22-09), on the Money page's cards. */
+
+.today-day {
+  margin: 0;
+  font: 600 20px/28px var(--font-sans);
+}
+
+.today-days {
+  min-height: 44px;
+}
+
+.today-line {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 20px;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.today-line-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.today-line-top .today-more {
+  align-self: center;
+  margin: -11px -12px -11px -8px;
+}
+
+.today-line-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.today-line-name {
+  overflow-wrap: anywhere;
+}
+
+.today-line-name::first-letter {
+  text-transform: uppercase;
+}
+
+.today-part > .set-subheading {
+  margin-bottom: 8px;
+}
+
+.today-line.is-pressed .today-line-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.today-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 14px;
+}
+
+.today-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.today-form {
+  padding: 4px 0;
+}
+
+.set-card > .today-form {
+  padding: 16px 20px;
+}
+
+.today-closed {
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 44px;
+  cursor: pointer;
+}

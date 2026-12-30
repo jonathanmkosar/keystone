@@ -7,8 +7,11 @@ import (
 	"time"
 
 	"keystone/internal/api"
+	"keystone/internal/brief"
 	"keystone/internal/money"
 	"keystone/internal/moneyapi"
+	"keystone/internal/problems"
+	"keystone/internal/state"
 	"keystone/internal/tenant"
 )
 
@@ -48,6 +51,35 @@ func (g *rig) fillWatch() error {
 	}
 	return nil
 }
+
+// fillBrief gives the first person a promise, a problem, a brief with both,
+// and something stopped (P22-07 to P22-09).
+func (g *rig) fillBrief() error {
+	f, one := &g.first, g.one
+	var it state.Item
+	if err := g.as(one, "POST", "state", jsonOf(brief.NewItem{Kind: state.KindPromise, Words: "return the lantern " + g.mark("promise"), Who: "Harbour " + g.mark("promise-to"), Owes: state.OwesMe,
+		Due: time.Now().AddDate(0, 0, -3).Format("2006-01-02")}), http.StatusCreated, &it); err != nil {
+		return err
+	}
+	f.promise = it.ID
+	if err := g.with(one.id, func(s *tenant.Store) error {
+		return problems.Raise(context.Background(), s, drillProblem, "The lantern feed did not answer. "+g.mark("problem"), "", time.Now())
+	}); err != nil {
+		return err
+	}
+	var r brief.Reply
+	if err := g.as(one, "POST", "brief", "", http.StatusOK, &r); err != nil {
+		return err
+	}
+	if r.Brief == nil || len(r.Brief.Items) != 2 {
+		return fmt.Errorf("the first person's brief is %+v, not a promise and a problem", r.Brief)
+	}
+	f.briefDay = r.Brief.Day
+	return g.as(one, "POST", "brief/tap", jsonOf(brief.TapBody{Day: f.briefDay, Kind: brief.KindOverdue, Ref: f.promise, Tap: brief.TapStopped}), http.StatusOK, nil)
+}
+
+// drillProblem is the key of the first person's problem.
+const drillProblem = "drill.lanterns"
 
 func (g *rig) fillMoney() error {
 	f, one := &g.first, g.one
