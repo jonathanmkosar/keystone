@@ -264,3 +264,60 @@ func TestALineOpensAChatOfItsOwn(t *testing.T) {
 		t.Errorf("opened %q", got)
 	}
 }
+
+func TestThePersonJudgesTheirOwnMail(t *testing.T) {
+	g := newRig(t)
+	db, err := g.s.Watch()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 1; i <= 60; i++ {
+		stands, said := signals.Filed, "file"
+		if i%5 == 0 {
+			stands, said = signals.Brief, "brief"
+		}
+		g.came(i, signals.Gmail, dana, "Letter", stands, "")
+		if _, err := db.Exec("UPDATE signals SET said = ? WHERE id = ?", said, i); err != nil {
+			t.Fatal(err)
+		}
+	}
+	g.came(61, signals.Gmail, dana, "Not sorted", signals.New, "")
+	var r CheckReply
+	r = CheckReply{} // a field left out of an answer would keep its old value
+	g.call("GET", "brief/check", "", 200, &r)
+	if len(r.Messages) != 50 || r.Messages[0].ID != 60 || r.Needed != 50 || r.Passes {
+		t.Fatalf("%d messages, the first is %+v", len(r.Messages), r.Messages[0])
+	}
+	// The newest fifty hold ten in the brief and forty left out.
+	for _, m := range append([]CheckItem{}, r.Messages...) {
+		r = CheckReply{}
+		g.call("POST", fmt.Sprintf("brief/check/%d", m.ID), fmt.Sprintf(`{"verdict":%q}`, m.Said), 200, &r)
+	}
+	if r.Marked != 50 || r.Right != 50 || r.Belongs != 10 || r.Noise != 40 || !r.Passes || len(r.Messages) != 50 {
+		t.Errorf("all right adds up to %+v", r.Marks)
+	}
+	r = CheckReply{}
+	g.call("POST", "brief/check/59", `{"verdict":"today"}`, 200, &r)
+	if r.Right != 49 || r.Filed != 1 || r.Belongs != 11 || r.Passes {
+		t.Errorf("one of eleven left out adds up to %+v, passes %v", r.Marks, r.Passes)
+	}
+	r = CheckReply{}
+	g.call("POST", "brief/check/59", `{"verdict":""}`, 200, &r)
+	if r.Marked != 49 || r.Passes || r.Messages[0].ID != 59 || r.Messages[0].Mark != "" {
+		t.Errorf("a mark taken back leaves %+v", r.Marks)
+	}
+	g.call("POST", "brief/check/59", `{"verdict":"maybe"}`, 400, nil)
+	g.call("POST", "brief/check/61", `{"verdict":"file"}`, 404, nil)
+	// Should have been here is a mark too.
+	g.call("POST", "brief/left/59/want", "", 200, nil)
+	r = CheckReply{}
+	g.call("GET", "brief/check", "", 200, &r)
+	if r.Marked != 50 || r.Filed != 1 || r.Use.Wanted != 1 {
+		t.Errorf("after one was called for: %+v, %+v", r.Marks, r.Use)
+	}
+	r = CheckReply{}
+	g.call("DELETE", "brief/check", "", 200, &r)
+	if r.Marked != 0 || r.Messages[0].Mark != "" {
+		t.Errorf("after starting again: %+v", r.Marks)
+	}
+}

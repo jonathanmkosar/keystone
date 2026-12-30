@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { BriefItem, StateItem } from "../src/briefCalls.ts";
-import { besideWords, cardWords, clock, daysUntil, leftIn, leftWords, longDay, nearDay, noBriefWords, partsOf, sourcesWords, stateGroups, stopChoices, underWords, waitingIn } from "../src/todayWords.ts";
+import { besideWords, cardWords, checkChoices, checkWords, clock, daysUntil, leftIn, leftWords, longDay, markWords, nearDay, noBriefWords, partsOf, saidWords, sourcesWords, stateGroups, stopChoices, underWords, useWords, waitingIn } from "../src/todayWords.ts";
 
 const today = "2026-12-02"; // a Wednesday
 const item = (over: Partial<BriefItem>): BriefItem => ({ kind: "due", ref: "r", line: "Send the lease", ...over });
@@ -71,4 +71,20 @@ test("the foot says when mail was read, and a message left out says why", () => 
   const l = { id: 1, who: "Dana Fields", subject: "Offers", at: read, link: "" };
   assert.equal(leftWords({ ...l, why: "It went to a list." }), "Offers · It went to a list.");
   assert.equal(leftWords({ ...l, subject: "", unsorted: true }), "No subject · Not sorted yet");
+});
+
+test("the check asks where each message belongs, and says how it stands", () => {
+  assert.equal(saidWords({ said: "file", words: "It went to a list." }), "Left out · It went to a list.");
+  assert.equal(saidWords({ said: "today" }), "For the same day");
+  assert.deepEqual(checkChoices({ said: "brief" }).map((v) => `${v.verdict}:${v.label}`), ["brief:Right", "file:Leave out", "today:Today"]);
+  assert.equal(markWords({ said: "file", mark: "file" }), "Right");
+  assert.equal(markWords({ said: "file", mark: "brief" }), "Should be: in the brief");
+  const c = { marked: 0, needed: 50, passes: false, belongs: 11, filed: 1, noise: 39, through: 2 };
+  assert.equal(checkWords(c), "");
+  assert.equal(checkWords({ ...c, marked: 12 }), "12 of 50 marked");
+  assert.equal(checkWords({ ...c, marked: 50 }), "Not good enough yet · 1 of 11 that belong were left out · 2 of 39 that don't got in");
+  assert.match(checkWords({ ...c, marked: 50, passes: true }), /^Good enough to trust/);
+  const u = { briefs: 1, lines: 9, done: 4, dismissed: 2, stopped: 1, wanted: 0 };
+  assert.equal(useWords(u), "Last 14 days: 1 brief · 4 done · 2 dismissed · 1 not again · 0 should have been here");
+  assert.equal(useWords({ ...u, briefs: 0 }), "");
 });

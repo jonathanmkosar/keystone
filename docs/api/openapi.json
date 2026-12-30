@@ -7132,6 +7132,446 @@
         "x-keystone-view": "brief"
       }
     },
+    "/api/v1/brief/check": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "belongs": {
+                      "type": "integer"
+                    },
+                    "filed": {
+                      "type": "integer"
+                    },
+                    "marked": {
+                      "type": "integer"
+                    },
+                    "messages": {
+                      "items": {
+                        "properties": {
+                          "at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "integer"
+                          },
+                          "link": {
+                            "type": "string"
+                          },
+                          "mark": {
+                            "type": "string"
+                          },
+                          "said": {
+                            "type": "string"
+                          },
+                          "subject": {
+                            "type": "string"
+                          },
+                          "who": {
+                            "type": "string"
+                          },
+                          "words": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "who",
+                          "subject",
+                          "at",
+                          "said",
+                          "link"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "needed": {
+                      "type": "integer"
+                    },
+                    "noise": {
+                      "type": "integer"
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    },
+                    "right": {
+                      "type": "integer"
+                    },
+                    "through": {
+                      "type": "integer"
+                    },
+                    "use": {
+                      "properties": {
+                        "briefs": {
+                          "type": "integer"
+                        },
+                        "dismissed": {
+                          "type": "integer"
+                        },
+                        "done": {
+                          "type": "integer"
+                        },
+                        "lines": {
+                          "type": "integer"
+                        },
+                        "stopped": {
+                          "type": "integer"
+                        },
+                        "wanted": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "briefs",
+                        "lines",
+                        "done",
+                        "dismissed",
+                        "stopped",
+                        "wanted"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "marked",
+                    "right",
+                    "belongs",
+                    "filed",
+                    "noise",
+                    "through",
+                    "needed",
+                    "passes",
+                    "messages",
+                    "use"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Takes every mark away, to judge again after a change of the model or the prompt.",
+        "x-keystone-view": "brief"
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "belongs": {
+                      "type": "integer"
+                    },
+                    "filed": {
+                      "type": "integer"
+                    },
+                    "marked": {
+                      "type": "integer"
+                    },
+                    "messages": {
+                      "items": {
+                        "properties": {
+                          "at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "integer"
+                          },
+                          "link": {
+                            "type": "string"
+                          },
+                          "mark": {
+                            "type": "string"
+                          },
+                          "said": {
+                            "type": "string"
+                          },
+                          "subject": {
+                            "type": "string"
+                          },
+                          "who": {
+                            "type": "string"
+                          },
+                          "words": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "who",
+                          "subject",
+                          "at",
+                          "said",
+                          "link"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "needed": {
+                      "type": "integer"
+                    },
+                    "noise": {
+                      "type": "integer"
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    },
+                    "right": {
+                      "type": "integer"
+                    },
+                    "through": {
+                      "type": "integer"
+                    },
+                    "use": {
+                      "properties": {
+                        "briefs": {
+                          "type": "integer"
+                        },
+                        "dismissed": {
+                          "type": "integer"
+                        },
+                        "done": {
+                          "type": "integer"
+                        },
+                        "lines": {
+                          "type": "integer"
+                        },
+                        "stopped": {
+                          "type": "integer"
+                        },
+                        "wanted": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "briefs",
+                        "lines",
+                        "done",
+                        "dismissed",
+                        "stopped",
+                        "wanted"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "marked",
+                    "right",
+                    "belongs",
+                    "filed",
+                    "noise",
+                    "through",
+                    "needed",
+                    "passes",
+                    "messages",
+                    "use"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Fifty of the person's sorted messages to judge, what the marks so far add up to, and how the last fourteen days' briefs were used.",
+        "x-keystone-view": "brief"
+      }
+    },
+    "/api/v1/brief/check/{message}": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "verdict": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "verdict"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "belongs": {
+                      "type": "integer"
+                    },
+                    "filed": {
+                      "type": "integer"
+                    },
+                    "marked": {
+                      "type": "integer"
+                    },
+                    "messages": {
+                      "items": {
+                        "properties": {
+                          "at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "integer"
+                          },
+                          "link": {
+                            "type": "string"
+                          },
+                          "mark": {
+                            "type": "string"
+                          },
+                          "said": {
+                            "type": "string"
+                          },
+                          "subject": {
+                            "type": "string"
+                          },
+                          "who": {
+                            "type": "string"
+                          },
+                          "words": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "who",
+                          "subject",
+                          "at",
+                          "said",
+                          "link"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "needed": {
+                      "type": "integer"
+                    },
+                    "noise": {
+                      "type": "integer"
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    },
+                    "right": {
+                      "type": "integer"
+                    },
+                    "through": {
+                      "type": "integer"
+                    },
+                    "use": {
+                      "properties": {
+                        "briefs": {
+                          "type": "integer"
+                        },
+                        "dismissed": {
+                          "type": "integer"
+                        },
+                        "done": {
+                          "type": "integer"
+                        },
+                        "lines": {
+                          "type": "integer"
+                        },
+                        "stopped": {
+                          "type": "integer"
+                        },
+                        "wanted": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "briefs",
+                        "lines",
+                        "done",
+                        "dismissed",
+                        "stopped",
+                        "wanted"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "marked",
+                    "right",
+                    "belongs",
+                    "filed",
+                    "noise",
+                    "through",
+                    "needed",
+                    "passes",
+                    "messages",
+                    "use"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Says where a sorted message belongs. It changes nothing about the message.",
+        "x-keystone-view": "brief"
+      }
+    },
     "/api/v1/brief/left": {
       "get": {
         "responses": {

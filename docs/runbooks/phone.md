@@ -1,11 +1,12 @@
 # Keystone on a phone
 
-Keystone has no app to install for this: a phone opens it in its browser, at one of two addresses. A browser at 760 pixels wide or under gets the phone's layout ([web.md](../architecture/web.md), "The phone pass").
+Keystone has no app to install for this: a phone opens it in its browser, at one of three addresses. A browser at 760 pixels wide or under gets the phone's layout ([web.md](../architecture/web.md), "The phone pass").
 
 | From | Address | What guards it | What does not work there |
 | --- | --- | --- | --- |
 | Anywhere | `https://<host-name>`, through the tunnel | Cloudflare Access, then Keystone's own sign-in, or Access alone when that is switched on | Nothing is left out |
 | The home network | `http://<the computer's network address>:<port>` | Keystone's own sign-in with the password. No Cloudflare, no encryption | The admin's pages, setting a password with a setup code, passkeys, connecting Google, dictation and "Use my location" |
+| Anywhere, on his own devices | `https://<name>.ts.net`, through Tailscale ([private-network.md](private-network.md)) | Tailscale, then Keystone's own sign-in with the password | Skipping the sign-in card, which needs Cloudflare |
 
 The address through the tunnel also works at home. The home address is worth setting up only for when the internet is down or the tunnel is off.
 
@@ -48,9 +49,9 @@ To stop it: `go run ./tools/tenant install clear server.also_address`, and resta
 | "No Keystone account" | The email Cloudflare let in is no person's here: [cloudflare-access.md](cloudflare-access.md), step 3 |
 | Keystone's sign-in card and no Cloudflare page, from outside | The host name has no Access application in front. Put one there before anything else |
 
-## A private network, not built
+## A private network
 
-A third way, a private network between the phone and the computer, is a question the owner has not answered (`docs/plan/STATE.md`, "Waiting on the owner"; the recommended answer is Tailscale, with its lock). Nothing here rests on it.
+A third way, for the person's own devices only, with encryption and nobody in between: [private-network.md](private-network.md).
 
 ## Tried
 

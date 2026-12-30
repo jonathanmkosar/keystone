@@ -166,6 +166,16 @@ func TestMailIsSortedAndItsPromisesKept(t *testing.T) {
 	g.round(2 * time.Minute)
 	g.wantStands("answered", "The form: filed | Dana needs the mooring form by Friday, with the 1,200 fee.", "Autumn sale: filed", "Re: The form: filed", "Re: Re: The form: filed")
 
+	// What was first said of each letter stays, for the person's own check.
+	_, check, err := ReadMarks(ctx, g.s)
+	said := ""
+	for _, m := range check {
+		said += m.Subject + ": " + string(m.Said) + "; "
+	}
+	if err != nil || !strings.Contains(said, "The form: today; ") || !strings.Contains(said, "Autumn sale: file; ") || strings.Contains(said, "Re: Re:") {
+		t.Errorf("what was said of each is %q (%v)", said, err)
+	}
+
 	// Someone the person writes to is not filed by rule.
 	g.asked = nil
 	g.letter("m5", "t9", "An offer", "Shall we share the boat?", "CATEGORY_PROMOTIONS")

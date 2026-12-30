@@ -1,6 +1,6 @@
 // The words of the Today page (P22-07, P22-09), as plain functions.
 
-import type { BriefItem, BriefKind, LeftOut, StateItem, Today } from "./briefCalls";
+import type { BriefItem, BriefKind, Check, CheckItem, LeftOut, StateItem, Today, Verdict } from "./briefCalls";
 
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -104,6 +104,39 @@ export function sourcesWords(t: Pick<Today, "sources" | "unsorted">): string {
 /** Under a message that was left out: its subject, and why. */
 export function leftWords(l: LeftOut): string {
   return [l.subject || "No subject", l.unsorted ? "Not sorted yet" : (l.why ?? "")].filter(Boolean).join(" · ");
+}
+
+const verdicts: { verdict: Verdict; name: string; said: string }[] = [
+  { verdict: "file", name: "Leave out", said: "Left out" },
+  { verdict: "brief", name: "In the brief", said: "In the brief" },
+  { verdict: "today", name: "Today", said: "For the same day" },
+];
+
+/** Under a message in the check: where Keystone put it, and its words for it. */
+export function saidWords(m: Pick<CheckItem, "said" | "words">): string {
+  return [verdicts.find((v) => v.verdict === m.said)?.said, m.words].filter(Boolean).join(" · ");
+}
+
+/** The buttons of the check: right as it was, or where it should have gone. */
+export function checkChoices(m: Pick<CheckItem, "said">): { verdict: Verdict; label: string }[] {
+  return [{ verdict: m.said, label: "Right" }, ...verdicts.filter((v) => v.verdict !== m.said).map((v) => ({ verdict: v.verdict, label: v.name }))];
+}
+
+/** What was marked, said under it. */
+export function markWords(m: Pick<CheckItem, "said" | "mark">): string {
+  return m.mark === m.said ? "Right" : `Should be: ${(verdicts.find((v) => v.verdict === m.mark)?.name ?? "").toLowerCase()}`;
+}
+
+/** One line on how the check stands. */
+export function checkWords(c: Pick<Check, "marked" | "needed" | "passes" | "belongs" | "filed" | "noise" | "through">): string {
+  if (c.marked === 0) return "";
+  if (c.marked < c.needed) return `${c.marked} of ${c.needed} marked`;
+  return `${c.passes ? "Good enough to trust" : "Not good enough yet"} · ${c.filed} of ${c.belongs} that belong were left out · ${c.through} of ${c.noise} that don't got in`;
+}
+
+/** What was done with the briefs of the last fourteen days. */
+export function useWords(u: Check["use"]): string {
+  return u.briefs === 0 ? "" : `Last 14 days: ${u.briefs} ${u.briefs === 1 ? "brief" : "briefs"} · ${u.done} done · ${u.dismissed} dismissed · ${u.stopped} not again · ${u.wanted} should have been here`;
 }
 
 /** What the page says when the day has no brief. */

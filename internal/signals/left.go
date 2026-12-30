@@ -99,6 +99,7 @@ func Want(ctx context.Context, s *tenant.Store, id int64, now time.Time) (Signal
 		{"INSERT INTO signal_wanted(sender, added_at) VALUES(?, ?) ON CONFLICT DO NOTHING", []any{from, at(now)}},
 		{"DELETE FROM brief_stopped WHERE kind = 'sender' AND ref = ? OR kind = 'thread' AND ref = ?", []any{from, g.Thread}},
 		{"UPDATE signals SET told = '' WHERE id = ?", []any{id}},
+		{"INSERT INTO signal_marks(signal, said, verdict, marked_at) SELECT id, said, 'brief', ? FROM signals WHERE id = ? AND said != '' ON CONFLICT(signal) DO UPDATE SET verdict = 'brief', marked_at = excluded.marked_at", []any{at(now), id}},
 	} {
 		if _, err := tx.ExecContext(ctx, q.sql, q.args...); err != nil {
 			return Signal{}, err

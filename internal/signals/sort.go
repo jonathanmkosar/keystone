@@ -177,6 +177,13 @@ func settle(ctx context.Context, db execer, id int64, stands, line, why string) 
 	return err
 }
 
+// judged keeps what was first said of a message, for the person's own check
+// of it (P22-12): where it stands changes later, and this does not.
+func judged(ctx context.Context, db execer, id int64, verdict sorting.Verdict) error {
+	_, err := db.ExecContext(ctx, "UPDATE signals SET said = ? WHERE id = ? AND said = ''", verdict, id)
+	return err
+}
+
 // byCode says what needs no model: a change of the calendar, and bulk mail.
 func (k *Sorter) byCode(ctx context.Context, s *tenant.Store, db *sql.DB, p Person, g Signal, now time.Time) (bool, error) {
 	if g.Source == Calendar {
@@ -227,6 +234,9 @@ func (k *Sorter) byCode(ctx context.Context, s *tenant.Store, db *sql.DB, p Pers
 		if it.Source == state.FromMail && strings.HasPrefix(it.SourceID, g.Thread+fromMailRefParts) {
 			return false, nil
 		}
+	}
+	if err := judged(ctx, db, g.ID, sorting.File); err != nil {
+		return false, err
 	}
 	return true, settle(ctx, db, g.ID, Filed, "", why)
 }
@@ -512,6 +522,9 @@ func (k *Sorter) keep(ctx context.Context, s *tenant.Store, db *sql.DB, p Person
 	// For today is for the day it came.
 	if day := now.In(p.Zone); stands == Today && sent.Format("2006-01-02") != day.Format("2006-01-02") {
 		stands = Brief
+	}
+	if err := judged(ctx, db, g.ID, ans.Verdict); err != nil {
+		return err
 	}
 	return settle(ctx, db, g.ID, stands, ans.Line, why)
 }

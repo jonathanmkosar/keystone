@@ -11,6 +11,7 @@ import (
 
 	"keystone/internal/api"
 	"keystone/internal/signals"
+	"keystone/internal/sorting"
 	"keystone/internal/state"
 )
 
@@ -48,6 +49,38 @@ type LeftReply struct {
 	// Since is how far back the list goes.
 	Since time.Time `json:"since"`
 	Left  []LeftOut `json:"left"`
+}
+
+// CheckItem is one sorted message for the person to judge.
+type CheckItem struct {
+	ID      int64     `json:"id"`
+	Who     string    `json:"who"`
+	Subject string    `json:"subject"`
+	At      time.Time `json:"at"`
+	// Said is where Keystone put it: file for left out, brief or today.
+	Said string `json:"said"`
+	// Words are the line it wrote, or why it was left out.
+	Words string `json:"words,omitempty"`
+	// Mark is where the person says it belongs, empty until they do.
+	Mark string `json:"mark,omitempty"`
+	Link string `json:"link"`
+}
+
+// CheckReply answers GET brief/check and every change of it.
+type CheckReply struct {
+	signals.Marks
+	// Needed is how many are marked before Passes says anything.
+	Needed int  `json:"needed"`
+	Passes bool `json:"passes"`
+	// Messages are the ones still to be marked, then the marked ones.
+	Messages []CheckItem `json:"messages"`
+	Use      Use         `json:"use"`
+}
+
+// CheckBody is what POST brief/check/{message} takes.
+type CheckBody struct {
+	// Verdict is file, brief or today, or empty to take a mark back.
+	Verdict string `json:"verdict"`
 }
 
 // AskBody is what POST brief/ask takes: one line of a brief.
@@ -127,6 +160,12 @@ func (k *Keeper) Routes() []api.Route {
 			Summary: "The mail of the last three days that is in no brief: who from, about what, and why."},
 		{Method: "POST", Path: base + "/left/{message}/want", Handle: k.want, Reply: Reply{},
 			Summary: "Puts a message that was left out in the brief, and keeps rules from filing its sender. Answers with today's brief."},
+		{Method: "GET", Path: base + "/check", Handle: k.check, Reply: CheckReply{},
+			Summary: "Fifty of the person's sorted messages to judge, what the marks so far add up to, and how the last fourteen days' briefs were used."},
+		{Method: "POST", Path: base + "/check/{message}", Handle: k.mark, Body: CheckBody{}, Reply: CheckReply{},
+			Summary: "Says where a sorted message belongs. It changes nothing about the message."},
+		{Method: "DELETE", Path: base + "/check", Handle: k.uncheck, Reply: CheckReply{},
+			Summary: "Takes every mark away, to judge again after a change of the model or the prompt."},
 		{Method: "GET", Path: base + "/stopped", Handle: k.stopped, Reply: StoppedReply{},
 			Summary: "What the person asked not to be told of again."},
 		{Method: "DELETE", Path: base + "/stopped/{about}/{ref}", Handle: k.resume,
@@ -319,6 +358,55 @@ func (k *Keeper) ask(w http.ResponseWriter, r *http.Request, c api.Call) {
 		return
 	}
 	api.WriteJSON(w, http.StatusCreated, AskReply{ChatID: id})
+}
+
+func (k *Keeper) check(w http.ResponseWriter, r *http.Request, c api.Call) { k.checked(w, r, c, nil) }
+
+func (k *Keeper) mark(w http.ResponseWriter, r *http.Request, c api.Call) {
+	var in CheckBody
+	if !api.ReadJSON(w, r, &in) {
+		return
+	}
+	id, _ := strconv.ParseInt(r.PathValue("message"), 10, 64)
+	err := signals.Mark(r.Context(), c.Store, id, sorting.Verdict(in.Verdict), k.o.Now())
+	if errors.Is(err, signals.ErrVerdict) {
+		api.Error(w, r, http.StatusBadRequest, "invalid", err.Error())
+		return
+	}
+	k.checked(w, r, c, err)
+}
+
+func (k *Keeper) uncheck(w http.ResponseWriter, r *http.Request, c api.Call) {
+	k.checked(w, r, c, signals.ClearMarks(r.Context(), c.Store))
+}
+
+func (k *Keeper) checked(w http.ResponseWriter, r *http.Request, c api.Call, err error) {
+	if err != nil {
+		k.answer(w, r, c, err)
+		return
+	}
+	out := CheckReply{Needed: signals.MarksNeeded, Messages: []CheckItem{}}
+	m, list, err := signals.ReadMarks(r.Context(), c.Store)
+	var p Person
+	if err == nil {
+		p, err = ReadPerson(r.Context(), c.Store)
+	}
+	if err == nil {
+		out.Use, err = ReadUse(r.Context(), c.Store, k.o.Now().In(p.Zone))
+	}
+	if err != nil {
+		k.answer(w, r, c, err)
+		return
+	}
+	out.Marks, out.Passes = m, passes(m)
+	for _, g := range list {
+		x := CheckItem{ID: g.ID, Who: signals.NameOf(g.Who), Subject: g.Subject, At: g.At, Said: string(g.Said), Words: g.Line, Mark: string(g.Mark), Link: mailLink + url.PathEscape(g.Ref)}
+		if g.Said == sorting.File || x.Words == "" {
+			x.Words = g.Why
+		}
+		out.Messages = append(out.Messages, x)
+	}
+	api.WriteJSON(w, http.StatusOK, out)
 }
 
 func (k *Keeper) stopped(w http.ResponseWriter, r *http.Request, c api.Call) {

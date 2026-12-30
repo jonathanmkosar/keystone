@@ -2,7 +2,7 @@
 
 Folders: `internal/brief` (the brief, its loop and the routes), `internal/state` (goals and promises), `internal/problems` (what went wrong). The turn's side is `internal/turn/heard.go`, and the calendar's `internal/connectors/agenda.go` over `internal/google/agenda.go`. Decisions [1110](decisions/1110-goals-and-promises-are-heard-in-the-memory-passs-own-call.md) and [1111](decisions/1111-the-first-brief-is-written-by-code-and-rings-once.md).
 
-Everything here is in the person's second file, `watch.db`: `state_items`, `problems`, `briefs`, `brief_items`, `brief_stopped`, `signal_wanted`.
+Everything here is in the person's second file, `watch.db`: `state_items`, `problems`, `briefs`, `brief_items`, `brief_stopped`, `signal_wanted`, `signal_marks`.
 
 ## Goals and promises
 
@@ -45,7 +45,7 @@ What is pressed on a line:
 | Done | Closes the goal or promise. On a question, Yes confirms it. |
 | Dismiss | Takes the line off this brief. On a question, No drops it. |
 | Not again | Keeps it out of every later brief. For a repeated event, all of them. For what came in, the conversation or everything from that sender. For a question or tomorrow's calendar, every line of the kind. |
-| Ask about this | Opens a chat that begins with the line, and with the message when it came by mail. Only a model that may read it answers there. |
+| Ask | Opens a chat that begins with the line, and with the message when it came by mail. Only a model that may read it answers there. |
 | Undo | Takes back any of these. |
 
 Refresh writes the day's brief again and keeps what was pressed.
@@ -55,6 +55,8 @@ A brief with a line in it sends one notice, of the kind `brief`: "Your morning b
 **Turned down by itself.** `brief.dismiss_times` dismissals of one sender in `brief.dismiss_window` stop that sender. The next brief says so, with Bring back.
 
 **What was left out.** The page lists the mail of three days that is in no brief, with who, about what and why. "Should have been here" puts a message in the brief and keeps every rule from filing its sender.
+
+**Check the sorting** (P22-12, decision 1116). The person marks their newest fifty sorted messages: right, or where each should have gone. The sorting is good enough by the bar of the trial (`docs/architecture/sorting.md`): of the mail that belongs in a brief at most 1 in 20 was left out, and of the mail that does not at most 1 in 5 got in. The same page counts what was done with the briefs of fourteen days.
 
 **During the day.** Something for today that comes after the brief is added to it, with one notice of the kind `today`: "Something needs you today", and not what. At most `brief.today_max` a day, and none in quiet hours.
 
@@ -71,6 +73,7 @@ A brief with a line in it sends one notice, of the kind `brief`: "Your morning b
 | `POST /api/v1/brief/tap` | Done, dismissed, stopped, or empty to take it back. |
 | `POST /api/v1/brief/ask` | Opens a chat about one line. |
 | `GET /api/v1/brief/left`, `POST .../{message}/want` | The mail in no brief, and putting one in. |
+| `GET`, `DELETE /api/v1/brief/check`, `POST .../{message}` | The sorted messages to judge, a mark, and starting again. |
 | `GET /api/v1/brief/stopped`, `DELETE .../{about}/{ref}` | What was stopped, and letting it back in. |
 | `GET`, `POST /api/v1/state`, `PATCH .../{item}` | The goals and promises. |
 | `DELETE /api/v1/operations/problems/{problem}` | Takes a problem off the list. The report has the list. |

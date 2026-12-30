@@ -93,6 +93,43 @@ export async function wantLeft(id: number): Promise<Today> {
   return today(await call("POST", `/api/v1/brief/left/${id}/want`));
 }
 
+export type Verdict = "file" | "brief" | "today";
+
+/** One sorted message for the person to judge. */
+export type CheckItem = { id: number; who: string; subject: string; at: string; said: Verdict; words?: string; mark?: Verdict; link: string };
+
+export type Check = {
+  marked: number;
+  right: number;
+  belongs: number;
+  filed: number;
+  noise: number;
+  through: number;
+  needed: number;
+  passes: boolean;
+  messages: CheckItem[];
+  use: { briefs: number; lines: number; done: number; dismissed: number; stopped: number; wanted: number };
+};
+
+function check(data: unknown): Check {
+  const c = data as Check | undefined;
+  if (!c || typeof c.needed !== "number") throw new ApiError("not-ready", 200);
+  return { ...c, messages: list(c.messages) };
+}
+
+export async function getCheck(): Promise<Check> {
+  return check(await call("GET", "/api/v1/brief/check"));
+}
+
+/** Says where a message belongs. Empty takes it back. */
+export async function markCheck(id: number, verdict: Verdict | ""): Promise<Check> {
+  return check(await call("POST", `/api/v1/brief/check/${id}`, { verdict }));
+}
+
+export async function clearCheck(): Promise<Check> {
+  return check(await call("DELETE", "/api/v1/brief/check"));
+}
+
 export async function getStopped(): Promise<Stopped[]> {
   return list(((await call("GET", "/api/v1/brief/stopped")) as { stopped?: Stopped[] } | undefined)?.stopped);
 }

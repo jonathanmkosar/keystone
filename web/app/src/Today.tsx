@@ -7,17 +7,22 @@ import { Link, NavLink, useNavigate } from "react-router";
 import { ApiError } from "./api";
 import {
   addState,
+  clearCheck,
   askBrief,
   changeState,
   getBrief,
+  getCheck,
   getLeft,
   getState,
   getStopped,
   letBack,
+  markCheck,
   tapBrief,
   wantLeft,
   writeBrief,
   type BriefItem,
+  type Check,
+  type CheckItem,
   type LeftOut,
   type StateItem,
   type StateList,
@@ -28,7 +33,7 @@ import {
 import { Icon } from "./Icon";
 import { Brief } from "./Info";
 import { said } from "./Money";
-import { besideWords, cardWords, daysUntil, leftIn, leftWords, longDay, noBriefWords, partsOf, sourcesWords, stateGroups, stopChoices, underWords } from "./todayWords";
+import { besideWords, cardWords, checkChoices, checkWords, daysUntil, leftIn, leftWords, longDay, markWords, noBriefWords, partsOf, saidWords, sourcesWords, stateGroups, stopChoices, underWords, useWords } from "./todayWords";
 import { useViews } from "./viewsCalls";
 import "./scheduled.css";
 import "./skills.css";
@@ -162,7 +167,7 @@ function Line({ item, today, busy, onTap, onAsk, onUndoNote }: LineProps) {
             )}
             {!said && (
               <button type="button" className="button" disabled={busy} onClick={onAsk}>
-                Ask about this
+                Ask
               </button>
             )}
             {stops.length > 0 && (
@@ -280,7 +285,7 @@ export function TodayPage({ onSignedOut }: Out) {
       )}
       {t.sources.length > 0 && (
         <p className="today-sources">
-          <span>{sourcesWords(t)}</span> <Link to="/brief/left">What was left out</Link>
+          <span>{sourcesWords(t)}</span> <Link to="/brief/left">What was left out</Link> <Link to="/brief/check">Check the sorting</Link>
         </p>
       )}
     </div>
@@ -350,6 +355,86 @@ export function LeftPage({ onSignedOut }: Out) {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+function CheckRow({ m, busy, onMark }: { m: CheckItem; busy: boolean; onMark: (v: CheckItem["said"] | "") => void }) {
+  return (
+    <li className="today-line">
+      <span className="today-line-words">
+        <span className="today-who">
+          {m.who}: {m.subject || "No subject"}
+        </span>
+        <span className="money-line-under">{saidWords(m)}</span>
+        <a className="today-link" href={m.link} target="_blank" rel="noreferrer">
+          The message
+        </a>
+      </span>
+      <span className="today-buttons">
+        {m.mark ? (
+          <>
+            <span className="money-line-under">{markWords(m)}</span>
+            <button type="button" className="button" disabled={busy} onClick={() => onMark("")}>
+              Undo
+            </button>
+          </>
+        ) : (
+          checkChoices(m).map((v) => (
+            <button key={v.verdict} type="button" className="button" disabled={busy} onClick={() => onMark(v.verdict)}>
+              {v.label}
+            </button>
+          ))
+        )}
+      </span>
+    </li>
+  );
+}
+
+/** Fifty of the person's own messages, each marked right or where it should have gone (P22-12). */
+export function CheckPage({ onSignedOut }: Out) {
+  const [c, setC] = useState<Check>();
+  const { busy, error, act, failed } = useAct(onSignedOut);
+  useEffect(() => {
+    getCheck().then(setC, (e) => failed(e, "The check could not be read."));
+  }, [failed]);
+  if (!c) {
+    return <div className="money">{error ? <p className="set-error" role="alert">{error}</p> : <p className="quiet" role="status">Reading your mail's sorting…</p>}</div>;
+  }
+  const row = (m: CheckItem) => <CheckRow key={m.id} m={m} busy={busy} onMark={(v) => void act(async () => setC(await markCheck(m.id, v)), "That could not be saved.")} />;
+  const open = c.messages.filter((m) => !m.mark);
+  const marked = c.messages.filter((m) => m.mark);
+  return (
+    <div className="money">
+      <Tabs />
+      <header className="money-head">
+        <h1 className="today-day">Check the sorting</h1>
+        {c.marked > 0 && (
+          <button type="button" className="button" disabled={busy} onClick={() => void act(async () => setC(await clearCheck()), "That could not be saved.")}>
+            Start again
+          </button>
+        )}
+      </header>
+      <Brief
+        title="Check the sorting"
+        short="Did each message go where it should?"
+        more={["Fifty of your own messages show whether your model sorts well enough.", "It is good enough when at most 1 in 20 that belong in your brief is left out, and at most 1 in 5 that don't gets in.", "A mark changes nothing about the message, and stays on this Keystone."]}
+      />
+      {checkWords(c) && <p className="today-sources" role="status">{checkWords(c)}</p>}
+      {error && (
+        <p className="set-error" role="alert">
+          {error}
+        </p>
+      )}
+      {c.messages.length === 0 && <div className="set-card set-empty">No mail has been sorted yet.</div>}
+      {open.length > 0 && <ul className="set-card money-list">{open.map(row)}</ul>}
+      {marked.length > 0 && (
+        <details>
+          <summary className="today-closed">Marked ({marked.length})</summary>
+          <ul className="set-card money-list">{marked.map(row)}</ul>
+        </details>
+      )}
+      {useWords(c.use) && <p className="today-sources">{useWords(c.use)}</p>}
     </div>
   );
 }
