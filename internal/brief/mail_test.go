@@ -119,7 +119,7 @@ func TestWhatIsDueKeepsItsRoom(t *testing.T) {
 	g.k.Sweep(ctx)
 	g.now = g.now.Add(time.Hour)
 	g.k.Sweep(ctx)
-	got := strings.Join(g.today(), "\n")
+	got := "\n" + strings.Join(g.today(), "\n") // two that are due the same day stand in either order
 	if len(asked) != 1 || !strings.Contains(got, "\ndue 2026-12-02 Send the lease") || !strings.Contains(got, "(due 2026-12-02 Read this first)") {
 		t.Errorf("asked %d times, the brief is\n%s", len(asked), got)
 	}
