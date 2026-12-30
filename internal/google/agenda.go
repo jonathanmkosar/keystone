@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/url"
-	"strings"
 	"time"
 )
 
@@ -37,30 +36,11 @@ func Agenda(ctx context.Context, a API, from, to time.Time, most int) ([]Entry, 
 	if err := a.call(ctx, "GET", a.events("", "?"+q.Encode()), nil, nil, &list); err != nil {
 		return nil, err
 	}
-	read := func(t gTime) (time.Time, bool) {
-		if t.Date != "" {
-			d, err := time.ParseInLocation("2006-01-02", t.Date, from.Location())
-			return d, err == nil
-		}
-		d, err := time.Parse(time.RFC3339, t.DateTime)
-		return d.In(from.Location()), err == nil
-	}
 	out := []Entry{}
 	for _, e := range list.Items {
-		declined := false
-		for _, g := range e.Attendees {
-			declined = declined || g.Self && g.ResponseStatus == "declined"
+		if p, ok := planned(e, from.Location()); ok && !p.Declined && len(out) < most {
+			out = append(out, p.Entry)
 		}
-		start, ok1 := read(e.Start)
-		end, ok2 := read(e.End)
-		if e.Status == "cancelled" || declined || !ok1 || !ok2 || len(out) >= most {
-			continue
-		}
-		title := clip(oneLine(e.Summary), maxTitle)
-		if strings.TrimSpace(title) == "" {
-			title = "(no title)"
-		}
-		out = append(out, Entry{ID: e.ID, Title: title, Where: clip(oneLine(e.Location), maxLocation), Start: start, End: end, AllDay: e.Start.Date != ""})
 	}
 	return out, nil
 }

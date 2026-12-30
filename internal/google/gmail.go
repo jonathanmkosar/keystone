@@ -84,11 +84,13 @@ func gmailDefs() []Def {
 
 // gmailMessage is a message as Gmail answers it.
 type gmailMessage struct {
-	ID       string    `json:"id"`
-	ThreadID string    `json:"threadId"`
-	LabelIDs []string  `json:"labelIds"`
-	Snippet  string    `json:"snippet"`
-	Payload  gmailPart `json:"payload"`
+	ID       string   `json:"id"`
+	ThreadID string   `json:"threadId"`
+	LabelIDs []string `json:"labelIds"`
+	Snippet  string   `json:"snippet"`
+	// Arrived is when Gmail got it, in milliseconds since 1970.
+	Arrived int64     `json:"internalDate,string"`
+	Payload gmailPart `json:"payload"`
 }
 
 type gmailPart struct {

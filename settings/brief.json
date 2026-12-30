@@ -67,6 +67,90 @@
       "scope": "install",
       "restart": true,
       "description": "How often Keystone looks for a person whose brief is due, such as 1m. 0s writes no brief by itself."
+    },
+    {
+      "key": "signals.on",
+      "title": "Watch my mail and calendar",
+      "summary": "Keystone notes what is new for your morning brief.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "Whether Keystone asks your own Gmail and Google Calendar what is new, once you have connected them, so the morning brief can tell you. It only reads. What it keeps is who, when, the subject and a short snippet, in your own encrypted folder on this server, and a message's own words are not kept. Off, nothing is asked by itself."
+    },
+    {
+      "key": "signals.first_days",
+      "title": "Days read back at first",
+      "summary": "How many days of mail are read the first time.",
+      "type": "int",
+      "default": "14",
+      "scope": "tenant",
+      "description": "How many days of mail are read back the first time Keystone looks, so the first brief is not empty: 1 to 90."
+    },
+    {
+      "key": "signals.first_most",
+      "title": "Most messages read at first",
+      "summary": "The most messages read the first time.",
+      "type": "int",
+      "default": "200",
+      "scope": "tenant",
+      "description": "The most messages read back the first time, the newest first, and after a break so long that Google no longer says what came since: 0 to 5000. 0 reads none back."
+    },
+    {
+      "key": "signals.catch_up_days",
+      "title": "Days read after a long break",
+      "summary": "How many days of mail are read after a long break.",
+      "type": "int",
+      "default": "14",
+      "scope": "tenant",
+      "description": "How many days of mail are read again when Google no longer keeps the place Keystone had read to, which it does for about a week: 1 to 90. What was noted before is not noted twice."
+    },
+    {
+      "key": "signals.calendars",
+      "title": "More calendars to watch",
+      "summary": "Calendars to watch besides your main one.",
+      "type": "string",
+      "default": "",
+      "scope": "tenant",
+      "description": "The ids of more calendars of your own to watch, with commas between them. An id is in the calendar's settings at Google. The main one is always watched. A calendar someone else shares with you cannot be read under the permission Keystone asks for."
+    },
+    {
+      "key": "signals.calendar_ahead",
+      "title": "Days of calendar watched",
+      "summary": "How many days ahead changes to your calendar are noted.",
+      "type": "int",
+      "default": "60",
+      "scope": "tenant",
+      "description": "How many days ahead Keystone compares your calendar with how it last was, to tell what is new, moved or cancelled: 1 to 366."
+    },
+    {
+      "key": "signals.keep_for",
+      "title": "How long what came in is kept",
+      "summary": "How long Keystone keeps its notes of what came in.",
+      "type": "duration",
+      "default": "2160h",
+      "scope": "tenant",
+      "description": "How long the note of a message or a calendar change is kept, such as 2160h, which is 90 days. Your mail itself is not touched. 0s keeps them all."
+    },
+    {
+      "key": "signals.poll",
+      "title": "How often mail and calendars are asked",
+      "summary": "How often Keystone asks Google what is new.",
+      "type": "duration",
+      "default": "2m",
+      "scope": "install",
+      "restart": true,
+      "description": "How often Keystone asks each person's Gmail and calendar what is new, such as 2m. One that fails is left alone for longer each time, up to an hour. 0s asks for nothing by itself."
+    },
+    {
+      "key": "signals.ask_timeout",
+      "title": "The longest one ask takes",
+      "summary": "The longest Keystone waits for one mailbox or calendar.",
+      "type": "duration",
+      "default": "5m",
+      "scope": "install",
+      "restart": true,
+      "description": "The longest one ask of one person's mailbox or calendar may take, such as 5m. The first read of a mailbox takes the longest. One that is stopped is asked again and starts from what was already noted. 0s sets no limit."
     }
   ]
 }

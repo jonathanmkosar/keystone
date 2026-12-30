@@ -34,6 +34,7 @@ import (
 	"keystone/internal/settingsapi"
 	"keystone/internal/setupapi"
 	"keystone/internal/shareapi"
+	"keystone/internal/signals"
 	"keystone/internal/signin"
 	"keystone/internal/subagents"
 	"keystone/internal/suggestions"
@@ -165,6 +166,8 @@ type Config struct {
 	Money moneyapi.Config
 	// Brief is the morning brief's settings (P22-09).
 	Brief brief.Config
+	// Signals is how often mail and calendars are asked what is new (P22-10).
+	Signals signals.Config
 	// NotifyReach is how Apple's push service is reached. It is not a
 	// setting: nil means the network; a check gives a stand-in's
 	// (notify/apnstest).
@@ -266,6 +269,10 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	}
 	// The morning brief (P22-09), in settings/brief.json.
 	if c.Brief, err = brief.ReadConfig(get); err != nil {
+		return Config{}, err
+	}
+	// The signal inbox (P22-10), in settings/brief.json.
+	if c.Signals, err = signals.ReadConfig(get); err != nil {
 		return Config{}, err
 	}
 	// Money (P30), in settings/money.json.
@@ -536,6 +543,8 @@ func Handler(c Config) (http.Handler, error) {
 	c.money.Start(c.runner)
 	// Then each person's morning brief is written at its time (P22-09).
 	c.brief.Start(c.runner)
+	// And what is new in each person's mail and calendar is noted (P22-10).
+	c.newSignals(log).Start(c.runner)
 	return api.Handler(api.Options{
 		Install:      c.Install,
 		Log:          log,

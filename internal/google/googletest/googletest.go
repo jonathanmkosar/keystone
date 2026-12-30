@@ -77,6 +77,9 @@ type message struct {
 	labels                                         []string
 	plain, html                                    string
 	attachment                                     string
+	history                                        int
+	arrived                                        time.Time
+	unsubscribe                                    bool
 }
 
 type event struct {
@@ -90,6 +93,8 @@ type event struct {
 	End         map[string]string `json:"end"`
 	Organizer   map[string]any    `json:"organizer"`
 	Attendees   []map[string]any  `json:"attendees,omitempty"`
+	Created     string            `json:"created,omitempty"`
+	Updated     string            `json:"updated,omitempty"`
 }
 
 type code struct {
@@ -108,8 +113,17 @@ type Server struct {
 	// AccessTTL is how long an access token works. An hour when zero.
 	AccessTTL time.Duration
 
+	// Page, when set, is the most messages or history records one page of a
+	// list holds.
+	Page int
+	// OldestMarker is the oldest history marker still kept: one before it
+	// answers 404, as Google does after about a week.
+	OldestMarker int
+
 	mu       sync.Mutex
 	n        int
+	history  int
+	down     bool
 	codes    map[string]code
 	refresh  map[string][]string
 	revoked  map[string]bool
@@ -279,7 +293,12 @@ func (s *Server) Revoked(token string) bool {
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.calls = append(s.calls, Call{Method: r.Method, Path: r.URL.Path, Query: r.URL.Query(), Auth: r.Header.Get("Authorization")})
+	down := s.down
 	s.mu.Unlock()
+	if down {
+		s.apiError(w, http.StatusServiceUnavailable, "The service is currently unavailable.")
+		return
+	}
 	body, _ := io.ReadAll(io.LimitReader(r.Body, 8<<20))
 	switch {
 	case r.URL.Path == "/token" && r.Method == "POST":
@@ -414,7 +433,14 @@ func (s *Server) gmail(w http.ResponseWriter, r *http.Request, path string, body
 				list = append(list, map[string]string{"id": m.id, "threadId": m.thread})
 			}
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"messages": list, "resultSizeEstimate": len(list)})
+		out := map[string]any{"resultSizeEstimate": len(list)}
+		from, to := s.page(r.URL.Query(), len(list), out)
+		out["messages"] = list[from:to]
+		writeJSON(w, http.StatusOK, out)
+	case path == "profile" && reading:
+		writeJSON(w, http.StatusOK, map[string]any{"emailAddress": Email, "historyId": fmt.Sprint(1000 + s.history)})
+	case path == "history" && reading:
+		s.sinceMarker(w, r.URL.Query())
 	case strings.HasPrefix(path, "messages/") && reading:
 		id := strings.TrimPrefix(path, "messages/")
 		for _, m := range s.messages {
@@ -530,7 +556,13 @@ func (s *Server) messageJSON(m message, format string) map[string]any {
 	if snippet == "" {
 		snippet = "From 1 December the evening ferry leaves at 21:00."
 	}
+	if m.unsubscribe {
+		headers = append(headers, map[string]string{"name": "List-Unsubscribe", "value": "<https://news.example/off>"})
+	}
 	out := map[string]any{"id": m.id, "threadId": m.thread, "labelIds": m.labels, "snippet": s.echo(snippet)}
+	if !m.arrived.IsZero() {
+		out["internalDate"] = fmt.Sprint(m.arrived.UnixMilli())
+	}
 	payload := map[string]any{"mimeType": "multipart/mixed", "headers": headers}
 	if format == "full" {
 		var parts []map[string]any

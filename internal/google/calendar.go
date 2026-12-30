@@ -125,8 +125,11 @@ type gEvent struct {
 	Location    string `json:"location"`
 	Start       gTime  `json:"start"`
 	End         gTime  `json:"end"`
+	Created     string `json:"created"`
+	Updated     string `json:"updated"`
 	Organizer   struct {
 		Email string `json:"email"`
+		Name  string `json:"displayName"`
 		Self  bool   `json:"self"`
 	} `json:"organizer"`
 	Attendees []gAttendee `json:"attendees"`
