@@ -100,8 +100,10 @@ func checkEncryption(string) error {
 			return err
 		}
 	}
-	if err := copyTree(filepath.Join(from, "keystone.db"), filepath.Join(to, "keystone.db")); err != nil {
-		return err
+	for _, name := range []string{"keystone.db", "watch.db"} {
+		if err := copyTree(filepath.Join(from, name), filepath.Join(to, name)); err != nil {
+			return err
+		}
 	}
 	if _, err := tenant.OpenWithKeeper(dir, keeper); err == nil {
 		problems = append(problems, "a person's sealed database and files opened in another person's folder")
@@ -154,6 +156,13 @@ func writeEverything(ctx context.Context, in *tenant.Install, id string, cfg app
 		return w, err
 	}
 	defer s.Close()
+	watch, err := s.Watch() // the second database (P22-02)
+	if err != nil {
+		return w, err
+	}
+	if _, err := watch.Exec("INSERT INTO watch_meta(key, value) VALUES('note', ?)", encryptionMarker+" kept in the second database"); err != nil {
+		return w, err
+	}
 	c, err := chat.Create(s)
 	if err != nil {
 		return w, err

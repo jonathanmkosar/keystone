@@ -380,6 +380,9 @@ func (g *rig) fillFirst() error {
 		return err
 	}
 	f.hook = hk.ID
+	if err := g.fillWatch(); err != nil {
+		return err
+	}
 	if err := g.fillMoney(); err != nil {
 		return err
 	}

@@ -261,6 +261,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P22-02, the second sealed file and one way to walk people, done: `watch.db` for what Keystone gathers by itself, and `Install.Each` with its check. Decisions 1108 and 1109, core 045. Next for the morning brief: P22-07 goals and promises, P22-08 the problems list, then P22-09 the first brief by code alone.
 - P12-05, Google for everyone, built on the owner's word of December 27, 2026, provisional on his Google client: one client set by the admin, and a sign-in the phone app can finish (agents 065, decision 1106).
 - P12-06, Waymarks for everyone, in progress and off: Keystone makes, runs, connects and ends a Waymarks for each person with no memory (knowledge 022, decision 1107). A person's backup holds it (knowledge 023). Left: Waymarks' own pages through Keystone.
 - P30-01 Money, built on the owner's word of December 27, 2026, provisional on his accounts: spending, budgets, balances and payroll from SimpleFIN and files (core 042, decisions 1102 to 1105).

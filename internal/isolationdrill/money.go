@@ -27,6 +27,28 @@ func (g *rig) statement(p person, account, payee string) (moneyapi.FileReply, er
 	return out, jsonInto(rec.Body.Bytes(), &out)
 }
 
+// fillWatch puts a mark in the first person's second database (P22-02), and
+// gives the second person one of their own.
+func (g *rig) fillWatch() error {
+	for _, id := range []string{g.one.id, g.two.id} {
+		note := "nothing of note"
+		if id == g.one.id {
+			note = "Kept by Keystone. " + g.mark("watch")
+		}
+		if err := g.with(id, func(s *tenant.Store) error {
+			db, err := s.Watch()
+			if err != nil {
+				return err
+			}
+			_, err = db.Exec("INSERT INTO watch_meta(key, value) VALUES('note', ?)", note)
+			return err
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (g *rig) fillMoney() error {
 	f, one := &g.first, g.one
 	if _, err := g.statement(g.two, "Quay", "Quay Kiosk"); err != nil {

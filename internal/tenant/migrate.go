@@ -8,8 +8,14 @@ import (
 	"sort"
 )
 
-//go:embed migrations/*.sql
+//go:embed migrations/*.sql watch_migrations/*.sql
 var migrationFiles embed.FS
+
+// The folders of the two databases' migrations.
+const (
+	mainMigrations  = "migrations"
+	watchMigrations = "watch_migrations" // watch.db's (P22-02)
+)
 
 // A migration file is named by the date and time it was written, so two
 // lanes can add migrations at once without picking the same number.
@@ -20,9 +26,12 @@ type migration struct {
 	sql  string
 }
 
-// migrations returns the migration files in name order, which is date order.
-func migrations() ([]migration, error) {
-	entries, err := migrationFiles.ReadDir("migrations")
+// migrations returns keystone.db's migration files in name order, which is
+// date order.
+func migrations() ([]migration, error) { return migrationsIn(mainMigrations) }
+
+func migrationsIn(folder string) ([]migration, error) {
+	entries, err := migrationFiles.ReadDir(folder)
 	if err != nil {
 		return nil, err
 	}
@@ -31,7 +40,7 @@ func migrations() ([]migration, error) {
 		if !migrationName.MatchString(e.Name()) {
 			return nil, fmt.Errorf("migration %s: a name is a date and time, an underscore and a few words, such as 20261124T120000_tenant_core.sql", e.Name())
 		}
-		raw, err := migrationFiles.ReadFile("migrations/" + e.Name())
+		raw, err := migrationFiles.ReadFile(folder + "/" + e.Name())
 		if err != nil {
 			return nil, err
 		}
@@ -49,8 +58,12 @@ func migrations() ([]migration, error) {
 // migrate applies every migration the database has not seen, in name order.
 // It never goes back, and each migration runs in its own transaction, so a
 // failure leaves the database at the last good one.
-func migrate(db *sql.DB) error {
-	all, err := migrations()
+func migrate(db *sql.DB) error { return migrateFrom(db, mainMigrations) }
+
+func migrateWatch(db *sql.DB) error { return migrateFrom(db, watchMigrations) }
+
+func migrateFrom(db *sql.DB, folder string) error {
+	all, err := migrationsIn(folder)
 	if err != nil {
 		return err
 	}
@@ -91,6 +104,19 @@ func migrate(db *sql.DB) error {
 		if err != nil {
 			return err
 		}
+		// Another handle may have applied it since the list above was read:
+		// watch.db is made by whichever of a person's handles asks first.
+		var there int
+		if err := tx.QueryRow("SELECT count(*) FROM schema_migrations WHERE name = ?", m.name).Scan(&there); err != nil {
+			tx.Rollback()
+			return err
+		}
+		if there > 0 {
+			if err := tx.Rollback(); err != nil {
+				return err
+			}
+			continue
+		}
 		if _, err := tx.Exec(m.sql); err != nil {
 			tx.Rollback()
 			return fmt.Errorf("migration %s: %w", m.name, err)
@@ -108,8 +134,10 @@ func migrate(db *sql.DB) error {
 
 // Migrations returns the names of the migrations applied to this tenant's
 // database, in the order they ran.
-func (s *Store) Migrations() ([]string, error) {
-	rows, err := s.db.Query("SELECT name FROM schema_migrations ORDER BY name")
+func (s *Store) Migrations() ([]string, error) { return appliedTo(s.db) }
+
+func appliedTo(db *sql.DB) ([]string, error) {
+	rows, err := db.Query("SELECT name FROM schema_migrations ORDER BY name")
 	if err != nil {
 		return nil, err
 	}

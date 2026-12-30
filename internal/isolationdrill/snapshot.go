@@ -39,7 +39,37 @@ var unwatched = map[string]string{
 }
 
 // dbFiles are the database's own files, compared as tables.
-var dbFiles = map[string]bool{"keystone.db": true, "keystone.db-wal": true, "keystone.db-shm": true}
+var dbFiles = map[string]bool{"keystone.db": true, "keystone.db-wal": true, "keystone.db-shm": true,
+	"watch.db": true, "watch.db-wal": true, "watch.db-shm": true}
+
+// everyTable gives read each table of both of a person's databases, by a
+// name that says which it is in. A person with no second one has one.
+func everyTable(s *tenant.Store, read func(db *sql.DB, label, table string) error) error {
+	one := func(db *sql.DB, prefix string) error {
+		names, err := tableNames(db)
+		if err != nil {
+			return err
+		}
+		for _, name := range names {
+			if err := read(db, prefix+name, name); err != nil {
+				return fmt.Errorf("reading %s: %w", prefix+name, err)
+			}
+		}
+		return nil
+	}
+	if err := one(s.DB(), ""); err != nil {
+		return err
+	}
+	has, err := s.HasWatch()
+	if err != nil || !has {
+		return err
+	}
+	watch, err := s.Watch()
+	if err != nil {
+		return err
+	}
+	return one(watch, "watch.")
+}
 
 func (g *rig) look() (look, error) { return g.lookAt(g.one.id) }
 
@@ -67,20 +97,19 @@ func (g *rig) lookAt(id string) (look, error) {
 		if err != nil {
 			return err
 		}
-		names, err := tableNames(s.DB())
-		if err != nil {
-			return err
-		}
-		for _, name := range names {
-			if _, skip := unwatched[name]; skip {
-				continue
+		if err := everyTable(s, func(db *sql.DB, label, table string) error {
+			if _, skip := unwatched[label]; skip {
+				return nil
 			}
-			rows, err := tableRows(s.DB(), name)
+			rows, err := tableRows(db, table)
 			if err != nil {
-				return fmt.Errorf("reading %s: %w", name, err)
+				return err
 			}
 			sum := sha256.Sum256([]byte(strings.Join(rows, "\n")))
-			l.tables[name] = hex.EncodeToString(sum[:])
+			l.tables[label] = hex.EncodeToString(sum[:])
+			return nil
+		}); err != nil {
+			return err
 		}
 		entries, err := audit.List(context.Background(), s, audit.Filter{})
 		if err != nil {
@@ -224,18 +253,14 @@ func (g *rig) everything(id string) (map[string]string, error) {
 		if err != nil {
 			return err
 		}
-		names, err := tableNames(s.DB())
-		if err != nil {
-			return err
-		}
-		for _, name := range names {
-			rows, err := tableRows(s.DB(), name)
+		return everyTable(s, func(db *sql.DB, label, table string) error {
+			rows, err := tableRows(db, table)
 			if err != nil {
-				return fmt.Errorf("reading %s: %w", name, err)
+				return err
 			}
-			out["table "+name] = strings.Join(rows, "\n")
-		}
-		return nil
+			out["table "+label] = strings.Join(rows, "\n")
+			return nil
+		})
 	})
 	return out, err
 }

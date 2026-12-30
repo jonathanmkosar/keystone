@@ -172,15 +172,8 @@ func (k *Keeper) Start(g Goer) {
 
 // sweep reads every person's feeds that are due, one at a time.
 func (k *Keeper) sweep(ctx context.Context) {
-	for _, t := range k.o.Install.Tenants() {
-		if ctx.Err() != nil {
-			return
-		}
-		s, err := k.o.Install.Store(t.ID)
-		if err != nil {
-			k.logf("money: tenant %s: %v", t.ID, err)
-			continue
-		}
+	// Not held by a pause: it is the bank's feed, and no agent.
+	k.o.Install.Each(ctx, tenant.Walk{What: "money", Held: tenant.NeverHeld, Logf: k.logf}, func(ctx context.Context, _ tenant.Tenant, s *tenant.Store) error {
 		list, err := money.Connections(ctx, s)
 		if err == nil && len(list) > 0 {
 			var p Person
@@ -196,11 +189,8 @@ func (k *Keeper) sweep(ctx context.Context) {
 				}
 			}
 		}
-		if err != nil && ctx.Err() == nil {
-			k.logf("money: tenant %s: %v", t.ID, err)
-		}
-		s.Close()
-	}
+		return err
+	})
 }
 
 // tryAgain is how soon a feed that failed is read again.

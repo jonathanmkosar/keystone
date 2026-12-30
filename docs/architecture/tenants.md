@@ -11,6 +11,7 @@ data/
   keystone.json          the tenant registry, and later the install's other settings
   tenants/<tenant-id>/
     keystone.db          the tenant's database
+    watch.db             what Keystone gathers by itself, made when first needed
     files/               uploads and attachments
     artifacts/           artifact versions
 ```
@@ -41,6 +42,14 @@ An id is sixteen random hex characters. A handle is opened by id, and only for a
 Each database records its tenant id in `tenant_meta`. Opening a database whose id is not the folder's id is refused, so a file copied from one tenant's folder to another's cannot be read as the wrong person's.
 
 The connection settings follow Waymarks: write-ahead log, a five-second wait when the file is busy, foreign keys on, one connection, and write transactions that take the lock at once.
+
+## The second file
+
+`Store.Watch()` opens `watch.db`, the person's second database (P22-02, decision [1108](decisions/1108-what-keystone-gathers-by-itself-is-in-a-second-sealed-file.md)), makes it the first time, and closes it with the store. Its migrations are in `internal/tenant/watch_migrations/`. `Store.HasWatch()` says whether there is one and makes none. It is not opened with the store, so a damaged one does not keep the person's chats shut.
+
+## Work for every person
+
+`Install.Each(ctx, walk, work)` opens each person's store in turn, gives it to `work` and closes it (decision [1109](decisions/1109-work-for-every-person-goes-through-one-walk.md)). `Walk.Held` says whether the person's pause switch holds the work, and has no default. A person whose work fails or panics is in the log, and the next is come to. `verify` refuses a new loop over people that does not use it.
 
 ## Migrations
 

@@ -118,6 +118,7 @@ var checks = []check{
 	{"no secrets", checkSecrets},
 	{"offline", checkOffline},
 	{"tenant isolation", checkIsolation},
+	{"one way to walk people", checkWalks}, // P22-02: walks.go
 	{"fixed rules", checkFixedRules},
 	{"no keys in output", checkNoKeys},
 	{"test tenant", checkTestTenant},

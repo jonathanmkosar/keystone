@@ -258,7 +258,7 @@ func TestADatabaseThroughTheVFS(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if e.Name() == journalFile && len(raw) > pageHeader {
+		if e.Name() == DatabaseFile+journalTail && len(raw) > pageHeader {
 			sawJournal = true
 		}
 		if bytes.Contains(raw, []byte(marker)) || bytes.Contains(raw, []byte("SQLite format 3")) || bytes.Contains(raw, []byte("filler")) {

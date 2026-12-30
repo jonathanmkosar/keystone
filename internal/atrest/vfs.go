@@ -16,8 +16,8 @@ import (
 
 // The VFS (decision 0660). It is registered with the driver once, the first
 // time it is needed, and serves every sealed database of the process. It
-// opens only the two files Keystone's databases are made of, keystone.db
-// and keystone.db-journal, and only in a folder whose keys were given to
+// opens only the files Keystone's databases are made of, keystone.db and
+// watch.db, each with its journal, and only in a folder whose keys were given to
 // Use: any other name SQLite asks for is refused, so a name read from a
 // journal cannot take it anywhere else.
 //
@@ -31,7 +31,9 @@ import (
 const (
 	// DatabaseFile is the name of a person's database in their folder.
 	DatabaseFile = "keystone.db"
-	journalFile  = DatabaseFile + "-journal"
+	// WatchFile is the name of their second database (P22-02).
+	WatchFile   = "watch.db"
+	journalTail = "-journal"
 )
 
 var (
@@ -122,11 +124,11 @@ func keysOf(name string) (k *Keys, path string, db bool, err error) {
 	}
 	dir, base := filepath.Split(path)
 	switch base {
-	case DatabaseFile:
+	case DatabaseFile, WatchFile:
 		db = true
-	case journalFile:
+	case DatabaseFile + journalTail, WatchFile + journalTail:
 	default:
-		return nil, "", false, fmt.Errorf("the sealed VFS opens only %s and %s, and was asked for %s", DatabaseFile, journalFile, base)
+		return nil, "", false, fmt.Errorf("the sealed VFS opens only %s and %s with their journals, and was asked for %s", DatabaseFile, WatchFile, base)
 	}
 	if k = KeysFor(filepath.Clean(dir)); k == nil {
 		return nil, "", false, fmt.Errorf("no keys were given for the folder of %s", path)
@@ -156,7 +158,7 @@ func (sealedVFS) Open(name string, flags vfs.OpenFlag) (vfs.File, vfs.OpenFlag, 
 		}
 		return &handle{pageFile: p, close: h.give}, flags, nil
 	}
-	h := holderOf(strings.TrimSuffix(path, "-journal"))
+	h := holderOf(strings.TrimSuffix(path, journalTail))
 	p, err := h.takeJournal(path, k, mode)
 	if err != nil {
 		return nil, 0, err
@@ -170,7 +172,7 @@ func (sealedVFS) Delete(name string, syncDir bool) error {
 		return err
 	}
 	if !db {
-		if err := holderOf(strings.TrimSuffix(path, "-journal")).dropJournal(); err != nil {
+		if err := holderOf(strings.TrimSuffix(path, journalTail)).dropJournal(); err != nil {
 			return err
 		}
 	}

@@ -452,7 +452,7 @@ func (in *Install) readBack(id string) error {
 	if result != "ok" {
 		return fmt.Errorf("SQLite's check says: %s", result)
 	}
-	return nil
+	return s.checkWatch()
 }
 
 // seal seals one plain tenant in place (decision 0663):
@@ -563,17 +563,36 @@ func (in *Install) sealCopy(id, folder, stage string, k *atrest.Keys) error {
 		return fmt.Errorf("tenant %s is sealed already", id)
 	}
 
-	// The database, copied by SQLite through the VFS, then opened and
-	// checked against the plain one.
-	stageDB := filepath.Join(stage, atrest.DatabaseFile)
+	if err := sealDB(plain.DB(), filepath.Join(stage, atrest.DatabaseFile)); err != nil {
+		return err
+	}
+	if has, err := plain.HasWatch(); err != nil {
+		return err
+	} else if has {
+		watch, err := plain.Watch()
+		if err != nil {
+			return err
+		}
+		if err := sealDB(watch, filepath.Join(stage, atrest.WatchFile)); err != nil {
+			return fmt.Errorf("%s: %w", atrest.WatchFile, err)
+		}
+	}
+
+	// Every other file.
+	return sealTree(folder, stage, k)
+}
+
+// sealDB copies one plain database into stageDB by SQLite through the VFS,
+// then opens the copy and checks it against the plain one.
+func sealDB(plain *sql.DB, stageDB string) error {
 	target, err := atrest.DSN(stageDB)
 	if err != nil {
 		return err
 	}
-	if _, err := plain.DB().Exec("VACUUM INTO ?", target); err != nil {
+	if _, err := plain.Exec("VACUUM INTO ?", target); err != nil {
 		return fmt.Errorf("the database could not be copied: %w", err)
 	}
-	want, err := tableSums(plain.DB())
+	want, err := tableSums(plain)
 	if err != nil {
 		return err
 	}
@@ -608,9 +627,7 @@ func (in *Install) sealCopy(id, folder, stage string, k *atrest.Keys) error {
 			return err
 		}
 	}
-
-	// Every other file.
-	return sealTree(folder, stage, k)
+	return nil
 }
 
 // tableSums counts and hashes the rows of every table in a database, its
@@ -712,6 +729,7 @@ func sealTree(folder, stage string, k *atrest.Keys) error {
 		name := e.Name()
 		switch {
 		case name == atrest.DatabaseFile, strings.HasPrefix(name, atrest.DatabaseFile+"-"),
+			name == atrest.WatchFile, strings.HasPrefix(name, atrest.WatchFile+"-"),
 			name == secretsFile+".tmp", name == sealFile, name == sealFile+".tmp":
 		case name == secretsFile && e.Type().IsRegular():
 			raw, err := os.ReadFile(filepath.Join(folder, name))

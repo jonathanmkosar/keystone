@@ -28,6 +28,7 @@ The data key never leaves `internal/secrets` (decision 0261): `Vault.Subkey` giv
 | `seal.json` | Says the folder is sealed: format, version, tenant id, when, and a check (a keyed hash) that tells whether the keys at hand are this folder's. It holds no key. It is written last when a folder is sealed. |
 | `keystone.db` | The database, as a page file (below). |
 | `keystone.db-journal` | Its rollback journal, as a page file. A header only, between transactions. |
+| `watch.db`, `watch.db-journal` | The person's second database, once they have one (decision [1108](decisions/1108-what-keystone-gathers-by-itself-is-in-a-second-sealed-file.md)), sealed the same way with a salt of its own. |
 | `secrets.bin` | As it always was: sealed with the data key (decision 0006). |
 | `files/<keyed name>` | Each upload and project file, sealed. |
 | `artifacts/<keyed name>/<keyed name>/<keyed name>` | Each artifact version, sealed, under the chat's, the artifact's and the version's keyed names. |
@@ -36,7 +37,7 @@ A folder without `seal.json` is plain and opens as it always did. A folder whose
 
 ## The database
 
-`internal/atrest` registers a VFS with the driver Keystone already uses (`modernc.org/sqlite/vfs.Register`, decision 0660). It opens only `keystone.db` and `keystone.db-journal`, and only in a folder whose keys `atrest.Use` was given; any other name is refused. SQLite reads and writes through it as through a plain file; on disk each file is a page file:
+`internal/atrest` registers a VFS with the driver Keystone already uses (`modernc.org/sqlite/vfs.Register`, decision 0660). It opens only `keystone.db` and `watch.db` with their journals, and only in a folder whose keys `atrest.Use` was given; any other name is refused. SQLite reads and writes through it as through a plain file; on disk each file is a page file:
 
 | Part | Size | What it is |
 | --- | --- | --- |

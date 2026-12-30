@@ -18,18 +18,19 @@ import (
 // never left for later, and the sub-agents check, which is the one that
 // sees when the tools' words no longer fit a small model's window.
 var quickChecks = map[string]bool{
-	"build":             true,
-	"vet":               true,
-	"tests":             true,
-	"settings registry": true,
-	"plan items":        true,
-	"state":             true,
-	"docs":              true,
-	"no secrets":        true,
-	"tenant isolation":  true,
-	"fixed rules":       true,
-	"no keys in output": true,
-	"sub-agents":        true,
+	"build":                  true,
+	"vet":                    true,
+	"tests":                  true,
+	"settings registry":      true,
+	"plan items":             true,
+	"state":                  true,
+	"docs":                   true,
+	"no secrets":             true,
+	"tenant isolation":       true,
+	"one way to walk people": true,
+	"fixed rules":            true,
+	"no keys in output":      true,
+	"sub-agents":             true,
 }
 
 // neverLeftForLater are the checks the quick gate may not drop.

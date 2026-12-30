@@ -49,6 +49,7 @@ const (
 // backup that holds one of the others is refused.
 var takenApart = map[string]bool{
 	"keystone.db": true, "keystone.db-wal": true, "keystone.db-shm": true, "keystone.db-journal": true,
+	"watch.db": true, "watch.db-wal": true, "watch.db-shm": true, "watch.db-journal": true, // P22-02
 	secretsFile: true, secretsFile + ".tmp": true,
 }
 
@@ -88,7 +89,11 @@ type manifest struct {
 	MadeAt     time.Time `json:"made_at"`
 	Tenant     Tenant    `json:"tenant"`
 	Migrations []string  `json:"migrations"`
-	Secrets    bool      `json:"secrets"`
+	// WatchMigrations are the second database's (P22-02), and empty for a
+	// person who has none. An earlier Keystone keeps the file and does not
+	// read it.
+	WatchMigrations []string `json:"watch_migrations,omitempty"`
+	Secrets         bool     `json:"secrets"`
 }
 
 // Backup writes one tenant to w, sealed under passphrase. It can run while
@@ -137,6 +142,10 @@ func (in *Install) Backup(id string, w io.Writer, passphrase string, o BackupOpt
 	if err != nil {
 		return BackupInfo{}, err
 	}
+	watchSnapshot, watchApplied, err := s.snapshotWatch(work)
+	if err != nil {
+		return BackupInfo{}, fmt.Errorf("tenant %s: %w", id, err)
+	}
 
 	bw, err := backup.Create(w, passphrase, o.Rounds)
 	if err != nil {
@@ -155,7 +164,7 @@ func (in *Install) Backup(id string, w io.Writer, passphrase string, o BackupOpt
 		version = backupWithWaymarks
 	}
 	m := manifest{Format: backupFormat, Version: version, MadeAt: info.MadeAt,
-		Tenant: info.Tenant, Migrations: applied, Secrets: hasSecrets}
+		Tenant: info.Tenant, Migrations: applied, WatchMigrations: watchApplied, Secrets: hasSecrets}
 	raw, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
 		return BackupInfo{}, err
@@ -172,6 +181,13 @@ func (in *Install) Backup(id string, w io.Writer, passphrase string, o BackupOpt
 		return add("keystone.db", size, mod, r)
 	}); err != nil {
 		return BackupInfo{}, err
+	}
+	if watchSnapshot != "" {
+		if err := addFile(watchSnapshot, func(size int64, mod time.Time, r io.Reader) error {
+			return add(atrest.WatchFile, size, mod, r)
+		}); err != nil {
+			return BackupInfo{}, err
+		}
 	}
 	if hasSecrets {
 		if err := add(secretsFile, int64(len(sealed)), info.MadeAt, bytes.NewReader(sealed)); err != nil {
@@ -287,7 +303,7 @@ func checkBackup(r io.Reader, passphrase string, early func(Tenant) error) (chec
 	}
 	c := checked{reader: br}
 	var m manifest
-	haveManifest, haveDB, haveWaymarks := false, false, false
+	haveManifest, haveDB, haveWatch, haveWaymarks := false, false, false, false
 	for {
 		e, err := br.Next()
 		if errors.Is(err, io.EOF) {
@@ -338,6 +354,11 @@ func checkBackup(r io.Reader, passphrase string, early func(Tenant) error) (chec
 				return checked{}, damaged("its database is a folder")
 			}
 			haveDB = true
+		case top && rel == atrest.WatchFile:
+			if e.Dir {
+				return checked{}, damaged("its second database is a folder")
+			}
+			haveWatch = true
 		case top && rel == secretsFile:
 			if e.Dir || e.Size > maxSecretsFile {
 				return checked{}, damaged("its secrets file is not a file of a size Keystone writes")
@@ -358,6 +379,8 @@ func checkBackup(r io.Reader, passphrase string, early func(Tenant) error) (chec
 		return checked{}, damaged("it holds nothing")
 	case !haveDB:
 		return checked{}, damaged("it holds no database")
+	case haveWatch != (len(m.WatchMigrations) > 0):
+		return checked{}, damaged("its manifest and its contents disagree about the second database")
 	case haveWaymarks != (m.Version == backupWithWaymarks):
 		return checked{}, damaged("its manifest and its contents disagree about the person's Waymarks")
 	case m.Secrets != (c.secrets != nil):
@@ -401,17 +424,19 @@ func readManifest(raw []byte) (manifest, error) {
 	case m.Tenant.Created.IsZero() || m.MadeAt.IsZero():
 		return manifest{}, damaged("its manifest has no dates")
 	}
-	all, err := migrations()
-	if err != nil {
-		return manifest{}, err
-	}
-	known := map[string]bool{}
-	for _, mg := range all {
-		known[mg.name] = true
-	}
-	for _, name := range m.Migrations {
-		if !known[name] {
-			return manifest{}, fmt.Errorf("this backup's database has migration %s, which this binary does not know: use a newer binary to restore it", name)
+	for folder, had := range map[string][]string{mainMigrations: m.Migrations, watchMigrations: m.WatchMigrations} {
+		all, err := migrationsIn(folder)
+		if err != nil {
+			return manifest{}, err
+		}
+		known := map[string]bool{}
+		for _, mg := range all {
+			known[mg.name] = true
+		}
+		for _, name := range had {
+			if !known[name] {
+				return manifest{}, fmt.Errorf("this backup's database has migration %s, which this binary does not know: use a newer binary to restore it", name)
+			}
 		}
 	}
 	return m, nil
@@ -656,6 +681,9 @@ func (in *Install) prepare(stage string, c checked, ready func(*Store) error) er
 		}
 		if result != "ok" {
 			return damaged("its database fails SQLite's check: %s", result)
+		}
+		if err := s.checkWatch(); err != nil {
+			return damaged("%v", err)
 		}
 		if _, err := s.DB().Exec(`INSERT INTO tenant_meta(key, value) VALUES('restored_at', ?), ('restored_from_backup_made_at', ?)
 			ON CONFLICT(key) DO UPDATE SET value = excluded.value`,

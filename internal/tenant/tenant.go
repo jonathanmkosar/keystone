@@ -228,7 +228,7 @@ func openStore(folder, id string, vault *secrets.Vault) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Store{id: id, db: db, secrets: vault, keys: keys}
+	s := &Store{id: id, folder: folder, db: db, secrets: vault, keys: keys}
 	fail := func(err error) (*Store, error) {
 		s.Close()
 		return nil, err
@@ -295,11 +295,15 @@ func newID() (string, error) {
 // Store is the handle for one tenant: its database and its folders.
 type Store struct {
 	id        string
+	folder    string
 	db        *sql.DB
 	files     *os.Root
 	artifacts *os.Root
 	secrets   *secrets.Vault
 	keys      *atrest.Keys // nil for a plain tenant (P15-06)
+
+	watchMu sync.Mutex
+	watch   *sql.DB // the second file, once asked for (P22-02, watch.go)
 }
 
 // TenantID returns the id of the tenant this handle belongs to.
@@ -320,6 +324,14 @@ func (s *Store) Close() error {
 	if s.db != nil {
 		first = s.db.Close()
 	}
+	s.watchMu.Lock()
+	if s.watch != nil {
+		if err := s.watch.Close(); err != nil && first == nil {
+			first = err
+		}
+		s.watch = nil
+	}
+	s.watchMu.Unlock()
 	for _, r := range []*os.Root{s.files, s.artifacts} {
 		if r != nil {
 			if err := r.Close(); err != nil && first == nil {

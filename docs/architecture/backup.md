@@ -38,6 +38,7 @@ The contents are a gzip-compressed tar. An entry is a regular file or a folder, 
 | --- | --- |
 | `manifest.json` | Always first: the format and version, when the backup was made, the tenant's registry entry (id, name, created), the migrations its database has had, and whether it has secrets. |
 | `tenant/keystone.db` | The database, copied by SQLite with `VACUUM INTO` as one consistent snapshot, so a backup can run while the server runs. The copy is made in a `.backup-…` folder inside the data folder and removed afterwards. |
+| `tenant/watch.db` | The second database, copied the same way, for a person who has one (decision [1108](decisions/1108-what-keystone-gathers-by-itself-is-in-a-second-sealed-file.md)). The manifest names its migrations. |
 | `tenant/secrets.bin` | The secrets file, with its data key wrapped by the backup's own key instead of the install master key (`Vault.Rewrapped`). Only when the tenant has stored a secret. |
 | `tenant/…` | Every other file and folder in the tenant's folder, as it is: `files/`, `artifacts/`, and whatever a later item adds. The database's journals and the secrets file's temporary file are left out. A link, or anything that is not a file or a folder, stops the backup. |
 
