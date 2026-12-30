@@ -193,16 +193,27 @@ func (k *Sorter) byCode(ctx context.Context, s *tenant.Store, db *sql.DB, p Pers
 	if g.Kind == MailOut {
 		// The person answered: what waited for their reply does not now.
 		_, err := db.ExecContext(ctx, "UPDATE signals SET state = ?, why = ? WHERE source = ? AND kind = ? AND thread = ? AND at <= ? AND state IN (?, ?)",
-			Filed, youReplied, Gmail, MailIn, g.Thread, at(g.At), Brief, Today)
+			Filed, YouReplied, Gmail, MailIn, g.Thread, at(g.At), Brief, Today)
 		return false, err
 	}
+	// What the person turned down in the brief (P22-14), and what they said
+	// belongs in it.
+	from := Sender(g.Who)
+	var down, wanted bool
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM brief_stopped WHERE kind = 'sender' AND ref = ? OR kind = 'thread' AND ref = ?),
+		EXISTS(SELECT 1 FROM signal_wanted WHERE sender = ?)`, from, g.Thread, from).Scan(&down, &wanted); err != nil {
+		return false, err
+	}
+	if down {
+		return true, settle(ctx, db, g.ID, Filed, "", "You asked not to be told of it.")
+	}
 	why := bulkWhy(g)
-	if why == "" {
+	if why == "" || wanted {
 		return false, nil
 	}
 	// Never by rule when the person writes to this sender, or something is
 	// still open in the thread.
-	if from := address(g.Who); from != "" {
+	if from != "" {
 		var wrote bool
 		if err := db.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM signals WHERE source = ? AND kind = ? AND instr(lower(towards), ?) > 0)", Gmail, MailOut, from).Scan(&wrote); err != nil || wrote {
 			return false, err
@@ -220,7 +231,8 @@ func (k *Sorter) byCode(ctx context.Context, s *tenant.Store, db *sql.DB, p Pers
 	return true, settle(ctx, db, g.ID, Filed, "", why)
 }
 
-const youReplied = "You replied."
+// YouReplied is why something that waited for a reply is filed.
+const YouReplied = "You replied."
 
 // bulkWhy says which rule files a message, or "" when none does.
 func bulkWhy(g Signal) string {
@@ -494,7 +506,7 @@ func (k *Sorter) keep(ctx context.Context, s *tenant.Store, db *sql.DB, p Person
 			return err
 		}
 		if replied {
-			return settle(ctx, db, g.ID, Filed, ans.Line, youReplied)
+			return settle(ctx, db, g.ID, Filed, ans.Line, YouReplied)
 		}
 	}
 	// For today is for the day it came.
@@ -571,6 +583,23 @@ func address(line string) string {
 		}
 	}
 	return ""
+}
+
+// Sender names who something is from, for what is said of all of theirs: the
+// address, or for a calendar's event with none, the name.
+func Sender(who string) string {
+	if a := address(who); a != "" {
+		return a
+	}
+	return strings.ToLower(strings.Join(strings.Fields(who), " "))
+}
+
+// NameOf is the name in a From line, or the address's first half.
+func NameOf(who string) string {
+	if n := nameOf(who); n != "" {
+		return n
+	}
+	return strings.Join(strings.Fields(who), " ")
 }
 
 // nameOf is the name in a From or To line, or the address's first half.

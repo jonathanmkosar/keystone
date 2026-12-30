@@ -136,3 +136,9 @@ func plainLine(m sorting.Message) string {
 	}
 	return who + " wrote: " + m.Subject
 }
+
+// Bears says whether some words hold no link, and no name or number that is
+// not in what they were written from.
+func Bears(words, from string) bool {
+	return saidIn(sorting.Message{Body: from}, "").holds(words)
+}

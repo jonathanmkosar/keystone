@@ -3,18 +3,22 @@
 // no mockup, so it has the Money page's cards and is provisional.
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
 import { ApiError } from "./api";
 import {
   addState,
+  askBrief,
   changeState,
   getBrief,
+  getLeft,
   getState,
   getStopped,
   letBack,
   tapBrief,
+  wantLeft,
   writeBrief,
   type BriefItem,
+  type LeftOut,
   type StateItem,
   type StateList,
   type Stopped,
@@ -24,7 +28,7 @@ import {
 import { Icon } from "./Icon";
 import { Brief } from "./Info";
 import { said } from "./Money";
-import { besideWords, cardWords, daysUntil, longDay, noBriefWords, partsOf, stateGroups, underWords } from "./todayWords";
+import { besideWords, cardWords, daysUntil, leftIn, leftWords, longDay, noBriefWords, partsOf, sourcesWords, stateGroups, stopChoices, underWords } from "./todayWords";
 import { useViews } from "./viewsCalls";
 import "./scheduled.css";
 import "./skills.css";
@@ -65,8 +69,20 @@ function useAct(onSignedOut: () => void) {
 
 const doneWords: Record<string, string> = { done: "Done", stopped: "Not in later briefs" };
 
-function Line({ item, today, busy, onTap }: { item: BriefItem; today: string; busy: boolean; onTap: (tap: Tap) => void }) {
+type LineProps = {
+  item: BriefItem;
+  today: string;
+  busy: boolean;
+  onTap: (tap: Tap, what?: string) => void;
+  onAsk: () => void;
+  onUndoNote: () => void;
+};
+
+function Line({ item, today, busy, onTap, onAsk, onUndoNote }: LineProps) {
   const asks = item.kind === "ask";
+  const said = item.kind === "problem" || item.kind === "note"; // it only tells
+  const stops = stopChoices(item);
+  const [choosing, setChoosing] = useState(false);
   const event = item.kind === "today" || item.kind === "tomorrow";
   // An event is there to be read, so its buttons wait behind a press.
   const [open, setOpen] = useState(!event);
@@ -80,6 +96,11 @@ function Line({ item, today, busy, onTap }: { item: BriefItem; today: string; bu
             <Link className="today-link" to={`/chats/${item.chat_id}`}>
               The chat
             </Link>
+          )}
+          {item.link && (
+            <a className="today-link" href={item.link} target="_blank" rel="noreferrer">
+              The message
+            </a>
           )}
         </span>
         <span className={item.kind === "overdue" ? "money-num is-over" : "money-num is-out"}>{besideWords(item, today)}</span>
@@ -98,9 +119,29 @@ function Line({ item, today, busy, onTap }: { item: BriefItem; today: string; bu
               Undo
             </button>
           </>
+        ) : choosing ? (
+          <>
+            {stops.map((s) => (
+              <button
+                key={s.what}
+                type="button"
+                className="button"
+                disabled={busy}
+                onClick={() => {
+                  setChoosing(false);
+                  onTap("stopped", s.what);
+                }}
+              >
+                {s.label}
+              </button>
+            ))}
+            <button type="button" className="button" onClick={() => setChoosing(false)}>
+              Cancel
+            </button>
+          </>
         ) : (
           <>
-            {!event && item.kind !== "problem" && (
+            {!event && !said && (
               <button type="button" className="button" disabled={busy} onClick={() => onTap("done")}>
                 {asks ? "Yes" : "Done"}
               </button>
@@ -111,11 +152,21 @@ function Line({ item, today, busy, onTap }: { item: BriefItem; today: string; bu
               </Link>
             ) : (
               <button type="button" className="button" disabled={busy} onClick={() => onTap("dismissed")}>
-                {asks ? "No" : "Dismiss"}
+                {asks ? "No" : item.kind === "note" ? "OK" : "Dismiss"}
               </button>
             )}
-            {!asks && item.kind !== "problem" && (
-              <button type="button" className="button" disabled={busy} onClick={() => onTap("stopped")}>
+            {item.kind === "note" && (
+              <button type="button" className="button" disabled={busy} onClick={onUndoNote}>
+                Bring back
+              </button>
+            )}
+            {!said && (
+              <button type="button" className="button" disabled={busy} onClick={onAsk}>
+                Ask about this
+              </button>
+            )}
+            {stops.length > 0 && (
+              <button type="button" className="button" disabled={busy} onClick={() => (stops.length > 1 || asks ? setChoosing(true) : onTap("stopped"))}>
                 Not again
               </button>
             )}
@@ -144,6 +195,7 @@ export function TodayPage({ onSignedOut }: Out) {
   const [day, setDay] = useState("");
   const { busy, error, act, failed } = useAct(onSignedOut);
   const asked = useRef(0);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const n = ++asked.current;
@@ -159,6 +211,24 @@ export function TodayPage({ onSignedOut }: Out) {
   const shown = day || t.today;
   const parts = partsOf(t.brief?.items ?? []);
   const days = t.days.includes(t.today) ? t.days : [t.today, ...t.days];
+  const left = leftIn(t.brief?.items ?? []);
+  const line = (i: BriefItem) => (
+    <Line
+      key={i.kind + i.ref}
+      item={i}
+      today={t.today}
+      busy={busy}
+      onTap={(tap, what) => void act(async () => setT(await tapBrief(shown, i, tap, what)), "That could not be saved.")}
+      onAsk={() => void act(async () => void navigate(`/chats/${await askBrief(shown, i)}`), "The chat could not be opened.")}
+      onUndoNote={() =>
+        void act(async () => {
+          const [kind, ...ref] = i.ref.split("/");
+          await letBack({ kind, ref: ref.join("/") });
+          setT(await tapBrief(shown, i, "dismissed"));
+        }, "That could not be saved.")
+      }
+    />
+  );
   return (
     <div className="money">
       <Tabs />
@@ -197,12 +267,88 @@ export function TodayPage({ onSignedOut }: Out) {
           <section key={p.name} className="today-part">
             <h2 className="set-subheading">{p.name}</h2>
             <ul className="set-card money-list">
-              {p.items.map((i) => (
-                <Line key={i.kind + i.ref} item={i} today={t.today} busy={busy} onTap={(tap) => void act(async () => setT(await tapBrief(shown, i, tap)), "That could not be saved.")} />
-              ))}
+              {p.items.map(line)}
             </ul>
           </section>
         ))
+      )}
+      {left.length > 0 && (
+        <details>
+          <summary className="today-closed">No room for these ({left.length})</summary>
+          <ul className="set-card money-list">{left.map(line)}</ul>
+        </details>
+      )}
+      {t.sources.length > 0 && (
+        <p className="today-sources">
+          <span>{sourcesWords(t)}</span> <Link to="/brief/left">What was left out</Link>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The mail that is in no brief, and the one press that says it should have been. */
+export function LeftPage({ onSignedOut }: Out) {
+  const [list, setList] = useState<LeftOut[]>();
+  const [wanted, setWanted] = useState<number[]>([]);
+  const { busy, error, act, failed } = useAct(onSignedOut);
+  useEffect(() => {
+    getLeft().then(setList, (e) => failed(e, "What was left out could not be read."));
+  }, [failed]);
+  if (!list) {
+    return <div className="money">{error ? <p className="set-error" role="alert">{error}</p> : <p className="quiet" role="status">Reading what was left out…</p>}</div>;
+  }
+  return (
+    <div className="money">
+      <Tabs />
+      <header className="money-head">
+        <h1 className="today-day">What was left out</h1>
+      </header>
+      <Brief
+        title="What was left out"
+        short="Mail of the last three days that is not in your brief."
+        more={["“Should have been here” puts it in your brief, and nothing from that sender is filed by a rule again."]}
+      />
+      {error && (
+        <p className="set-error" role="alert">
+          {error}
+        </p>
+      )}
+      {list.length === 0 ? (
+        <div className="set-card set-empty">Nothing was left out.</div>
+      ) : (
+        <ul className="set-card money-list">
+          {list.map((l) => (
+            <li key={l.id} className="today-line">
+              <span className="today-line-words">
+                <span className="today-who">{l.who}</span>
+                <span className="money-line-under">{leftWords(l)}</span>
+                <a className="today-link" href={l.link} target="_blank" rel="noreferrer">
+                  The message
+                </a>
+              </span>
+              <span className="today-buttons">
+                {wanted.includes(l.id) ? (
+                  <span className="money-line-under">In your brief</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={busy}
+                    onClick={() =>
+                      void act(async () => {
+                        await wantLeft(l.id);
+                        setWanted((w) => [...w, l.id]);
+                      }, "That could not be saved.")
+                    }
+                  >
+                    Should have been here
+                  </button>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
@@ -392,7 +538,10 @@ export function StatePage({ onSignedOut }: Out) {
           <ul className="set-card money-list">
             {stopped.map((x) => (
               <li key={x.kind + x.ref} className="today-line">
-                <span className="today-line-name">{x.line}</span>
+                <span className="today-line-words">
+                  <span className="today-line-name">{x.line}</span>
+                  {x.by_itself && <span className="money-line-under">You dismissed it each time</span>}
+                </span>
                 <span className="today-buttons">
                   <button
                     type="button"

@@ -55,6 +55,9 @@ const (
 	// KindBrief is the morning brief, ready to be read (P22-09). It is about
 	// no chat.
 	KindBrief Kind = "brief"
+	// KindToday is something that came in and is for today (P22-14). It is
+	// about no chat either, and does not say what.
+	KindToday Kind = "today"
 	// KindTest is the one notice POST /api/v1/me/devices/{id}/test sends.
 	KindTest Kind = "test"
 )
@@ -66,6 +69,7 @@ var Words = map[Kind]string{
 	KindReply:    "Your reply is ready",
 	KindJob:      "Your task is done",
 	KindBrief:    "Your morning brief is ready",
+	KindToday:    "Something needs you today",
 	KindTest:     "Notices from Keystone are on",
 }
 
@@ -253,7 +257,7 @@ func (n *Notifier) personOf(ctx context.Context, s *tenant.Store) (person, error
 	p.titles, _ = strconv.ParseBool(get(KeyTitles))
 	for _, k := range strings.Split(get(KeyKinds), ",") {
 		switch k := Kind(strings.TrimSpace(k)); k {
-		case KindApproval, KindReply, KindJob, KindBrief:
+		case KindApproval, KindReply, KindJob, KindBrief, KindToday:
 			p.kinds = append(p.kinds, k)
 		}
 	}
@@ -276,7 +280,7 @@ func (n *Notifier) personOf(ctx context.Context, s *tenant.Store) (person, error
 // settings and what their screens have open, and sends it in the
 // background. It never blocks for Apple's answer.
 func (n *Notifier) Notify(s *tenant.Store, e Event) {
-	if n == nil || s == nil || e.ChatID == "" && e.Kind != KindBrief {
+	if n == nil || s == nil || e.ChatID == "" && e.Kind != KindBrief && e.Kind != KindToday {
 		return
 	}
 	ctx := context.Background()
@@ -330,7 +334,7 @@ func (n *Notifier) decide(ctx context.Context, s *tenant.Store, e Event, fromHel
 	if len(devices) == 0 {
 		return skipNoDevice
 	}
-	if e.ChatID == "" { // the brief: no chat to look at, no title, and one a day
+	if e.ChatID == "" { // the brief and what is for today: no chat to look at, and no title
 		if p.quiet.In(now) && !e.Asked {
 			return skipQuiet
 		}

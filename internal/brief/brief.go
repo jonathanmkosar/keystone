@@ -1,9 +1,9 @@
 // Package brief writes each person's morning brief (P22-09, sections 1f and
 // 1g of docs/plan/SPEC-version-five.md): today and tomorrow on their
-// calendar, and what is overdue, due or waiting for their word. This first
-// brief is written by code alone. It asks no model, sends nothing but a
-// notice that says it is ready, and changes nothing the person did not
-// press.
+// calendar, what is overdue, due or waiting for their word, and what came in
+// by mail (P22-13). Code gathers it. A local or trusted model may put the
+// middle of it in order, and with none it is written all the same. It sends
+// nothing but a notice, and changes nothing the person did not press.
 //
 // The package also serves the list of goals and promises that
 // internal/state keeps. docs/architecture/brief.md describes it.
@@ -23,6 +23,7 @@ import (
 	"keystone/internal/google"
 	"keystone/internal/notify"
 	"keystone/internal/problems"
+	"keystone/internal/seam"
 	"keystone/internal/state"
 	"keystone/internal/tenant"
 	"keystone/internal/tenantsettings"
@@ -38,6 +39,13 @@ const (
 	KeyMaxItems = "brief.max_items"
 	KeyTick     = "brief.tick"
 
+	KeyPrompt        = "brief.prompt"
+	KeyPrepareBefore = "brief.prepare_before"
+	KeyModelTimeout  = "brief.model_timeout"
+	KeyDismissTimes  = "brief.dismiss_times"
+	KeyDismissWindow = "brief.dismiss_window"
+	KeyTodayMax      = "brief.today_max"
+
 	keyTimeZone = "agents.time_zone"
 )
 
@@ -52,7 +60,13 @@ const ProblemCalendar = "brief.calendar"
 const onTime = time.Hour
 
 // Config is the install's settings.
-type Config struct{ Tick time.Duration }
+type Config struct {
+	Tick time.Duration
+	// Prompt is what a model is told when it puts a brief in order, and
+	// ModelTimeout the longest it may take.
+	Prompt       string
+	ModelTimeout time.Duration
+}
 
 // ReadConfig reads the install's settings.
 func ReadConfig(get func(key string) (string, bool)) (Config, error) {
@@ -61,7 +75,13 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	if err != nil || d < 0 {
 		return Config{}, fmt.Errorf("%s: %q is not a length of time", KeyTick, v)
 	}
-	return Config{Tick: d}, nil
+	c := Config{Tick: d}
+	c.Prompt, _ = get(KeyPrompt)
+	v, _ = get(KeyModelTimeout)
+	if c.ModelTimeout, err = time.ParseDuration(v); err != nil || c.ModelTimeout < 0 {
+		return Config{}, fmt.Errorf("%s: %q is not a length of time", KeyModelTimeout, v)
+	}
+	return c, nil
 }
 
 // Goer runs a function in a goroutine that ends when the server stops.
@@ -82,6 +102,15 @@ type Options struct {
 	Notify notify.Func
 	// Off says whether the person does not have a view.
 	Off func(ctx context.Context, s *tenant.Store, view string) (bool, error)
+	// Ask makes one model call with no chat behind it, to a model that is
+	// local or trusted. Nil writes every brief by code alone.
+	Ask func(ctx context.Context, s *tenant.Store, req seam.Request) (seam.Response, error)
+	// Letter reads the words of one message of the person's mail.
+	Letter func(ctx context.Context, s *tenant.Store, id string) (string, error)
+	// Open opens a chat that begins with these words, held to models that
+	// may read sensitive content when it is said to be. outside is why its
+	// words are not the person's own, and empty when they are.
+	Open func(ctx context.Context, s *tenant.Store, title, words, outside string, sensitive bool) (chatID string, err error)
 }
 
 // Keeper writes the briefs and serves the page.
@@ -90,6 +119,7 @@ type Keeper struct {
 
 	mu      sync.Mutex
 	writing map[string]*sync.Mutex // by tenant: one brief is written at a time
+	plans   map[string]plan        // by tenant: the order a model gave today's lines
 }
 
 // New returns a keeper.
@@ -97,7 +127,15 @@ func New(o Options) *Keeper {
 	if o.Now == nil {
 		o.Now = time.Now
 	}
-	return &Keeper{o: o, writing: map[string]*sync.Mutex{}}
+	return &Keeper{o: o, writing: map[string]*sync.Mutex{}, plans: map[string]plan{}}
+}
+
+// Bind gives the keeper what the chats' runner does, which is made after it:
+// see Options.Ask and Options.Open. It is called before Start and before a
+// request is served.
+func (k *Keeper) Bind(ask func(context.Context, *tenant.Store, seam.Request) (seam.Response, error),
+	open func(ctx context.Context, s *tenant.Store, title, words, outside string, sensitive bool) (string, error)) {
+	k.o.Ask, k.o.Open = ask, open
 }
 
 func (k *Keeper) logf(format string, args ...any) {
@@ -133,7 +171,7 @@ func (k *Keeper) Sweep(ctx context.Context) {
 		}
 		now := k.o.Now().In(p.Zone)
 		due := p.at(now)
-		if now.Before(due) {
+		if now.Before(due.Add(-p.PrepareBefore)) {
 			return nil
 		}
 		if k.o.Off != nil {
@@ -141,8 +179,15 @@ func (k *Keeper) Sweep(ctx context.Context) {
 				return err
 			}
 		}
-		if has, err := written(ctx, s, now.Format(day)); err != nil || has {
+		has, err := written(ctx, s, now.Format(day))
+		if err != nil {
 			return err
+		}
+		if has {
+			return k.dayGoesOn(ctx, s, p, now)
+		}
+		if now.Before(due) {
+			return k.prepare(ctx, s, p, now)
 		}
 		n, err := k.Write(ctx, s, p)
 		if err != nil {
@@ -165,7 +210,12 @@ type Person struct {
 	On                 bool
 	Hour, Minute       int
 	DueAhead, MaxItems int
-	Zone               *time.Location
+	PrepareBefore      time.Duration
+	// Dismissals of one sender's lines in DismissWindow turn the sender
+	// down; TodayMax is the most notices sent for what is for today.
+	Dismissals, TodayMax int
+	DismissWindow        time.Duration
+	Zone                 *time.Location
 }
 
 // at is the time of the brief on the day of now.
@@ -195,6 +245,13 @@ func ReadPerson(ctx context.Context, s *tenant.Store) (Person, error) {
 	p.DueAhead = min(max(n, 0), 30)
 	n, _ = strconv.Atoi(get(KeyMaxItems))
 	p.MaxItems = min(max(n, 1), 50)
+	n, _ = strconv.Atoi(get(KeyDismissTimes))
+	p.Dismissals = min(max(n, 0), 100)
+	n, _ = strconv.Atoi(get(KeyTodayMax))
+	p.TodayMax = min(max(n, 0), 50)
+	p.PrepareBefore, _ = time.ParseDuration(get(KeyPrepareBefore))
+	p.PrepareBefore = min(max(p.PrepareBefore, 0), 12*time.Hour)
+	p.DismissWindow, _ = time.ParseDuration(get(KeyDismissWindow))
 	if name := get(keyTimeZone); name != "" {
 		if z, zerr := time.LoadLocation(name); zerr == nil {
 			p.Zone = z
@@ -210,11 +267,18 @@ const (
 	KindDue      = "due"
 	KindAsk      = "ask"
 	KindTomorrow = "tomorrow"
+	KindNews     = "news" // what came in by mail, or changed in the calendar
+	KindNote     = "note" // what Keystone turned down by itself
 	KindProblem  = "problem"
 )
 
 // line is one line before it is kept.
-type line struct{ kind, ref, at, words, detail string }
+type line struct {
+	kind, ref, at, words, detail string
+	left                         bool // there was no room, or a model left it out
+}
+
+func (l line) key() string { return l.kind + "/" + l.ref }
 
 // Write gathers and keeps today's brief, and says how many lines it has. One
 // that is there is written again: what the person already pressed on a line
@@ -235,7 +299,17 @@ func (k *Keeper) Write(ctx context.Context, s *tenant.Store, p Person) (int, err
 	if err != nil {
 		return 0, err
 	}
-	return len(lines), keep(ctx, s, now, lines)
+	lines, byModel := k.order(s.TenantID(), now, lines, p.MaxItems)
+	if err := keep(ctx, s, now, lines, byModel); err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, l := range lines {
+		if !l.left {
+			n++
+		}
+	}
+	return n, nil
 }
 
 func (k *Keeper) gather(ctx context.Context, s *tenant.Store, p Person, now time.Time) ([]line, error) {
@@ -250,7 +324,7 @@ func (k *Keeper) gather(ctx context.Context, s *tenant.Store, p Person, now time
 	}
 	var first, last []line
 	for _, e := range events {
-		if stopped["event/"+series(e.ID)] || !e.End.After(now) && !e.AllDay {
+		if stopped["event/"+series(e.ID)] || stopped["kind/"+KindTomorrow] && !e.Start.Before(today.AddDate(0, 0, 1)) || !e.End.After(now) && !e.AllDay {
 			continue // told not to, or over already in a brief written late
 		}
 		l := eventLine(e, today)
@@ -281,7 +355,7 @@ func (k *Keeper) gather(ctx context.Context, s *tenant.Store, p Person, now time
 		case it.Due != "" && it.Due <= until:
 			l.kind = KindDue
 			due = append(due, l)
-		case !it.Confirmed:
+		case !it.Confirmed && !stopped["kind/"+KindAsk]:
 			l.kind = KindAsk
 			ask = append(ask, l)
 		}
@@ -291,10 +365,16 @@ func (k *Keeper) gather(ctx context.Context, s *tenant.Store, p Person, now time
 	for i, j := 0, len(over)-1; i < j; i, j = i+1, j-1 {
 		over[i], over[j] = over[j], over[i]
 	}
-	mid := append(append(over, due...), ask...)
-	mid = mid[:min(len(mid), p.MaxItems)]
-
-	out := append(append(first, mid...), last...)
+	news, err := gatherNews(ctx, s, today, stopped)
+	if err != nil {
+		return nil, err
+	}
+	out := append(append(append(append(append(first, over...), due...), news...), ask...), last...)
+	notes, err := gatherNotes(ctx, s, today)
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, notes...)
 	wrong, err := problems.List(ctx, s)
 	if err != nil {
 		return nil, err

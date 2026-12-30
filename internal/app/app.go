@@ -526,6 +526,7 @@ func Handler(c Config) (http.Handler, error) {
 	c.runner.SweepLocations()
 	// Then a background task whose round the stop cut short goes on (P8-01).
 	c.jobs.Bind(c.runner)
+	c.bindBrief()
 	c.jobs.Recover()
 	// Then sub-agents a stop left unfinished are ended as interrupted, as
 	// the turns that started them were (P8-02).

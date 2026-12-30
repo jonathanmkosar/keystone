@@ -97,7 +97,7 @@ In `settings/notify.json`.
 | Setting | Scope | Default | What |
 | --- | --- | --- | --- |
 | `notify.on` | person | true | whether notices go at all |
-| `notify.kinds` | person | `approval,reply,job,brief` | the events that send one |
+| `notify.kinds` | person | `approval,reply,job,brief,today` | the events that send one |
 | `notify.after` | person | 30s | a reply quicker than this sends none |
 | `notify.gap` | person | 2m | at most one notice for each chat in this time |
 | `notify.quiet_hours` | person | empty | two times of day; replies and tasks wait for their end |
@@ -160,7 +160,7 @@ Sends one test notice now, whatever the person's rules, and waits for Apple: `{"
 }
 ```
 
-- `keystone_kind` is `approval`, `reply`, `job` or `test`. `interruption-level` is `time-sensitive` on `approval` alone (the app needs the Time Sensitive Notifications capability for it to break through Focus; without it, the notice is an ordinary one).
+- `keystone_kind` is `approval`, `reply`, `job`, `brief`, `today` or `test`. `interruption-level` is `time-sensitive` on `approval` alone (the app needs the Time Sensitive Notifications capability for it to break through Focus; without it, the notice is an ordinary one).
 - `chat_id` is the chat to open on a tap (`userNotificationCenter(_:didReceive:)`). It is absent on `test`. `thread-id` groups a chat's notices; the test's is `keystone-test`.
 - `body` is absent when the chat has no title, is held or incognito, or `notify.titles` is off.
 - A later notice of the same chat replaces the earlier one (`apns-collapse-id`).

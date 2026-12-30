@@ -142,7 +142,11 @@ func (g *rig) today() []string {
 	}
 	out := []string{}
 	for _, it := range b.Items {
-		out = append(out, strings.TrimSpace(it.Kind+" "+it.At+" "+it.Line+" "+it.Tap))
+		l := strings.TrimSpace(it.Kind + " " + it.At + " " + it.Line + " " + it.Tap)
+		if it.LeftOut {
+			l = "(" + l + ")"
+		}
+		out = append(out, l)
 	}
 	return out
 }
@@ -330,5 +334,5 @@ func TestMostPromisesHolds(t *testing.T) {
 	g.promise("return the ladder", "2026-11-28", true)
 	g.promise("book the slip", "2026-12-03", true)
 	g.call("POST", "brief", "", 200, nil)
-	same(t, g.today(), "overdue 2026-11-28 Return the ladder", "overdue 2026-11-20 Mend the net")
+	same(t, g.today(), "overdue 2026-11-28 Return the ladder", "overdue 2026-11-20 Mend the net", "(due 2026-12-03 Book the slip)")
 }

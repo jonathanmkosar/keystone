@@ -30,6 +30,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 | Question or input | Recommended | Assumed meanwhile | Provisional because of it |
 | --- | --- | --- | --- |
+| May the brief be read through the tunnel? The plan has it hidden there by default, with a switch (decision 1115, agents 070) | Yes: the chats show the same mail there, and the phone uses it away from home | It opens everywhere | Nothing |
 | The Google client on Admin → Google: make it in Google's page with the return address shown there, and save its ID and secret (P12-05, decision 1106, agents 065) | Publish it "In production", so a sign-in does not end after seven days | Tested against a stand-in Google; the item stays provisional | P12-05 |
 | Waymarks for everyone turned on: Admin, Settings, Waymarks for everyone, On; then Keystone starts again. He said yes on December 28, 2026 to plain files on his encrypted disk, the owner's token in the person's vault, and only people with no memory (P12-06, decision 1107, knowledge 024) | From the screen: the command on that computer reads the keychain | Released, and off | P12-06 |
 | His accounts on the Money page: make a SimpleFIN account, connect the banks there, make a setup token, and paste it on Money, Add. And one payroll report as CSV, to see that its headings are read (P30-01, decisions 1103 and 1104, core 042) | SimpleFIN first; Plaid only for a bank it lacks | The page works from files; the item stays provisional | P30-01 |
@@ -261,6 +262,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P22-13 and P22-14, the brief with mail and what is turned down, built, provisional on the owner's Google client: the morning brief has what came in, in an order a local or trusted model gives when one answers in time; the page has "Not again" for a conversation, a sender or a kind, "Ask about this", and what was left out; something for today rings the phone at most three times a day, without saying what (agents 070, decision 1115)
 - P22-11, the quick pass, built, provisional: each message and calendar change is filed, put in the next brief or raised today, by rule or by a local or trusted model whose answer is held to the message. Its promises wait to be confirmed. Decision 1114, agents 069.
 - P22-06, facts that know when they were true, done: a new fact is compared with the known ones by a local or trusted model, one it replaces is closed with the day and never erased, and every store is read through that ledger, so an old fact is not given as current. The Memory screen shows it, with Still true. Decision 1113, knowledge 025.
 - P22-10, the signal inbox, provisional on the owner's Google client: `internal/signals` asks each person's Gmail and calendar what is new every two minutes and writes each thing down once in `watch.db`, with no message's own words kept; proven against a stand-in Google. Decision 1112, agents 068. Next: P22-13 the brief with mail and the model.

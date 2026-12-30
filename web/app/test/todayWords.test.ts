@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { BriefItem, StateItem } from "../src/briefCalls.ts";
-import { besideWords, cardWords, clock, daysUntil, longDay, nearDay, noBriefWords, partsOf, stateGroups, underWords, waitingIn } from "../src/todayWords.ts";
+import { besideWords, cardWords, clock, daysUntil, leftIn, leftWords, longDay, nearDay, noBriefWords, partsOf, sourcesWords, stateGroups, stopChoices, underWords, waitingIn } from "../src/todayWords.ts";
 
 const today = "2026-12-02"; // a Wednesday
 const item = (over: Partial<BriefItem>): BriefItem => ({ kind: "due", ref: "r", line: "Send the lease", ...over });
@@ -45,4 +45,30 @@ test("a goal or promise says whose it is and when, and what is not sure is asked
   assert.equal(underWords(row({ kind: "goal", owes: undefined, due: "2026-12-05" }), today), "Due Saturday");
   assert.equal(underWords(row({ kind: "goal", owes: undefined, stated: false }), today), "Worked out, not said outright");
   assert.deepEqual(stateGroups([row({}), row({ confirmed: false }), row({ kind: "goal" }), row({ owes: "them" })]).map((g) => g.name), ["Is this right?", "You promised", "Promised to you", "Goals"]);
+});
+
+test("what came in has its own part, and what was left out stands apart", () => {
+  const items = [item({}), item({ kind: "news", ref: "1", line: "Dana needs the form." }), item({ kind: "news", ref: "2", left_out: true }), item({ kind: "news", ref: "3", left_out: true, tap: "dismissed" }), item({ kind: "note", ref: "sender/x" })];
+  assert.deepEqual(partsOf(items).map((p) => [p.name, p.items.length]), [["Due", 1], ["Came in", 1], ["Turned down", 1]]);
+  assert.deepEqual(leftIn(items).map((i) => i.ref), ["2"]);
+  assert.equal(waitingIn(items), 2);
+});
+
+test("not again says what it stops", () => {
+  const says = (over: Partial<BriefItem>) => stopChoices(item(over)).map((s) => `${s.what}:${s.label}`);
+  assert.deepEqual(says({ kind: "news", can: ["thread", "sender"] }), [":This conversation", "sender:Everything from them"]);
+  assert.deepEqual(says({ kind: "news", can: ["event", "sender"] }), [":This event", "sender:Everything from them"]);
+  assert.deepEqual(says({ kind: "tomorrow", can: ["kind"] }), [":This event", "kind:Tomorrow's calendar"]);
+  assert.deepEqual(says({ kind: "ask", can: ["kind"] }), ["kind:Questions like this"]);
+  assert.deepEqual(says({ kind: "due" }), [":This"]);
+  assert.deepEqual(says({ kind: "note" }), []);
+});
+
+test("the foot says when mail was read, and a message left out says why", () => {
+  const read = new Date(2026, 11, 2, 7, 5).toISOString();
+  assert.equal(sourcesWords({ sources: [{ name: "gmail", read }, { name: "calendar", failing: true }], unsorted: 3 }), "Mail read 7:05 AM · Calendar does not answer · 3 to be sorted");
+  assert.equal(sourcesWords({ sources: [], unsorted: 0 }), "");
+  const l = { id: 1, who: "Dana Fields", subject: "Offers", at: read, link: "" };
+  assert.equal(leftWords({ ...l, why: "It went to a list." }), "Offers · It went to a list.");
+  assert.equal(leftWords({ ...l, subject: "", unsorted: true }), "No subject · Not sorted yet");
 });

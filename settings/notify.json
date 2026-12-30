@@ -16,9 +16,9 @@
       "title": "What sends a notice",
       "summary": "Which events send a notice to your phone.",
       "type": "string",
-      "default": "approval,reply,job,brief",
+      "default": "approval,reply,job,brief,today",
       "scope": "tenant",
-      "description": "The events that send a notice, separated by commas: approval for a card that waits for your answer, reply for a reply that finished, job for a scheduled task, a background task or research that finished, and brief for your morning brief. Leaving one out stops its notices. A word that is none of these is ignored."
+      "description": "The events that send a notice, separated by commas: approval for a card that waits for your answer, reply for a reply that finished, job for a scheduled task, a background task or research that finished, brief for your morning brief, and today for something that came in and needs you today. Leaving one out stops its notices. A word that is none of these is ignored."
     },
     {
       "key": "notify.after",

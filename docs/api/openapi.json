@@ -6794,6 +6794,9 @@
                   "properties": {
                     "brief": {
                       "properties": {
+                        "by_model": {
+                          "type": "boolean"
+                        },
                         "day": {
                           "type": "string"
                         },
@@ -6802,6 +6805,12 @@
                             "properties": {
                               "at": {
                                 "type": "string"
+                              },
+                              "can": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
                               },
                               "chat_id": {
                                 "type": "string"
@@ -6812,7 +6821,13 @@
                               "kind": {
                                 "type": "string"
                               },
+                              "left_out": {
+                                "type": "boolean"
+                              },
                               "line": {
+                                "type": "string"
+                              },
+                              "link": {
                                 "type": "string"
                               },
                               "ref": {
@@ -6839,7 +6854,8 @@
                       "required": [
                         "day",
                         "written",
-                        "items"
+                        "items",
+                        "by_model"
                       ],
                       "type": "object"
                     },
@@ -6852,18 +6868,44 @@
                     "on": {
                       "type": "boolean"
                     },
+                    "sources": {
+                      "items": {
+                        "properties": {
+                          "failing": {
+                            "type": "boolean"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "read": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "time": {
                       "type": "string"
                     },
                     "today": {
                       "type": "string"
+                    },
+                    "unsorted": {
+                      "type": "integer"
                     }
                   },
                   "required": [
                     "today",
                     "days",
                     "on",
-                    "time"
+                    "time",
+                    "sources",
+                    "unsorted"
                   ],
                   "type": "object"
                 }
@@ -6882,7 +6924,7 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "The signed-in person's morning brief for a day: today and tomorrow on their calendar, what is overdue or due, what waits for their word, and what went wrong. Written by code, with no model.",
+        "summary": "The signed-in person's morning brief for a day: today and tomorrow on their calendar, what is overdue or due, what came in, what waits for their word, and what went wrong. Gathered by code, and put in order by a local or trusted model when one answered.",
         "x-keystone-view": "brief"
       },
       "post": {
@@ -6894,6 +6936,9 @@
                   "properties": {
                     "brief": {
                       "properties": {
+                        "by_model": {
+                          "type": "boolean"
+                        },
                         "day": {
                           "type": "string"
                         },
@@ -6902,6 +6947,12 @@
                             "properties": {
                               "at": {
                                 "type": "string"
+                              },
+                              "can": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
                               },
                               "chat_id": {
                                 "type": "string"
@@ -6912,7 +6963,13 @@
                               "kind": {
                                 "type": "string"
                               },
+                              "left_out": {
+                                "type": "boolean"
+                              },
                               "line": {
+                                "type": "string"
+                              },
+                              "link": {
                                 "type": "string"
                               },
                               "ref": {
@@ -6939,7 +6996,8 @@
                       "required": [
                         "day",
                         "written",
-                        "items"
+                        "items",
+                        "by_model"
                       ],
                       "type": "object"
                     },
@@ -6952,18 +7010,44 @@
                     "on": {
                       "type": "boolean"
                     },
+                    "sources": {
+                      "items": {
+                        "properties": {
+                          "failing": {
+                            "type": "boolean"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "read": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "time": {
                       "type": "string"
                     },
                     "today": {
                       "type": "string"
+                    },
+                    "unsorted": {
+                      "type": "integer"
                     }
                   },
                   "required": [
                     "today",
                     "days",
                     "on",
-                    "time"
+                    "time",
+                    "sources",
+                    "unsorted"
                   ],
                   "type": "object"
                 }
@@ -6986,6 +7070,297 @@
         "x-keystone-view": "brief"
       }
     },
+    "/api/v1/brief/ask": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "day": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "ref": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "day",
+                  "kind",
+                  "ref"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "chat_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "chat_id"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Opens a chat that begins with a line of a brief, and with its message when it came by mail. Only a local or trusted model answers in it.",
+        "x-keystone-view": "brief"
+      }
+    },
+    "/api/v1/brief/left": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "left": {
+                      "items": {
+                        "properties": {
+                          "at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "integer"
+                          },
+                          "link": {
+                            "type": "string"
+                          },
+                          "subject": {
+                            "type": "string"
+                          },
+                          "unsorted": {
+                            "type": "boolean"
+                          },
+                          "who": {
+                            "type": "string"
+                          },
+                          "why": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "who",
+                          "subject",
+                          "at",
+                          "link"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "since": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "since",
+                    "left"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The mail of the last three days that is in no brief: who from, about what, and why.",
+        "x-keystone-view": "brief"
+      }
+    },
+    "/api/v1/brief/left/{message}/want": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "brief": {
+                      "properties": {
+                        "by_model": {
+                          "type": "boolean"
+                        },
+                        "day": {
+                          "type": "string"
+                        },
+                        "items": {
+                          "items": {
+                            "properties": {
+                              "at": {
+                                "type": "string"
+                              },
+                              "can": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "chat_id": {
+                                "type": "string"
+                              },
+                              "detail": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "left_out": {
+                                "type": "boolean"
+                              },
+                              "line": {
+                                "type": "string"
+                              },
+                              "link": {
+                                "type": "string"
+                              },
+                              "ref": {
+                                "type": "string"
+                              },
+                              "tap": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "ref",
+                              "line"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "written": {
+                          "format": "date-time",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "written",
+                        "items",
+                        "by_model"
+                      ],
+                      "type": "object"
+                    },
+                    "days": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "sources": {
+                      "items": {
+                        "properties": {
+                          "failing": {
+                            "type": "boolean"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "read": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "time": {
+                      "type": "string"
+                    },
+                    "today": {
+                      "type": "string"
+                    },
+                    "unsorted": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "today",
+                    "days",
+                    "on",
+                    "time",
+                    "sources",
+                    "unsorted"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Puts a message that was left out in the brief, and keeps rules from filing its sender. Answers with today's brief.",
+        "x-keystone-view": "brief"
+      }
+    },
     "/api/v1/brief/stopped": {
       "get": {
         "responses": {
@@ -7000,6 +7375,9 @@
                           "at": {
                             "format": "date-time",
                             "type": "string"
+                          },
+                          "by_itself": {
+                            "type": "boolean"
                           },
                           "kind": {
                             "type": "string"
@@ -7103,6 +7481,9 @@
                   },
                   "tap": {
                     "type": "string"
+                  },
+                  "what": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -7125,6 +7506,9 @@
                   "properties": {
                     "brief": {
                       "properties": {
+                        "by_model": {
+                          "type": "boolean"
+                        },
                         "day": {
                           "type": "string"
                         },
@@ -7133,6 +7517,12 @@
                             "properties": {
                               "at": {
                                 "type": "string"
+                              },
+                              "can": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
                               },
                               "chat_id": {
                                 "type": "string"
@@ -7143,7 +7533,13 @@
                               "kind": {
                                 "type": "string"
                               },
+                              "left_out": {
+                                "type": "boolean"
+                              },
                               "line": {
+                                "type": "string"
+                              },
+                              "link": {
                                 "type": "string"
                               },
                               "ref": {
@@ -7170,7 +7566,8 @@
                       "required": [
                         "day",
                         "written",
-                        "items"
+                        "items",
+                        "by_model"
                       ],
                       "type": "object"
                     },
@@ -7183,18 +7580,44 @@
                     "on": {
                       "type": "boolean"
                     },
+                    "sources": {
+                      "items": {
+                        "properties": {
+                          "failing": {
+                            "type": "boolean"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "read": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "time": {
                       "type": "string"
                     },
                     "today": {
                       "type": "string"
+                    },
+                    "unsorted": {
+                      "type": "integer"
                     }
                   },
                   "required": [
                     "today",
                     "days",
                     "on",
-                    "time"
+                    "time",
+                    "sources",
+                    "unsorted"
                   ],
                   "type": "object"
                 }

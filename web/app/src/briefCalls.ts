@@ -4,7 +4,7 @@
 
 import { ApiError, call } from "./api";
 
-export type BriefKind = "today" | "overdue" | "due" | "ask" | "tomorrow" | "problem";
+export type BriefKind = "today" | "overdue" | "due" | "news" | "ask" | "tomorrow" | "note" | "problem";
 export type Tap = "done" | "dismissed" | "stopped" | "";
 
 export type BriefItem = {
@@ -17,11 +17,23 @@ export type BriefItem = {
   detail?: string;
   tap?: Tap;
   chat_id?: string;
+  /** Opens the message it came from at Gmail. */
+  link?: string;
+  /** There was no room for it, or a model left it out. */
+  left_out?: boolean;
+  /** What "not again" may stop beside the thing itself. */
+  can?: string[];
 };
 
-export type DayBrief = { day: string; written: string; items: BriefItem[] };
-export type Today = { today: string; brief?: DayBrief; days: string[]; on: boolean; time: string };
-export type Stopped = { kind: string; ref: string; line: string; at: string };
+/** Mail or the calendar, and when it last answered. */
+export type Source = { name: string; read?: string; failing?: boolean };
+
+/** One message that is in no brief. */
+export type LeftOut = { id: number; who: string; subject: string; at: string; why?: string; unsorted?: boolean; link: string };
+
+export type DayBrief = { day: string; written: string; items: BriefItem[]; by_model?: boolean };
+export type Today = { today: string; brief?: DayBrief; days: string[]; on: boolean; time: string; sources: Source[]; unsorted: number };
+export type Stopped = { kind: string; ref: string; line: string; at: string; by_itself?: boolean };
 
 export type StateItem = {
   id: string;
@@ -50,7 +62,7 @@ const list = <T>(v: T[] | null | undefined): T[] => v ?? [];
 function today(data: unknown): Today {
   const t = data as Today | undefined;
   if (!t || typeof t.today !== "string") throw new ApiError("not-ready", 200);
-  return { ...t, days: list(t.days), brief: t.brief && { ...t.brief, items: list(t.brief.items) } };
+  return { ...t, days: list(t.days), sources: list(t.sources), unsorted: t.unsorted ?? 0, brief: t.brief && { ...t.brief, items: list(t.brief.items) } };
 }
 
 export async function getBrief(day = ""): Promise<Today> {
@@ -62,15 +74,30 @@ export async function writeBrief(): Promise<Today> {
   return today(await call("POST", "/api/v1/brief"));
 }
 
-export async function tapBrief(day: string, item: Pick<BriefItem, "kind" | "ref">, tap: Tap): Promise<Today> {
-  return today(await call("POST", "/api/v1/brief/tap", { day, kind: item.kind, ref: item.ref, tap }));
+export async function tapBrief(day: string, item: Pick<BriefItem, "kind" | "ref">, tap: Tap, what = ""): Promise<Today> {
+  return today(await call("POST", "/api/v1/brief/tap", { day, kind: item.kind, ref: item.ref, tap, ...(what && { what }) }));
+}
+
+/** Opens a chat about one line, and says which. */
+export async function askBrief(day: string, item: Pick<BriefItem, "kind" | "ref">): Promise<string> {
+  return ((await call("POST", "/api/v1/brief/ask", { day, kind: item.kind, ref: item.ref })) as { chat_id: string }).chat_id;
+}
+
+/** The mail of the last days that is in no brief. */
+export async function getLeft(): Promise<LeftOut[]> {
+  return list(((await call("GET", "/api/v1/brief/left")) as { left?: LeftOut[] } | undefined)?.left);
+}
+
+/** Says a message belongs in the brief, and its sender's from now on. */
+export async function wantLeft(id: number): Promise<Today> {
+  return today(await call("POST", `/api/v1/brief/left/${id}/want`));
 }
 
 export async function getStopped(): Promise<Stopped[]> {
   return list(((await call("GET", "/api/v1/brief/stopped")) as { stopped?: Stopped[] } | undefined)?.stopped);
 }
 
-export async function letBack(x: Stopped): Promise<void> {
+export async function letBack(x: Pick<Stopped, "kind" | "ref">): Promise<void> {
   await call("DELETE", `/api/v1/brief/stopped/${encodeURIComponent(x.kind)}/${encodeURIComponent(x.ref)}`);
 }
 

@@ -1,6 +1,6 @@
 // The words of the Today page (P22-07, P22-09), as plain functions.
 
-import type { BriefItem, BriefKind, StateItem, Today } from "./briefCalls";
+import type { BriefItem, BriefKind, LeftOut, StateItem, Today } from "./briefCalls";
 
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -52,19 +52,58 @@ export type Part = { name: string; items: BriefItem[] };
 const parts: { name: string; kinds: BriefKind[] }[] = [
   { name: "On your calendar", kinds: ["today"] },
   { name: "Due", kinds: ["overdue", "due"] },
+  { name: "Came in", kinds: ["news"] },
   { name: "Is this right?", kinds: ["ask"] },
   { name: "Tomorrow", kinds: ["tomorrow"] },
+  { name: "Turned down", kinds: ["note"] },
   { name: "Went wrong", kinds: ["problem"] },
 ];
 
-/** The brief's lines by part, leaving out the parts with none and the lines dismissed. */
+/** The brief's lines by part, leaving out the parts with none the lines dismissed and those left out. */
 export function partsOf(items: BriefItem[]): Part[] {
-  return parts.map((p) => ({ name: p.name, items: items.filter((i) => p.kinds.includes(i.kind) && i.tap !== "dismissed") })).filter((p) => p.items.length > 0);
+  return parts.map((p) => ({ name: p.name, items: items.filter((i) => p.kinds.includes(i.kind) && i.tap !== "dismissed" && !i.left_out) })).filter((p) => p.items.length > 0);
 }
 
 /** How many lines still want the person: not the calendar's, and none that was pressed. */
 export function waitingIn(items: BriefItem[]): number {
-  return items.filter((i) => !i.tap && (i.kind === "overdue" || i.kind === "due" || i.kind === "ask")).length;
+  return items.filter((i) => !i.tap && !i.left_out && (i.kind === "overdue" || i.kind === "due" || i.kind === "news" || i.kind === "ask")).length;
+}
+
+/** The lines that were left out of a brief and are still open. */
+export function leftIn(items: BriefItem[]): BriefItem[] {
+  return items.filter((i) => i.left_out && !i.tap);
+}
+
+/** What "Not again" can stop for a line: what is sent, and what the button says. More than one is a choice. */
+export function stopChoices(item: Pick<BriefItem, "kind" | "can">): { what: string; label: string }[] {
+  const can = item.can ?? [];
+  if (item.kind === "problem" || item.kind === "note") return [];
+  if (item.kind === "ask") return can.includes("kind") ? [{ what: "kind", label: "Questions like this" }] : [];
+  const out = [{ what: "", label: can.includes("thread") ? "This conversation" : item.kind === "news" || item.kind === "tomorrow" ? "This event" : "This" }];
+  if (can.includes("sender")) out.push({ what: "sender", label: "Everything from them" });
+  if (can.includes("kind")) out.push({ what: "kind", label: "Tomorrow's calendar" });
+  return out;
+}
+
+/** The time of day of a moment, on this screen's clock. */
+const moment = (iso: string) => {
+  const d = new Date(iso);
+  return clock(`${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`);
+};
+
+/** One line under a brief: when mail and the calendar were read, and what waits. */
+export function sourcesWords(t: Pick<Today, "sources" | "unsorted">): string {
+  const out = t.sources.map((s) => {
+    const name = s.name === "gmail" ? "Mail" : "Calendar";
+    return s.failing ? `${name} does not answer` : s.read ? `${name} read ${moment(s.read)}` : "";
+  });
+  if (t.unsorted > 0) out.push(`${t.unsorted} to be sorted`);
+  return out.filter(Boolean).join(" · ");
+}
+
+/** Under a message that was left out: its subject, and why. */
+export function leftWords(l: LeftOut): string {
+  return [l.subject || "No subject", l.unsorted ? "Not sorted yet" : (l.why ?? "")].filter(Boolean).join(" · ");
 }
 
 /** What the page says when the day has no brief. */

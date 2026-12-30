@@ -597,6 +597,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1112 | [The calendar is compared with how it was, and the inbox is on from the start](decisions/1112-the-calendar-is-compared-with-how-it-was.md) |
 | 1113 | [One question compares a new fact with many](decisions/1113-one-question-compares-a-new-fact-with-many.md) |
 | 1114 | [What the quick pass believes](decisions/1114-what-the-quick-pass-believes.md) |
+| 1115 | [What the model may do to a brief](decisions/1115-what-the-model-may-do-to-a-brief.md) |
 | 1110 | [Goals and promises are heard in the memory pass's own call](decisions/1110-goals-and-promises-are-heard-in-the-memory-passs-own-call.md) |
 | 1109 | [Work for every person goes through one walk](decisions/1109-work-for-every-person-goes-through-one-walk.md) |
 | 1108 | [What Keystone gathers by itself is in a second sealed file](decisions/1108-what-keystone-gathers-by-itself-is-in-a-second-sealed-file.md) |
