@@ -41,6 +41,7 @@ The design is in [`docs/plan/PLAN.md`](../plan/PLAN.md). This page says what exi
 | Leave for a task | `internal/tools/leave`, `internal/tools/approval`, `internal/turn` | One answer from the person lets the tools its card named run without asking, for a while, in that chat. Anything that reaches other people still asks | [task-leave.md](task-leave.md) |
 | Skills | `internal/skills`, `internal/turn` (`skills.go`) | How a person wants a kind of work done, named in every call and loaded when the work comes up; one the agent writes is kept only on the person's answer, each time | [skills.md](skills.md) |
 | Morning brief | `internal/brief`, `internal/state`, `internal/problems`, `internal/turn` (`heard.go`) | A brief each morning from the calendar and from goals and promises, written by code, and the list of what went wrong. [brief.md](brief.md) |
+| Fact ledger | `internal/knowledge/facts` | When each learned fact was true and what replaced it; every store is read through it. [facts.md](facts.md) |
 | Signal inbox | `internal/signals` | What is new in each person's mail and calendar, asked for every two minutes and written down once. [signals.md](signals.md) |
 | Money | `internal/money`, `internal/moneyapi`, `internal/turn` (`money.go`) | What a person's accounts report, from SimpleFIN and files: spending, budgets, balances and payroll. It only reads. [money.md](money.md) |
 | Hooks | `internal/hooks`, `internal/turn` (`hooks.go`) | The person's own checks around a tool call: one can stop it or add a note, and never allow it | [hooks.md](hooks.md) |
@@ -594,6 +595,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1106 | [One Google client for everyone, set by the admin](decisions/1106-one-google-client-for-everyone-set-by-the-admin.md) |
 | 1111 | [The first brief is written by code, and rings once](decisions/1111-the-first-brief-is-written-by-code-and-rings-once.md) |
 | 1112 | [The calendar is compared with how it was, and the inbox is on from the start](decisions/1112-the-calendar-is-compared-with-how-it-was.md) |
+| 1113 | [One question compares a new fact with many](decisions/1113-one-question-compares-a-new-fact-with-many.md) |
 | 1110 | [Goals and promises are heard in the memory pass's own call](decisions/1110-goals-and-promises-are-heard-in-the-memory-passs-own-call.md) |
 | 1109 | [Work for every person goes through one walk](decisions/1109-work-for-every-person-goes-through-one-walk.md) |
 | 1108 | [What Keystone gathers by itself is in a second sealed file](decisions/1108-what-keystone-gathers-by-itself-is-in-a-second-sealed-file.md) |

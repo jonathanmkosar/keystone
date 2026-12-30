@@ -481,6 +481,19 @@ summary.mem-row:hover {
   min-width: 0;
 }
 
+/* A fact a later one replaced: still read, plainly not current. */
+.mem-fact-old {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.mem-fact-now {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 19px;
+}
+
 .mem-fact-actions,
 .mem-confirm {
   display: inline-flex;

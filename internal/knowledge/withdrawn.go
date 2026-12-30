@@ -88,7 +88,7 @@ func unread(ctx context.Context, err error) error {
 	if cerr := ctx.Err(); cerr != nil {
 		return cerr
 	}
-	return fmt.Errorf("%w: the list of withdrawn sources could not be read: %w", ErrUnavailable, err)
+	return fmt.Errorf("%w: the list of withdrawn sources and replaced facts could not be read: %w", ErrUnavailable, err)
 }
 
 func (w *withdrawing) Search(ctx context.Context, q Query) ([]Hit, error) {
@@ -100,7 +100,11 @@ func (w *withdrawing) Search(ctx context.Context, q Query) ([]Hit, error) {
 	if err != nil {
 		return nil, unread(ctx, err)
 	}
-	return slices.DeleteFunc(hits, func(h Hit) bool { return h.Type == HitSource && gone[h.ID] }), nil
+	was, err := readReplaced(ctx, w.t, w.adapter) // P22-06, replaced.go
+	if err != nil {
+		return nil, unread(ctx, err)
+	}
+	return was.outdated(slices.DeleteFunc(hits, func(h Hit) bool { return h.Type == HitSource && gone[h.ID] })), nil
 }
 
 func (w *withdrawing) ReadSource(ctx context.Context, id string) (Source, error) {
@@ -114,7 +118,16 @@ func (w *withdrawing) ReadSource(ctx context.Context, id string) (Source, error)
 	if gone {
 		return Source{}, fmt.Errorf("%w: source %q was withdrawn", ErrNotFound, id)
 	}
-	return w.Store.ReadSource(ctx, id)
+	src, err := w.Store.ReadSource(ctx, id)
+	if err != nil {
+		return src, err
+	}
+	was, err := readReplaced(ctx, w.t, w.adapter)
+	if err != nil {
+		return Source{}, unread(ctx, err)
+	}
+	src.Replaced = was.of(src.Label, src.ID)
+	return src, nil
 }
 
 func (w *withdrawing) ReadPage(ctx context.Context, id string) (Page, error) {
@@ -127,5 +140,10 @@ func (w *withdrawing) ReadPage(ctx context.Context, id string) (Page, error) {
 		return Page{}, unread(ctx, err)
 	}
 	p.Sources = slices.DeleteFunc(p.Sources, func(s string) bool { return gone[s] })
+	was, err := readReplaced(ctx, w.t, w.adapter)
+	if err != nil {
+		return Page{}, unread(ctx, err)
+	}
+	p.Replaced = was.of(p.Label, p.Sources...)
 	return p, nil
 }

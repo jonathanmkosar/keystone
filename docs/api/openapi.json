@@ -29268,6 +29268,32 @@
                                   },
                                   "type": "array"
                                 },
+                                "old": {
+                                  "items": {
+                                    "properties": {
+                                      "fact": {
+                                        "type": "string"
+                                      },
+                                      "id": {
+                                        "type": "integer"
+                                      },
+                                      "now": {
+                                        "type": "string"
+                                      },
+                                      "until": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "fact",
+                                      "until",
+                                      "now"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "type": "array"
+                                },
                                 "source_id": {
                                   "type": "string"
                                 },
@@ -30217,6 +30243,45 @@
           }
         },
         "summary": "Mark a space of the person's knowledge store sensitive, or normal again. Content from a sensitive space reaches only models marked local or trusted. Marking takes nothing back that was sent before.",
+        "x-keystone-view": "memory"
+      }
+    },
+    "/api/v1/memory/still-true": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Say that a fact Keystone took as replaced by a later one is still so. It is given as current again; the later fact stays too.",
         "x-keystone-view": "memory"
       }
     },

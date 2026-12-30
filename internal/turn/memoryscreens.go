@@ -12,6 +12,7 @@ import (
 	"keystone/internal/api"
 	"keystone/internal/chat"
 	"keystone/internal/knowledge"
+	"keystone/internal/knowledge/facts"
 	"keystone/internal/knowledge/memory"
 	"keystone/internal/knowledge/personmap"
 	"keystone/internal/tenant"
@@ -66,6 +67,9 @@ type Remembered struct {
 	TurnID   string    `json:"turn_id"`
 	Facts    []string  `json:"facts"`
 	Added    time.Time `json:"added"`
+	// Old are the facts among them that are no longer so, and what is so
+	// instead (P22-06).
+	Old []facts.Old `json:"old,omitempty"`
 }
 
 // MemoryPage is one page of a space, as the catalog lists it.
@@ -145,6 +149,11 @@ func MemoryScreenRoutes(r *Runner) []api.Route {
 			Method: "POST", Path: base + "/correct", Handle: r.memoryCorrect,
 			Summary: "Correct one fact the memory pass added: its source is replaced by one with the fact as given in text. A profile line that says the fact is corrected too.",
 			Body:    MemoryEdit{}, Reply: MemoryChangeReply{},
+		},
+		{
+			Method: "POST", Path: base + "/still-true", Handle: r.memoryStillTrue,
+			Summary: "Say that a fact Keystone took as replaced by a later one is still so. It is given as current again; the later fact stays too.",
+			Body:    StillTrueBody{},
 		},
 		{
 			Method: "GET", Path: base + "/pages/{id}", Handle: r.memoryPage,
@@ -277,11 +286,12 @@ func (r *Runner) memoryOverview(w http.ResponseWriter, req *http.Request, c api.
 	out.Store.CanLabel = caps.SetLabel
 	out.Store.Note = storeNote(name, caps)
 
+	old := r.oldFacts(ctx, s, name)
 	titles := map[string]*chat.Chat{}
 	for _, p := range passes {
 		sp := space(p.Space)
 		sp.Sensitive = sp.Sensitive || p.Sensitive
-		m := Remembered{SourceID: p.SourceID, ChatID: p.ChatID, TurnID: p.TurnID, Facts: p.Facts, Added: p.Created}
+		m := Remembered{SourceID: p.SourceID, ChatID: p.ChatID, TurnID: p.TurnID, Facts: p.Facts, Added: p.Created, Old: old[p.SourceID]}
 		if _, seen := titles[p.ChatID]; !seen {
 			if ch, err := chat.Get(s, p.ChatID); err == nil {
 				titles[p.ChatID] = &ch
@@ -381,6 +391,8 @@ func (r *Runner) memoryChange(w http.ResponseWriter, req *http.Request, c api.Ca
 		r.answer(w, req, c, err)
 		return
 	}
+
+	r.factsMoved(ctx, s, name, ch, e) // P22-06, facts.go
 
 	reply := MemoryChangeReply{Change: ch}
 	if p, err := personmap.ReadProfile(ctx, s); err != nil {

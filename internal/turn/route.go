@@ -242,6 +242,12 @@ func (r *Runner) used(s *tenant.Store, t row, step int, m models.Model, end audi
 	if step == stepReview { // Keystone's review of a step (P10-31, review.go)
 		kind = routing.Kind(review.Kind)
 	}
+	if step == stepSort { // a call with no chat behind it (aside.go)
+		kind = routing.KindSort
+	}
+	if step == stepBrief {
+		kind = routing.KindBrief
+	}
 	r.record(s, t, kind, m, end, stopped)
 }
 

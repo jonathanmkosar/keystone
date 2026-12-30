@@ -85,6 +85,7 @@ const headings: [prefix: string, heading: string][] = [
   ["knowledge.", "Knowledge store"],
   ["knowledge.recall", "Recall"],
   ["knowledge.memory", "Memory"],
+  ["knowledge.facts_", "Memory"], // P22-06
   ["knowledge.embedding", "Search by meaning"],
 
   ["agents.", "Tools"],
@@ -116,6 +117,7 @@ const headings: [prefix: string, heading: string][] = [
   ["interface.", "Appearance"], // P10-18: how the interface behaves, such as Ctrl+F in a chat
 
   ["brief.", "Morning brief"], // P22-09
+  ["signals.", "Morning brief"], // P22-10: the mail and calendar it is written from
   ["notify.", "Notices on your phone"], // P22-04
   ["money.", "Money"], // P30
   ["usage.", "Usage and spending"],

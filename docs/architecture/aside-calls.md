@@ -77,3 +77,7 @@ Whatever either names, the call goes only to a model that is local or trusted.
 - **A standing check of its own in `verify`,** as decision calls have: a hosted model that would see a marker word if the guard failed. It comes with the first caller that sorts real content (P22-10).
 - **The page rewrite's call through `Run`.** It is routed here and recorded by the turn runner.
 - **Tools.** A call with no chat has none. A brief that needs to look something up is a later question.
+
+## From the server's own work
+
+`turn.Runner.Aside` (`internal/turn/aside.go`) is the way the rest of the server makes such a call: it chooses the route as `aside.Choose` does, with the person's rules and registry, makes the call through the same chain, cap and records as a chat's, and gives the answer or an error in plain words. The fact ledger uses it (P22-06), and the quick pass and the brief will.

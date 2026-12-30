@@ -188,6 +188,9 @@ func search(ctx context.Context, ks knowledge.Store, mayReadSensitive bool, o Lo
 		if s := oneLine(h.Snippet); s != "" {
 			line += ". " + s
 		}
+		if n := len(h.Replaced); n > 0 {
+			line = cut(line, share/2) + " " + oneLine(knowledge.ReplacedLines(h.Replaced)) // said before the room runs out
+		}
 		lines = append(lines, cut(line, share))
 	}
 	var b strings.Builder
@@ -279,6 +282,7 @@ func readPage(ctx context.Context, ks knowledge.Store, mayReadSensitive bool, o 
 	if len(p.Sources) > 0 {
 		head += "\nIt cites these sources: " + strings.Join(p.Sources, ", ") + "."
 	}
+	head += knowledge.ReplacedLines(p.Replaced)
 	return Result{Sensitive: p.Label.Sensitive(), Text: head + "\n" + part(p.Body, from, o.MaxChars)}, nil
 }
 
@@ -304,5 +308,6 @@ func readSource(ctx context.Context, ks knowledge.Store, mayReadSensitive bool, 
 	if origin := name(s.Origin); origin != "" {
 		head += "\nIt came from: " + origin + "."
 	}
+	head += knowledge.ReplacedLines(s.Replaced)
 	return Result{Sensitive: s.Label.Sensitive(), Text: head + "\n" + part(s.Text, from, o.MaxChars)}, nil
 }

@@ -114,6 +114,9 @@ type Page struct {
 	// Updated is when the page last changed, as RFC 3339 in UTC. A store
 	// that does not say leaves it empty.
 	Updated string
+	// Replaced are facts of the sources the page cites that are no longer
+	// so (P22-06). Open fills it in; it is never part of the page's words.
+	Replaced []Replaced
 }
 
 // NewPage is a page to write: one a person wrote or brought in, or one a
@@ -217,6 +220,8 @@ type Source struct {
 	// Text is the words of the source. For a source added with facts it
 	// holds the text of every fact.
 	Text string
+	// Replaced are its facts that are no longer so (P22-06). Open fills it in.
+	Replaced []Replaced
 }
 
 // Fact is one durable statement.
@@ -294,6 +299,9 @@ type Hit struct {
 	// Score is higher for a better match. Its scale is the store's own, so
 	// a relevance threshold is set for each adapter.
 	Score float64
+	// Replaced are a source's facts that are no longer so (P22-06). Open
+	// fills it in.
+	Replaced []Replaced
 }
 
 // PageNeed is a page that has no vector, or whose vector is older than the

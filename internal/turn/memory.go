@@ -328,6 +328,7 @@ func (r *Runner) memoryPass(s *tenant.Store, p memory.Pass) {
 	}
 	p.Space, p.SourceID, p.Sensitive, p.Facts = src.Space, src.ID, src.Label.Sensitive(), read.Texts()
 	end(memory.StatusDone, p.Reason)
+	r.learned(bg, s, t, name, src, p.Facts) // P22-06, facts.go
 }
 
 // nowhere is the reason a pass gives when the facts of a chat that was

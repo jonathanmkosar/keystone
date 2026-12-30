@@ -30,7 +30,11 @@ export type Remembered = {
   turn_id: string;
   facts: string[];
   added: string;
+  /** The facts among them that are no longer so, and what is so instead (P22-06). */
+  old?: OldFact[];
 };
+
+export type OldFact = { id: number; fact: string; until: string; now: string };
 
 export type MemoryPage = { id: string; path: string; title: string; kind?: string; summary?: string; updated?: string };
 
@@ -101,6 +105,11 @@ export async function forgetFact(sourceId: string, fact: string): Promise<Memory
 /** Corrects one fact the memory pass added. */
 export async function correctFact(sourceId: string, fact: string, text: string): Promise<MemoryChange> {
   return (await call("POST", `${memoryPath}/correct`, { source_id: sourceId, fact, text })) as MemoryChange;
+}
+
+/** Says a replaced fact is still so. */
+export async function factStillTrue(id: number): Promise<void> {
+  await call("POST", `${memoryPath}/still-true`, { id });
 }
 
 function pageFrom(data: unknown): MemoryPageView {

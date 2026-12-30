@@ -12,6 +12,10 @@ func init() {
 	componentDocs["internal/turn/heard.go"] = doc
 	componentDocs["internal/connectors/agenda.go"] = doc
 	componentDocs["internal/signals"] = "docs/architecture/signals.md"
+	componentDocs["internal/knowledge/facts"] = "docs/architecture/facts.md"
+	componentDocs["internal/knowledge/replaced.go"] = "docs/architecture/facts.md"
+	componentDocs["internal/turn/facts.go"] = "docs/architecture/facts.md"
+	componentDocs["internal/turn/aside.go"] = "docs/architecture/aside-calls.md"
 	networkAllowed["internal/brief"] = "the brief's and the list's routes' handlers, served by the server; it opens no connection"
 	networkAllowed["internal/signals"] = "opens no connection: internal/google does, through the client it is given; its tests ask a stand-in Google on this machine"
 	fixedRuleGuards["rules.tenant_isolation"] = append(fixedRuleGuards["rules.tenant_isolation"], "internal/state", "internal/problems")

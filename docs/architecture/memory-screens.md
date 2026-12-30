@@ -20,6 +20,8 @@ The Memory screen lists what the memory pass added, from its own ledger, `memory
 | `spaces` | Each space, by name: whether it is sensitive (its catalog label, or the ledger's mark for a space with no page), the sources the memory pass added to it with their facts, the chat each came from (its title, or that it was deleted) and the day, and its pages, at most `knowledge.memory_screen_pages`, with the rest counted. Each page has its `summary`, the opening line, and `updated`, when the store gives them (P6-09). |
 | `more` | The older sources past the limit, not listed. |
 
+Since P22-06 a source's `old` lists the facts that a later one replaced, each with the day and what is so now, and `POST /memory/still-true` takes a replacement back: [facts.md](facts.md).
+
 ## Correct and forget
 
 `POST /memory/forget` with `{"source_id", "fact"}`, and `POST /memory/correct` with `{"source_id", "fact", "text"}`. Both answer `MemoryChangeReply`: the change (the source, whether the store removed it, the new source with the facts that are kept, the space and its label), whether the profile followed, and a note for a person.

@@ -16,7 +16,9 @@ import (
 // (Go runs again only the packages a change reaches), the checks that read
 // the tree, the checks on tenant isolation and the fixed rules, which are
 // never left for later, and the sub-agents check, which is the one that
-// sees when the tools' words no longer fit a small model's window.
+// sees when the tools' words no longer fit a small model's window. The two
+// on the settings screen and the notices take three seconds together, and
+// each was once found red only after a release (P22-09, P22-10).
 var quickChecks = map[string]bool{
 	"build":                  true,
 	"vet":                    true,
@@ -31,6 +33,8 @@ var quickChecks = map[string]bool{
 	"fixed rules":            true,
 	"no keys in output":      true,
 	"sub-agents":             true,
+	"settings at a glance":   true,
+	"notices":                true,
 }
 
 // neverLeftForLater are the checks the quick gate may not drop.

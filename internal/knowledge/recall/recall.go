@@ -386,7 +386,7 @@ func readHit(ctx context.Context, ks knowledge.Store, h knowledge.Hit, maxChars 
 		body, more := window(p.Body, 0, maxChars)
 		return Item{
 			Label: fmt.Sprintf("%s: %s (page %s)", name(p.Space), name(p.Title), p.ID),
-			Text:  "From the person's knowledge store, found by searching for their message. " + pageHeading(p) + "\n" + body + moreNote(more, "page", p.ID),
+			Text:  "From the person's knowledge store, found by searching for their message. " + pageHeading(p) + knowledge.ReplacedLines(p.Replaced) + "\n" + body + moreNote(more, "page", p.ID),
 		}, p.Label, nil
 	case knowledge.HitSource:
 		s, err := ks.ReadSource(ctx, h.ID)
@@ -396,7 +396,7 @@ func readHit(ctx context.Context, ks knowledge.Store, h knowledge.Hit, maxChars 
 		body, more := window(s.Text, 0, maxChars)
 		return Item{
 			Label: fmt.Sprintf("%s: %s (source %s)", name(s.Space), name(s.Name), s.ID),
-			Text:  "From the person's knowledge store, found by searching for their message. " + sourceHeading(s) + "\n" + body + moreNote(more, "source", s.ID),
+			Text:  "From the person's knowledge store, found by searching for their message. " + sourceHeading(s) + knowledge.ReplacedLines(s.Replaced) + "\n" + body + moreNote(more, "source", s.ID),
 		}, s.Label, nil
 	}
 	return Item{}, "", fmt.Errorf("%w: a hit of the type %q", knowledge.ErrInvalid, h.Type)

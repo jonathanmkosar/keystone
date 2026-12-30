@@ -457,24 +457,35 @@ type (
 		Kind  string `json:"kind,omitempty"`
 	}
 	sourceView struct {
-		ID     string `json:"id"`
-		Space  string `json:"space"`
-		Label  string `json:"label"`
-		Name   string `json:"name"`
-		Origin string `json:"origin,omitempty"`
-		Dated  string `json:"dated,omitempty"`
-		Text   string `json:"text"`
+		ID       string   `json:"id"`
+		Space    string   `json:"space"`
+		Label    string   `json:"label"`
+		Name     string   `json:"name"`
+		Origin   string   `json:"origin,omitempty"`
+		Dated    string   `json:"dated,omitempty"`
+		Text     string   `json:"text"`
+		Replaced []string `json:"no_longer_so,omitempty"` // P22-06
 	}
 	pageView struct {
 		entryView
 		Body     string   `json:"body"`
 		Revision string   `json:"rev"`
 		Sources  []string `json:"sources"`
+		Replaced []string `json:"no_longer_so,omitempty"` // P22-06
 	}
 )
 
 func viewOfSource(s knowledge.Source) sourceView {
-	return sourceView{ID: s.ID, Space: s.Space, Label: string(s.Label), Name: s.Name, Origin: s.Origin, Dated: s.Dated, Text: s.Text}
+	return sourceView{ID: s.ID, Space: s.Space, Label: string(s.Label), Name: s.Name, Origin: s.Origin, Dated: s.Dated, Text: s.Text, Replaced: linesOf(s.Replaced)}
+}
+
+// linesOf says which facts are no longer so, for the job that writes pages.
+func linesOf(list []knowledge.Replaced) []string {
+	var out []string
+	for _, r := range list {
+		out = append(out, r.Line())
+	}
+	return out
 }
 
 // builtinTool is one of the built-in store's tools for its compile job.
@@ -574,7 +585,7 @@ func builtinTool(name string) (tools.Tool, bool) {
 				if err != nil {
 					return "", err
 				}
-				return out(pageView{entryView: entryView{ID: p.ID, Space: p.Space, Label: string(p.Label), Path: p.Path, Title: p.Title, Kind: p.Kind}, Body: p.Body, Revision: p.Revision, Sources: p.Sources})
+				return out(pageView{entryView: entryView{ID: p.ID, Space: p.Space, Label: string(p.Label), Path: p.Path, Title: p.Title, Kind: p.Kind}, Body: p.Body, Revision: p.Revision, Sources: p.Sources, Replaced: linesOf(p.Replaced)})
 			},
 		}, true
 	}

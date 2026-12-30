@@ -45,6 +45,7 @@ func (r *Runner) memorySpaceLabel(w http.ResponseWriter, req *http.Request, c ap
 	case err != nil:
 		r.pageFailed(w, req, c, err)
 	default:
+		r.factsLabel(req.Context(), c.Store, name, body.Sensitive) // P22-06, facts.go
 		r.logf("turns: %s: tenant %s marked a space of their knowledge store %s", c.RequestID, c.Store.TenantID(), label)
 		api.WriteJSON(w, http.StatusOK, MemorySpaceLabel{Name: name, Sensitive: body.Sensitive})
 	}

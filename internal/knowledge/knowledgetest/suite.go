@@ -13,6 +13,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -796,7 +797,7 @@ func checkAddSource(p *probe) {
 	read, err := s.ReadSource(ctx, added.ID)
 	if err != nil {
 		p.errorf("ReadSource of the added source: %v", err)
-	} else if read != added {
+	} else if !reflect.DeepEqual(read, added) {
 		p.errorf("the added source reads back as %+v, and AddSource returned %+v", read, added)
 	}
 	for _, q := range []knowledge.Query{{Text: "hinge"}, {Text: "hinge", Space: spaceNotes}} {

@@ -25,6 +25,7 @@ import (
 	"keystone/internal/connectors"
 	"keystone/internal/debugfile"
 	"keystone/internal/jobs"
+	"keystone/internal/knowledge/facts"
 	"keystone/internal/knowledge/waymarks/keeper"
 	"keystone/internal/moneyapi"
 	"keystone/internal/notify"
@@ -166,6 +167,8 @@ type Config struct {
 	Money moneyapi.Config
 	// Brief is the morning brief's settings (P22-09).
 	Brief brief.Config
+	// Facts is how new facts are compared with old ones (P22-06).
+	Facts facts.Config
 	// Signals is how often mail and calendars are asked what is new (P22-10).
 	Signals signals.Config
 	// NotifyReach is how Apple's push service is reached. It is not a
@@ -273,6 +276,10 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	}
 	// The signal inbox (P22-10), in settings/brief.json.
 	if c.Signals, err = signals.ReadConfig(get); err != nil {
+		return Config{}, err
+	}
+	// The fact ledger (P22-06), in settings/knowledge.json.
+	if c.Facts, err = facts.ReadConfig(get); err != nil {
 		return Config{}, err
 	}
 	// Money (P30), in settings/money.json.
@@ -545,6 +552,8 @@ func Handler(c Config) (http.Handler, error) {
 	c.brief.Start(c.runner)
 	// And what is new in each person's mail and calendar is noted (P22-10).
 	c.newSignals(log).Start(c.runner)
+	// And what was newly learned is compared with what was known (P22-06).
+	c.newFacts(log).Start(c.runner)
 	return api.Handler(api.Options{
 		Install:      c.Install,
 		Log:          log,

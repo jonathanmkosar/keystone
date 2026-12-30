@@ -17,6 +17,7 @@ import { MemoryWaymarks } from "./MemoryWaymarks";
 import {
   changeMemoryPage,
   correctFact,
+  factStillTrue,
   forgetFact,
   importMemory,
   labelMemorySpace,
@@ -30,6 +31,7 @@ import {
   type MemoryOverview,
   type MemoryPageView,
   type MemorySpace,
+  type OldFact,
   type Remembered,
 } from "./memoryCalls";
 import { byTitle, exportWords, factsOf, groupChoices, groupFrom, groupName, groupShown, hasPages, importWords, inOrder, memorySwitches, revisedWords, updatedWords, type SwitchRow } from "./memoryPages";
@@ -71,6 +73,7 @@ function Fact({
   onEdit,
   onCorrect,
   onForget,
+  onStillTrue,
 }: {
   m: Remembered;
   fact: string;
@@ -79,7 +82,9 @@ function Fact({
   onEdit: (e: Editing) => void;
   onCorrect: (text: string) => void;
   onForget: () => void;
+  onStillTrue: (old: OldFact) => void;
 }) {
+  const old = m.old?.find((o) => o.fact === fact);
   const mine = editing !== null && editing.source === m.source_id && editing.fact === fact;
   const [draft, setDraft] = useState(fact);
   useEffect(() => {
@@ -112,7 +117,14 @@ function Fact({
   }
   return (
     <li className="mem-fact">
-      <span className="mem-fact-text">{fact}</span>
+      <span className="mem-fact-text">
+        <span className={old ? "mem-fact-old" : undefined}>{fact}</span>
+        {old && (
+          <span className="mem-fact-now">
+            Until {day(`${old.until}T12:00:00`)}.{old.now && ` Now: ${old.now}`}
+          </span>
+        )}
+      </span>
       {mine && editing?.mode === "forget" ? (
         <span className="mem-confirm" role="alert">
           <span>Forget this fact?</span>
@@ -125,6 +137,12 @@ function Fact({
         </span>
       ) : (
         <span className="mem-fact-actions">
+          {old && (
+            <button type="button" className="mem-link" disabled={busy} onClick={() => onStillTrue(old)}>
+              <Icon name="retry" size={14} />
+              Still true
+            </button>
+          )}
           <button type="button" className="mem-link" disabled={busy} onClick={() => onEdit({ source: m.source_id, fact, mode: "correct" })}>
             <Icon name="pencil" size={14} />
             Correct
@@ -147,6 +165,7 @@ function Facts({
   onEdit,
   onCorrect,
   onForget,
+  onStillTrue,
 }: {
   sp: MemorySpace;
   editing: Editing;
@@ -154,6 +173,7 @@ function Facts({
   onEdit: (e: Editing) => void;
   onCorrect: (m: Remembered, fact: string, text: string) => void;
   onForget: (m: Remembered, fact: string) => void;
+  onStillTrue: (old: OldFact) => void;
 }) {
   return (
     <ul className="mem-sources">
@@ -166,7 +186,7 @@ function Facts({
           </p>
           <ul className="mem-facts">
             {m.facts.map((f) => (
-              <Fact key={f} m={m} fact={f} editing={editing} busy={busy} onEdit={onEdit} onCorrect={(text) => onCorrect(m, f, text)} onForget={() => onForget(m, f)} />
+              <Fact key={f} m={m} fact={f} editing={editing} busy={busy} onEdit={onEdit} onCorrect={(text) => onCorrect(m, f, text)} onForget={() => onForget(m, f)} onStillTrue={onStillTrue} />
             ))}
           </ul>
         </li>
@@ -991,6 +1011,7 @@ export function MemoryFromChats() {
             }}
             onCorrect={(mem, fact, text) => void change(() => correctFact(mem.source_id, fact, text))}
             onForget={(mem, fact) => void change(() => forgetFact(mem.source_id, fact))}
+            onStillTrue={(old) => void change(async () => (await factStillTrue(old.id), { note: "It counts as true again." }))}
           />
         ) : (
           <p className="quiet mem-small">The memory pass has kept nothing here.</p>
