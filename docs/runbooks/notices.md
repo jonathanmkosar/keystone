@@ -48,10 +48,10 @@ A build from Xcode uses Apple's sandbox, and TestFlight and the App Store use pr
 
 ## Your settings
 
-Each person's own, in Settings (they land under System and limits until the screen gives them a section of their own):
+Each person's own, in Settings (under Morning brief and notices):
 
 - **Notices on your phone** (`notify.on`), on.
-- **What sends a notice** (`notify.kinds`): `approval,reply,job`.
+- **What sends a notice** (`notify.kinds`): `approval,reply,job,brief`.
 - **Notify of replies after** (`notify.after`): 30s; a quicker reply sends none.
 - **Least time between notices** (`notify.gap`): 2m for each chat.
 - **Quiet hours for notices** (`notify.quiet_hours`): empty; such as `21:00-07:00`, in your time zone (`agents.time_zone`). Replies and tasks in those hours send one notice for each chat when they end.

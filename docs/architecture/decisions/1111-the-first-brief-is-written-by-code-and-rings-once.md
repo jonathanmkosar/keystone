@@ -12,6 +12,8 @@ P22-09 brings a brief before mail and before a model that sorts it. What is in i
 
 **No model has a part in it.** It is also what a later brief falls back to when the model is not there.
 
+**Its notice is on from the start.** `notify.kinds` ships as `approval,reply,job,brief`, and P22-04's check holds that. Someone who set the kinds themselves keeps theirs.
+
 **An empty brief makes no sound.** The page says "Nothing today." A notice every morning that says nothing teaches a person to ignore it. The spec has a notice either way.
 
 **Quiet hours do not stop the brief on time.** The person set its hour. One written more than an hour late is held to quiet hours as anything else, and is not sent later: it is on the page.

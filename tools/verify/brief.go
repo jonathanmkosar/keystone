@@ -11,5 +11,6 @@ func init() {
 	componentDocs["internal/problems"] = doc
 	componentDocs["internal/turn/heard.go"] = doc
 	componentDocs["internal/connectors/agenda.go"] = doc
+	networkAllowed["internal/brief"] = "the brief's and the list's routes' handlers, served by the server; it opens no connection"
 	fixedRuleGuards["rules.tenant_isolation"] = append(fixedRuleGuards["rules.tenant_isolation"], "internal/state", "internal/problems")
 }

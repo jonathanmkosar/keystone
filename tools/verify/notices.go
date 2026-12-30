@@ -607,7 +607,7 @@ func noticeSettingsProblems() []string {
 		return []string{err.Error()}
 	}
 	want := map[string]string{
-		notify.KeyOn: "true", notify.KeyKinds: "approval,reply,job", notify.KeyAfter: "30s", notify.KeyGap: "2m",
+		notify.KeyOn: "true", notify.KeyKinds: "approval,reply,job,brief", notify.KeyAfter: "30s", notify.KeyGap: "2m",
 		notify.KeyQuietHours: "", notify.KeyCardsInQuiet: "true", notify.KeyTitles: "true",
 	}
 	for key, value := range want {
