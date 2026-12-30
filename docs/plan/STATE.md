@@ -262,6 +262,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P23-01, the breakers, done: a run that goes round in circles is told to stop and ask, and is ended if it does not (agents 073, decision 1119)
 - P12-06, Waymarks for everyone, provisional and off until the owner turns it on: Keystone makes, runs, connects, backs up and ends a Waymarks for each person with no memory (knowledge 022, 023, decision 1107), and its own pages open inside Keystone at `/waymarks/`, with no second sign-in (knowledge 026, decision 1118)
 - P22-15, the drills of the inbox and the brief, done: two people, all 120 invented messages and a model that obeys every planted order; it found two ways an order could reach past its own message, both closed (agents 072, decision 1117)
 - P22-12, the check on real mail, built, provisional on Gmail and his fifty marks: a page shows his newest sorted messages, he marks each right or where it should have gone, and it says whether the sorting is good enough (agents 071, decision 1116)

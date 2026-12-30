@@ -530,6 +530,46 @@
       "description": "What a reply ends with when a turn reaches chats.turn_max_steps while the model is still asking for tools. The person reads it in the chat, and the model reads it in later turns."
     },
     {
+      "key": "agents.breaker_same_result",
+      "title": "Same step, same result",
+      "summary": "The most times one step may give the same result.",
+      "type": "int",
+      "default": "6",
+      "restart": true,
+      "scope": "install",
+      "description": "When an agent makes the same call and gets the same result this many times, with nothing new in between, Keystone tells it to stop, say what it tried and ask you one plain question. 0 is off."
+    },
+    {
+      "key": "agents.breaker_same_error",
+      "title": "Same step, same failure",
+      "summary": "The most times one step may fail the same way.",
+      "type": "int",
+      "default": "4",
+      "restart": true,
+      "scope": "install",
+      "description": "When an agent makes the same call and it fails the same way this many times, with nothing new in between, Keystone tells it to stop, say what is in the way and ask you one plain question. 0 is off."
+    },
+    {
+      "key": "agents.breaker_refusals",
+      "title": "Refusals in a row",
+      "summary": "The most steps in a row you turn down before it stops and asks.",
+      "type": "int",
+      "default": "3",
+      "restart": true,
+      "scope": "install",
+      "description": "When you or your rules refuse this many of an agent's calls one after another, Keystone tells it to stop and ask you what you want instead. 0 is off."
+    },
+    {
+      "key": "agents.breaker_note",
+      "title": "Going in circles note",
+      "summary": "What a reply ends with when Keystone stops a run going in circles.",
+      "type": "string",
+      "default": "Keystone stopped here, because the same step kept ending the same way. Say how you want to go on, and it carries on from this point.",
+      "restart": true,
+      "scope": "install",
+      "description": "What a reply ends with when an agent was told to stop going round in circles and called a tool all the same. You read it in the chat, and the model reads it in later turns."
+    },
+    {
       "key": "agents.read_chat_max_messages",
       "title": "Messages read from a chat",
       "summary": "The most messages a model reads from another chat at once.",

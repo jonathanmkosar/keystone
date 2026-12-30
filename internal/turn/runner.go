@@ -439,8 +439,9 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 	}
 	r.wake(key)
 
-	t.approvals = r.approvalState(s, t) // P7-02: a turn that paused for an approval goes on where it was
-	t.connectors = &turnConnectors{}    // P7-04: what each call is given from the person's connectors (connectors.go)
+	t.approvals = r.approvalState(s, t)                  // P7-02: a turn that paused for an approval goes on where it was
+	t.breaker = newBreaker(r.o.Config.ToolLoop.Breakers) // P23: stops a turn that goes round in circles (breaker.go)
+	t.connectors = &turnConnectors{}                     // P7-04: what each call is given from the person's connectors (connectors.go)
 	tail, written, failure := r.place(s, t)
 	if failure != nil {
 		return failure, false
@@ -472,8 +473,12 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 		}
 		// What the person sent while the turn worked joins it here (steer.go).
 		var err error
+		before := tail
 		if tail, err = r.joinSteers(s, t, tail, say); err != nil {
 			return broke("adding the message the person sent meanwhile", err)
+		}
+		if tail != before {
+			t.breaker.heard()
 		}
 		// A skill the turn loaded may name the model its work is done on.
 		on := r.stepOn(ctx, s, t, &own, opened{m, provider, secrets})

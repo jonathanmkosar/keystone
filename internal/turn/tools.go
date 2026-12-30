@@ -42,12 +42,14 @@ type ToolLoop struct {
 	ResultMaxChars   int           // agents.tool_result_max_chars
 	StepLimitNote    string        // agents.step_limit_note
 	ReadChatMessages int           // agents.read_chat_max_messages
+	Breakers         Breakers      // agents.breaker_* (breaker.go)
 }
 
 func readToolLoop(get func(key string) (string, bool)) (ToolLoop, error) {
 	var c ToolLoop
 	text := map[string]string{}
-	for _, key := range []string{"agents.tool_timeout", "agents.tool_result_max_chars", "agents.step_limit_note", "agents.read_chat_max_messages"} {
+	for _, key := range []string{"agents.tool_timeout", "agents.tool_result_max_chars", "agents.step_limit_note", "agents.read_chat_max_messages",
+		"agents.breaker_same_result", "agents.breaker_same_error", "agents.breaker_refusals", "agents.breaker_note"} {
 		v, ok := get(key)
 		if !ok {
 			return ToolLoop{}, fmt.Errorf("the %s setting is missing", key)
@@ -65,6 +67,15 @@ func readToolLoop(get func(key string) (string, bool)) (ToolLoop, error) {
 		return ToolLoop{}, fmt.Errorf("agents.read_chat_max_messages: %w", err)
 	}
 	c.StepLimitNote = strings.TrimSpace(text["agents.step_limit_note"])
+	for key, into := range map[string]*int{"agents.breaker_same_result": &c.Breakers.SameResult, "agents.breaker_same_error": &c.Breakers.SameError, "agents.breaker_refusals": &c.Breakers.Refusals} {
+		if *into, err = strconv.Atoi(text[key]); err != nil {
+			return ToolLoop{}, fmt.Errorf("%s: %w", key, err)
+		}
+		if *into < 0 || *into == 1 {
+			return ToolLoop{}, fmt.Errorf("%s must be 0, for off, or 2 or more", key)
+		}
+	}
+	c.Breakers.Note = strings.TrimSpace(text["agents.breaker_note"])
 	switch {
 	case c.Timeout <= 0:
 		return ToolLoop{}, errors.New("agents.tool_timeout must be longer than nothing")
@@ -72,6 +83,8 @@ func readToolLoop(get func(key string) (string, bool)) (ToolLoop, error) {
 		return ToolLoop{}, errors.New("agents.tool_result_max_chars cannot be negative")
 	case c.StepLimitNote == "":
 		return ToolLoop{}, errors.New("agents.step_limit_note cannot be empty: it is what the person reads when a turn is ended at its step limit")
+	case c.Breakers.Note == "":
+		return ToolLoop{}, errors.New("agents.breaker_note cannot be empty: it is what the person reads when a turn that went round in circles is ended")
 	case c.ReadChatMessages < 1:
 		return ToolLoop{}, errors.New("agents.read_chat_max_messages must be 1 or more")
 	}
@@ -113,6 +126,8 @@ func (r *Runner) offered(ctx context.Context, s *tenant.Store, m models.Model) [
 //   - At the step limit no tool is run. Each call is answered with a
 //     refusal, and the turn writes a note the person can read as its last
 //     message, with the stop reason step_limit. The turn then ends as done.
+//   - A run that goes round in circles is told so with a result, and ended
+//     in the same way when it calls a tool after that (breaker.go).
 //
 // When the runner is closing nothing more is written, and the turn is
 // left for Recover.
@@ -122,11 +137,12 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 		return tail, false, &TurnError{Code: CodeFailed, Message: "The turn failed inside Keystone. The reason is in the server's log."}, false
 	}
 	atLimit := step >= r.maxSteps(ctx, s, t.ChatID)
+	circles := !atLimit && t.breaker != nil && t.breaker.over // breaker.go
 	on := r.toolsOn(ctx, s)
 	// The approval policy (P7-02, approvals.go): every call is decided, and
 	// those that ask are answered by the person, before any of them runs.
 	var plans []planned
-	if !atLimit && on {
+	if !atLimit && !circles && on {
 		var closing bool
 		if plans, closing = r.approveStep(ctx, s, t, step, tail, calls, say); closing {
 			return tail, false, nil, false
@@ -149,6 +165,8 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 		switch {
 		case atLimit:
 			res = r.o.Tools.Decline(call, toolAtLimit)
+		case circles:
+			res = r.o.Tools.Decline(call, afterBreaker)
 		case !on:
 			res = r.o.Tools.Decline(call, toolsOff)
 		case plans[i].proposal:
@@ -158,6 +176,7 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 		default:
 			// After a stop this returns at once for each call that is left.
 			res = r.runPlanned(ctx, s, t, call, plans[i])
+			r.watch(ctx, s, t, step, call, &res)
 		}
 		if r.isClosing() {
 			return tail, false, nil, false
@@ -186,11 +205,15 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 	if proposed != "" {
 		return r.endWithCard(s, t, tail, say) // P8-08: the step ends with the research card
 	}
-	if !atLimit {
+	if !atLimit && !circles {
 		return tail, true, nil, false
 	}
+	words := r.o.Config.ToolLoop.StepLimitNote
+	if circles {
+		words = r.o.Config.ToolLoop.Breakers.Note
+	}
 
-	note, err := r.store(s, t, tail, seam.RoleAssistant, []seam.Block{{Type: seam.BlockText, Text: r.o.Config.ToolLoop.StepLimitNote}}, meta{stopReason: StopStepLimit})
+	note, err := r.store(s, t, tail, seam.RoleAssistant, []seam.Block{{Type: seam.BlockText, Text: words}}, meta{stopReason: StopStepLimit})
 	if err != nil {
 		return broke("storing the note at the step limit", err)
 	}

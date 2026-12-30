@@ -602,6 +602,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1116 | [The check on real mail measures, and does not hold mail back](decisions/1116-the-check-on-real-mail-measures-and-does-not-hold-mail-back.md) |
 | 1117 | [Words from one message stay out of another, and what is due has room first](decisions/1117-words-from-one-message-stay-out-of-another-and-what-is-due-has-room-first.md) |
 | 1118 | [A person's Waymarks opens on Keystone's own address](decisions/1118-a-persons-waymarks-opens-on-keystones-own-address.md) |
+| 1119 | [A run that goes round in circles is stopped, and asks](decisions/1119-a-run-that-goes-round-in-circles-is-stopped-and-asks.md) |
 | 1110 | [Goals and promises are heard in the memory pass's own call](decisions/1110-goals-and-promises-are-heard-in-the-memory-passs-own-call.md) |
 | 1109 | [Work for every person goes through one walk](decisions/1109-work-for-every-person-goes-through-one-walk.md) |
 | 1108 | [What Keystone gathers by itself is in a second sealed file](decisions/1108-what-keystone-gathers-by-itself-is-in-a-second-sealed-file.md) |

@@ -89,6 +89,7 @@ Knowledge lookups are recall's (P6-05), web search and fetch are P7-03's, and ar
 1. **What is offered.** Every tool in the registry, by name, goes into the context builder's `Tools` slot, which is never left out ([context.md](context.md)). Nothing is offered to a model without the `tools` capability, when the server has no registry, or when the person has switched `agents.tools_enabled` off.
 2. **A call.** When a model call stops with `tool_call`, each call in the reply is answered in order: run through `Registry.Run`, or declined when tools are off. Each result is streamed as a `tool_result` event as it comes. The results are then appended to the chat as one message with the role `user`, which is streamed as a `message` event, and the model is called again.
 3. **The step limit.** `chats.turn_max_steps` is the most model calls one turn makes. When the last of them still asks for tools, its calls are declined, so the record stays one a provider takes, and the turn writes `agents.step_limit_note` as an assistant message with the stop reason `step_limit`. The turn ends as `done`, with the stop reason `step_limit` (decision [0202](decisions/0202-the-step-limit-ends-a-turn-with-a-note.md)).
+   **Before that, the breakers** (P23-01, `breaker.go`, decision [1119](decisions/1119-a-run-that-goes-round-in-circles-is-stopped-and-asks.md)). A run that makes the same call with the same result, that fails the same way, or whose calls are refused step after step, with nothing new in between, is told so with that result and asked to put one plain question to the person. A tool it calls after that is not run, and the turn ends as at the step limit, with `agents.breaker_note`. A loop goes on the person's problems list.
 4. **Stop.** The stop route cancels the turn's context, which is the tool's. The running tool's call is answered as stopped at once, each call after it is answered as stopped without running, the results are stored, and the turn ends as `stopped` (decision [0203](decisions/0203-a-tool-runs-beside-the-turn-and-stop-does-not-wait.md)).
 5. **A tool that breaks** gives an error result. The model reads it and goes on. The turn is not failed.
 6. **A restart** while a tool runs leaves the call with no result. The turn is closed as `interrupted`, like any turn that was running, and the call is left out of later requests.
@@ -141,6 +142,10 @@ In `settings/agents.json`. `turn.ReadConfig` reads the install's, and the one a 
 | `agents.tool_timeout` | 2m | install | How long one tool may run. |
 | `agents.tool_result_max_chars` | 40000 | install | The most characters of one result kept and sent back. Zero keeps every result whole. |
 | `agents.step_limit_note` | see the file | install | The note a turn ends with at its step limit. The person reads it, and the model reads it in later turns. |
+| `agents.breaker_same_result` | 6 | install | How often the same call may give the same result, with nothing new in between. 0 is off, for this and the next two. |
+| `agents.breaker_same_error` | 4 | install | How often the same call may fail the same way. |
+| `agents.breaker_refusals` | 3 | install | How many steps in a row may have a call refused. |
+| `agents.breaker_note` | see the file | install | What a turn ends with when a breaker stopped it and the model went on all the same. |
 | `agents.read_chat_max_messages` | 80 | install | The most messages `read_chat` returns. |
 | `agents.act_for_me_text` | see the file | tenant | The paragraph that says the agent acts for the person. Empty sends none. |
 | `agents.ask_when_unsure_text` | see the file | tenant | The paragraph on asking one plain question. Empty sends none. |

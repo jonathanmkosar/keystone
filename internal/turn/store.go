@@ -56,6 +56,8 @@ type row struct {
 	// alone says the route being made is a skill's own model and nothing
 	// after it: what comes after it is the turn's own route (skillmodel.go).
 	alone bool
+	// breaker stops the turn when it goes round in circles (breaker.go).
+	breaker *breaker
 }
 
 const turnColumns = `id, chat_id, status, request_id, actor, input, model, user_message_id,

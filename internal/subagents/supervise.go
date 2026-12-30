@@ -376,6 +376,9 @@ func (r *Runner) finish(ctx context.Context, s *tenant.Store, a row, t turn.Turn
 	case t.Status == turn.StatusDone:
 		e.status = StatusFailed
 		e.failure = &SubagentError{Code: CodeStepLimit, Message: fmt.Sprintf("It made %d model calls, the most a sub-agent may, and had not finished.", a.MaxSteps)}
+		if e.steps < a.MaxSteps { // a breaker of the turn's (P23)
+			e.failure.Message = "Keystone stopped it, because it was going round in circles."
+		}
 		e.result = r.lastWords(ctx, s, t)
 	case t.Status == turn.StatusStopped:
 		e.status, e.failure = r.stopped(a.stopWhy)
