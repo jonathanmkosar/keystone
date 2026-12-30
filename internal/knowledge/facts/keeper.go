@@ -78,6 +78,8 @@ type Keeper struct {
 	Config  Config
 	Logf    func(format string, args ...any)
 	Ask     Asker
+	// Busy says somebody's own reply is being written: the comparing waits.
+	Busy func() bool
 }
 
 // Start compares what is new, now and every knowledge.facts_tick.
@@ -127,6 +129,9 @@ func (k *Keeper) Round(ctx context.Context, s *tenant.Store) error {
 		return err
 	}
 	for _, f := range list {
+		if k.Busy != nil && k.Busy() {
+			return nil
+		}
 		known, err := Near(ctx, s, f, k.Config.CompareMost)
 		if err != nil {
 			return err

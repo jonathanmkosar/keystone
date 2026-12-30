@@ -167,6 +167,8 @@ type Config struct {
 	Money moneyapi.Config
 	// Brief is the morning brief's settings (P22-09).
 	Brief brief.Config
+	// Sorting is how what is new is sorted (P22-11).
+	Sorting signals.SortConfig
 	// Facts is how new facts are compared with old ones (P22-06).
 	Facts facts.Config
 	// Signals is how often mail and calendars are asked what is new (P22-10).
@@ -276,6 +278,10 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	}
 	// The signal inbox (P22-10), in settings/brief.json.
 	if c.Signals, err = signals.ReadConfig(get); err != nil {
+		return Config{}, err
+	}
+	// The quick pass over the inbox (P22-11), in settings/brief.json.
+	if c.Sorting, err = signals.ReadSortConfig(get); err != nil {
 		return Config{}, err
 	}
 	// The fact ledger (P22-06), in settings/knowledge.json.
@@ -552,6 +558,7 @@ func Handler(c Config) (http.Handler, error) {
 	c.brief.Start(c.runner)
 	// And what is new in each person's mail and calendar is noted (P22-10).
 	c.newSignals(log).Start(c.runner)
+	c.newSorter(log).Start(c.runner)
 	// And what was newly learned is compared with what was known (P22-06).
 	c.newFacts(log).Start(c.runner)
 	return api.Handler(api.Options{

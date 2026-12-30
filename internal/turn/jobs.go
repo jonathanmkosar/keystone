@@ -282,6 +282,14 @@ func (r *Runner) Go(f func(ctx context.Context)) bool {
 	return true
 }
 
+// Busy says whether somebody's turn is running now. Work that nobody waits
+// for, such as sorting mail, gives way to it.
+func (r *Runner) Busy() bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return len(r.live) > 0
+}
+
 // ChatModel returns the name of the model a chat's next turn would use
 // when it names none, or "" when there is none or the person is the test
 // tenant, whose turns name no model.

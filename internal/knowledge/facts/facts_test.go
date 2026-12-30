@@ -346,3 +346,41 @@ func TestFactsFromBeforeTheLedgerAreBroughtOverOnce(t *testing.T) {
 		t.Errorf("near it are %+v (%v)", near, err)
 	}
 }
+
+// A letter is anyone's words: what it says is compared only with what the
+// same sender wrote before, never with what the person said (P22-11).
+func TestALetterNeverReplacesWhatThePersonSaid(t *testing.T) {
+	g := newRig(t)
+	g.learn("personal", false, "The person moors the boat at berth four.")
+	g.k.Sweep(ctx)
+	mail := func(from, id, words string) Fact {
+		g.now = g.now.AddDate(0, 0, 1)
+		if err := Learn(ctx, g.s, Fact{Words: words, SaidIn: InMail, Ref: from + "/" + id, Sensitive: true, Seen: g.now}); err != nil {
+			t.Fatal(err)
+		}
+		left, err := Unsettled(ctx, g.s, 10)
+		if err != nil || len(left) == 0 {
+			t.Fatalf("%v, %v", left, err)
+		}
+		return left[len(left)-1]
+	}
+	near := func(f Fact) (out []string) {
+		list, err := Near(ctx, g.s, f, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, o := range list {
+			out = append(out, o.Words)
+		}
+		return out
+	}
+	if got := near(mail("dana@fields.example", "m1", "The boat is moored at berth nine.")); len(got) != 0 {
+		t.Errorf("a letter is compared with %q", got)
+	}
+	if got := near(mail("other@fields.example", "m2", "The boat is moored at berth ten.")); len(got) != 0 {
+		t.Errorf("another sender's letter is compared with %q", got)
+	}
+	if got := near(mail("dana@fields.example", "m3", "The boat is moored at berth two.")); len(got) != 1 || got[0] != "The boat is moored at berth nine." {
+		t.Errorf("the same sender's next letter is compared with %q", got)
+	}
+}

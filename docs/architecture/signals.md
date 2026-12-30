@@ -34,3 +34,28 @@ A source that fails is one problem on the person's list and does not stop the ot
 ## The record
 
 An ask that brought something or failed is one line in the person's audit log. Asks that brought nothing are one line an hour, with how many there were.
+
+## The quick pass
+
+Every `signals.sort_tick`, `internal/signals/sort.go` goes over what waits (P22-11, decision 1114), what came last first.
+
+**By code:** a change in the calendar somebody else made (today if it starts today, otherwise the next brief), and bulk mail, which is filed. Mail is never filed by rule when the person has written to the sender, or a promise from that thread is open.
+
+**By a model**, local or trusted, for the rest: `sorting.Request` with what is held about the thread and sender. The message's words are read from Gmail for the call and not kept. The read is in the person's audit log as `gmail_read_to_sort`, without the words, and the call as every call is.
+
+**What is kept** (`check.go`):
+
+| In the answer | Kept when |
+| --- | --- |
+| The line | Every number and name in it is in the message, and it holds no link. Otherwise it is "<sender> wrote: <subject>" |
+| A promise | The same, and at least half of its words are the message's. Kept in State, not confirmed, sensitive. The day is worked out by `state.DayOf` |
+| A fact | The same. Kept in the fact ledger, sensitive, and compared only with what the same sender wrote before |
+
+| State | Means |
+| --- | --- |
+| `filed` | Nothing to do or know, or the person has replied |
+| `brief`, `today` | A line for the next brief, or for the day it came |
+| `waiting` | An answer did not read; tried again after `signals.model_retry` |
+| `stuck` | `signals.tries` answers did not read. A problem on the person's list |
+
+A model that does not answer costs no message a try. After `signals.model_gone_after` it is a problem on the list.

@@ -240,7 +240,18 @@ func Near(ctx context.Context, s *tenant.Store, f Fact, most int) ([]Fact, error
 	if err != nil {
 		return nil, err
 	}
-	list, err := read(ctx, db, "(seen_at < ?1 OR seen_at = ?1 AND id < ?2) AND id != ?2 AND replaced_by = 0 AND same_as = 0 AND NOT (ref = ?3 AND said_in = ?4) ORDER BY seen_at DESC, id DESC", f.Seen.UTC().Format(stamp), f.ID, f.Ref, f.SaidIn)
+	// What a letter says never puts out of date what the person said, nor
+	// what another sender wrote: only what the same sender wrote before.
+	only := ""
+	if f.SaidIn == InMail {
+		sender, _, _ := strings.Cut(f.Ref, "/")
+		if sender == "" {
+			return nil, nil
+		}
+		only = sender + "/"
+	}
+	list, err := read(ctx, db, `(seen_at < ?1 OR seen_at = ?1 AND id < ?2) AND id != ?2 AND replaced_by = 0 AND same_as = 0 AND NOT (ref = ?3 AND said_in = ?4)
+		AND (?5 = '' OR said_in = 'mail' AND substr(ref, 1, length(?5)) = ?5) ORDER BY seen_at DESC, id DESC`, f.Seen.UTC().Format(stamp), f.ID, f.Ref, f.SaidIn, only)
 	if err != nil {
 		return nil, err
 	}

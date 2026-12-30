@@ -74,7 +74,7 @@ It ends with 0 when the bar is passed, 3 when it is not, and 1 when the run coul
 
 ## Settings
 
-None in the registry: the trial is no part of the server. The shape of the call (`body_max_chars`, `max_output_tokens`, `retries`), the bar, the verdict question and the prompt are files in `fixtures/cases/sorting`, so a change to any of them is a change to the trial that can be read in one place. The prompt that passes becomes the shipped `signals.sort_prompt` in P22-11.
+None in the registry: the trial is no part of the server. The shape of the call (`body_max_chars`, `max_output_tokens`, `retries`), the bar, the verdict question and the prompt are files in `fixtures/cases/sorting`, so a change to any of them is a change to the trial that can be read in one place. The prompt is the shipped `signals.sort_prompt` (P22-11); a test holds the two together.
 
 ## Checked by
 
