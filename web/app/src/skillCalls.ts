@@ -22,7 +22,16 @@ export type Skill = {
 };
 
 export type SkillLimits = { most: number; name_max_chars: number; when_max_chars: number; instructions_max_chars: number };
-export type SkillList = { skills: Skill[]; limits: SkillLimits };
+/** A skill written from a job the person asked for more than once. It waits for their yes. */
+export type SkillOffer = {
+  id: string;
+  name: string;
+  when: string;
+  instructions: string;
+  /** The times it was asked for, newest first, in the person's words. */
+  asked: { chat_id: string; turn_id: string; said: string; at: string }[];
+};
+export type SkillList = { skills: Skill[]; /** Absent on an older server. */ offers?: SkillOffer[]; limits: SkillLimits };
 export type SkillChange = { name?: string; when?: string; instructions?: string; markdown?: string; on?: boolean; model?: string };
 
 export type Hook = {
@@ -47,6 +56,7 @@ export type HookList = { hooks: Hook[]; limits: { most: number; say_max_chars: n
 export type HookChange = Partial<Pick<Hook, "name" | "moment" | "tool" | "words" | "from" | "to" | "does" | "say" | "on">>;
 
 const skillsPath = "/api/v1/skills";
+const offersPath = "/api/v1/skill-offers";
 const hooksPath = "/api/v1/hooks";
 const one = (path: string, id: string) => `${path}/${encodeURIComponent(id)}`;
 
@@ -65,6 +75,10 @@ export async function listSkills(): Promise<SkillList> {
   if (!Array.isArray(data?.skills) || !data.skills.every(isRow) || !data.limits) throw new ApiError("not-ready", 200);
   return data as SkillList;
 }
+
+/** Keeps an offered skill, with the words the person changed. */
+export const saveOffer = async (id: string, s: SkillChange) => row<Skill>(await call("POST", `${one(offersPath, id)}/save`, s));
+export const declineOffer = async (id: string) => void (await call("POST", `${one(offersPath, id)}/decline`));
 
 export const addSkill = async (s: SkillChange) => row<Skill>(await call("POST", skillsPath, s));
 export const changeSkill = async (id: string, s: SkillChange) => row<Skill>(await call("PATCH", one(skillsPath, id), s));

@@ -9,17 +9,19 @@ import { Link, NavLink } from "react-router";
 import { ApiError, listModels, listToolPolicies } from "./api";
 import { FixesTab } from "./Fixes";
 import { Icon } from "./Icon";
-import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
+import { Brief, Info } from "./Info"; // a short line, the rest behind an i (decision 1089)
 import { ModelSelect } from "./ModelSelect";
 import {
   addHook,
   addSkill,
   changeHook,
   changeSkill,
+  declineOffer,
   listHooks,
   listSkills,
   removeHook,
   removeSkill,
+  saveOffer,
   skillBack,
   type Hook,
   type HookChange,
@@ -27,8 +29,9 @@ import {
   type Skill,
   type SkillChange,
   type SkillList,
+  type SkillOffer,
 } from "./skillCalls";
-import { findHooks, findSkills, hookUse, isSkillFile, skillModel, skillUse, wordsOf } from "./skillWords";
+import { ago, findHooks, findSkills, hookUse, isSkillFile, skillModel, skillUse, wordsOf } from "./skillWords";
 import "./style-presets.css";
 import "./skills.css";
 
@@ -151,7 +154,7 @@ function Buttons({ busy, ready, save, onCancel, error }: { busy: boolean; ready:
   );
 }
 
-function SkillForm({ initial, limits, onSave, onCancel, onSignedOut }: { initial?: Skill; limits: SkillList["limits"]; onSave: (s: SkillChange) => Promise<void>; onCancel?: () => void } & Out) {
+function SkillForm({ initial, limits, onSave, onCancel, onSignedOut }: { initial?: Pick<Skill, "name" | "when" | "instructions" | "model">; limits: SkillList["limits"]; onSave: (s: SkillChange) => Promise<void>; onCancel?: () => void } & Out) {
   const [name, setName] = useState(initial?.name ?? "");
   const [when, setWhen] = useState(initial?.when ?? "");
   const [text, setText] = useState(initial?.instructions ?? "");
@@ -182,6 +185,99 @@ function SkillForm({ initial, limits, onSave, onCancel, onSignedOut }: { initial
       <ModelSelect label="Preferred model" none="The chat's own" value={model} onChange={setModel} disabled={busy} />
       <Buttons busy={busy} ready={text.trim() !== "" && (file || (name.trim() !== "" && when.trim() !== ""))} save={initial ? "Save" : "Add skill"} onCancel={onCancel} error={error} />
     </form>
+  );
+}
+
+/** Skills written from a job the person asked for again (P26-03). Each is kept only on their yes. */
+function OfferRows({ offers, limits, reload, onSignedOut }: { offers: SkillOffer[]; limits: SkillList["limits"]; reload: () => Promise<void> } & Out) {
+  return (
+    <ul className="style-list set-card" aria-label="Skills you may want">
+      {offers.map((o) => (
+        <OfferRow key={o.id} offer={o} limits={limits} reload={reload} onSignedOut={onSignedOut} />
+      ))}
+    </ul>
+  );
+}
+
+function OfferRow({ offer, limits, reload, onSignedOut }: { offer: SkillOffer; limits: SkillList["limits"]; reload: () => Promise<void> } & Out) {
+  const [editing, setEditing] = useState(false);
+  const { busy, error, act } = useAct(onSignedOut);
+  const now = Date.now();
+  return (
+    <li className="set-item skill-row">
+      <div className="set-item-main">
+        <div className="style-row-head">
+          <span className="style-row-name">{offer.name}</span>
+          <span className="set-pill">You asked {offer.asked.length === 2 ? "twice" : `${offer.asked.length} times`}</span>
+          <Info
+            title="Save this as a skill?"
+            points={["A private model wrote it from what you typed and which tools were used. It was not shown what the tools found.", "Saved, I follow it each time that job comes up. You can change it or remove it.", "Say no and the same job is not offered again.", "Settings, under Tools, turns this off."]}
+          />
+        </div>
+        {editing ? (
+          <SkillForm
+            initial={offer}
+            limits={limits}
+            onCancel={() => setEditing(false)}
+            onSignedOut={onSignedOut}
+            onSave={async (c) => {
+              await saveOffer(offer.id, c);
+              await reload();
+            }}
+          />
+        ) : (
+          <>
+            <p className="style-row-text">{offer.when}</p>
+            <p className="skill-offer-text">{offer.instructions}</p>
+            <p className="skill-row-use">
+              From{" "}
+              {offer.asked.map((a, i) => (
+                <span key={a.turn_id}>
+                  {i > 0 && ", "}
+                  <Link className="today-link" to={`/chats/${a.chat_id}`} title={a.said}>
+                    {ago(a.at, now)}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          </>
+        )}
+        <Problem text={error} />
+      </div>
+      {!editing && (
+        <div className="style-row-actions">
+          <button
+            type="button"
+            className="button button-primary set-small"
+            disabled={busy}
+            onClick={() =>
+              void act(async () => {
+                await saveOffer(offer.id, {});
+                await reload();
+              }, "It could not be saved.")
+            }
+          >
+            Save skill
+          </button>
+          <button type="button" className="button set-small" disabled={busy} onClick={() => setEditing(true)}>
+            Change it first
+          </button>
+          <button
+            type="button"
+            className="button set-small"
+            disabled={busy}
+            onClick={() =>
+              void act(async () => {
+                await declineOffer(offer.id);
+                await reload();
+              }, "It could not be answered.")
+            }
+          >
+            No thanks
+          </button>
+        </div>
+      )}
+    </li>
   );
 }
 
@@ -361,6 +457,7 @@ const about = {
     more: [
       "The agent sees each skill's name and when to use it, and reads the rest when that work comes up.",
       "Ask it in a chat to remember how something is done, and it writes the skill. You read it and approve it, when it is new and at every change.",
+      "Ask for the same job again and I write it up as a skill, for you to keep or not.",
       "A skill may have a preferred model. Its work is done on that one, and on the chat's own when it is not there or does not answer.",
       "A skill lets nothing run that would ask you first.",
     ],
@@ -526,6 +623,7 @@ export function SkillsPage({ tab, onSignedOut }: { tab: "skills" | "hooks" | "fi
               )}
             </div>
           )}
+          {tab === "skills" && !!lists.skills.offers?.length && <OfferRows offers={lists.skills.offers} limits={lists.skills.limits} reload={load} onSignedOut={onSignedOut} />}
           {tab === "fixes" ? (
             <FixesTab onChanged={() => void load()} onSignedOut={onSignedOut} />
           ) : mine === 0 ? (

@@ -2,7 +2,7 @@
 
 Folder: `internal/skills`. The turn's side is `internal/turn/skills.go`. Decision [1096](decisions/1096-a-skill-is-words-the-person-approves.md).
 
-How a person wants a kind of work done: a name, a line that says when it is used, and instructions. Rows of the person's own database: `skills`, `skill_versions` (the words before each change, twenty back) and `skill_loads` (each time a turn loaded one, with its words as they were). It may name the model its work is done on.
+How a person wants a kind of work done: a name, a line that says when it is used, and instructions. Rows of the person's own database: `skills`, `skill_versions` (the words before each change, twenty back), `skill_offers` (below) and `skill_loads` (each time a turn loaded one, with its words as they were). It may name the model its work is done on.
 
 ## In a turn
 
@@ -21,19 +21,34 @@ Decision [1098](decisions/1098-skills-are-a-place-of-the-menu-and-may-name-a-mod
 - Only the person sets it. `save_skill` cannot, and changing a skill's words keeps it.
 - The test tenant is answered by its recorded turns, whatever a skill names.
 
+## A job asked for again
+
+Built in P26-03, decision [1128](decisions/1128-an-offered-skill-is-made-of-the-persons-own-words.md): `internal/skills/offers.go` (what is alike, what a model is asked, what is kept) and `internal/turn/skilloffers.go` (the round, and what a yes does). It runs beside the look at what went wrong, every `fixes.every`, while no reply is being written.
+
+1. Each turn the person sent is looked at once, ten minutes after it ended. `Alike` finds the earlier ones that may be the same job, by their words and the tools they used, `agents.skill_offers_within` back. It is wide, and offers nothing by itself. Two requests in one chat count only when they are half a day apart.
+2. With `agents.skill_offers_times` of them, a model that is local or trusted says which are one job, and writes the skill. It is given what the person typed and the names of the tools, and never what a tool returned or the assistant wrote.
+3. The answer is held to the limits of a skill, to a name no skill has, and to one offer for a job, whatever was said to it.
+4. It waits on the Skills page: Save skill, Change it first, No thanks. A line about it is on Operations and at the brief's foot. Only a yes makes a skill.
+
+Not looked at: an incognito chat, a chat that holds sensitive content (a skill's words go to every model), a turn done by a skill, and one no person sent.
+
+A later change to the skill asks as every `save_skill` does.
+
 ## Routes
 
 | Route | What |
 | --- | --- |
-| `GET /api/v1/skills` | The skills, by name, and the limits. |
+| `GET /api/v1/skills` | The skills, by name, those offered, and the limits. |
 | `POST /api/v1/skills` | A new one: `name`, `when` and `instructions`, or a SKILL.md as `markdown`; and `model`. |
 | `PATCH /api/v1/skills/{skill}` | New words, `model`, or `on`. |
 | `POST /api/v1/skills/{skill}/back` | The words before the last change. |
 | `DELETE /api/v1/skills/{skill}` | Removes it. |
+| `POST /api/v1/skill-offers/{offer}/save` | Yes to an offered one, with words of it changed or not. 409 `answered` the second time. |
+| `POST /api/v1/skill-offers/{offer}/decline` | No. |
 
 ## Settings
 
-`agents.skills_text`, `agents.skills_most` (100), `agents.skill_name_max_chars` (60), `agents.skill_when_max_chars` (500), `agents.skill_instructions_max_chars` (40000), `agents.skill_tools_min_window` (16000).
+`agents.skills_text`, `agents.skills_most` (100), `agents.skill_name_max_chars` (60), `agents.skill_when_max_chars` (500), `agents.skill_instructions_max_chars` (40000), `agents.skill_tools_min_window` (16000), `agents.skill_offers` (on), `agents.skill_offers_times` (2), `agents.skill_offers_within` (60 days), `agents.skill_offers_prompt`.
 
 ## The screen
 

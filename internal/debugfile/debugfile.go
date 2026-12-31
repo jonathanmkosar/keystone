@@ -133,6 +133,7 @@ var tables = []table{
 	{name: "router_verdicts", what: "What the model router decided for a turn on Auto, and why.", where: byTurn + " OR request_id IN " + inRequests, order: "created_at, id"},
 	{name: "tool_approvals", what: "Each tool call that asked for approval: the tool, its input, why it asked, and the answer.", where: byChat, order: "asked_at, id"},
 	{name: "skill_loads", what: "The skills the turns loaded, with their words as they were.", where: byChat, order: "seq"},
+	{name: "skill_offers", what: "Each of the person's turns that was looked at for a job they ask for again, and the skill offered from it. none found nothing.", where: byChat, order: "seq"},
 	{name: "hook_runs", what: "Each tool call one of the person's hooks stopped or noted.", where: byChat, order: "seq"},
 	{name: "turn_steers", what: "Messages the person sent while a turn worked: how each was to be taken, and what became of it.", where: byChat, order: "seq"},
 	{name: "done_things", what: "What the turns' tools said they changed, and whether it was undone. data is what the way back was given.", where: byChat, order: "seq"},

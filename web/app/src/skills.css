@@ -77,3 +77,11 @@
     padding: 24px 16px 64px;
   }
 }
+
+/* The words of an offered skill, as they would be kept. */
+.skill-offer-text {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 21px;
+}

@@ -43,7 +43,7 @@ func (l *looker) ask(_ context.Context, req seam.Request) (seam.Message, error) 
 	said := func(s string) (seam.Message, error) {
 		return seam.Message{Role: seam.RoleAssistant, Blocks: []seam.Block{{Type: seam.BlockText, Text: s}}}, nil
 	}
-	if strings.HasPrefix(req.System[0].Text, "You find out") {
+	if strings.HasPrefix(req.System[0].Text, "You find out") || strings.HasPrefix(req.System[0].Text, "You look at") {
 		return said(l.answer)
 	}
 	if len(req.System) > 1 && l.rule != "" && strings.Contains(req.System[1].Text, l.rule) {

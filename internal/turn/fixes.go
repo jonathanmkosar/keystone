@@ -129,7 +129,7 @@ func (r *Runner) StartFixes() {
 			case <-tick.C:
 			}
 			r.o.Install.Each(ctx, tenant.Walk{What: "fixes", Held: unattended.Paused, Logf: r.o.Log.Printf}, func(ctx context.Context, t tenant.Tenant, s *tenant.Store) error {
-				return r.fixRound(ctx, s, time.Now())
+				return errors.Join(r.fixRound(ctx, s, time.Now()), r.offerRound(ctx, s, time.Now()))
 			})
 		}
 	})
@@ -169,6 +169,12 @@ func (r *Runner) toolFails(ctx context.Context, s *tenant.Store) int {
 
 // askFix makes one of a look's calls.
 func (r *Runner) askFix(ctx context.Context, s *tenant.Store, req seam.Request) (seam.Message, error) {
+	return r.askPrivate(ctx, s, "fixes", req)
+}
+
+// askPrivate asks a model that is local or trusted. actor is what the audit
+// log says asked.
+func (r *Runner) askPrivate(ctx context.Context, s *tenant.Store, actor string, req seam.Request) (seam.Message, error) {
 	d, err := time.ParseDuration(r.setting(ctx, s, KeyFixesTimeout))
 	if err != nil || d <= 0 {
 		d = 5 * time.Minute
@@ -178,7 +184,7 @@ func (r *Runner) askFix(ctx context.Context, s *tenant.Store, req seam.Request) 
 	if r.fixesAsk != nil { // a test's
 		return r.fixesAsk(ctx, req)
 	}
-	resp, _, err := r.Aside(ctx, s, "fixes", routing.KindMemory, req)
+	resp, _, err := r.Aside(ctx, s, actor, routing.KindMemory, req)
 	return resp.Message, err
 }
 

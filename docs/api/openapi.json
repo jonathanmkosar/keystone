@@ -41852,6 +41852,171 @@
         "x-keystone-door": true
       }
     },
+    "/api/v1/skill-offers/{offer}/decline": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "deleted"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Say no to it. It takes no body, and the same job is not offered again."
+      }
+    },
+    "/api/v1/skill-offers/{offer}/save": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "instructions": {
+                    "type": "string"
+                  },
+                  "markdown": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "before": {
+                      "type": "integer"
+                    },
+                    "changed": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "instructions": {
+                      "type": "string"
+                    },
+                    "last_loaded": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "loads": {
+                      "type": "integer"
+                    },
+                    "made_by": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "when": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "when",
+                    "instructions",
+                    "on",
+                    "made_by",
+                    "created",
+                    "changed",
+                    "loads",
+                    "before"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Say yes to a skill written from a job you asked for more than once. A name, when or instructions given take the place of what was written."
+      }
+    },
     "/api/v1/skills": {
       "get": {
         "responses": {
@@ -41882,6 +42047,69 @@
                         "instructions_max_chars"
                       ],
                       "type": "object"
+                    },
+                    "offers": {
+                      "items": {
+                        "properties": {
+                          "asked": {
+                            "items": {
+                              "properties": {
+                                "at": {
+                                  "format": "date-time",
+                                  "type": "string"
+                                },
+                                "chat_id": {
+                                  "type": "string"
+                                },
+                                "said": {
+                                  "type": "string"
+                                },
+                                "turn_id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "chat_id",
+                                "turn_id",
+                                "said",
+                                "at"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "created": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "when": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "when",
+                          "instructions",
+                          "asked",
+                          "state",
+                          "created"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
                     },
                     "skills": {
                       "items": {
@@ -41945,6 +42173,7 @@
                   },
                   "required": [
                     "skills",
+                    "offers",
                     "limits"
                   ],
                   "type": "object"

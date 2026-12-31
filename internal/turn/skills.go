@@ -281,6 +281,9 @@ func ownWords(err error, kinds ...error) error {
 type SkillsReply struct {
 	// Skills are the person's, by name.
 	Skills []skills.Skill `json:"skills"`
+	// Offers are those written from a job the person asked for more than
+	// once, newest first. Each waits for their yes.
+	Offers []skills.Offer `json:"offers"`
 	Limits skills.Limits  `json:"limits"`
 }
 
@@ -314,6 +317,7 @@ func (b SkillBody) draft(d skills.Draft) (skills.Draft, error) {
 func SkillRoutes(r *Runner) []api.Route {
 	const list = api.Prefix + "skills"
 	const one = list + "/{skill}"
+	const offer = api.Prefix + "skill-offers/{offer}"
 	return []api.Route{
 		{
 			Method: "GET", Path: list, Handle: r.listSkills, Reply: SkillsReply{},
@@ -335,6 +339,14 @@ func SkillRoutes(r *Runner) []api.Route {
 			Method: "DELETE", Path: one, Handle: r.removeSkill, Reply: DeletedReply{},
 			Summary: "Remove a skill for good, with its earlier versions.",
 		},
+		{
+			Method: "POST", Path: offer + "/save", Handle: r.saveOffer, Body: SkillBody{}, Reply: skills.Skill{},
+			Summary: "Say yes to a skill written from a job you asked for more than once. A name, when or instructions given take the place of what was written.",
+		},
+		{
+			Method: "POST", Path: offer + "/decline", Handle: r.declineOffer, Reply: DeletedReply{},
+			Summary: "Say no to it. It takes no body, and the same job is not offered again.",
+		},
 	}
 }
 
@@ -346,6 +358,8 @@ func (r *Runner) skillAnswer(w http.ResponseWriter, req *http.Request, c api.Cal
 		api.Error(w, req, http.StatusBadRequest, "bad_skill", err.Error())
 	case errors.Is(err, skills.ErrFull):
 		api.Error(w, req, http.StatusConflict, "too_many", err.Error())
+	case errors.Is(err, skills.ErrAnswered):
+		api.Error(w, req, http.StatusConflict, "answered", err.Error())
 	default:
 		r.answer(w, req, c, err)
 	}
@@ -357,11 +371,15 @@ func (r *Runner) listSkills(w http.ResponseWriter, req *http.Request, c api.Call
 	if err == nil {
 		l, err = skillLimits(req.Context(), c.Store)
 	}
+	var offers []skills.Offer
+	if err == nil {
+		offers, err = skills.Offers(req.Context(), c.Store, skills.OfferWaits)
+	}
 	if err != nil {
 		r.skillAnswer(w, req, c, err)
 		return
 	}
-	api.WriteJSON(w, http.StatusOK, SkillsReply{Skills: all, Limits: l})
+	api.WriteJSON(w, http.StatusOK, SkillsReply{Skills: all, Offers: offers, Limits: l})
 }
 
 func (r *Runner) addSkill(w http.ResponseWriter, req *http.Request, c api.Call) {
