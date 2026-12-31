@@ -294,7 +294,7 @@ func ShellRoutes(s Shell) []Route {
 		stream.Send(Event{Name: "done", Data: Tick{N: count}})
 	}
 
-	return []Route{
+	return append(accountRoutes(s), []Route{ // P2-07: account.go
 		{
 			Method: "GET", Path: Prefix + "signin/people", Door: true, Open: people,
 			Summary: "The people who can sign in to this install, for the sign-in screen. Empty when the signin.list_people setting is off.",
@@ -340,5 +340,5 @@ func ShellRoutes(s Shell) []Route {
 				{Name: "done", Description: "The last event. It has no id.", Data: Tick{}},
 			},
 		},
-	}
+	}...)
 }

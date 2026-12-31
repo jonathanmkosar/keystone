@@ -48,7 +48,7 @@ Addresses are real paths (decision [0071](decisions/0071-client-side-routes-are-
 | `/chats/<id>` | One chat. |
 | `/signin` | Goes to `/` when signed in. Signed out, every path shows sign-in and keeps its address. |
 | `/search` | Goes to `/chats` with its search box ready, as the sidebar's magnifier does. |
-| `/agents` | A placeholder saying the screen is not built yet. |
+| `/agents` | The Agents page: background tasks, scheduled runs and sub-agents in every chat ([jobs.md](jobs.md)). |
 | `/operations` | Operations and Monitor (P11-03): see its section below. |
 | anything else | Page not found, with a link back to the start. |
 

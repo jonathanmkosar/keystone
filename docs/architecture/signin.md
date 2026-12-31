@@ -69,6 +69,22 @@ Since P2-06 a session can also be opened with no password, for a person Cloudfla
 
 After that it is a session like any other. The switch, the team's values and the check of the token are not here: `internal/access` holds them, and the door in `internal/api` is the only caller.
 
+## The person's own account
+
+Since P2-07 (decision [1126](decisions/1126-a-session-says-what-it-was-opened-on-and-a-new-password-keeps-this-one.md)) a person sees where they are signed in and changes their own password, at Settings, Profile, Password and devices. `internal/signin/devices.go` has the functions and `internal/api/account.go` the routes.
+
+| Route | What |
+| --- | --- |
+| `GET /api/v1/me/sessions` | Their open sessions, the last used first: what each device is, how and when it signed in, when it was last used, and which is this one. Whether they have a password. |
+| `DELETE /api/v1/me/sessions/{session}` | Signs one out. |
+| `DELETE /api/v1/me/sessions` | Signs every other one out. |
+| `PUT /api/v1/me/password` | A new password, with the one they have now. Every other session ends. |
+
+- A session keeps `device`, a few words made from the browser's name for itself, such as "Safari on iPhone", and `last_seen_at`, noted at most once in `signin.seen_every`. Neither the browser's own words nor an address is kept.
+- A wrong password there is counted as at the door, and the same wait follows. It answers 403 and not 401, which a page takes for a session that has ended.
+- A person who has no password sets their first with `current` empty.
+- A phone's row in `notify_devices` keeps the session that added it. A trigger removes the row when that session ends, however it ends, so a phone that was signed out takes no notices.
+
 ## Passkeys
 
 The server side of WebAuthn, with the standard library alone. Decision [0012](decisions/0012-passkeys-without-a-cbor-reader.md) says how and what it costs.
@@ -124,6 +140,7 @@ All in `settings/core.json`, all for the whole install.
 | `signin.password_iterations` | 600000 | Rounds of PBKDF2-SHA-256. |
 | `signin.password_min_length` | 12 | Fewest characters in a new password. |
 | `signin.session_lifetime` | 720h | How long a sign-in lasts. |
+| `signin.seen_every` | 5m | How often a session in use is noted as seen. |
 | `signin.failures_before_wait` | 5 | Wrong passwords in a row before the wait. |
 | `signin.failure_wait` | 1m | How long the wait is. |
 | `signin.passkeys` | false | Whether passkeys may be added and used. |
@@ -161,5 +178,4 @@ The token is a bearer token. Keeping it out of logs, the audit log and API respo
 
 - Routes, cookies and request limits: P2-05.
 - The sign-in screen, and the proof of passkeys in a real browser: P4-01.
-- A list of signed-in devices with a way to end one: the settings screens, P11-01. The session id is there for it.
 - An audit entry for each sign-in and sign-out: P2-04 builds the audit log, and P2-05 writes to it.

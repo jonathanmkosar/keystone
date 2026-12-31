@@ -12,8 +12,8 @@ export type Place = { to: string; label: string; icon: IconName };
 // Operations is not a row either: it is reached from Settings, under
 // Activity (the owner, November 29, 2026: "it's in settings, we don't need
 // it"); /operations and the notice's "See Operations" link still open it.
-// Agents stays a row though its screen is not built yet: the row carries
-// the count of agents that are running (decision 1015).
+// The Agents row carries the count of agents that are running (decision
+// 1015), and its page lists them (P8-13).
 export const places: Place[] = [
   { to: "/projects", label: "Projects", icon: "projects" },
   { to: "/artifacts", label: "Artifacts", icon: "artifacts" },

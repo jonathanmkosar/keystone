@@ -124,6 +124,10 @@ type Registration struct {
 	// Replaces is the id of the device row this one takes the place of,
 	// when the app's token changed. Optional.
 	Replaces string `json:"replaces,omitempty"`
+
+	// session is the session the app added itself with. The row goes when
+	// that session ends: a phone that was signed out takes no notices.
+	session string
 }
 
 // Check says what is wrong with a registration.
@@ -172,15 +176,15 @@ func Register(ctx context.Context, s *tenant.Store, g Registration, address stri
 	created := false
 	switch {
 	case err == nil:
-		_, err = tx.ExecContext(ctx, `UPDATE notify_devices SET token = ?, platform = ?, environment = ?, topic = ?, name = ?, address = ?, seen_at = ? WHERE id = ?`,
-			token, g.Platform, g.Environment, g.Topic, strings.TrimSpace(g.Name), address, stamp(now), id)
+		_, err = tx.ExecContext(ctx, `UPDATE notify_devices SET token = ?, platform = ?, environment = ?, topic = ?, name = ?, address = ?, seen_at = ?, session_id = ? WHERE id = ?`,
+			token, g.Platform, g.Environment, g.Topic, strings.TrimSpace(g.Name), address, stamp(now), g.session, id)
 	case errors.Is(err, sql.ErrNoRows):
 		if id, err = newID(); err != nil {
 			return Device{}, false, err
 		}
 		created = true
-		_, err = tx.ExecContext(ctx, `INSERT INTO notify_devices(id, token, platform, environment, topic, name, address, created_at, seen_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			id, token, g.Platform, g.Environment, g.Topic, strings.TrimSpace(g.Name), address, stamp(now), stamp(now))
+		_, err = tx.ExecContext(ctx, `INSERT INTO notify_devices(id, token, platform, environment, topic, name, address, created_at, seen_at, session_id) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			id, token, g.Platform, g.Environment, g.Topic, strings.TrimSpace(g.Name), address, stamp(now), stamp(now), g.session)
 	}
 	if err != nil {
 		return Device{}, false, err

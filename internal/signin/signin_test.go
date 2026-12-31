@@ -111,6 +111,7 @@ func TestDefaultsComeFromTheRegistry(t *testing.T) {
 		"signin.session_lifetime":           "1h",
 		"signin.failures_before_wait":       "5",
 		"signin.failure_wait":               "1m",
+		"signin.seen_every":                 "5m",
 		"signin.passkeys":                   "true",
 		"signin.passkey_rp_id":              "localhost",
 		"signin.passkey_origin":             "http://localhost:7900",
@@ -128,6 +129,7 @@ func TestDefaultsComeFromTheRegistry(t *testing.T) {
 		"signin.session_lifetime":     "0s",
 		"signin.failures_before_wait": "0",
 		"signin.failure_wait":         "-1m",
+		"signin.seen_every":           "-1m",
 	} {
 		good := values[key]
 		values[key] = bad

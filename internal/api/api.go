@@ -140,6 +140,8 @@ type Options struct {
 	// Heartbeat is how often an open stream sends a line to show it is
 	// still there.
 	Heartbeat time.Duration
+	// SignIn says how often a session in use is noted as seen.
+	SignIn signin.Options
 	// Admin is what admin sessions are checked with: admin.session_for and
 	// admin.idle_for (P15-01). The admin database is in the data folder.
 	Admin adminaccount.Options
@@ -275,6 +277,11 @@ func Handler(o Options, routes []Route) (http.Handler, error) {
 			return audit.Caller{}, err
 		}
 		h.store, h.session = store, session
+		// P2-07: for the list of signed-in devices. A note that cannot be
+		// kept stops no call.
+		if err := signin.Seen(store, session, deviceWords(r.UserAgent()), o.SignIn); err != nil {
+			o.Log.Printf("%s noting a session as seen: %v", audit.RequestID(r.Context()), err)
+		}
 		return audit.Caller{Store: store, Actor: ActorPerson}, nil
 	}
 	recorded := audit.Wrap(who, personDoor(inside))

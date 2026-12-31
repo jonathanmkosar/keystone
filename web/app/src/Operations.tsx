@@ -130,7 +130,7 @@ function Pill({ tone, children }: { tone: string; children: ReactNode }) {
   return <span className={`ops-pill is-${tone}`}>{children}</span>;
 }
 
-function StatusPill({ status, waiting }: { status: string; waiting?: boolean }) {
+export function StatusPill({ status, waiting }: { status: string; waiting?: boolean }) {
   if (waiting) return <Pill tone="warn">Waiting for you</Pill>;
   const w = statusWords[status] ?? { text: sentence(status), tone: "idle" };
   return <Pill tone={w.tone}>{w.text}</Pill>;

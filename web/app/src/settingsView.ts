@@ -377,7 +377,10 @@ export const sections: readonly SettingsSection[] = [
     group: "You",
     icon: "person",
     note: "What every model is told about you, where you are, and what an admin account may read of yours.",
-    pages: [{ to: "admin-access", label: "Admin access", line: "What an admin account may read of yours." }],
+    pages: [
+      { to: "account", label: "Password and devices", line: "Change your password, and see where you are signed in." },
+      { to: "admin-access", label: "Admin access", line: "What an admin account may read of yours." },
+    ],
   },
   {
     id: "appearance",

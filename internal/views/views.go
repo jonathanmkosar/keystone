@@ -128,7 +128,7 @@ var list = []View{
 	{
 		ID: "tasks", Label: "Agents",
 		Screens: []string{"/agents"},
-		Routes:  []Rule{{Path: "chats/{id}/tasks"}, {Path: "chats/{id}/subagents"}, {Path: "chats/{id}/research"}, {Path: "research"}},
+		Routes:  []Rule{{Path: "agents/subagents"}, {Path: "chats/{id}/tasks"}, {Path: "chats/{id}/subagents"}, {Path: "chats/{id}/research"}, {Path: "research"}},
 		Tools:   []string{"start_background_task", "run_subagents", "propose_research"},
 		Note:    "Background tasks, sub-agents and research, and the tools that start them.",
 	},

@@ -68,6 +68,8 @@ type Options struct {
 	SessionLifetime    time.Duration
 	FailuresBeforeWait int
 	FailureWait        time.Duration
+	// SeenEvery is how often a session in use is noted as seen.
+	SeenEvery time.Duration
 
 	Passkeys                 bool
 	PasskeyRPID              string
@@ -120,6 +122,7 @@ func ReadOptions(get func(key string) (string, bool)) (Options, error) {
 	read("signin.session_lifetime", &o.SessionLifetime)
 	read("signin.failures_before_wait", &o.FailuresBeforeWait)
 	read("signin.failure_wait", &o.FailureWait)
+	read("signin.seen_every", &o.SeenEvery)
 	read("signin.passkeys", &o.Passkeys)
 	read("signin.passkey_rp_id", &o.PasskeyRPID)
 	read("signin.passkey_origin", &o.PasskeyOrigin)
@@ -142,6 +145,8 @@ func checkOptions(o Options) error {
 		return errors.New("signin.failures_before_wait must be 1 or more")
 	case o.FailureWait < 0:
 		return errors.New("signin.failure_wait cannot be negative")
+	case o.SeenEvery < 0:
+		return errors.New("signin.seen_every cannot be negative")
 	}
 	return nil
 }
@@ -156,12 +161,23 @@ type Session struct {
 	Method  string
 	Created time.Time
 	Expires time.Time
+	// Device is what the session was opened on, in words, and Seen when it
+	// was last used, to the nearest Options.SeenEvery (devices.go). Either
+	// may be empty.
+	Device string
+	Seen   time.Time
 }
 
 // SetPassword gives the tenant a password, or replaces the one it has, and
 // ends every session, so a password changed because it leaked shuts out
 // whoever was using it.
 func SetPassword(s *tenant.Store, password string, o Options) error {
+	return setPassword(s, password, "", o)
+}
+
+// setPassword stores a password and ends every session but the one named
+// keep, which may be none.
+func setPassword(s *tenant.Store, password, keep string, o Options) error {
 	if err := checkOptions(o); err != nil {
 		return err
 	}
@@ -192,7 +208,7 @@ func SetPassword(s *tenant.Store, password string, o Options) error {
 		algorithm, o.PasswordIterations, salt, hash, stamp(now())); err != nil {
 		return err
 	}
-	if _, err := tx.Exec("DELETE FROM signin_sessions"); err != nil {
+	if _, err := tx.Exec("DELETE FROM signin_sessions WHERE id <> ?", keep); err != nil {
 		return err
 	}
 	return tx.Commit()
@@ -216,13 +232,25 @@ func HasPassword(s *tenant.Store) (bool, error) {
 // After Options.FailuresBeforeWait wrong passwords in a row, the next try
 // is ErrWait until Options.FailureWait has passed since the last one.
 func SignIn(s *tenant.Store, password string, o Options) (string, Session, error) {
-	if err := checkOptions(o); err != nil {
+	t := now()
+	if err := provePassword(s, password, o, t); err != nil {
 		return "", Session{}, err
 	}
-	if len(password) > maxPasswordBytes {
-		return "", Session{}, ErrRefused
+	return newSession(s, MethodPassword, o, t)
+}
+
+// provePassword is the check itself: nil when password is the tenant's,
+// ErrRefused when it is not, and ErrWait after too many wrong ones. Each
+// try is counted, whoever asks: the door, or a signed-in person changing
+// their password.
+func provePassword(s *tenant.Store, password string, o Options, t time.Time) error {
+	if err := checkOptions(o); err != nil {
+		return err
 	}
-	db, t := s.DB(), now()
+	if len(password) > maxPasswordBytes {
+		return ErrRefused
+	}
+	db := s.DB()
 
 	// Count this try before the password is looked at, in one statement, so
 	// tries made at the same moment cannot slip past the limit together.
@@ -230,19 +258,19 @@ func SignIn(s *tenant.Store, password string, o Options) (string, Session, error
 		WHERE id = 1 AND NOT (failures >= ? AND last_failure > ?)`,
 		stamp(t), o.FailuresBeforeWait, stamp(t.Add(-o.FailureWait)))
 	if err != nil {
-		return "", Session{}, err
+		return err
 	}
 	if n, err := res.RowsAffected(); err != nil {
-		return "", Session{}, err
+		return err
 	} else if n == 0 {
 		has, err := HasPassword(s)
 		if err != nil {
-			return "", Session{}, err
+			return err
 		}
 		if has {
-			return "", Session{}, ErrWait
+			return ErrWait
 		}
-		return "", Session{}, ErrRefused
+		return ErrRefused
 	}
 
 	var (
@@ -252,31 +280,31 @@ func SignIn(s *tenant.Store, password string, o Options) (string, Session, error
 	)
 	if err := db.QueryRow("SELECT algorithm, iterations, salt, hash FROM signin_password WHERE id = 1").
 		Scan(&alg, &iterations, &salt, &hash); err != nil {
-		return "", Session{}, err
+		return err
 	}
 	if alg != algorithm || iterations < 1 || len(hash) == 0 {
-		return "", Session{}, fmt.Errorf("tenant %s: the stored password is in a form this binary does not know (%s)", s.TenantID(), alg)
+		return fmt.Errorf("tenant %s: the stored password is in a form this binary does not know (%s)", s.TenantID(), alg)
 	}
 	got, err := pbkdf2.Key(sha256.New, password, salt, iterations, len(hash))
 	if err != nil {
-		return "", Session{}, err
+		return err
 	}
 	if subtle.ConstantTimeCompare(got, hash) != 1 {
-		return "", Session{}, ErrRefused
+		return ErrRefused
 	}
 
 	// The password is right. Clear the count, and move the stored hash to
 	// today's iteration setting if it was made under another.
 	if iterations != o.PasswordIterations {
 		if salt, hash, err = hashPassword(password, o.PasswordIterations); err != nil {
-			return "", Session{}, err
+			return err
 		}
 	}
 	if _, err := db.Exec("UPDATE signin_password SET failures = 0, last_failure = '', iterations = ?, salt = ?, hash = ? WHERE id = 1",
 		o.PasswordIterations, salt, hash); err != nil {
-		return "", Session{}, err
+		return err
 	}
-	return newSession(s, MethodPassword, o, t)
+	return nil
 }
 
 func hashPassword(password string, iterations int) (salt, hash []byte, err error) {
@@ -357,9 +385,9 @@ func Check(s *tenant.Store, token string) (Session, error) {
 		return Session{}, ErrNoSession
 	}
 	sess := Session{TenantID: s.TenantID()}
-	var created, expires string
-	err := s.DB().QueryRow("SELECT id, method, created_at, expires_at FROM signin_sessions WHERE token_hash = ?", hashToken(token)).
-		Scan(&sess.ID, &sess.Method, &created, &expires)
+	var created, expires, seen string
+	err := s.DB().QueryRow("SELECT id, method, created_at, expires_at, device, last_seen_at FROM signin_sessions WHERE token_hash = ?", hashToken(token)).
+		Scan(&sess.ID, &sess.Method, &created, &expires, &sess.Device, &seen)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Session{}, ErrNoSession
 	}
@@ -371,6 +399,11 @@ func Check(s *tenant.Store, token string) (Session, error) {
 	}
 	if sess.Expires, err = time.Parse(stampLayout, expires); err != nil {
 		return Session{}, err
+	}
+	if seen != "" {
+		if sess.Seen, err = time.Parse(stampLayout, seen); err != nil {
+			return Session{}, err
+		}
 	}
 	if !now().Before(sess.Expires) {
 		if _, err := s.DB().Exec("DELETE FROM signin_sessions WHERE id = ?", sess.ID); err != nil {

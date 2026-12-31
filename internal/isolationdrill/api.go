@@ -66,6 +66,8 @@ func (g *rig) pathValue(path, name string) string {
 		return f.turnA
 	case "approval":
 		return f.approval
+	case "session": // P2-07: where the first person is signed in
+		return f.session
 	case "skill":
 		return f.skill
 	case "hook":
@@ -203,6 +205,8 @@ func (g *rig) bodyFor(method, path string) (string, []byte) {
 		return jsonOf(map[string]string{"source_id": f.memorySource, "fact": "A guessed fact."}), nil
 	case "POST /api/v1/models", "PUT /api/v1/models/{name}":
 		return jsonOf(modelOne), nil
+	case "PUT /api/v1/me/password": // the first person's password, and one of the second's making
+		return jsonOf(api.PasswordBody{Current: g.one.password, New: "a password the second made"}), nil
 	case "PUT /api/v1/profile":
 		return `{"text":"The second person's own profile."}`, nil
 	case "POST /api/v1/projects":

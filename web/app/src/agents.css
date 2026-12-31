@@ -1,0 +1,36 @@
+/* The Agents page (P8-13), over the Skills page's column and Settings'
+   rows. Every colour is a token. */
+
+.agents-row {
+  flex-wrap: wrap;
+}
+
+.agents-row-open {
+  color: inherit;
+  text-decoration: none;
+}
+
+.agents-row-open:hover .set-item-title {
+  text-decoration: underline;
+}
+
+.agents-row-line {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.agents-row-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 700px) {
+  .agents-row-end .set-small {
+    min-height: 44px;
+  }
+}

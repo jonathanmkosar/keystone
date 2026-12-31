@@ -167,6 +167,16 @@
       "description": "The fewest characters a new password may have."
     },
     {
+      "key": "signin.seen_every",
+      "title": "How often a device is noted as used",
+      "summary": "How exact Last used is in the list of signed-in devices.",
+      "type": "duration",
+      "default": "5m",
+      "restart": true,
+      "scope": "install",
+      "description": "A session in use is noted as seen at most once in this time. It is the Last used in the list of signed-in devices. Shorter is more exact and writes more often."
+    },
+    {
       "key": "signin.session_lifetime",
       "title": "Sign-in lifetime",
       "summary": "How long a sign-in lasts before a person signs in again.",

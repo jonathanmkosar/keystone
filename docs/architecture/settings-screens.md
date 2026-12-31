@@ -328,7 +328,7 @@ P11-04's proof is "every setting shows a short line of its own and its full expl
 ## Not built yet
 
 - Setting the monthly cap from the browser: it is the admin's (`tenant-admin`), and Usage shows it since P11-02 ([usage-report.md](usage-report.md)). Approvals has its list since P7-02, and Connectors its screen since P7-04 ([connectors.md](connectors.md)); a connector's token is stored with `PUT /api/v1/secrets/{name}` as `connector.<name>`.
-- Changing a password, passkeys, and the list of signed-in devices.
+- A person's own passkeys. The password and the list of signed-in devices came with P2-07 ([signin.md](signin.md)).
 - Changing the person's name, and a short name for the greeting.
 - An admin: a role, a screen for the people on the install, and a way to change a `tenant-admin` or an `install` setting. Those settings are listed and cannot be changed from the browser.
 - A default model picked from a list. `chats.default_model` on General is a text field for a model's registry name. A model added here can also be picked for one chat in the chat's composer, since P4-04's model picker ([web.md](web.md)).

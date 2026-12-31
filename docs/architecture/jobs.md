@@ -24,6 +24,10 @@ The rounds of a task are the turns of its work chat sent under the task's reques
 
 **When a task ends**, Keystone writes a **note** in the chat it was started from: an assistant message with the stop reason `task`, saying the task is done with its result, or that it was stopped, or why it did not finish. A person who reopens the chat sees it, and the chat's later turns read it like any reply. The note is written by a turn of that chat that calls no model, taken in the chat's queue, so it never lands in the middle of a turn (decision [0292](decisions/0292-the-result-is-a-note-written-in-the-chats-queue.md)).
 
+## The Agents page
+
+`web/app/src/Agents.tsx`, at `/agents` (P8-13). It lists what works for the person by itself, in every chat: what waits for their answer, what is at work, each with Stop, and what has ended, a page at a time. The tasks and scheduled runs come from `GET /api/v1/operations/tasks`, and the sub-agents that have not ended from `GET /api/v1/agents/subagents`. It is read again every four seconds while anything works, and every thirty when nothing does. `agentsRules.ts` puts the two lists together. The iPhone app's Tasks tab is the same list.
+
 ## Starting one
 
 Two ways, through one function, `Runner.Start`:

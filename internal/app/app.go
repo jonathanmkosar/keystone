@@ -583,7 +583,8 @@ func Handler(c Config) (http.Handler, error) {
 		Log:          log,
 		MaxBodyBytes: c.MaxBodyBytes,
 		Heartbeat:    c.Heartbeat,
-		Admin:        c.Admin, // P15-01: the admin sessions' limits
+		SignIn:       c.SignIn, // P2-07: how often a session in use is noted
+		Admin:        c.Admin,  // P15-01: the admin sessions' limits
 		// P15-04: a route of a view the person lacks is refused (views.go).
 		ViewOff: c.viewOff(),
 	}, routes(c, log))

@@ -8,7 +8,8 @@ import { Shell } from "./Shell";
 import { NotReady, SignIn } from "./SignIn";
 import { ChatPage, Start } from "./Chat";
 import { ChatsProvider } from "./chats";
-import { Chats, Missing, Soon } from "./pages";
+import { Chats, Missing } from "./pages";
+import { Agents } from "./Agents"; // P8-13
 import { Settings } from "./Settings";
 import { Money } from "./Money";
 import { Scheduled } from "./Scheduled";
@@ -158,7 +159,7 @@ export function App() {
           <Route path="/projects" element={<Projects />} />
           <Route path="/projects/:id" element={<ProjectPage />} />
           <Route path="/artifacts" element={<Artifacts />} />
-          <Route path="/agents" element={<Soon title="Agents" />} />
+          <Route path="/agents" element={<Agents onSignedOut={check} />} />
           <Route path="/scheduled" element={<Scheduled />} />
           <Route path="/brief" element={<TodayPage onSignedOut={check} />} />
           <Route path="/brief/list" element={<StatePage onSignedOut={check} />} />

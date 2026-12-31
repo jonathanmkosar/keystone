@@ -24,6 +24,11 @@ func Routes(r *Runner) []api.Route {
 	const one = subs + "/{sub}"
 	return []api.Route{
 		{
+			Method: "GET", Path: api.Prefix + "agents/subagents", Handle: r.working, // P8-13
+			Summary: "The sub-agents that have not ended, in every chat of the person's, oldest first: what the Agents page lists beside the background tasks.",
+			Reply:   SubagentsReply{},
+		},
+		{
 			Method: "GET", Path: subs, Handle: r.list,
 			Summary: "The sub-agents started from this chat's turns, oldest first, each with where it is, what it has spent and its result once it has ended; or, in a sub-agent's own chat, that sub-agent.",
 			Query: []api.Param{
@@ -79,6 +84,22 @@ func (r *Runner) list(w http.ResponseWriter, req *http.Request, c api.Call) {
 	reply := SubagentsReply{Subagents: []Subagent{}}
 	for _, a := range got {
 		r.live(ctx, c.Store, &a)
+		reply.Subagents = append(reply.Subagents, a.Subagent)
+	}
+	api.WriteJSON(w, http.StatusOK, reply)
+}
+
+// working lists the person's sub-agents that have not ended, in every
+// chat (P8-13).
+func (r *Runner) working(w http.ResponseWriter, req *http.Request, c api.Call) {
+	got, err := list(req.Context(), c.Store.DB(), "status IN (?, ?)", StatusQueued, StatusRunning)
+	if err != nil {
+		r.answer(w, req, c, err)
+		return
+	}
+	reply := SubagentsReply{Subagents: []Subagent{}}
+	for _, a := range got {
+		r.live(req.Context(), c.Store, &a)
 		reply.Subagents = append(reply.Subagents, a.Subagent)
 	}
 	api.WriteJSON(w, http.StatusOK, reply)

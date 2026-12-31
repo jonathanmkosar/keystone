@@ -261,6 +261,8 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P8-13, the Agents page: background tasks, scheduled runs and sub-agents in every chat, what waits for the person first (core 047)
+- P2-07, password and devices: a person changes their own password, sees where they are signed in and signs a device out, and a phone signed out takes no more notices (core 047, decision 1126)
 - P28-03, several stores read as one, provisional until the owner has something in two: chats read every store a person holds something in, write to one, and a fact is forgotten where it is kept (knowledge 028, decision 1125)
 - P28-02, stores are named by their adapters: a check counts where Waymarks is named outside its own parts, and the list may only shrink; P28's part 1 is covered by P12-06 (knowledge 028, decision 1125)
 - P28-01, a copy of a whole memory, provisional until the owner saves one: pages, sources, facts with what replaced them, groups and profile in one sealed file, brought in here or in another store (knowledge 027, decision 1124)

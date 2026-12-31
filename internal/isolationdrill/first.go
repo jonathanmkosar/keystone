@@ -46,6 +46,7 @@ type first struct {
 	project, projectFile                  string
 	style                                 string
 	skill, hook                           string // P26
+	session                               string // P2-07: where they are signed in
 	done, fix                             string // P23-02, P27-01
 	// P30: an account of theirs with a row from a file, a rule, and a feed.
 	promise, briefDay                                             string
@@ -384,6 +385,14 @@ func (g *rig) fillFirst() error {
 		return err
 	}
 	f.hook = hk.ID
+	var signedIn api.SessionsReply // P2-07
+	if err := g.as(one, "GET", "me/sessions", "", http.StatusOK, &signedIn); err != nil {
+		return err
+	}
+	if len(signedIn.Sessions) != 1 || !signedIn.Sessions[0].Current {
+		return fmt.Errorf("the first person's signed-in devices: %+v", signedIn)
+	}
+	f.session = signedIn.Sessions[0].ID
 	// What an agent did for the first person, with a way back (P23-02).
 	if err := g.with(one.id, func(s *tenant.Store) error {
 		if err := undo.Keep(ctx, s, f.chatA, f.turnA, "call_done", "create_schedule",
@@ -577,7 +586,7 @@ func (g *rig) idText(s string) string {
 		{f.chatA, "<one's chat>"}, {f.chatB, "<one's attached chat>"}, {f.chatC, "<one's handed-off chat>"}, {f.chatD, "<one's waiting chat>"},
 		{f.incognito, "<one's incognito chat>"}, {f.turnA, "<one's turn>"}, {f.turnD, "<one's waiting turn>"}, {f.approval, "<one's approval>"}, {f.steer, "<one's waiting message>"},
 		{f.upload, "<one's upload>"}, {f.artifact, "<one's artifact>"}, {f.project, "<one's project>"}, {f.projectFile, "<one's project file>"},
-		{f.style, "<one's style>"}, {f.skill, "<one's skill>"}, {f.hook, "<one's hook>"}, {f.done, "<one's done thing>"}, {f.fix, "<one's fix>"}, {f.promise, "<one's promise>"}, {f.moneyAccount, "<one's account>"}, {f.moneyRow, "<one's transaction>"}, {f.moneyFile, "<one's statement>"}, {f.moneyConnection, "<one's feed>"}, {f.schedule, "<one's schedule>"}, {f.task, "<one's task>"}, {f.taskChat, "<one's task chat>"},
+		{f.style, "<one's style>"}, {f.session, "<one's session>"}, {f.skill, "<one's skill>"}, {f.hook, "<one's hook>"}, {f.done, "<one's done thing>"}, {f.fix, "<one's fix>"}, {f.promise, "<one's promise>"}, {f.moneyAccount, "<one's account>"}, {f.moneyRow, "<one's transaction>"}, {f.moneyFile, "<one's statement>"}, {f.moneyConnection, "<one's feed>"}, {f.schedule, "<one's schedule>"}, {f.task, "<one's task>"}, {f.taskChat, "<one's task chat>"},
 		{f.requestA, "<one's request>"}, {f.googleState, "<one's Google state>"}, {f.shareToken, "<one's share token>"}, {f.shareLink, "<one's share link>"}, {f.subagent, "<one's sub-agent>"},
 		{g.second.shareToken, "<two's share token>"}, {g.one.id, "<one's tenant>"},
 		{g.second.chat, "<two's chat>"}, {g.second.attached, "<two's attached chat>"}, {g.second.project, "<two's project>"},
@@ -599,7 +608,7 @@ func (g *rig) longIDs() []string {
 	f := g.first
 	var out []string
 	for _, id := range []string{f.chatA, f.chatB, f.chatC, f.chatD, f.incognito, f.turnA, f.turnD, f.approval, f.steer, f.upload, f.artifact,
-		f.project, f.projectFile, f.style, f.skill, f.hook, f.done, f.fix, f.promise, f.moneyAccount, f.moneyRow, f.moneyFile, f.moneyConnection, f.schedule, f.task, f.taskChat, f.requestA, f.googleState, f.shareLink, f.subagent} {
+		f.project, f.projectFile, f.style, f.session, f.skill, f.hook, f.done, f.fix, f.promise, f.moneyAccount, f.moneyRow, f.moneyFile, f.moneyConnection, f.schedule, f.task, f.taskChat, f.requestA, f.googleState, f.shareLink, f.subagent} {
 		if len(id) >= 12 {
 			out = append(out, id)
 		}

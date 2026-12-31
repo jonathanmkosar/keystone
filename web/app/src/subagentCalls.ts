@@ -65,6 +65,14 @@ export async function listSubagents(chatId: string, callId: string): Promise<Sub
   return list;
 }
 
+/** Every sub-agent of the person's that has not ended, in all their chats. */
+export async function workingSubagents(): Promise<Subagent[]> {
+  const data = (await call("GET", "/api/v1/agents/subagents")) as { subagents?: unknown } | undefined;
+  const list = data?.subagents;
+  if (!Array.isArray(list) || !list.every(isSubagent)) throw new ApiError("not-ready", 200);
+  return list;
+}
+
 /** Stops one sub-agent. The call that started it goes on with the others. */
 export async function stopSubagent(chatId: string, id: string): Promise<Subagent> {
   return subagentFrom(await call("POST", `${chatPath(chatId)}/subagents/${encodeURIComponent(id)}/stop`));

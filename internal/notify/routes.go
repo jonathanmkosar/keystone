@@ -97,6 +97,7 @@ func (n *Notifier) register(w http.ResponseWriter, r *http.Request, c api.Call) 
 		api.Error(w, r, http.StatusBadRequest, "invalid", err.Error())
 		return
 	}
+	g.session = c.Session.ID
 	d, created, err := Register(r.Context(), c.Store, g, r.Host, n.now(), n.o.Config.OpenFor)
 	if err != nil {
 		n.failed(w, r, c, "adding the device", err)

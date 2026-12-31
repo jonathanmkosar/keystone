@@ -39,6 +39,7 @@ import { leftOut } from "./views";
 import { useViews } from "./viewsCalls";
 import { ShareSettings } from "./ShareSettings";
 import { AdminAccessSettings } from "./AdminAccessSettings";
+import { AccountSettings } from "./AccountSettings"; // P2-07
 import { WebSearchSettings } from "./WebSearchSettings"; // your search providers and the admin's you get (P7-08)
 import { PhotoSettings } from "./PhotoSettings"; // how large a photo goes to a model (P9-06), a page of Models and thinking
 import { appearanceNote, computerWidth, screenOf, signOutLabel, themeTiles, tilesFor, type Theme } from "./settingsHome";
@@ -182,6 +183,7 @@ export function Settings(props: Props) {
               <Route path="hooks" element={<Navigate to="/skills/hooks" replace />} />
               <Route path="usage" element={<UsageSettings onSignedOut={props.onSignedOut} />} />
               <Route path="sharing" element={<ShareSettings onSignedOut={props.onSignedOut} />} />
+              <Route path="account" element={<AccountSettings onSignedOut={props.onSignedOut} />} />
               <Route path="admin-access" element={<AdminAccessSettings onSignedOut={props.onSignedOut} />} />
               <Route path="general" element={<Navigate to={generalTarget(hash)} replace />} />
               <Route path="spend" element={<Navigate to="/settings/usage" replace />} />
