@@ -285,7 +285,7 @@ export type UploadCall = {
 
 const whyWords: Record<string, string> = {
   vision: "withheld: a model this call could reach cannot see images",
-  files: "withheld: a model this call could reach takes no files, and Keystone cannot read its text yet",
+  files: "withheld: a model this call could reach takes no files, and its text could not be read",
   missing: "withheld: it is no longer stored",
 };
 

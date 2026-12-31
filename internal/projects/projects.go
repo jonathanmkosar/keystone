@@ -180,6 +180,10 @@ func Extensions(list string) []string {
 	return out
 }
 
+// Refused is the error a TextReader gives for a file it does not take, with
+// a reason a person can act on.
+func Refused(format string, args ...any) error { return invalid(format, args...) }
+
 func invalid(format string, args ...any) error {
 	return fmt.Errorf("%w: %s", ErrInvalid, fmt.Sprintf(format, args...))
 }

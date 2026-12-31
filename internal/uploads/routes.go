@@ -28,9 +28,9 @@ type ListReply struct {
 // text read from it.
 type OneReply struct {
 	Upload
-	// Text is the text read from a text file, as a model is given it
-	// before it is cut to uploads.text_max_chars. Empty for an image or a
-	// document.
+	// Text is the text read from a file, as a model is given it
+	// before it is cut to uploads.text_max_chars. Empty for an image, and for
+	// a document whose text could not be read.
 	Text string `json:"text"`
 }
 
@@ -57,7 +57,7 @@ func Routes(o Options) []api.Route {
 	return []api.Route{
 		{Method: "POST", Path: list, Handle: h.add, Reply: AddReply{}, MaxBodyBytes: o.MaxBytes,
 			Query:   []api.Param{{Name: "name", Description: "The file's name. Its ending says what kind of text file it is."}},
-			Summary: "Upload a file or an image to a chat. The body is the file's bytes. An image or a document is known by its bytes, a text file by its ending; the text of a text file is read. The file is kept under its SHA-256, which is the upload's id and the ref a message's block names it by."},
+			Summary: "Upload a file or an image to a chat. The body is the file's bytes. An image or a document is known by its bytes, a text file by its ending; the text of a text file and of a PDF is read. The file is kept under its SHA-256, which is the upload's id and the ref a message's block names it by."},
 		{Method: "GET", Path: list, Handle: h.list, Reply: ListReply{},
 			Summary: "A chat's uploads, and what the person is told about its replies: an image a reply did not see, and a reply a fallback wrote to see one."},
 		{Method: "GET", Path: one, Handle: h.one, Reply: OneReply{},

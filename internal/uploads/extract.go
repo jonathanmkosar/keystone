@@ -21,8 +21,8 @@ const (
 	// KindText has its text read, and the text goes into a call as an
 	// attachment, to any model.
 	KindText Kind = "text"
-	// KindDocument is sent whole as a file, and only to a model that takes
-	// files. Keystone reads no text from it yet (decision 0381).
+	// KindDocument is sent whole as a file to a model that takes files, and
+	// to any other its text is, as a text file's (P9-07).
 	KindDocument Kind = "document"
 )
 

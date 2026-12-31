@@ -218,6 +218,7 @@ func TestTheRoutes(t *testing.T) {
 func TestReadOptionsReadsTheShippedSettings(t *testing.T) {
 	values := map[string]string{
 		SettingMaxBytes: "5242880", SettingImageTypes: "image/png, IMAGE/JPEG,", SettingTextExtensions: ".txt, md", SettingDocumentTypes: "application/pdf",
+		SettingDocumentMaxPages: "50", SettingDocumentReadTime: "4s",
 	}
 	o, err := ReadOptions(func(k string) (string, bool) { v, ok := values[k]; return v, ok })
 	if err != nil {
@@ -225,6 +226,9 @@ func TestReadOptionsReadsTheShippedSettings(t *testing.T) {
 	}
 	if o.MaxBytes != 5242880 || len(o.ImageTypes) != 2 || o.ImageTypes[1] != "image/jpeg" || o.TextExtensions[1] != ".md" {
 		t.Errorf("read %+v", o)
+	}
+	if o.Documents != (DocumentLimits{Pages: 50, Time: 4 * time.Second}) {
+		t.Errorf("read %+v", o.Documents)
 	}
 	values[SettingImageTypes] = "text/html"
 	if _, err := ReadOptions(func(k string) (string, bool) { v, ok := values[k]; return v, ok }); err == nil {

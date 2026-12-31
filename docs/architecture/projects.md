@@ -38,7 +38,7 @@ It reads no setting and does not import the chat record, which reads settings: t
 
 ## Files
 
-A knowledge file is a text file: its ending is one of `projects.text_extensions` (plain text, Markdown, code, CSV, JSON, YAML and the like), and it is UTF-8 with no zero bytes. Its text is read once, when it is added: the file as it is, with a byte order mark dropped and line ends made `\n`. A PDF, an image, HTML that would need its markup taken out, or any other file is refused for now.
+A knowledge file is a PDF or a text file: its ending is one of `projects.text_extensions` (PDF, plain text, Markdown, HTML, code, CSV, JSON, YAML and the like), and a text file is UTF-8 with no zero bytes. Its text is read once, when it is added: a PDF's words ([pdf-text.md](pdf-text.md), P9-07), an HTML page's without its markup, and any other file as it is, with a byte order mark dropped and line ends made `\n`. A scan, a locked PDF, an image or any other file is refused, with the reason.
 
 The bytes go to the tenant's `files/` folder under the file's SHA-256, written under another name and renamed, through the store's `os.Root`, so no name can leave the folder and no tenant reaches another's files. The name a browser gave the file is put on one line and shown and told to a model; it is never a path.
 
@@ -49,7 +49,7 @@ A file is removed from `files/` only when nothing holds it: no project file name
 The uploads lane (P9-02) is building a store and text extraction for files added to a chat at the same time (decision 0401). Both are named alike: the SHA-256 in lower-case hex is the file's name on disk and its id in the API, the bytes are the request's raw body with `?name=`, and the same endings are taken. So that the integrator can make the two one store:
 
 - `Blobs` (`Keep`, `Has`, `Release`) is where the bytes are kept. `Folder` is the one shipped. `Options.Blobs` takes another.
-- `TextReader` reads a file's text and media type, or refuses it. `ReadText` is the one shipped. `Options.Read` takes another, such as the uploads' extraction once it is shared, which would bring PDFs and HTML.
+- `TextReader` reads a file's text and media type, or refuses it. `ReadText` is the one shipped. `Options.Read` takes another: the turn runner passes `projectText`, which reads PDFs and HTML as the uploads do (P9-07).
 
 At the merge with P9-02: the uploads' `dropUnheld` must also count `project_files`, as `Folder.Release` counts `chat_files`; and the file route can take the uploads' per-route body limit.
 
@@ -141,8 +141,8 @@ In `settings/projects.json`.
 | `projects.name_max_chars` | 100 | install | The longest name. |
 | `projects.instructions_max_chars` | 20000 | tenant | The longest instructions. |
 | `projects.max_files` | 20 | tenant | The most files one project has. |
-| `projects.file_max_bytes` | 1048576 | install | The largest file; `server.max_body_bytes` bounds it too until a route may take a larger body. |
-| `projects.text_extensions` | `.txt,.md,…,.sql` | install | The endings taken. |
+| `projects.file_max_bytes` | 26214400 | install | The largest file. |
+| `projects.text_extensions` | `.pdf,.txt,.md,…,.sql` | install | The endings taken. |
 | `projects.file_context_max_chars` | 20000 | tenant | The most of one file's text a call is given. |
 | `projects.instructions_heading` | `This chat is in the person's project "{name}". …` | tenant | The line before the instructions. |
 | `projects.file_heading` | `A knowledge file of the person's project "{project}": {name}. Its text:` | tenant | The line before a file's text. |
@@ -199,7 +199,7 @@ In a browser, against the server built from the branch on port 7962 with a data 
 
 ## Not here yet
 
-- **Other kinds of file**: PDFs, HTML with its markup taken out, images. They come with the uploads' extraction, through the `TextReader` seam, once the two stores are one.
+- **Images** as knowledge files.
 - **A file larger than `server.max_body_bytes`**, until the uploads' per-route body limit is merged and the file route takes it.
 - **Project memory for the knowledge lookups** the model calls itself: only the automatic recall prefers the project's space.
 - **Tags** in the knowledge store interface, which would let a project's facts live in any space.

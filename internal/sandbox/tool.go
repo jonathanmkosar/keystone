@@ -133,7 +133,7 @@ func fileText(ctx context.Context, s *tenant.Store, chatID, name string) (string
 	for i := len(given) - 1; i >= 0; i-- {
 		up := given[i]
 		if up.ID == name || strings.EqualFold(up.Name, name) {
-			if up.Kind != uploads.KindText {
+			if up.Kind != uploads.KindText && up.Text() == "" {
 				return "", fmt.Errorf("%q has no text for code to read", name)
 			}
 			return up.Text(), nil

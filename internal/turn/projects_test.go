@@ -19,6 +19,7 @@ import (
 	"keystone/internal/knowledge/builtin"
 	"keystone/internal/knowledge/memory"
 	"keystone/internal/knowledge/recall"
+	"keystone/internal/pdftext/pdftest"
 	"keystone/internal/projects"
 	"keystone/internal/seam"
 	"keystone/internal/signin"
@@ -345,6 +346,19 @@ func TestTheProjectRoutes(t *testing.T) {
 			t.Errorf("%s %s answered %d, want %d: %s", c.method, c.path, code, c.want, body)
 		}
 	}
+	// A PDF is taken for its words, and refused with the reason when it has
+	// none (P9-07).
+	var pdf ProjectFileReply
+	sv.call(g.test.ID, "DELETE", "projects/"+pid+"/files/"+again.ID, "", http.StatusOK, nil)
+	sv.call(g.test.ID, "POST", "projects/"+pid+"/files?name=tides.pdf", string(pdftest.Page("High water is at six.")), http.StatusCreated, &pdf)
+	if pdf.Text != "High water is at six." || pdf.MediaType != "application/pdf" {
+		t.Errorf("the PDF was kept as %+v", pdf)
+	}
+	sv.call(g.test.ID, "DELETE", "projects/"+pid+"/files/"+pdf.ID, "", http.StatusOK, nil)
+	if code, body := sv.statusBody(g.test.ID, "POST", "projects/"+pid+"/files?name=scan.pdf", string(pdftest.Scan())); code != http.StatusBadRequest || !strings.Contains(body, "pictures of pages") {
+		t.Errorf("a scan answered %d: %s", code, body)
+	}
+	sv.call(g.test.ID, "POST", "projects/"+pid+"/files?name="+hoursName, hoursText, http.StatusCreated, &again)
 	var f ProjectFileReply
 	sv.call(g.test.ID, "PATCH", "projects/"+pid+"/files/"+again.ID, `{"sensitive":true}`, http.StatusOK, &f)
 	if !f.Sensitive || f.Text != hoursText {
@@ -357,7 +371,7 @@ func TestTheProjectRoutes(t *testing.T) {
 	}
 	var list ProjectsReply
 	sv.call(g.test.ID, "GET", "projects", "", http.StatusOK, &list)
-	if len(list.Projects) != 1 || !list.Projects[0].Archived || list.Projects[0].Files != 1 || list.Limits.FileMaxBytes != 1048576 || len(list.Limits.TextExtensions) == 0 {
+	if len(list.Projects) != 1 || !list.Projects[0].Archived || list.Projects[0].Files != 1 || list.Limits.FileMaxBytes != 25<<20 || len(list.Limits.TextExtensions) == 0 {
 		t.Errorf("the list answered %+v", list)
 	}
 	// Deleting the project keeps its chats.

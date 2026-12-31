@@ -22,13 +22,13 @@ The package reads no setting; `Options` and `Words` are passed in. It imports `n
 | --- | --- | --- |
 | `image` | its bytes: a type in `uploads.image_types` | as an image, only when every model the call can reach can see |
 | `text` | its ending in `uploads.text_extensions`, and being UTF-8 with no zero bytes | its text, as an attachment, to any model |
-| `document` | its bytes: a type in `uploads.document_types` | whole, as a file, only when every model the call can reach takes files |
+| `document` | its bytes: a type in `uploads.document_types` | whole, as a file, when every model the call can reach takes files; otherwise its text, as a text file's |
 
 Anything else is refused with a reason a person can act on, and so is an empty file or one larger than `uploads.max_bytes`. An SVG is text to the sniffer, so it is never an image.
 
 ## The text read
 
-`Extract`, decision [0381](decisions/0381-text-is-read-with-the-standard-library-and-a-pdf-is-sent-whole.md). Plain text, Markdown, code, CSV and JSON as they are, a byte order mark dropped and line ends made `\n`. HTML by a small reader on the standard library: tags out; scripts, styles, comments, `noscript`, `template`, `svg` and a few more dropped with their content; block elements and `br` start lines; a list item starts with a dash; table cells are parted by a bar; character references decoded. No text is read from a PDF: no pure-Go reader is a dependency, so a PDF is sent whole to a model that takes files (provisional).
+`Extract`, decision [0381](decisions/0381-text-is-read-with-the-standard-library-and-a-pdf-is-sent-whole.md). Plain text, Markdown, code, CSV and JSON as they are, a byte order mark dropped and line ends made `\n`. HTML by a small reader on the standard library: tags out; scripts, styles, comments, `noscript`, `template`, `svg` and a few more dropped with their content; block elements and `br` start lines; a list item starts with a dash; table cells are parted by a bar; character references decoded. The text of a PDF is read by `internal/pdftext` ([pdf-text.md](pdf-text.md), P9-07), and why there is none is kept with the upload as `unread`.
 
 ## Into a call
 
@@ -37,7 +37,7 @@ Anything else is refused with a reason a person can act on, and so is an empty f
 - **The route decides.** `Route.Sees` is true only when every model the call can reach has `vision`, and `Route.Files` only when every one has `files`: a call is built once and sent to whichever model of its route answers, so it is built for the least of them, as for sensitive content (decision [0323](decisions/0323-past-chats-reach-a-call-for-the-least-of-its-route.md)).
 - **An image** goes as its bytes when the route sees, and otherwise `uploads.image_withheld_note` stands in its place. So does an image in a tool's result, and one sent in the message with its bytes.
 - **A text file's block** becomes `uploads.file_marker`, and its text, cut to `uploads.text_max_chars` with `uploads.text_cut_note`, goes under `uploads.file_heading` into `contextbuild.Input.Attached`, after the attached chats (P5-06): one item each, the newest file first, each file once, with the label `file: <name>` and the ref `upload:<id>`. The context builder packs attachments within `chats.context_attached_percent` and records each with its tokens ([context.md](context.md)).
-- **A document** goes as its bytes, as a file block, when the route takes files, and otherwise `uploads.document_withheld_note` stands in its place.
+- **A document** goes as its bytes, as a file block, when the route takes files. Otherwise its text goes as a text file's does, and when none could be read `uploads.document_withheld_note` stands in its place, and the person is told why.
 - **What is no longer stored** is withheld with the same notes and recorded as missing. `Prepare` never fails, and never sends what it could not check.
 
 Each message keeps as many blocks as before, so an index into the branch, such as a pin's, still holds. The result is the same bytes for the same branch and route, so the start of the call caches as before ([caching.md](caching.md)).
@@ -100,10 +100,12 @@ In `settings/uploads.json`, lane `uploads`.
 
 | Setting | Scope | Default | What it does |
 | --- | --- | --- | --- |
-| `uploads.max_bytes` | install | 5242880 | The largest file one upload may be |
+| `uploads.document_max_pages` | install | 2000 | The most pages of a PDF read |
+| `uploads.document_read_time` | install | 30s | The longest reading one PDF may take |
+| `uploads.max_bytes` | install | 26214400 | The largest file one upload may be |
 | `uploads.image_types` | install | png, jpeg, gif, webp | The image types taken, known by their bytes |
 | `uploads.text_extensions` | install | `.txt`, `.md`, `.csv`, `.json`, `.html`, code and more | The endings of the text files taken |
-| `uploads.document_types` | install | `application/pdf` | The document types taken, sent whole to a model that takes files |
+| `uploads.document_types` | install | `application/pdf` | The document types taken |
 | `uploads.text_max_chars` | tenant | 60000 | The most characters of one file's text in a call |
 | `uploads.file_heading` | tenant | a sentence with `{name}` | Before a file's text, with the attachments |
 | `uploads.file_marker` | tenant | a sentence with `{name}` | In the message, where a text file was |
@@ -130,7 +132,7 @@ In `settings/uploads.json`, lane `uploads`.
 
 ## Not here yet
 
-- Text from a PDF (decision 0381): provisional.
+- The words in a picture of a page: a scanned PDF has none to read.
 - Files and images in the test tenant's fixture.
 - A thumbnail on a chip before sending, and an upload's progress.
 - Pasting an image into the composer.

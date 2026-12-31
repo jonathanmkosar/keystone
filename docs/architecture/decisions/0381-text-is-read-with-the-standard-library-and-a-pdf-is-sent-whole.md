@@ -2,6 +2,8 @@
 
 November 25, 2026 · decided in P9-02
 
+The part about PDFs was replaced on December 31, 2026 by [1127](1127-a-pdfs-words-are-read-here-with-the-standard-library.md).
+
 ## The question
 
 The item asks for text extraction from the formats that can be read with the standard library or dependencies the repo already has, and PDF if a pure-Go reader is already a dependency. The repo depends on `golang.org/x/sys` and `modernc.org/sqlite` and nothing that reads HTML or PDF. What is read, how, and what happens to a PDF?

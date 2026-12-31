@@ -16,12 +16,14 @@ export type Upload = {
   id: string;
   chat_id: string;
   name: string;
-  /** image: sent to a model that can see; text: its text is read; document: sent whole to a model that takes files. */
+  /** image: sent to a model that can see; text: its text is read; document: sent whole to a model that takes files, and its text to any other. */
   kind: "image" | "text" | "document";
   media_type: string;
   size: number;
-  /** Characters of text read from a text file. */
+  /** Characters of text read from it. */
   chars: number;
+  /** Why a document has no text to read. */
+  unread?: string;
   created: string;
   /** A message of the chat holds it, so it cannot be removed. */
   in_use: boolean;

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -18,6 +19,7 @@ import (
 	"keystone/internal/projects"
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
+	"keystone/internal/uploads"
 )
 
 // This file joins projects (P9-01) to the API and to each model call. A
@@ -140,9 +142,9 @@ func ProjectRoutes(r *Runner) []api.Route {
 			Summary: "Rename a project, change its instructions or its memory space, archive it and bring it back, or pin it to the side menu and take it off. A field that is absent is left as it is. An archived project cannot be pinned (400), and archiving a project takes its pin off. A pin alone leaves when the project was changed as it was."},
 		{Method: "DELETE", Path: one, Handle: r.projectDelete, Reply: DeletedReply{},
 			Summary: "Delete a project and its knowledge files. Its chats are kept, as ordinary chats."},
-		{Method: "POST", Path: files, Handle: r.projectFileAdd, Reply: ProjectFileReply{},
-			Query:   []api.Param{{Name: "name", Description: "The file's name. Its ending says what kind of text file it is."}},
-			Summary: "Add a knowledge file to a project. The body is the file's bytes: a UTF-8 text file whose ending is in projects.text_extensions, no larger than projects.file_max_bytes. Its text is read once, and every call of the project's chats carries it with the attachments. It is kept under its SHA-256, which is its id. The same file twice is one file (200, new false); a new one answers 201."},
+		{Method: "POST", Path: files, Handle: r.projectFileAdd, Reply: ProjectFileReply{}, MaxBodyBytes: projectBodyCeiling,
+			Query:   []api.Param{{Name: "name", Description: "The file's name. Its ending says what kind of file it is."}},
+			Summary: "Add a knowledge file to a project. The body is the file's bytes: a PDF or a UTF-8 text file, whose ending is in projects.text_extensions, no larger than projects.file_max_bytes. Its text is read once, and every call of the project's chats carries it with the attachments. It is kept under its SHA-256, which is its id. The same file twice is one file (200, new false); a new one answers 201."},
 		{Method: "GET", Path: file, Handle: r.projectFileRead, Reply: ProjectFileReply{},
 			Summary: "One knowledge file of a project, with the text read from it."},
 		{Method: "PATCH", Path: file, Handle: r.projectFilePatch, Body: ProjectFileBody{}, Reply: ProjectFileReply{},
@@ -178,6 +180,7 @@ func (r *Runner) projectOptions(ctx context.Context, s *tenant.Store) (projects.
 		FileMaxBytes:         int64(whole(projects.SettingFileMaxBytes)),
 		TextExtensions:       projects.Extensions(r.setting(ctx, s, projects.SettingTextExtensions)),
 		MemorySpace:          r.setting(ctx, s, projects.SettingMemorySpace),
+		Read:                 r.projectText(ctx, s),
 	}
 	if len(bad) > 0 {
 		return projects.Options{}, errors.New("these settings do not read: " + strings.Join(bad, ", "))
@@ -200,23 +203,44 @@ func (r *Runner) projectWords(ctx context.Context, s *tenant.Store) (projects.Wo
 	return w, projects.CheckWords(w)
 }
 
-// settingMaxBody is the API's own limit on a request's body, in
-// settings/core.json. Until a route can have a larger one (P9-02), it
-// bounds a project's file too.
-const settingMaxBody = "server.max_body_bytes"
+// projectBodyCeiling is the most the file route's body may ever hold. What
+// it may hold is projects.file_max_bytes, which projectFileAdd keeps to
+// before it reads.
+const projectBodyCeiling = 1 << 30
 
-func (r *Runner) projectLimits(ctx context.Context, s *tenant.Store, o projects.Options) ProjectLimits {
-	most := o.FileMaxBytes
-	if body, err := strconv.ParseInt(r.setting(ctx, s, settingMaxBody), 10, 64); err == nil && body > 0 && body < most {
-		most = body
+// projectText reads a knowledge file as an upload to a chat is read (P9-07,
+// decision 0401's seam): a PDF's words, an HTML page's without its markup,
+// and any other text as it is.
+func (r *Runner) projectText(ctx context.Context, s *tenant.Store) projects.TextReader {
+	return func(name string, data []byte, extensions []string) (string, string, error) {
+		if uploads.IsPDF(data) {
+			if !slices.Contains(extensions, ".pdf") {
+				return "", "", projects.Refused("a project takes files ending in %s, and %s is a PDF", strings.Join(extensions, ", "), name)
+			}
+			text, unread := uploads.ReadDocument(ctx, data, r.documentLimits(ctx, s))
+			if text == "" {
+				return "", "", projects.Refused("%s was not added: %s", name, unread)
+			}
+			return "application/pdf", text, nil
+		}
+		media, text, err := projects.ReadText(name, data, extensions)
+		if err == nil && media == "text/html" {
+			if text = uploads.Extract(media, []byte(text)); strings.TrimSpace(text) == "" {
+				return "", "", projects.Refused("the file %s holds no text", name)
+			}
+		}
+		return media, text, err
 	}
+}
+
+func (r *Runner) projectLimits(o projects.Options) ProjectLimits {
 	exts := o.TextExtensions
 	if exts == nil {
 		exts = []string{}
 	}
 	return ProjectLimits{
 		MaxProjects: o.MaxProjects, NameMaxChars: o.NameMaxChars, InstructionsMaxChars: o.InstructionsMaxChars,
-		MaxFiles: o.MaxFiles, FileMaxBytes: most, TextExtensions: exts,
+		MaxFiles: o.MaxFiles, FileMaxBytes: o.FileMaxBytes, TextExtensions: exts,
 	}
 }
 
@@ -232,7 +256,7 @@ func (r *Runner) projectFailed(w http.ResponseWriter, req *http.Request, c api.C
 	case errors.Is(err, projects.ErrFull):
 		api.Error(w, req, http.StatusConflict, "too_many", projects.Reason(err))
 	case errors.As(err, &tooLarge):
-		api.Error(w, req, http.StatusRequestEntityTooLarge, "too_large", "the file is larger than the most a request may carry, "+projects.Size(tooLarge.Limit))
+		api.Error(w, req, http.StatusRequestEntityTooLarge, "too_large", "the file is larger than the most a project file may be, "+projects.Size(tooLarge.Limit))
 	default:
 		r.answer(w, req, c, err)
 	}
@@ -268,7 +292,7 @@ func (r *Runner) projectList(w http.ResponseWriter, req *http.Request, c api.Cal
 		r.answer(w, req, c, err)
 		return
 	}
-	reply := ProjectsReply{Projects: []ProjectSummary{}, Limits: r.projectLimits(req.Context(), c.Store, o)}
+	reply := ProjectsReply{Projects: []ProjectSummary{}, Limits: r.projectLimits(o)}
 	for _, p := range all {
 		reply.Projects = append(reply.Projects, ProjectSummary{Project: p, Files: files[p.ID], Chats: chats[p.ID]})
 	}
@@ -298,7 +322,7 @@ func (r *Runner) projectAnswer(w http.ResponseWriter, req *http.Request, c api.C
 		r.answer(w, req, c, err)
 		return
 	}
-	reply := ProjectReply{Project: p, Files: []projects.File{}, Chats: []Chat{}, Limits: r.projectLimits(req.Context(), c.Store, o)}
+	reply := ProjectReply{Project: p, Files: []projects.File{}, Chats: []Chat{}, Limits: r.projectLimits(o)}
 	reply.Files = append(reply.Files, files...)
 	for _, cid := range ids {
 		ch, err := chat.Get(c.Store, cid)
@@ -402,7 +426,7 @@ func (r *Runner) projectFileAdd(w http.ResponseWriter, req *http.Request, c api.
 		r.projectFailed(w, req, c, err)
 		return
 	}
-	data, err := io.ReadAll(req.Body)
+	data, err := io.ReadAll(http.MaxBytesReader(w, req.Body, o.FileMaxBytes))
 	if err != nil {
 		r.projectFailed(w, req, c, err)
 		return

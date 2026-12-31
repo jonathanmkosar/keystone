@@ -42,18 +42,18 @@
       "title": "Project file size",
       "summary": "The largest knowledge file a project takes.",
       "type": "int",
-      "default": "1048576",
+      "default": "26214400",
       "scope": "install",
-      "description": "The largest knowledge file a project takes, in bytes. A larger one is refused. Until uploads give a route a body limit of its own, server.max_body_bytes bounds it too."
+      "description": "The largest knowledge file a project takes, in bytes. A larger one is refused."
     },
     {
       "key": "projects.text_extensions",
       "title": "Project file types",
-      "summary": "The kinds of text file a project takes.",
+      "summary": "The kinds of file a project takes.",
       "type": "string",
-      "default": ".txt,.md,.markdown,.csv,.tsv,.json,.yaml,.yml,.toml,.ini,.log,.xml,.go,.py,.js,.ts,.tsx,.jsx,.css,.java,.c,.h,.cpp,.cs,.rs,.rb,.sh,.ps1,.sql",
+      "default": ".pdf,.txt,.md,.markdown,.csv,.tsv,.json,.html,.htm,.yaml,.yml,.toml,.ini,.log,.xml,.go,.py,.js,.ts,.tsx,.jsx,.css,.java,.c,.h,.cpp,.cs,.rs,.rb,.sh,.ps1,.sql",
       "scope": "install",
-      "description": "The endings of the files a project takes as knowledge files, separated by commas. A file must be UTF-8 text with no zero bytes. Its text is read once, when it is added, and goes into every call of the project's chats."
+      "description": "The endings of the files a project takes as knowledge files, separated by commas. A file must be a PDF, or UTF-8 text with no zero bytes. Its text is read once, when it is added, and goes into every call of the project's chats."
     },
     {
       "key": "projects.file_context_max_chars",

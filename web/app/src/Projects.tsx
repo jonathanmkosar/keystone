@@ -669,7 +669,7 @@ function Files({
       ))}
       {limits.file_max_bytes > 0 && (
         <p className="quiet project-fine" title={`Files ending in ${limits.text_extensions.join(" ")}`}>
-          Text files up to {sizeOf(limits.file_max_bytes)} each. PDFs and images are not taken yet.
+          PDFs and text files, up to {sizeOf(limits.file_max_bytes)} each.
         </p>
       )}
     </section>

@@ -261,6 +261,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P9-07, the text of a PDF: a model that takes no files is given its words, a project takes PDFs, and code a model runs can read one (chats 019, decision 1127)
 - P8-13, the Agents page: background tasks, scheduled runs and sub-agents in every chat, what waits for the person first (core 047)
 - P2-07, password and devices: a person changes their own password, sees where they are signed in and signs a device out, and a phone signed out takes no more notices (core 047, decision 1126)
 - P28-03, several stores read as one, provisional until the owner has something in two: chats read every store a person holds something in, write to one, and a fact is forgotten where it is kept (knowledge 028, decision 1125)

@@ -58,16 +58,22 @@ type Upload struct {
 	Kind      Kind   `json:"kind"`
 	MediaType string `json:"media_type"`
 	Size      int64  `json:"size"`
-	// Chars is how many characters of text were read from a text file.
-	Chars   int       `json:"chars"`
+	// Chars is how many characters of text were read from it.
+	Chars int `json:"chars"`
+	// Unread says why a document has no text to read, and is empty for one
+	// that has.
+	Unread  string    `json:"unread,omitempty"`
 	Created time.Time `json:"created"`
 	// InUse says a message of the chat holds it, so it cannot be removed.
 	InUse bool `json:"in_use"`
 
 	text string
+	// read says a document's text was looked for.
+	read bool
 }
 
-// Text is the text read from a text file, and empty for anything else.
+// Text is the text read from a text file or a document, and empty for an
+// image.
 func (u Upload) Text() string { return u.text }
 
 const timeLayout = "2006-01-02T15:04:05.000Z"
@@ -112,16 +118,19 @@ func Add(ctx context.Context, s *tenant.Store, o Options, chatID, name string, d
 	} else if !errors.Is(err, ErrNotFound) {
 		return Upload{}, false, err
 	}
-	text := ""
-	if kind == KindText {
+	text, unread, read := "", "", kind == KindDocument
+	switch kind {
+	case KindText:
 		text = Extract(media, data)
+	case KindDocument:
+		text, unread = ReadDocument(ctx, data, o.Documents)
 	}
 	if err := keepFile(s, id, data); err != nil {
 		return Upload{}, false, err
 	}
 	err = inTx(ctx, s, func(tx *sql.Tx) error {
-		if _, err := tx.Exec(`INSERT INTO uploads(chat_id, hash, name, kind, media_type, size, text, created_at)
-			VALUES(?, ?, ?, ?, ?, ?, ?, ?)`, chatID, id, name, string(kind), media, len(data), text, stamp()); err != nil {
+		if _, err := tx.Exec(`INSERT INTO uploads(chat_id, hash, name, kind, media_type, size, text, created_at, text_read, unread)
+			VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, chatID, id, name, string(kind), media, len(data), text, stamp(), read, unread); err != nil {
 			return err
 		}
 		// The chat record's table of the files a chat holds (chat.md), so
@@ -177,12 +186,12 @@ func dropUnheld(s *tenant.Store, id string) {
 	}
 }
 
-const columns = "chat_id, hash, name, kind, media_type, size, text, created_at"
+const columns = "chat_id, hash, name, kind, media_type, size, text, created_at, text_read, unread"
 
 func scan(sc interface{ Scan(...any) error }) (Upload, error) {
 	var u Upload
 	var kind, created string
-	if err := sc.Scan(&u.ChatID, &u.ID, &u.Name, &kind, &u.MediaType, &u.Size, &u.text, &created); err != nil {
+	if err := sc.Scan(&u.ChatID, &u.ID, &u.Name, &kind, &u.MediaType, &u.Size, &u.text, &created, &u.read, &u.Unread); err != nil {
 		return Upload{}, err
 	}
 	u.Kind = Kind(kind)
@@ -250,6 +259,22 @@ func inUse(ctx context.Context, s *tenant.Store, chatID, id string) (bool, error
 		return false, nil
 	}
 	return err == nil, err
+}
+
+// readLate reads a document kept before its text was looked for, and keeps
+// what it found in every chat that has it.
+func readLate(ctx context.Context, s *tenant.Store, u Upload, l DocumentLimits) (Upload, error) {
+	data, err := Read(s, u.ID)
+	if err != nil {
+		return u, err
+	}
+	u.text, u.Unread = ReadDocument(ctx, data, l)
+	if ctx.Err() != nil {
+		return u, ctx.Err()
+	}
+	u.read, u.Chars = true, len([]rune(u.text))
+	_, err = s.DB().ExecContext(ctx, "UPDATE uploads SET text = ?, unread = ?, text_read = 1 WHERE hash = ? AND kind = ?", u.text, u.Unread, u.ID, string(KindDocument))
+	return u, err
 }
 
 // Read returns an upload's bytes.

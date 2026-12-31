@@ -66,8 +66,8 @@ var bom = []byte{0xEF, 0xBB, 0xBF}
 // only: plain text, Markdown, code, CSV, JSON and the rest of extensions,
 // known by the file's ending, which must be UTF-8 with no zero bytes. The
 // text is the file as it is, with a byte order mark dropped and line ends
-// made \n. A PDF, an image or any other file is refused until the uploads
-// lane's extraction is shared (decision 0401).
+// made \n. A PDF is read by the reader the turn runner passes in (P9-07), and
+// an image or any other file is refused.
 func ReadText(name string, data []byte, extensions []string) (string, string, error) {
 	if len(data) == 0 {
 		return "", "", invalid("the file %s is empty", name)

@@ -6,10 +6,10 @@
       "title": "Upload size",
       "summary": "The largest file one upload may be.",
       "type": "int",
-      "default": "5242880",
+      "default": "26214400",
       "restart": true,
       "scope": "install",
-      "description": "The largest file one upload may be, in bytes. A larger one is refused. Providers have limits of their own: the Anthropic Messages API takes an image of up to about 5 MB."
+      "description": "The largest file one upload may be, in bytes. A larger one is refused. A photo is made smaller before it is sent, and a provider has limits of its own on a file sent whole."
     },
     {
       "key": "uploads.image_types",
@@ -39,7 +39,27 @@
       "default": "application/pdf",
       "restart": true,
       "scope": "install",
-      "description": "The kinds of document a person may upload, as media types separated by commas, known by their bytes. Keystone reads no text from them yet: a document is sent whole, as a file, only to a model whose registry entry says it takes files."
+      "description": "The kinds of document a person may upload, as media types separated by commas, known by their bytes. A document is sent whole, as a file, to a model whose registry entry says it takes files, and its text to any other."
+    },
+    {
+      "key": "uploads.document_max_pages",
+      "title": "PDF pages read",
+      "summary": "How many pages of a PDF have their text read.",
+      "type": "int",
+      "default": "2000",
+      "restart": true,
+      "scope": "install",
+      "description": "The most pages of a PDF whose text is read, when it is added to a chat or a project. The text says how many were left out."
+    },
+    {
+      "key": "uploads.document_read_time",
+      "title": "PDF reading time",
+      "summary": "How long reading one PDF may take.",
+      "type": "duration",
+      "default": "30s",
+      "restart": true,
+      "scope": "install",
+      "description": "The longest reading one PDF's text may take, such as 30s. Three hundred pages take under a second. One that takes longer is kept with no text."
     },
     {
       "key": "uploads.text_max_chars",
@@ -91,9 +111,9 @@
       "title": "Document left out note",
       "summary": "What a model that takes no files is told instead.",
       "type": "string",
-      "default": "[The person attached the file {name} here. It is not shown to you: Keystone cannot read its text, and you do not take files. If they ask about it, say so.]",
+      "default": "[The person attached the file {name} here. It is not shown to you: Keystone could not read its text, and you do not take files. If they ask about it, say so.]",
       "scope": "tenant",
-      "description": "What a model that takes no files is given in place of a document the person attached. {name} becomes the file's name."
+      "description": "What a model that takes no files is given in place of a document whose text could not be read. {name} becomes the file's name."
     },
     {
       "key": "uploads.image_max_edge_local",

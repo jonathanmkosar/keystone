@@ -303,7 +303,7 @@ func TestEachSizeIsKeptSoEveryCallSendsTheSameBytes(t *testing.T) {
 		t.Fatal(err)
 	}
 	branch := []seam.Message{{Role: seam.RoleUser, Blocks: []seam.Block{text("What is this?"), BlockOf(up)}}}
-	src := ChatSource(bg, s, chatID)
+	src := ChatSource(bg, s, chatID, DocumentLimits{})
 	size := ImageSize{MaxEdge: 512, Quality: 80, PixelsPerToken: 1024}
 
 	first := Prepare(branch, 0, Route{Sees: true, Image: size}, testWords, src)
@@ -376,7 +376,7 @@ func TestTheSizesGoWithTheLastUploadOfTheirBytes(t *testing.T) {
 		ups = append(ups, up)
 	}
 	branch := []seam.Message{{Role: seam.RoleUser, Blocks: []seam.Block{text("And this?"), BlockOf(ups[0])}}}
-	Prepare(branch, 0, Route{Sees: true, Image: ImageSize{MaxEdge: 300}}, testWords, ChatSource(bg, s, first))
+	Prepare(branch, 0, Route{Sees: true, Image: ImageSize{MaxEdge: 300}}, testWords, ChatSource(bg, s, first, DocumentLimits{}))
 	if n := variantRows(t, s, ups[0].ID); n != 1 {
 		t.Fatalf("%d sizes kept, want 1", n)
 	}

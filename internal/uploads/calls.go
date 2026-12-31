@@ -163,7 +163,11 @@ func withheldText(g Given) string {
 	case WhyVision:
 		return fmt.Sprintf("The reply did not see %s: no model this message could go to can see images.", quoteName(g))
 	case WhyFiles:
-		return fmt.Sprintf("The reply did not get %s: Keystone cannot read its text yet, and no model this message could go to takes files.", quoteName(g))
+		why := g.Unread
+		if why == "" {
+			why = "its text could not be read"
+		}
+		return fmt.Sprintf("The reply did not get %s: %s, and no model this message could go to takes files.", quoteName(g), why)
 	}
 	return fmt.Sprintf("The reply did not get %s: it is no longer stored.", quoteName(g))
 }

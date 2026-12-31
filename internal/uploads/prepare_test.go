@@ -35,7 +35,7 @@ func TestAnImageGoesOnlyToARouteThatSees(t *testing.T) {
 		{Role: seam.RoleAssistant, Blocks: []seam.Block{text("A red square.")}},
 		{Role: seam.RoleUser, Blocks: []seam.Block{BlockOf(now), text("And this one?")}},
 	}
-	src := ChatSource(bg, s, chatID)
+	src := ChatSource(bg, s, chatID, DocumentLimits{})
 
 	seen := Prepare(branch, 2, Route{Sees: true}, testWords, src)
 	if n := imagesIn(seen.Messages); n != 2 {
@@ -84,7 +84,7 @@ func TestAnImageAnywhereIsWithheldFromARouteThatCannotSee(t *testing.T) {
 		{Role: seam.RoleAssistant, Blocks: []seam.Block{{Type: seam.BlockToolCall, ID: "call_1", Name: "draw", Input: []byte(`{}`)}}},
 		{Role: seam.RoleUser, Blocks: []seam.Block{{Type: seam.BlockToolResult, ID: "call_1", Content: []seam.Block{text("drawn"), inline}}}},
 	}
-	out := Prepare(branch, 0, Route{}, testWords, ChatSource(bg, s, chatID))
+	out := Prepare(branch, 0, Route{}, testWords, ChatSource(bg, s, chatID, DocumentLimits{}))
 	if n := imagesIn(out.Messages); n != 0 {
 		t.Fatalf("%d images in the message and in a tool's result reached a route that cannot see", n)
 	}
@@ -95,7 +95,7 @@ func TestAnImageAnywhereIsWithheldFromARouteThatCannotSee(t *testing.T) {
 		t.Errorf("withheld: %+v", out.Call.Items)
 	}
 	// A route that sees gets them as they were.
-	if n := imagesIn(Prepare(branch, 0, Route{Sees: true}, testWords, ChatSource(bg, s, chatID)).Messages); n != 2 {
+	if n := imagesIn(Prepare(branch, 0, Route{Sees: true}, testWords, ChatSource(bg, s, chatID, DocumentLimits{})).Messages); n != 2 {
 		t.Errorf("a route that sees got %d of the 2 images", n)
 	}
 }
@@ -110,7 +110,7 @@ func TestATextFilesTextIsAnAttachment(t *testing.T) {
 		{Role: seam.RoleAssistant, Blocks: []seam.Block{text("Read.")}},
 		{Role: seam.RoleUser, Blocks: []seam.Block{text("And these"), BlockOf(long), BlockOf(older)}},
 	}
-	out := Prepare(branch, 2, Route{}, testWords, ChatSource(bg, s, chatID))
+	out := Prepare(branch, 2, Route{}, testWords, ChatSource(bg, s, chatID, DocumentLimits{}))
 	if len(out.Attached) != 2 {
 		t.Fatalf("%d attachments, want 2: each file once", len(out.Attached))
 	}
@@ -152,7 +152,7 @@ func TestADocumentGoesWholeOnlyToARouteThatTakesFiles(t *testing.T) {
 	chatID := newChat(t, s)
 	doc := add(t, s, chatID, "timetable.pdf", pdfOf("ferry times"))
 	branch := []seam.Message{{Role: seam.RoleUser, Blocks: []seam.Block{text("Summarise"), BlockOf(doc)}}}
-	src := ChatSource(bg, s, chatID)
+	src := ChatSource(bg, s, chatID, DocumentLimits{})
 
 	taken := Prepare(branch, 0, Route{Files: true}, testWords, src)
 	if b := taken.Messages[0].Blocks[1]; b.Type != seam.BlockFile || b.Name != "timetable.pdf" || b.MediaType != "application/pdf" || b.Ref != "" || !bytes.Equal(b.Data, pdfOf("ferry times")) {
@@ -175,7 +175,7 @@ func TestWhatIsNoLongerStoredIsWithheld(t *testing.T) {
 		{Type: seam.BlockImage, MediaType: "image/png", Ref: gone},
 		{Type: seam.BlockFile, MediaType: "text/plain", Name: "gone.txt", Ref: gone},
 	}}}
-	out := Prepare(branch, 0, Route{Sees: true, Files: true}, testWords, ChatSource(bg, s, chatID))
+	out := Prepare(branch, 0, Route{Sees: true, Files: true}, testWords, ChatSource(bg, s, chatID, DocumentLimits{}))
 	if n := imagesIn(out.Messages); n != 0 {
 		t.Errorf("%d images went for a file that is not stored", n)
 	}

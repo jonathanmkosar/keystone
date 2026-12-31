@@ -27029,6 +27029,9 @@
                           },
                           "size": {
                             "type": "integer"
+                          },
+                          "unread": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -27125,6 +27128,9 @@
                     },
                     "size": {
                       "type": "integer"
+                    },
+                    "unread": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -27156,7 +27162,7 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Upload a file or an image to a chat. The body is the file's bytes. An image or a document is known by its bytes, a text file by its ending; the text of a text file is read. The file is kept under its SHA-256, which is the upload's id and the ref a message's block names it by."
+        "summary": "Upload a file or an image to a chat. The body is the file's bytes. An image or a document is known by its bytes, a text file by its ending; the text of a text file and of a PDF is read. The file is kept under its SHA-256, which is the upload's id and the ref a message's block names it by."
       }
     },
     "/api/v1/chats/{id}/uploads/{upload}": {
@@ -27265,6 +27271,9 @@
                       "type": "integer"
                     },
                     "text": {
+                      "type": "string"
+                    },
+                    "unread": {
                       "type": "string"
                     }
                   },
@@ -38106,7 +38115,7 @@
             }
           },
           {
-            "description": "The file's name. Its ending says what kind of text file it is.",
+            "description": "The file's name. Its ending says what kind of file it is.",
             "in": "query",
             "name": "name",
             "schema": {
@@ -38181,7 +38190,7 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Add a knowledge file to a project. The body is the file's bytes: a UTF-8 text file whose ending is in projects.text_extensions, no larger than projects.file_max_bytes. Its text is read once, and every call of the project's chats carries it with the attachments. It is kept under its SHA-256, which is its id. The same file twice is one file (200, new false); a new one answers 201.",
+        "summary": "Add a knowledge file to a project. The body is the file's bytes: a PDF or a UTF-8 text file, whose ending is in projects.text_extensions, no larger than projects.file_max_bytes. Its text is read once, and every call of the project's chats carries it with the attachments. It is kept under its SHA-256, which is its id. The same file twice is one file (200, new false); a new one answers 201.",
         "x-keystone-view": "projects"
       }
     },

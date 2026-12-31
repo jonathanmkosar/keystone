@@ -54,14 +54,18 @@ type Source interface {
 }
 
 // ChatSource is the uploads of one chat in a tenant's store.
-func ChatSource(ctx context.Context, s *tenant.Store, chatID string) Source {
-	return chatSource{ctx, s, chatID}
+//
+// A document kept before Keystone read them is read when it is first asked
+// for, within l. With no time in l it is not.
+func ChatSource(ctx context.Context, s *tenant.Store, chatID string, l DocumentLimits) Source {
+	return chatSource{ctx, s, chatID, l}
 }
 
 type chatSource struct {
 	ctx    context.Context
 	s      *tenant.Store
 	chatID string
+	limits DocumentLimits
 }
 
 func (c chatSource) Upload(id string) (Upload, bool, error) {
@@ -71,6 +75,11 @@ func (c chatSource) Upload(id string) (Upload, bool, error) {
 			return Upload{}, false, nil
 		}
 		return Upload{}, false, err
+	}
+	if u.Kind == KindDocument && !u.read && c.limits.Time > 0 {
+		if u, err = readLate(c.ctx, c.s, u, c.limits); err != nil {
+			return Upload{}, false, err
+		}
 	}
 	return u, true, nil
 }
@@ -138,7 +147,8 @@ type Given struct {
 	// the size it is stored at, in pixels as it is seen, and about how many
 	// tokens it cost. Kept says why the stored bytes went as they are
 	// (original, small or unreadable), and is empty when Keystone shrank or
-	// turned it; Unread says why an unreadable one could not be read.
+	// turned it; Unread says why an unreadable one could not be read, and
+	// why a document that was withheld has no text.
 	Width      int    `json:"width,omitempty"`
 	Height     int    `json:"height,omitempty"`
 	FromWidth  int    `json:"from_width,omitempty"`
@@ -215,9 +225,9 @@ func RefOf(id string) string { return "upload:" + id }
 //     it is.
 //   - A text file's block becomes words.FileMarker, and its text, cut to
 //     words.TextMaxChars, goes into Attached under words.FileHeading.
-//   - A document goes as its bytes, as a file, only when every model of
-//     the route takes files. Otherwise words.DocumentWithheld stands in
-//     its place.
+//   - A document goes as its bytes, as a file, when every model of the
+//     route takes files. Otherwise its text goes as a text file's does, and
+//     when none could be read words.DocumentWithheld stands in its place.
 //   - An upload or a file that is no longer there is withheld with the
 //     same words, and recorded as missing.
 //
@@ -335,11 +345,11 @@ func (p *preparer) file(b seam.Block, current bool) seam.Block {
 		return p.note(p.words.DocumentWithheld, g.Name)
 	}
 	g.Name, g.Kind = up.Name, up.Kind
-	switch up.Kind {
-	case KindImage:
+	switch {
+	case up.Kind == KindImage:
 		// A file block for an image: sent as the image it is.
 		return p.image(seam.Block{Type: seam.BlockImage, MediaType: up.MediaType, Ref: b.Ref}, current)
-	case KindText:
+	case up.Kind == KindText || (up.Text() != "" && !p.route.Files):
 		text, cut := cutText(up.Text(), p.words.TextMaxChars)
 		g.Sent, g.Chars, g.Cut = SentText, utf8.RuneCountInString(text), cut
 		p.given = append(p.given, g)
@@ -357,7 +367,7 @@ func (p *preparer) file(b seam.Block, current bool) seam.Block {
 		return p.note(p.words.FileMarker, up.Name)
 	}
 	if !p.route.Files {
-		g.Sent, g.Why = SentWithheld, WhyFiles
+		g.Sent, g.Why, g.Unread = SentWithheld, WhyFiles, up.Unread
 		p.given = append(p.given, g)
 		return p.note(p.words.DocumentWithheld, up.Name)
 	}

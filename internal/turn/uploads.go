@@ -173,7 +173,7 @@ func (r *Runner) withUploads(ctx context.Context, s *tenant.Store, t row, step i
 	if turns := contextbuild.Turns(messages); len(turns) > 0 {
 		current = turns[len(turns)-1][0]
 	}
-	out := uploads.Prepare(messages, current, route, r.uploadWords(ctx, s), uploads.ChatSource(ctx, s, t.ChatID))
+	out := uploads.Prepare(messages, current, route, r.uploadWords(ctx, s), uploads.ChatSource(ctx, s, t.ChatID, r.documentLimits(ctx, s)))
 	out.Call.Model = m.Name
 	if t.media != nil && t.media.moved {
 		out.Call.Moved = t.media.picked
@@ -191,6 +191,15 @@ func (r *Runner) withUploads(ctx context.Context, s *tenant.Store, t row, step i
 		items = append(items, contextbuild.Item{Label: a.Label, Text: a.Text, Ref: a.Ref})
 	}
 	return out.Messages, items
+}
+
+// documentLimits reads how much of a PDF is read, and for how long.
+func (r *Runner) documentLimits(ctx context.Context, s *tenant.Store) uploads.DocumentLimits {
+	l, err := uploads.ReadDocumentLimits(func(key string) (string, bool) { return r.setting(ctx, s, key), true })
+	if err != nil {
+		r.logf("turns: %v", err)
+	}
+	return l
 }
 
 // uploadWords reads the person's settings for what a call is given of an

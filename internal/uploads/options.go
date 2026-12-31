@@ -23,6 +23,8 @@ type Options struct {
 	// and sent whole to a model that takes files, known by their bytes
 	// (uploads.document_types).
 	DocumentTypes []string `json:"document_types"`
+	// Documents bound the reading of a document's text.
+	Documents DocumentLimits `json:"-"`
 }
 
 // The install settings ReadOptions reads.
@@ -86,6 +88,9 @@ func ReadOptions(get func(key string) (string, bool)) (Options, error) {
 			ext = "." + ext
 		}
 		o.TextExtensions = append(o.TextExtensions, ext)
+	}
+	if o.Documents, err = ReadDocumentLimits(get); err != nil {
+		return Options{}, err
 	}
 	return o, o.Check()
 }
