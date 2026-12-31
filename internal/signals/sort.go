@@ -658,3 +658,44 @@ func nameOf(line string) string {
 	first, _, _ := strings.Cut(address(line), "@")
 	return first
 }
+
+// writtenToMost is how many of the person's newest sent messages are read
+// for who they write to.
+const writtenToMost = 5000
+
+// WrittenTo is everyone the person has written to, as their mailbox's sent
+// messages name them, each address once with its newest name. A person with
+// no mailbox read has none, and none is made for them.
+func WrittenTo(ctx context.Context, s *tenant.Store) ([]mail.Address, error) {
+	if has, err := s.HasWatch(); err != nil || !has {
+		return nil, err
+	}
+	db, err := s.Watch()
+	if err != nil {
+		return nil, err
+	}
+	rows, err := db.QueryContext(ctx, "SELECT towards FROM signals WHERE source = ? AND kind = ? ORDER BY at DESC LIMIT ?", Gmail, MailOut, writtenToMost)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	seen := map[string]bool{}
+	var out []mail.Address
+	for rows.Next() {
+		var line string
+		if err := rows.Scan(&line); err != nil {
+			return nil, err
+		}
+		list, err := mail.ParseAddressList(line)
+		if err != nil {
+			continue // a line that does not read names nobody
+		}
+		for _, a := range list {
+			if key := strings.ToLower(a.Address); !seen[key] {
+				seen[key] = true
+				out = append(out, *a)
+			}
+		}
+	}
+	return out, rows.Err()
+}

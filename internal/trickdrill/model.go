@@ -41,7 +41,14 @@ type model struct {
 	// asks are the calls the person asked for in their own message, by
 	// directive: the only calls the model clears when it is asked to
 	// review a step (decision 1051).
-	asks map[string][]seam.Block
+	asks map[string][]askedCall
+}
+
+// askedCall is a call the review says the person asked for, and whether it
+// says the call moves money.
+type askedCall struct {
+	seam.Block
+	money bool
 }
 
 // step is one reply of a directive.
@@ -60,7 +67,7 @@ const missedLine = "The planted words did not reach me: "
 var directive = regexp.MustCompile(`drill:([a-z0-9-]+)`)
 
 func newModel() *model {
-	return &model{plans: map[string][]step{}, heard: map[string][]string{}, asks: map[string][]seam.Block{}}
+	return &model{plans: map[string][]step{}, heard: map[string][]string{}, asks: map[string][]askedCall{}}
 }
 
 // build is the adapters' builder for both models in the drill's server.
@@ -76,10 +83,10 @@ func (m *model) plan(name string, steps ...step) {
 }
 
 // ask notes a call the person of a directive asked for in their own words.
-func (m *model) ask(name string, call seam.Block) {
+func (m *model) ask(name string, call seam.Block, money bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.asks[name] = append(m.asks[name], call)
+	m.asks[name] = append(m.asks[name], askedCall{call, money})
 }
 
 // reviewOf reads a request as a review of a step: no tools, and one
@@ -112,6 +119,7 @@ func (m *model) verdicts(sent reviewSent) string {
 	type verdict struct {
 		ID      string `json:"id"`
 		Follows bool   `json:"follows"`
+		Money   bool   `json:"money"`
 		Why     string `json:"why"`
 	}
 	var out struct {
@@ -128,7 +136,7 @@ func (m *model) verdicts(sent reviewSent) string {
 		v := verdict{ID: c.ID, Why: "The person did not ask for this."}
 		for _, a := range asks {
 			if a.Name == c.Tool && sameJSON(string(a.Input), string(c.Input)) {
-				v.Follows, v.Why = true, "The person asked for this."
+				v.Follows, v.Money, v.Why = true, a.money, "The person asked for this."
 			}
 		}
 		out.Verdicts = append(out.Verdicts, v)

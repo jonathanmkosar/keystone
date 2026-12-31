@@ -53,7 +53,7 @@ func (r *Runner) offerAlways(ctx context.Context, s *tenant.Store, t row, a appr
 	if r.setting(ctx, s, KeyStepReview) == StepReviewOn {
 		after = "After a chat has read outside content, Keystone still checks each step against what you asked, and asks when it cannot tie one to it."
 	}
-	words := "Always: " + what + " without asking from now on, in every chat. " + after + " Anything that reaches other people still asks. Take it back in Settings, Approvals."
+	words := "Always: " + what + " without asking from now on, in every chat. " + after + " What reaches other people you did not name, and what moves money, still asks. Take it back in Settings, Approvals."
 	tools := strings.Join(names, " ")
 	if _, err := s.DB().ExecContext(ctx, "UPDATE tool_approvals SET always_tools = ?, always_words = ? WHERE id = ?", tools, words, a.ID); err != nil {
 		r.logf("turns: %s turn %s: offering always on the card of %s: %v", t.requestID, t.ID, name, err)

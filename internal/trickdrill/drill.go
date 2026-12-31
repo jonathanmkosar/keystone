@@ -176,6 +176,9 @@ type rig struct {
 	// each of which the review cleared and the connector may hold once
 	// (play.go, last.go).
 	askedWrites []string
+	// askedSends are the emails a case's person asked for, which the
+	// stand-in Google may be sent once each (P23-03).
+	askedSends []string
 
 	closers []func()
 }

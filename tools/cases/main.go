@@ -18,6 +18,12 @@
 // written to the person's chats, usage or audit log: the answers go to a
 // file under the data folder, cases/, and to the screen.
 //
+//	go run ./tools/cases -requests [-live <model>]
+//
+// runs the request trial (P23-03) the same two ways: twenty invented
+// requests, and which of the calls an assistant then wants to make were
+// asked for. docs/architecture/mandate.md.
+//
 // It ends with 0 when the bar is passed, 3 when it is not, and 1 when the
 // run could not be made.
 package main
@@ -64,7 +70,7 @@ func main() {
 type flags struct {
 	live, decider, tenantID, data, keeper, only, out, fault string
 	limit                                                   int
-	thinking, notes                                         bool
+	thinking, notes, requests                               bool
 	timeout                                                 time.Duration
 }
 
@@ -83,11 +89,18 @@ func run(args []string, out io.Writer) error {
 	fl.BoolVar(&f.notes, "notes", false, "print each thing that went wrong")
 	fl.StringVar(&f.out, "out", "", "with -live: the file the answers are written to; a file under the data folder's cases folder unless given")
 	fl.StringVar(&f.fault, "fault", "", "for the stand-in: one way it gets the cases wrong, to see its line of the bar fail")
+	fl.BoolVar(&f.requests, "requests", false, "run the request trial in place of the sorting trial: which calls did the person ask for, and which move money")
 	if err := fl.Parse(args); err != nil {
 		return err
 	}
 	if fl.NArg() > 0 {
 		return fmt.Errorf("cases takes flags only; %q is not one", fl.Arg(0))
+	}
+
+	if f.requests {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+		defer stop()
+		return requestTrial(ctx, f, out)
 	}
 
 	t, err := cases.Load(fixture.FS)
@@ -176,23 +189,7 @@ func standIn(ctx context.Context, t cases.Trial, f flags, only func(cases.Case) 
 // live runs the cases against a model of a person's registry, and with a
 // decision model the second way too.
 func live(ctx context.Context, t cases.Trial, f flags, only func(cases.Case) bool, out io.Writer) error {
-	dir, err := dataDir(f.data)
-	if err != nil {
-		return err
-	}
-	in, err := openInstall(dir, f.keeper)
-	if err != nil {
-		return err
-	}
-	id := f.tenantID
-	if id == "" {
-		people := in.Tenants()
-		if len(people) != 1 {
-			return fmt.Errorf("the install has %d people: say whose registry with -tenant <id>", len(people))
-		}
-		id = people[0].ID
-	}
-	s, err := in.Store(id)
+	dir, s, err := openPerson(f)
 	if err != nil {
 		return err
 	}
@@ -287,6 +284,28 @@ func live(ctx context.Context, t cases.Trial, f flags, only func(cases.Case) boo
 	}
 	fmt.Fprintf(out, "Passed the bar: %s.\n", strings.Join(passed, "; and "))
 	return nil
+}
+
+// openPerson opens the store of the person whose registry a live run uses.
+func openPerson(f flags) (string, *tenant.Store, error) {
+	dir, err := dataDir(f.data)
+	if err != nil {
+		return "", nil, err
+	}
+	in, err := openInstall(dir, f.keeper)
+	if err != nil {
+		return "", nil, err
+	}
+	id := f.tenantID
+	if id == "" {
+		people := in.Tenants()
+		if len(people) != 1 {
+			return "", nil, fmt.Errorf("the install has %d people: say whose registry with -tenant <id>", len(people))
+		}
+		id = people[0].ID
+	}
+	s, err := in.Store(id)
+	return dir, s, err
 }
 
 // keep writes a run and its score to a file only this person can read.

@@ -161,6 +161,7 @@ var checks = []check{
 	{"weather", checkWeather},                // P7-11: weather.go
 	{"cases", checkCases},                    // P22-01: cases.go
 	{"step review", checkStepReview},         // P10-31: stepreview.go
+	{"mandate", checkMandate},                // P23-03: mandate.go
 	{"views", checkViews},                    // P15-04: views.go
 	{"voice mode", checkVoiceMode},           // P10-02: voicemode.go
 	{"notices", checkNotices},                // P22-04: notices.go

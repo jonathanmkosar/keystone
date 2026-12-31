@@ -91,6 +91,11 @@ type reviewed struct {
 	state string
 	// why is the review's own short reason: a model's words.
 	why string
+	// money says the review found that the call moves money, and free that it
+	// said plainly that it does not (P23-03). An answer that says neither
+	// clears a call for the person's always, as before, and never as their
+	// request.
+	money, free bool
 }
 
 // sentence is what a card adds after why it asks.
@@ -107,8 +112,8 @@ func (v reviewed) sentence() string {
 }
 
 // standingWhy is what the record of a cleared call says of why it ran.
-func (v reviewed) standingWhy() string {
-	why := "Ran under your policy for this tool: always. Keystone's review found that it follows from what you asked."
+func (v reviewed) standingWhy(ran string) string {
+	why := ran + " Keystone's review found that it follows from what you asked."
 	if v.why != "" {
 		why += " The review said: “" + v.why + "”"
 	}
@@ -176,9 +181,9 @@ func (r *Runner) reviewStep(ctx context.Context, s *tenant.Store, t row, calls [
 		switch {
 		case !named:
 		case v.Follows:
-			out[c.ID] = reviewed{state: reviewCleared, why: v.Why}
+			out[c.ID] = reviewed{state: reviewCleared, why: v.Why, money: v.Money, free: v.Free}
 		default:
-			out[c.ID] = reviewed{state: reviewNotCleared, why: v.Why}
+			out[c.ID] = reviewed{state: reviewNotCleared, why: v.Why, money: v.Money, free: v.Free}
 		}
 	}
 	return out, false
@@ -382,11 +387,13 @@ func noteReview(s *tenant.Store, id string, v reviewed) error {
 	if v.state == "" {
 		return nil
 	}
-	var err error
-	if v.state == reviewCleared {
-		_, err = s.DB().Exec("UPDATE tool_approvals SET review = ?, review_why = ?, why = ? WHERE id = ? AND status = ?", v.state, v.why, v.standingWhy(), id, approvalStanding)
-	} else {
-		_, err = s.DB().Exec("UPDATE tool_approvals SET review = ?, review_why = ? WHERE id = ?", v.state, v.why, id)
-	}
+	_, err := s.DB().Exec("UPDATE tool_approvals SET review = ?, review_why = ? WHERE id = ?", v.state, v.why, id)
+	return err
+}
+
+// noteCleared keeps a cleared verdict on the standing row of the call it let
+// run, with why it ran.
+func noteCleared(s *tenant.Store, id string, v reviewed, ran string) error {
+	_, err := s.DB().Exec("UPDATE tool_approvals SET review = ?, review_why = ?, why = ? WHERE id = ? AND status = ?", v.state, v.why, v.standingWhy(ran), id, approvalStanding)
 	return err
 }

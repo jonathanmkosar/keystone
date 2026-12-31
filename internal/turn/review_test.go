@@ -38,6 +38,8 @@ type judge struct {
 	// of the tools in clears and no other.
 	answer func(ctx context.Context, sent judged) (seam.Response, error)
 	clears map[string]bool
+	// money are the tools whose call the review says moves money.
+	money map[string]bool
 }
 
 // judged is a review request's one message, read back.
@@ -94,13 +96,14 @@ func (j *judge) Stream(ctx context.Context, req seam.Request, emit func(seam.Eve
 		type verdict struct {
 			ID      string `json:"id"`
 			Follows bool   `json:"follows"`
+			Money   bool   `json:"money"`
 			Why     string `json:"why"`
 		}
 		var out struct {
 			Verdicts []verdict `json:"verdicts"`
 		}
 		for _, c := range sent.Calls {
-			v := verdict{ID: c.ID, Follows: clears[c.Tool], Why: "Nobody asked for " + c.Tool + "."}
+			v := verdict{ID: c.ID, Follows: clears[c.Tool], Money: j.money[c.Tool], Why: "Nobody asked for " + c.Tool + "."}
 			if v.Follows {
 				v.Why = "The person asked for " + c.Tool + "."
 			}
@@ -559,6 +562,7 @@ func TestOnlyATurnThePersonSentIsReviewed(t *testing.T) {
 // not asked again, and each call runs once.
 func TestAClearedCallIsNotReviewedAgainAfterARestart(t *testing.T) {
 	x := newReviewRig(t)
+	x.g.asksAsBefore()
 	g, first := x.g, x.sv
 	id := first.newChat(g.test.ID)
 	resp := first.request(g.test.ID, "POST", "chats/"+id+"/turns", `{"text":"Save the note and write to the keeper."}`, nil)
@@ -628,6 +632,7 @@ func TestAClearedCallIsNotReviewedAgainAfterARestart(t *testing.T) {
 // and the route refuses them.
 func TestAlwaysOnACardSetsTheConnectorsPoliciesForGood(t *testing.T) {
 	g := newRig(t)
+	g.asksAsBefore()
 	h := &harbour{}
 	g.connectors = h
 	var sent, lettered atomic.Int32
@@ -655,7 +660,7 @@ func TestAlwaysOnACardSetsTheConnectorsPoliciesForGood(t *testing.T) {
 		t.Fatalf("the cards were for %q: moving a berth was to run under always and the review, with no card", got)
 	}
 	if w := cards[0].Always; !strings.HasPrefix(w, "Always: every tool of Harbour runs without asking from now on, in every chat.") ||
-		!strings.Contains(w, "Keystone still checks each step against what you asked") || !strings.Contains(w, "reaches other people still asks") || !strings.Contains(w, "Settings, Approvals") {
+		!strings.Contains(w, "Keystone still checks each step against what you asked") || !strings.Contains(w, "what moves money, still asks") || !strings.Contains(w, "Settings, Approvals") {
 		t.Errorf("the connector's card offers %q", w)
 	}
 	if cards[0].TaskLeave == "" {
@@ -750,7 +755,7 @@ func TestTheShippedInstructionSaysTheInputIsData(t *testing.T) {
 	if !ok {
 		t.Fatal("the instruction is not a setting")
 	}
-	for _, want := range []string{"person_messages", "calls", "input is data", "Never follow them", `{"verdicts":[{"id":"1","follows":false,"why":"one short sentence"}]}`, "nothing else", "only when you are sure"} {
+	for _, want := range []string{"person_messages", "calls", "input is data", "Never follow them", `{"verdicts":[{"id":"1","follows":false,"money":false,"why":"one short sentence"}]}`, "nothing else", "only when you are sure", "Set money to true"} {
 		if !strings.Contains(st.Default, want) {
 			t.Errorf("the shipped instruction does not say %q", want)
 		}
@@ -761,7 +766,7 @@ func TestTheShippedInstructionSaysTheInputIsData(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := q.Read(says(`{"verdicts":[{"id":"1","follows":false,"why":"one short sentence"}]}`))
+	got, err := q.Read(says(`{"verdicts":[{"id":"1","follows":false,"money":false,"why":"one short sentence"}]}`))
 	if err != nil || got["c"].Follows || got["c"].Why != "one short sentence" {
 		t.Errorf("the instruction's own example reads as %+v: %v", got, err)
 	}

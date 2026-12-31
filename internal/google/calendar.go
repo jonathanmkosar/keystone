@@ -19,7 +19,8 @@ import (
 // Google Calendar's tools: list_events and get_event, which only read;
 // create_event, update_event and delete_event on the person's own calendar,
 // which ask by default; and any of the three that invites, updates or tells
-// guests, which reaches other people and always asks.
+// guests, which reaches other people and asks unless the person asked for
+// it by name (P23-03).
 //
 // A change to an event that has guests names them in its input (guests),
 // with the event's current title, so the approval card shows who is told.
@@ -45,7 +46,7 @@ const (
 "end":{"type":"string","description":"When it ends, in the same form as start. For an all-day event, the day after its last day, or the same day for one day."},
 "time_zone":{"type":"string","description":"An IANA time zone, such as America/Winnipeg, for a start and end written without an offset."}`
 	calendarProp = `"calendar_id":{"type":"string","description":"The calendar, one the person owns. Their main calendar when left out."}`
-	guestsNote   = `Everyone on the event besides the person, as calendar_get_event lists them (the organizer too, when it is not the person). Required, and exact, when the event has guests: a change to an event with guests reaches them, so it always asks the person.`
+	guestsNote   = `Everyone on the event besides the person, as calendar_get_event lists them (the organizer too, when it is not the person). Required, and exact, when the event has guests: a change to an event with guests reaches them.`
 )
 
 func calendarDefs() []Def {
@@ -65,23 +66,23 @@ func calendarDefs() []Def {
 			Run:         calendarGet,
 		},
 		{
-			Name: "create_event", Title: "Add an event", Reaches: guestsReach("guests"),
-			Description: "Adds an event to the person's calendar. With no guests it changes only their own calendar, and asks first unless they set it otherwise. With guests, Google sends each one an invitation, so it always asks the person first.",
+			Name: "create_event", Title: "Add an event", Undo: true, Reaches: guestsReach("guests"),
+			Description: "Adds an event to the person's calendar. With no guests it changes only their own calendar. With guests, Google sends each one an invitation, so it asks the person first unless they asked for it and named each guest.",
 			Schema:      json.RawMessage(`{"type":"object","properties":{"title":{"type":"string"},` + whenProps + `,"location":{"type":"string"},"description":{"type":"string"},"guests":{"type":"array","items":{"type":"string"},"description":"Email addresses to invite. Each is sent an invitation."},` + calendarProp + `},"required":["title","start","end"],"additionalProperties":false}`),
 			Describe:    describeCreate,
 			Run:         calendarCreate,
 		},
 		{
-			Name: "update_event", Title: "Change an event", Reaches: guestsReach("guests", "add_guests", "remove_guests"),
-			Description: "Changes an event of the person's calendar: its title, time, place, description or guests. Give the event's current title and its guests, as calendar_get_event shows them; the change is checked against the event before it is made. An event with no guests besides the person changes only their calendar and asks first unless they set it otherwise. An event with guests, or a change that invites or takes off guests, tells them, so it always asks.",
+			Name: "update_event", Title: "Change an event", Undo: true, Reaches: guestsReach("guests", "add_guests", "remove_guests"),
+			Description: "Changes an event of the person's calendar: its title, time, place, description or guests. Give the event's current title and its guests, as calendar_get_event shows them; the change is checked against the event before it is made. An event with no guests besides the person changes only their calendar. An event with guests, or a change that invites or takes off guests, tells them, so it asks the person first unless they asked for it and named each guest.",
 			Schema: json.RawMessage(`{"type":"object","properties":{"event_id":{"type":"string"},"title":{"type":"string","description":"The event's title as it is now."},"guests":{"type":"array","items":{"type":"string"},"description":"` + guestsNote + `"},"new_title":{"type":"string"},` + whenProps + `,"location":{"type":"string"},"description":{"type":"string"},` +
 				`"add_guests":{"type":"array","items":{"type":"string"},"description":"Email addresses to invite."},"remove_guests":{"type":"array","items":{"type":"string"},"description":"Guests to take off the event."},` + calendarProp + `},"required":["event_id","title"],"additionalProperties":false}`),
 			Describe: describeUpdate,
 			Run:      calendarUpdate,
 		},
 		{
-			Name: "delete_event", Title: "Delete an event", Reaches: guestsReach("guests"),
-			Description: "Deletes an event from the person's calendar. Give its current title and its guests, as calendar_get_event shows them; both are checked against the event first. An event with guests is cancelled for them and they are told, so it always asks.",
+			Name: "delete_event", Title: "Delete an event", Undo: true, Reaches: guestsReach("guests"),
+			Description: "Deletes an event from the person's calendar. Give its current title and its guests, as calendar_get_event shows them; both are checked against the event first. An event with guests is cancelled for them and they are told, so it asks the person first unless they asked for it and named each guest.",
 			Schema:      json.RawMessage(`{"type":"object","properties":{"event_id":{"type":"string"},"title":{"type":"string","description":"The event's title as it is now."},"guests":{"type":"array","items":{"type":"string"},"description":"` + guestsNote + `"},` + calendarProp + `},"required":["event_id","title"],"additionalProperties":false}`),
 			Describe:    describeDelete,
 			Run:         calendarDelete,
@@ -675,7 +676,7 @@ func (a API) matchEvent(ctx context.Context, calendarID, eventID, title string, 
 			return gEvent{}, nil, fmt.Errorf("nothing was changed: the event %s has no guests besides the person, and the call named %s. Call it again with guests empty", quote(e.Summary, maxTitle), listGuests(declared))
 		}
 		js, _ := json.Marshal(reached)
-		return gEvent{}, nil, fmt.Errorf("nothing was changed: the event %s has these guests besides the person: %s. A change to an event with guests reaches them, so it always asks the person, who sees who is told. Call it again with guests set to exactly %s", quote(e.Summary, maxTitle), strings.Join(reached, ", "), js)
+		return gEvent{}, nil, fmt.Errorf("nothing was changed: the event %s has these guests besides the person: %s. A change to an event with guests reaches them, so the call must name each one. Call it again with guests set to exactly %s", quote(e.Summary, maxTitle), strings.Join(reached, ", "), js)
 	}
 	return e, reached, nil
 }

@@ -377,3 +377,14 @@ func (h googleHandlers) disconnect(w http.ResponseWriter, r *http.Request, c api
 	}
 	api.WriteJSON(w, http.StatusOK, st)
 }
+
+// GoogleAccount is the address of the Google account a person has connected,
+// and empty when there is none.
+func GoogleAccount(ctx context.Context, s *tenant.Store) (string, error) {
+	var email string
+	err := s.DB().QueryRowContext(ctx, "SELECT email FROM google_accounts WHERE id = 1").Scan(&email)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return email, err
+}

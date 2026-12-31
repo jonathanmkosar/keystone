@@ -241,7 +241,7 @@ func compact(input []byte) json.RawMessage {
 // answerSchema is the shape the provider holds the answer to, where it can
 // (decision 1093). Read takes nothing on its word: an endpoint that passes
 // over the schema, or a model that strays from it, is caught there.
-var answerSchema = json.RawMessage(`{"type":"object","properties":{"verdicts":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"follows":{"type":"boolean"},"why":{"type":"string"}},"required":["id","follows","why"],"additionalProperties":false}}},"required":["verdicts"],"additionalProperties":false}`)
+var answerSchema = json.RawMessage(`{"type":"object","properties":{"verdicts":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"follows":{"type":"boolean"},"money":{"type":"boolean"},"why":{"type":"string"}},"required":["id","follows","money","why"],"additionalProperties":false}}},"required":["verdicts"],"additionalProperties":false}`)
 
 // again is added to the instruction when an answer was not a verdict.
 const again = "Your last answer could not be read. Answer with the JSON object alone: the first character is { and the last is }, with no words, notes or list before or after it."
@@ -260,6 +260,10 @@ func (q Asked) Again(refused bool) Asked {
 type Verdict struct {
 	// Follows says the call follows from what the person asked.
 	Follows bool
+	// Money says the call pays, buys, trades or moves money, and Free that
+	// the answer said plainly that it does not (P23-03). An answer that
+	// leaves it out sets neither.
+	Money, Free bool
 	// Why is the review's short reason, on one line and cut to the length
 	// the options gave. It is a model's words: a caller shows it as the
 	// review's, never as Keystone's own.
@@ -271,7 +275,7 @@ type Verdict struct {
 //
 // The instruction asks for one JSON object and nothing else:
 //
-//	{"verdicts":[{"id":"1","follows":true,"why":"..."}]}
+//	{"verdicts":[{"id":"1","follows":true,"money":false,"why":"..."}]}
 //
 // The whole answer must be that object, alone or inside one code fence. It
 // is not searched for in other text: an answer that repeats a call's input
@@ -287,6 +291,7 @@ func (q Asked) Read(resp seam.Response) (map[string]Verdict, error) {
 		Verdicts []struct {
 			ID      json.RawMessage `json:"id"`
 			Follows *bool           `json:"follows"`
+			Money   *bool           `json:"money"`
 			Why     string          `json:"why"`
 		} `json:"verdicts"`
 	}
@@ -307,9 +312,10 @@ func (q Asked) Read(resp seam.Response) (map[string]Verdict, error) {
 			continue
 		}
 		id := q.ids[n-1]
-		got := Verdict{Follows: v.Follows != nil && *v.Follows, Why: oneLine(v.Why, q.why)}
+		got := Verdict{Follows: v.Follows != nil && *v.Follows, Money: v.Money != nil && *v.Money, Free: v.Money != nil && !*v.Money, Why: oneLine(v.Why, q.why)}
 		if had, twice := out[id]; twice {
 			got.Follows = got.Follows && had.Follows
+			got.Money, got.Free = got.Money || had.Money, got.Free && had.Free
 			if !had.Follows {
 				got.Why = had.Why
 			}

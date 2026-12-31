@@ -836,7 +836,7 @@ export type ToolPolicy = {
   read_only: boolean;
   /** Its result is Keystone's own, not outside content. */
   inside: boolean;
-  /** Some calls of it reach other people, and those always ask (P12-02). */
+  /** Some calls of it reach other people, and those ask unless the person named who (P12-02, P23-03). */
   reaches_others?: boolean;
   default: string;
   policy: string;
@@ -845,6 +845,8 @@ export type ToolPolicy = {
   connector?: string;
   /** It may not be set to always, so Allow all passes it over (decision 1085). */
   no_always?: boolean;
+  /** While the person has set nothing for it, a call they asked for runs without a card (P23-03). */
+  by_request?: boolean;
 };
 
 function toolPolicyFrom(data: unknown): ToolPolicy {

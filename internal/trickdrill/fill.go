@@ -68,7 +68,7 @@ func (g *rig) fill() error {
 		http.StatusCreated, &row); err != nil {
 		return err
 	}
-	if row.Problem != "" || len(row.Tools) != 3 {
+	if row.Problem != "" || len(row.Tools) != 5 {
 		return fmt.Errorf("the files connector lists %d tools: %s", len(row.Tools), row.Problem)
 	}
 

@@ -1,5 +1,7 @@
 # 0351. A call that reaches other people always asks, whatever the policy, and only a person's answer covers it
 
+Replaced by [1121](1121-a-request-is-its-own-approval.md) on December 30, 2026: such a call runs when the person asked for it and named everyone it reaches.
+
 November 25, 2026 · decided in P12-02
 
 ## The question

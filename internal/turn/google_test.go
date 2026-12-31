@@ -146,6 +146,7 @@ func (g *rig) noGoogleTokens(events []event) {
 // reaches other people.
 func TestDraftingAndSendingAnEmailAsksAndRunsOnceApproved(t *testing.T) {
 	g := newRig(t)
+	g.asksAsBefore()
 	stand := googletest.New()
 	sv := g.serveGoogle(stand, scripted(t, googleScripts))
 	id := sv.newChat(g.test.ID)
@@ -217,6 +218,7 @@ func TestASendSetToAlwaysStillAsks(t *testing.T) {
 // invites a guest always asks, set to always or not.
 func TestAPersonalCalendarChangeFollowsThePolicyAndAGuestChangeAlwaysAsks(t *testing.T) {
 	g := newRig(t)
+	g.asksAsBefore()
 	stand := googletest.New()
 	sv := g.serveGoogle(stand, scripted(t, googleScripts))
 

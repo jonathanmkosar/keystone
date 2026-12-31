@@ -35,7 +35,7 @@ type ToolPolicy struct {
 	ReadOnly bool `json:"read_only"`
 	Inside   bool `json:"inside"`
 	// ReachesOthers says some calls of the tool reach other people, and
-	// those always ask, whatever the policy (P12-02).
+	// those ask unless the person asked for them by name (P12-02, P23-03).
 	ReachesOthers bool `json:"reaches_others"`
 	// Default is the policy the tool has until the person sets one.
 	Default string `json:"default"`
@@ -50,6 +50,11 @@ type ToolPolicy struct {
 	// NoAlways says the tool may not be set to always (storePolicy), so a
 	// control that sets many tools at once passes it over (decision 1085).
 	NoAlways bool `json:"no_always,omitempty"`
+	// ByRequest says that while the person has set nothing for the tool, a
+	// call they asked for runs without a card, and any other asks (P23-03).
+	// Setting a policy ends that for the tool, and taking it back
+	// (DELETE) brings it back.
+	ByRequest bool `json:"by_request,omitempty"`
 }
 
 // ToolsReply answers GET tools.
@@ -133,12 +138,15 @@ func (r *Runner) policyRows(ctx context.Context, s *tenant.Store) ([]ToolPolicy,
 		return nil, errors.New("the tool policies could not be read")
 	}
 	out := r.knownTools(ctx, s)
+	// The settings are read at the first turn, and this screen may come first.
+	requests := r.setup() == nil && r.setting(ctx, s, KeyMandate) == MandateRequest
 	for i := range out {
 		words := ownToolWords[out[i].Name]
 		out[i].Title, out[i].Summary = words.Title, words.Summary
 		out[i].Default = string(approval.DefaultFor(out[i].Name, out[i].ReadOnly)) // P10-08: get_location asks first
 		out[i].Policy = out[i].Default
 		out[i].NoAlways = out[i].Name == approval.LeaveTool || out[i].Name == ProposeResearchTool || asksEveryTime(out[i].Name)
+		out[i].ByRequest = requests && !out[i].ReadOnly && !out[i].NoAlways
 		if p, set := pols[out[i].Name]; set {
 			out[i].Policy, out[i].Overridden = string(p), true
 		}

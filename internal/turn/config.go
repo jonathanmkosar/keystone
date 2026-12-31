@@ -15,6 +15,7 @@ import (
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
+	"keystone/internal/tools/mandate"
 	"keystone/internal/undo"
 	"keystone/settings"
 )
@@ -213,6 +214,10 @@ type Options struct {
 	// (decision 1090, mandate.go). Its bool is false for any other chat. Nil:
 	// only a turn the person sent is reviewed.
 	AskedFor func(ctx context.Context, s *tenant.Store, chatID string) (AskedFor, bool)
+	// WritesTo gives the person's own email addresses and the people they
+	// have written to, so "write to Dana" names Dana (P23-03, request.go).
+	// Nil: only an address the person wrote names somebody.
+	WritesTo func(ctx context.Context, s *tenant.Store) (own []string, known []mandate.Person, err error)
 	// Notify is told of a card that waits and of a person's reply that
 	// ended, and decides whether a notice goes to their phone (P22-04,
 	// notify.go). Nil tells nothing.

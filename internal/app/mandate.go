@@ -3,10 +3,13 @@ package app
 import (
 	"context"
 
+	"keystone/internal/connectors"
 	"keystone/internal/jobs"
 	"keystone/internal/schedules"
+	"keystone/internal/signals"
 	"keystone/internal/subagents"
 	"keystone/internal/tenant"
+	"keystone/internal/tools/mandate"
 	"keystone/internal/turn"
 )
 
@@ -34,4 +37,21 @@ func askedFor(ctx context.Context, s *tenant.Store, chatID string) (turn.AskedFo
 		}
 	}
 	return a, true
+}
+
+// writesTo gives a turn the person's own address and the people they have
+// written to (P23-03, turn.Options.WritesTo).
+func writesTo(ctx context.Context, s *tenant.Store) (own []string, known []mandate.Person, err error) {
+	account, err := connectors.GoogleAccount(ctx, s)
+	if err != nil {
+		return nil, nil, err
+	}
+	if account != "" {
+		own = append(own, account)
+	}
+	wrote, err := signals.WrittenTo(ctx, s)
+	for _, a := range wrote {
+		known = append(known, mandate.Person{Name: a.Name, Email: a.Address})
+	}
+	return own, known, err
 }

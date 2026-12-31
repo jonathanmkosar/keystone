@@ -21,7 +21,7 @@ import (
 
 // Gmail's tools: search and read, which only read; draft, which changes
 // the person's mailbox and asks by default; and send, which reaches other
-// people and always asks.
+// people, and asks unless the person asked for it by name (P23-03).
 
 const (
 	maxRecipients = 50
@@ -64,8 +64,8 @@ func gmailDefs() []Def {
 			Run:         gmailRead,
 		},
 		{
-			Name: "draft", Title: "Draft an email",
-			Description: "Saves an email as a draft in the person's Gmail, without sending it, and gives the draft's id. The person can send it from Gmail, or you can send it with gmail_send and its draft_id. It asks the person first unless they set it otherwise.",
+			Name: "draft", Title: "Draft an email", Undo: true,
+			Description: "Saves an email as a draft in the person's Gmail, without sending it, and gives the draft's id. The person can send it from Gmail, or you can send it with gmail_send and its draft_id. It may ask the person first.",
 			Schema:      json.RawMessage(`{"type":"object","properties":{` + mailProps + `},"required":["subject","body"],"additionalProperties":false}`),
 			Describe:    func(input json.RawMessage) string { return describeMail(input, false) },
 			Run: func(ctx context.Context, a API, input json.RawMessage) (string, error) {
@@ -74,7 +74,7 @@ func gmailDefs() []Def {
 		},
 		{
 			Name: "send", Title: "Send an email", Reaches: always,
-			Description: "Sends an email from the person's Gmail. It reaches other people, so it always asks the person first, whatever they set, and the person sees exactly what is sent. To send a draft made with gmail_draft, give its draft_id with the same recipients, subject and body: the draft is sent as given here.",
+			Description: "Sends an email from the person's Gmail. It reaches other people: it runs when the person asked for it and named who it goes to, and asks them first otherwise. To send a draft made with gmail_draft, give its draft_id with the same recipients, subject and body: the draft is sent as given here.",
 			Schema:      json.RawMessage(`{"type":"object","properties":{` + mailProps + `,"draft_id":{"type":"string","description":"The id of a draft made with gmail_draft, which is sent as given here and leaves the drafts."}},"required":["to","subject","body"],"additionalProperties":false}`),
 			Describe:    func(input json.RawMessage) string { return describeMail(input, true) },
 			Run: func(ctx context.Context, a API, input json.RawMessage) (string, error) {

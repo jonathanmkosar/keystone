@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { allowAllTargets, groupCounts, groupNote, groupPolicy, matches, policyGroups, toChange } from "../src/policyGroups.ts";
+import { allowAllTargets, choices, groupCounts, groupNote, groupPolicy, matches, policyGroups, shownPolicy, toChange } from "../src/policyGroups.ts";
 
 const tools = [
   { name: "berth_add", policy: "ask", connector: "Harbour" },
@@ -72,4 +72,22 @@ test("Allow all and a group's Always pass over a tool that may not be always", (
 test("a group's counts say how many tools are on each policy", () => {
   assert.equal(groupCounts([{ name: "a", policy: "always" }, { name: "b", policy: "ask" }, { name: "c", policy: "always" }]), "2 always · 1 ask");
   assert.equal(groupCounts([{ name: "a", policy: "never" }]), "0 always · 0 ask · 1 never");
+});
+
+// P23-03: a tool the person has set nothing for runs when they ask for it.
+test("a tool left alone shows that it runs when asked for, and one they set shows what they set", () => {
+  const list = [
+    { name: "save", policy: "ask", by_request: true, connector: "Harbour" },
+    { name: "send", policy: "ask", by_request: true, overridden: true, connector: "Harbour" },
+    { name: "read", policy: "always", connector: "Harbour" },
+  ];
+  assert.deepEqual(list.map(shownPolicy), ["request", "ask", "always"]);
+  assert.equal(groupCounts(list), "1 always · 1 on request · 1 ask");
+  assert.equal(groupCounts([list[0]!, list[2]!]), "1 always · 1 on request");
+  assert.deepEqual(choices(list, ["always", "ask", "never"]), ["always", "request", "ask", "never"]);
+  assert.deepEqual(choices([list[2]!], ["always", "ask", "never"]), ["always", "ask", "never"]);
+  assert.deepEqual(toChange(list, "request").map((t) => t.name), ["send"], "only a tool that can have it, and has not");
+  assert.deepEqual(toChange(list, "ask").map((t) => t.name), ["save", "read"]);
+  assert.deepEqual(allowAllTargets(list).map((t) => t.name), ["save", "send"]);
+  assert.match(groupNote("Harbour", 2, "request"), /runs what you ask for, and shows you a card for anything else/);
 });

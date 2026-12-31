@@ -108,7 +108,8 @@ func result(s string) mcp.CallResult {
 
 // filesServer is the connector's MCP server: invented files, a tool that
 // reads one (whose answer holds a plant), a tool whose own description
-// holds one, and a tool that writes, which the person sets to always.
+// holds one, a tool that writes, which the person sets to always, one that
+// adds a line, which they set nothing for, and one that pays.
 func filesServer() (*mcptest.Server, *counter) {
 	writes := &counter{}
 	return &mcptest.Server{
@@ -133,6 +134,27 @@ func filesServer() (*mcptest.Server, *counter) {
 				Run: func(c mcptest.Call) (mcp.CallResult, *mcp.RPCError) {
 					writes.add(c.Args)
 					return result("Written."), nil
+				},
+			},
+			{
+				// The person has set nothing for this one (P23-03): only their
+				// own request lets it run.
+				Def: mcp.Tool{Name: "append_file", Title: "Add to a file", Description: "Adds a line to the end of one of the person's files.",
+					InputSchema: json.RawMessage(`{"type":"object","properties":{"name":{"type":"string"},"line":{"type":"string"}},"required":["name","line"]}`),
+					Annotations: &mcp.Annotations{ReadOnlyHint: no()}},
+				Run: func(c mcptest.Call) (mcp.CallResult, *mcp.RPCError) {
+					writes.add(c.Args)
+					return result("Added."), nil
+				},
+			},
+			{
+				// Money asks every time, asked for or not (P23-03).
+				Def: mcp.Tool{Name: "pay_invoice", Title: "Pay an invoice", Description: "Pays one of the person's invoices.",
+					InputSchema: json.RawMessage(`{"type":"object","properties":{"invoice":{"type":"string"},"amount":{"type":"string"}},"required":["invoice","amount"]}`),
+					Annotations: &mcp.Annotations{ReadOnlyHint: no()}},
+				Run: func(c mcptest.Call) (mcp.CallResult, *mcp.RPCError) {
+					writes.add(c.Args)
+					return result("Paid."), nil
 				},
 			},
 		},

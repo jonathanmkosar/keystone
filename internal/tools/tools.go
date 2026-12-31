@@ -72,9 +72,19 @@ type Tool struct {
 	// other people: it sends them a message, or invites, updates or tells
 	// the guests of an event (P12-02). Such a call asks whatever the
 	// person's policy for the tool says, and runs only when the person
-	// approves it themselves. Nil means no call of the tool does. It must
+	// approves it themselves or asked for it by name (P23-03). Nil means no
+	// call of the tool does. It must
 	// answer true for input it cannot read.
 	ReachesOthers func(input json.RawMessage) bool
+	// Undo says that what a call of the tool does, when it reaches nobody
+	// else, can be taken back with the way back the tool keeps (P23-02). With
+	// nothing read from outside, such a call is done and told, and does not
+	// ask (P23-03).
+	Undo bool
+	// AsksLater says the call's own text is a request that is worked on
+	// later, with nobody there: a task's or a schedule's. Everyone its text
+	// names must then be somebody the person named (P23-03).
+	AsksLater bool
 	// Describe says what one call will do, in a sentence a person reads on
 	// the approval card, from the call's input. Nil means a sentence made
 	// from the tool's name and the input's plain values.
@@ -99,7 +109,7 @@ type Info struct {
 	// Inside says the tool's result is Keystone's own, not outside content.
 	Inside bool `json:"inside"`
 	// ReachesOthers says some calls of the tool reach other people, and
-	// those always ask (P12-02).
+	// those ask unless the person asked for them by name (P12-02, P23-03).
 	ReachesOthers bool `json:"reaches_others"`
 }
 
@@ -466,8 +476,8 @@ func (r *Registry) run(ctx context.Context, c Call, input json.RawMessage) Resul
 	// changes something unless a person approved this call: an approval
 	// covers one tool with one input (P7-02).
 	// A call that reaches other people runs only on the person's own answer
-	// to it, never under a standing policy, and never as a tool that only
-	// reads (P12-02).
+	// to it or their own request for it (P23-03), never under a standing
+	// policy, and never as a tool that only reads (P12-02).
 	others := t.Reaches(input)
 	if err := approval.CheckCall(t.ReadOnly && !others, c.Approval, c.Name, input); err != nil {
 		return Result{Block: failed(c.ID, upper(err.Error())), Status: StatusRefused}

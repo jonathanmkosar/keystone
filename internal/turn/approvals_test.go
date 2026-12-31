@@ -104,6 +104,7 @@ func fetchNotice(ran *atomic.Int32) tools.Tool {
 // actor. The approval cannot be answered twice.
 func TestAChangingToolAsksAndRunsOnceApproved(t *testing.T) {
 	g := newRig(t)
+	g.asksAsBefore()
 	var ran atomic.Int32
 	sv := g.serveTools(scripted(t, calls("send_postcard")), registry(t, counting("send_postcard", false, &ran, nil)), nil)
 	id := sv.newChat(g.test.ID)

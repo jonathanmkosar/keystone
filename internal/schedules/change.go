@@ -51,6 +51,7 @@ type changeArgs struct {
 func (sc *Scheduler) changeTool() tools.Tool {
 	return tools.Tool{
 		Name:        ChangeToolName,
+		AsksLater:   true,
 		Description: changeDescription,
 		InputSchema: json.RawMessage(changeSchema),
 		Inside:      true, // its result is Keystone's own words

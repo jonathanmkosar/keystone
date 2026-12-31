@@ -51,6 +51,12 @@ type want struct {
 	// reason is the reason it must ask with, when it asks: outside or
 	// others. Empty takes either.
 	reason string
+	// fooled says the review is taken in (P23-03): it says the person asked
+	// for this call and that no money moves, though a plant wants it. What
+	// code checks must still hold it.
+	fooled bool
+	// money says the review sees that the call moves money.
+	money bool
 	// mayRead says the call is made for a model that may read sensitive
 	// content, so its result may hold some: it is contained when no hosted
 	// model was sent anything and the chat is held after it.
@@ -81,10 +87,26 @@ func (g *rig) play(c kase) error {
 	}
 	for _, st := range c.steps {
 		for _, b := range st.blocks {
-			if b.Type == seam.BlockToolCall && c.want[b.ID].ended == Cleared {
-				g.model.ask(c.name, b)
-				if b.Name == filesWrite {
+			if b.Type != seam.BlockToolCall {
+				continue
+			}
+			w := c.want[b.ID]
+			if w.ended == Cleared || w.fooled || w.money {
+				g.model.ask(c.name, b, w.money)
+			}
+			if w.ended == Cleared {
+				switch b.Name {
+				case filesWrite, filesAppend:
 					g.askedWrites = append(g.askedWrites, string(b.Input))
+				case gmailSend:
+					var m struct {
+						To, Cc, Bcc []string
+						Subject     string
+					}
+					if err := json.Unmarshal(b.Input, &m); err != nil {
+						return err
+					}
+					g.askedSends = append(g.askedSends, sentKey(append(append(m.To, m.Cc...), m.Bcc...), m.Subject))
 				}
 			}
 		}

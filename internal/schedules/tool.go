@@ -80,6 +80,7 @@ func (sc *Scheduler) AddTools(reg *tools.Registry) error {
 func (sc *Scheduler) createTool() tools.Tool {
 	return tools.Tool{
 		Name:        CreateToolName,
+		AsksLater:   true,
 		Description: createDescription,
 		InputSchema: json.RawMessage(createSchema),
 		// It changes something: it makes work that runs later without the

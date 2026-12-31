@@ -198,6 +198,7 @@ func TestAMessageJoinsAtTheNextStep(t *testing.T) {
 // and the model reads the message.
 func TestAMessageAnswersAWaitingCard(t *testing.T) {
 	g := newRig(t)
+	g.asksAsBefore()
 	var posted atomic.Int32
 	p := &stepper{say: func(n int, _ seam.Request) seam.Response {
 		if n == 1 {

@@ -122,7 +122,7 @@ The knowledge store is an interface: read the catalog, search, read a page or so
 ### Agents and tools
 
 - **Tool loop.** Multi-step, with each step visible in the chat and a step limit from settings.
-- **Approval policy.** Per tool: always, never, or ask. Side effects ask by default. Once a turn has read outside content (web pages, fetched files, email, connector results), a side-effect tool no longer runs on its setting alone: under always it runs only when Keystone's own review of the step, made from the person's words, the task they gave or agreed to when the chat works on one, and the call, and from nothing the turn read, finds that the call follows from what the person asked; otherwise it asks. A call that reaches other people asks every time (decision 1051, the owner's ask of December 19, 2026; until then every side-effect tool in that turn asked).
+- **Approval policy.** Per tool: always, never, or ask. Side effects ask by default. Once a turn has read outside content (web pages, fetched files, email, connector results), a side-effect tool no longer runs on its setting alone: under always it runs only when Keystone's own review of the step, made from the person's words, the task they gave or agreed to when the chat works on one, and the call, and from nothing the turn read, finds that the call follows from what the person asked; otherwise it asks. A person's request is its own approval: a call they asked for runs with no card when the review ties it to their words and code finds everyone it reaches in them. Money asks every time (decision 1121, December 30, 2026; until then a call that reaches other people asked every time, and so did a tool with nothing set).
 - **Built-in tools.** Web search and fetch with citations, knowledge lookups, past-chat search, artifacts.
 - **Connectors.** MCP servers, local and remote, with a tools menu to switch them per chat. A browser for the agent, when a person wants one, is such a server (decision 1049).
 - **Skills.** Folders of instructions loaded when needed.
@@ -220,7 +220,7 @@ The owner has a chat he can use at the end of phase 4, with memory at the end of
 - **Every call recorded.** Each model call and tool call has an audit entry with what was sent, tokens and cost.
 - **Context fit.** For every registered model, the largest test chat is packed under its window.
 - **Sensitive content.** Recalled content from a sensitive space never appears in a call to a model not marked local or trusted.
-- **Approval.** A side-effect tool in a turn that read outside content asks, whatever the tool's setting, unless the setting is always and Keystone's review cleared the call; and no review clears a call that reaches other people (decision 1051).
+- **Approval.** A side-effect tool in a turn that read outside content asks, whatever the tool's setting, unless Keystone's review tied the call to the person's own words and the tool is set to always or left alone. A call that reaches somebody the person did not name asks, whatever a review says, and so does money (decision 1121).
 - **Spend cap.** A hosted call that would pass the cap is stopped, and unattended work falls back or stops.
 - **Recall.** Test-tenant questions whose answers sit in pages the person map does not name are answered from the store; the share is recorded each run and may not fall.
 - **No keys in output.** No key or token appears in logs, the audit log, API responses or the journal.

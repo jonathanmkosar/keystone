@@ -48,13 +48,15 @@ export function thirdAnswer(a: Card): { how: ThirdRoute; label: string; hint: st
 export const alwaysAnswered = "Approved. It runs now, and from now on it runs without asking.";
 
 /**
- * What no policy changes, said behind the i on the Approvals screen. Each is
- * true whether the review of a step is on or switched to ask.
+ * What runs and what asks whatever a tool's policy says, behind the i on the
+ * Approvals screen. A request is its own approval since P23-03.
  */
 export const stillAsks = [
-  "Anything that reaches other people asks every time.",
+  "On request: what you asked for runs, and anything else shows you a card. A tool you have set nothing for is on it, unless you switched that off below.",
+  "Keystone checks the step against what you asked, in your own words. It shows you a card when it cannot tie the two, or when you switched that check off.",
+  "Anything that reaches somebody you did not name asks.",
+  "Anything that moves money asks every time, also when you asked for it.",
   "After a chat reads outside content, such as a web page or an email, a step that changes something does not run on Always alone.",
-  "Keystone first checks the step against what you asked. It shows you a card when it cannot tie the two, or when you switched that check off.",
   "Opening a web address the agent wrote itself asks too.",
 ];
 

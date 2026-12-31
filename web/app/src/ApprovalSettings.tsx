@@ -15,15 +15,21 @@ import { shortLine, shortSummary } from "./briefWords";
 import { Brief, Info } from "./Info"; // a short line, the rest behind an i (decision 1089)
 import { stillAsks } from "./approvalWords";
 import { artifactTools } from "./artifacts";
-import { allowAllTargets, groupCounts, groupNote, groupPolicy, matches, policyGroups, toChange } from "./policyGroups";
+import { allowAllTargets, choices, groupCounts, groupNote, groupPolicy, matches, policyGroups, shownPolicy, toChange } from "./policyGroups";
 import { toolLabel } from "./steps";
 import "./approval.css";
 
 const policyWords: Record<string, string> = {
   always: "Always",
+  request: "On request",
   ask: "Ask",
   never: "Never",
 };
+
+/** Sets a tool to one choice. "On request" is no policy of its own: the person's is taken back. */
+function choose(name: string, choice: string): Promise<ToolPolicy> {
+  return choice === "request" ? resetToolPolicy(name) : setToolPolicy(name, choice);
+}
 
 function kind(t: ToolPolicy): string {
   // The artifact tools write only to the person's own artifacts, a new
@@ -68,14 +74,14 @@ function ToolRow({ tool, policies, onChanged, onSignedOut }: { tool: ToolPolicy;
             facts={[
               { label: "Tool", value: tool.name },
               { label: "From", value: tool.connector || "Keystone" },
-              ...(tool.reaches_others ? [{ label: "Always asks", value: "When it sends to or tells other people" }] : []),
+              ...(tool.reaches_others ? [{ label: "Asks", value: "When it reaches somebody you did not name" }] : []),
             ]}
           />
         </span>
         <span className="set-hint">{tool.summary || shortLine(tool.description)}</span>
         {tool.reaches_others && (
           <span className="set-pills">
-            <span className="set-pill">Always asks before it reaches other people</span>
+            <span className="set-pill">Asks before it reaches somebody you did not name</span>
           </span>
         )}
         {error && (
@@ -85,8 +91,8 @@ function ToolRow({ tool, policies, onChanged, onSignedOut }: { tool: ToolPolicy;
         )}
       </div>
       <div className="set-control">
-        <select id={id} className="input policy-select" value={tool.policy} disabled={busy} onChange={(e) => void run(() => setToolPolicy(tool.name, e.target.value))}>
-          {policies.map((p) => (
+        <select id={id} className="input policy-select" value={shownPolicy(tool)} disabled={busy} onChange={(e) => void run(() => choose(tool.name, e.target.value))}>
+          {choices([tool], policies).map((p) => (
             <option key={p} value={p}>
               {policyWords[p] ?? p}
             </option>
@@ -94,7 +100,7 @@ function ToolRow({ tool, policies, onChanged, onSignedOut }: { tool: ToolPolicy;
         </select>
         {tool.overridden ? (
           <button type="button" className="set-reset" disabled={busy} onClick={() => void run(() => resetToolPolicy(tool.name))}>
-            Reset to default: {policyWords[tool.default] ?? tool.default}
+            Reset to default: {policyWords[tool.by_request ? "request" : tool.default] ?? tool.default}
           </button>
         ) : null}
       </div>
@@ -143,7 +149,7 @@ function PolicyGroupCard({
     try {
       // One at a time, through the route each tool is set by, so each is
       // in the audit log as its own change.
-      for (const t of toChange(tools, policy)) onChanged(await setToolPolicy(t.name, policy));
+      for (const t of toChange(tools, policy)) onChanged(await choose(t.name, policy));
     } catch (e) {
       if (e instanceof ApiError && e.kind === "signed-out") onSignedOut();
       else setError("Not every tool could be set. Check that the server is running, then try again.");
@@ -163,7 +169,7 @@ function PolicyGroupCard({
           <span className="set-hint">{groupLine(connector, tools, now)}</span>
           {tools.some((t) => t.reaches_others) && (
             <span className="set-pills">
-              <span className="set-pill">Always asks before it reaches other people</span>
+              <span className="set-pill">Asks before it reaches somebody you did not name</span>
             </span>
           )}
           {error && (
@@ -179,7 +185,7 @@ function PolicyGroupCard({
                 Some of each
               </option>
             )}
-            {policies.map((p) => (
+            {choices(tools, policies).map((p) => (
               <option key={p} value={p}>
                 {policyWords[p] ?? p}
               </option>
@@ -234,7 +240,7 @@ function AllowAll({ tools, onChanged, onSignedOut }: { tools: ToolPolicy[]; onCh
             {targets.length === 0
               ? "Every tool that may run on Always already does."
               : asking
-                ? `This sets ${targets.length} ${targets.length === 1 ? "tool" : "tools"} to Always, everywhere. Reaching other people still asks, and so does a step that does not fit what you asked.`
+                ? `This sets ${targets.length} ${targets.length === 1 ? "tool" : "tools"} to Always, everywhere. A step that does not fit what you asked still asks, and so does money.`
                 : `Sets every tool to Always in one go: ${targets.length} ${targets.length === 1 ? "is" : "are"} not on it yet.`}
           </span>
           {said && (

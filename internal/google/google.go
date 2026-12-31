@@ -270,6 +270,8 @@ type Def struct {
 	// invites or tells an event's guests. Nil means no call does. It answers
 	// true for input it cannot read.
 	Reaches func(input json.RawMessage) bool
+	// Undo says that a call that reaches nobody keeps a way back (undo.go).
+	Undo bool
 	// Describe says exactly what one call will send or change, for the
 	// approval card.
 	Describe func(input json.RawMessage) string

@@ -4,7 +4,23 @@
 // it has listed. Plain values, so the grouping is tested without a page.
 
 /** What the grouping reads of a tool. */
-type Tool = { name: string; policy: string; connector?: string; no_always?: boolean };
+type Tool = { name: string; policy: string; connector?: string; no_always?: boolean; by_request?: boolean; overridden?: boolean };
+
+/**
+ * What a tool's control shows: its policy, or "request" for one the person
+ * has set nothing for that runs when they ask for what it does (P23-03).
+ * "request" is no policy of the server's: choosing it takes the person's own
+ * policy back.
+ */
+export function shownPolicy(t: Tool): string {
+  return t.by_request && !t.overridden ? "request" : t.policy;
+}
+
+/** The choices of a control over these tools, "request" among them when one of them can have it. */
+export function choices(tools: Tool[], policies: string[]): string[] {
+  if (!tools.some((t) => t.by_request)) return policies;
+  return policies.flatMap((p) => (p === "always" ? [p, "request"] : [p]));
+}
 
 /** One group of the screen: a connector's tools, or Keystone's own (connector ""). */
 export type PolicyGroup<T extends Tool> = { connector: string; tools: T[] };
@@ -25,13 +41,13 @@ export function policyGroups<T extends Tool>(tools: T[]): PolicyGroup<T>[] {
 
 /** The value a group's own control shows: the policy every tool has, or "mixed". */
 export function groupPolicy(tools: Tool[]): string {
-  const first = tools[0]?.policy ?? "";
-  return tools.every((t) => t.policy === first) ? first : "mixed";
+  const first = tools[0] ? shownPolicy(tools[0]) : "";
+  return tools.every((t) => shownPolicy(t) === first) ? first : "mixed";
 }
 
 /** The tools a group's control would change to the policy: those not on it already, and for always none that may not be. */
 export function toChange<T extends Tool & { no_always?: boolean }>(tools: T[], policy: string): T[] {
-  return tools.filter((t) => t.policy !== policy && !(policy === "always" && t.no_always));
+  return tools.filter((t) => shownPolicy(t) !== policy && !(policy === "always" && t.no_always) && !(policy === "request" && !t.by_request));
 }
 
 /** The line under a connector's control. */
@@ -42,7 +58,9 @@ export function groupNote(connector: string, count: number, policy: string): str
       ? `${connector} runs without asking, in every chat, task and scheduled run.`
       : policy === "never"
         ? `${connector}'s tools are kept from the model.`
-        : policy === "ask"
+        : policy === "request"
+          ? `${connector} runs what you ask for, and shows you a card for anything else.`
+          : policy === "ask"
           ? `Each step of ${connector} shows you a card first.`
           : `Its tools are set differently; open the list to see each one.`;
   return `Sets ${tools} at once. ${now}`;
@@ -70,8 +88,10 @@ export function allowAllTargets<T extends Tool & { no_always?: boolean }>(tools:
 
 /** A group's count line: how many of its tools are on each policy. */
 export function groupCounts(tools: Tool[]): string {
-  const n = (p: string) => tools.filter((t) => t.policy === p).length;
-  const parts = [`${n("always")} always`, `${n("ask")} ask`];
+  const n = (p: string) => tools.filter((t) => shownPolicy(t) === p).length;
+  const parts = [`${n("always")} always`];
+  if (n("request") > 0) parts.push(`${n("request")} on request`);
+  if (n("ask") > 0 || n("request") === 0) parts.push(`${n("ask")} ask`);
   if (n("never") > 0) parts.push(`${n("never")} never`);
   return parts.join(" · ");
 }

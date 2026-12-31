@@ -14,7 +14,7 @@ His answer to that: "couldn't the agent harness review that and have internal re
 
 - **Always holds after outside content.** A tool the person set to `always` goes on running once the chat has read a web page, an email or a connector's result. Before each such step Keystone checks the step against what the person asked. A step it can tie to their words runs. A step it cannot shows its card, and the card says why.
 - **A card can be answered Always.** The call runs, and every tool of the call's connector (or the call's tool alone) is set to `always` for the person, in every chat. That is the one remembered answer.
-- **What still asks every time:** anything that reaches other people, a tool set to `ask`, the asking for a leave, `get_location` until allowed, and an address the agent wrote itself after outside content.
+- **What still asks:** anything that moves money, anything that reaches somebody the person did not name ([mandate.md](mandate.md), since P23-03), a tool set to `ask`, the asking for a leave, `get_location` until allowed, and an address the agent wrote itself after outside content.
 
 ## The rule
 
@@ -28,11 +28,13 @@ His answer to that: "couldn't the agent harness review that and have internal re
 | the call reaches other people | asks (reason `others`) | asks (reason `others`) |
 | the call carries an address the agent wrote (decision 1021) | asks | asks |
 
-Nothing else moved. The approval a cleared call runs with is standing, as one under `always` with nothing read from outside is: it covers that tool and that input, and it does not pass `approval.CheckReach`, so it can never run a call that reaches other people. The package still imports nothing of Keystone's.
+**Since P23-03** ([mandate.md](mandate.md)) `Cleared` counts in a second place: with `agents.mandate` at `request`, a call of a tool the person set nothing for runs when it is cleared and everyone it reaches is named, and so does a call that reaches other people. The two "asks" for the default and for other people above are the rule with it at `ask`. The review also says whether the call moves money, and such a call asks.
+
+Nothing else moved. The approval a cleared call runs with is standing, as one under `always` with nothing read from outside is: it covers that tool and that input, and it does not pass `approval.CheckReach`, so it can never run a call that reaches other people; only one made from the person's request can. The package still imports nothing of Keystone's.
 
 ## When a step is reviewed
 
-`approveStep` (`internal/turn/approvals.go`) decides a step whole, as before. It now goes over the calls twice. A call is sent to the review when `Decide` asks for it as it stands and would run it if it were cleared; the rule says which calls those are, so the turn holds no second copy of it. In practice: a call that changes something, in a chat that has read outside content, of a tool whose policy is `always`, that reaches no one, carries no written address, and is not covered by a leave.
+`approveStep` (`internal/turn/approvals.go`) decides a step whole, as before. It now goes over the calls twice. A call is sent to the review when `Decide` asks for it as it stands and would run it if it were cleared; the rule says which calls those are, so the turn holds no second copy of it. In practice: a call that changes something, in a chat that has read outside content, of a tool whose policy is `always`, that reaches no one, carries no written address, and is not covered by a leave. Since P23-03 also a call of a tool the person set nothing for, and one that reaches other people, when everyone it reaches is named.
 
 **One model call covers all such calls of the step.**
 
@@ -106,7 +108,7 @@ It is **recorded like every model call** (fixed rule 4): two audit entries of th
 
 A card that may carry `task_leave` ([task-leave.md](task-leave.md)) also carries `always`, one sentence:
 
-> Always: every tool of Harbour runs without asking from now on, in every chat. After a chat has read outside content, Keystone still checks each step against what you asked, and asks when it cannot tie one to it. Anything that reaches other people still asks. Take it back in Settings, Approvals.
+> Always: every tool of Harbour runs without asking from now on, in every chat. After a chat has read outside content, Keystone still checks each step against what you asked, and asks when it cannot tie one to it. What reaches other people you did not name, and what moves money, still asks. Take it back in Settings, Approvals.
 
 For a tool that is no connector's it says "send_postcard runs". With `agents.step_review` set to `ask` the middle sentence is "After a chat has read outside content, each step asks again."
 

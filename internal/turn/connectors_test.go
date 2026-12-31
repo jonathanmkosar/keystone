@@ -158,6 +158,7 @@ func TestConnectorToolsAreOfferedByNameLoadedAndCalled(t *testing.T) {
 	for _, transport := range []string{connectors.TransportHTTP, connectors.TransportStdio} {
 		t.Run(transport, func(t *testing.T) {
 			g := newRig(t)
+			g.asksAsBefore()
 			notes, other := g.addConnectors(transport)
 			sv := g.serveConnectors(scripted(t, connectorScripts))
 			id := sv.newChat(g.test.ID)

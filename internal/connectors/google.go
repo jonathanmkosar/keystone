@@ -370,7 +370,7 @@ func (p *Pool) googleTool(tenantID string, c Connector, t Tool) (tools.Tool, boo
 	}
 	return tools.Tool{
 		Name: t.Name, Description: fullDescription(c, t), InputSchema: t.Schema, ReadOnly: def.ReadOnly, Inside: !c.Outside,
-		ReachesOthers: def.Reaches, Describe: def.Describe,
+		ReachesOthers: def.Reaches, Undo: def.Undo, Describe: def.Describe,
 		Run: func(ctx context.Context, in tools.Input) (string, error) {
 			if in.Store == nil || in.Store.TenantID() != tenantID {
 				return "", errors.New("this tool belongs to another person's connector, so it was not run")

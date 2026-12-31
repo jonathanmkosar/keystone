@@ -1,5 +1,7 @@
 # 0221. Outside content marks the chat, a tool brings it unless it says otherwise, and a knowledge source counts while a page does not
 
+What the mark stops was replaced by [1121](1121-a-request-is-its-own-approval.md) on December 30, 2026: a call the person asked for runs after outside content too. The mark itself stands.
+
 November 25, 2026 · decided in P7-02
 
 ## The question

@@ -23,12 +23,19 @@
 // ask, and under always when the call is not cleared. A cleared call under
 // any policy but the person's own always still asks. A call that reaches
 // other people (an email sent, an invitation or an update to an event's
-// guests) always asks and runs only on a person's own answer (P12-02),
-// cleared or not. No policy and no setting can change that: the package
-// imports nothing of Keystone's, so it can read no setting, and the fixed
-// rules check in verify fails if that ever changes. What a caller stores
-// or reads (the person's policies, whether the turn read outside content,
-// what its review found) comes in as arguments.
+// guests) asks and runs only on a person's own answer (P12-02).
+//
+// Since P23-03 (decision 1121) the caller may also say that a request counts
+// as its own approval (Call.Mandate). A call the person asked for then runs
+// with no card: one the review cleared from their words, whose every person
+// code found in those words. It is the person's own request that approves
+// it, and never what the chat read. Money asks every time, asked for or not.
+// Without Mandate the rule is as it was before.
+//
+// The package imports nothing of Keystone's, so it can read no setting, and
+// the fixed rules check in verify fails if that ever changes. What a caller
+// stores or reads (the person's policies, whether the turn read outside
+// content, what its review found) comes in as arguments.
 package approval
 
 import (
@@ -53,7 +60,8 @@ var ErrNotBuilt = ErrNoApproval
 var ErrNotThisCall = errors.New("this tool changes something, and it was not run: the approval it came with was given for another call")
 
 // ErrNotAnswered refuses a call that reaches other people when its approval
-// is not a person's own answer to it: a standing policy never covers one.
+// is neither a person's own answer to it nor their own request for it: a
+// standing policy never covers one.
 var ErrNotAnswered = errors.New("this call reaches other people, and it was not run: such a call runs only when the person approves it themselves")
 
 // Approval says a person agreed to one tool call. The zero value says
@@ -68,6 +76,10 @@ type Approval struct {
 	digest [32]byte
 	// standing says it came from the person's policy, not from an answer.
 	standing bool
+	// asked says it came from the person's own request (Call.Mandate): the
+	// review cleared the call from their words, and everyone it reaches
+	// stands in them. Only Decide sets it.
+	asked bool
 }
 
 // Granted reports whether a person agreed.
@@ -109,14 +121,15 @@ func CheckCall(readOnly bool, a Approval, tool string, input []byte) error {
 }
 
 // CheckReach is the second guard of a call that reaches other people: it
-// runs only with an approval a person gave by answering that call. Decide
-// never makes a standing approval for one; this refuses one if it ever came.
+// runs only with an approval a person gave by answering that call, or by
+// asking for it (Call.Mandate). Decide never makes any other standing
+// approval for one; this refuses one if it ever came.
 // A call that reaches nobody is not refused here.
 func CheckReach(others bool, a Approval) error {
 	if !others {
 		return nil
 	}
-	if !a.granted || a.standing {
+	if !a.granted || (a.standing && !a.asked) {
 		return ErrNotAnswered
 	}
 	return nil
@@ -198,8 +211,10 @@ const (
 	// the call is cleared.
 	ReasonOutside Reason = "outside"
 	// ReasonOthers: the call reaches other people, so it asks whatever its
-	// policy (P12-02).
+	// policy (P12-02), unless the person asked for it (P23-03).
 	ReasonOthers Reason = "others"
+	// ReasonMoney: the call moves money, so it asks every time (P23-03).
+	ReasonMoney Reason = "money"
 )
 
 // Call is what Decide is told about one call.
@@ -219,8 +234,23 @@ type Call struct {
 	// Others says the call reaches other people: it sends them a message,
 	// or invites, updates or tells the guests of an event. Such a call asks
 	// whatever its policy, since what it does cannot be taken back from
-	// them (P12-02).
+	// them (P12-02), unless the person asked for it (Mandate).
 	Others bool
+	// Mandate says that in this turn a person's request counts as their
+	// approval of what it asks for (P23-03, decision 1121): the person has
+	// left it so, and the turn works on a request of theirs. It approves
+	// nothing alone. False leaves every call as it was before.
+	Mandate bool
+	// Named says code found everyone the call reaches in the person's own
+	// words, or among the people they already write to and named there. It
+	// counts only with Mandate.
+	Named bool
+	// Undo says that what the call does can be taken back, by the tool's own
+	// kept way back (P23-02). It counts only with Mandate.
+	Undo bool
+	// Money says the call pays, buys, trades or moves money. A call that
+	// changes something then asks, whatever else is true.
+	Money bool
 	// Carries says the call, though it only reads, sends out something the
 	// agent wrote itself: an address to open that neither the person nor
 	// anything the chat read gave it. Once the turn has read outside
@@ -234,9 +264,10 @@ type Call struct {
 	// Cleared says the caller's review of this call, made from the person's
 	// own words and the call alone and never from what the chat read, found
 	// that the call follows from what the person asked (decision 1051). It
-	// counts in one place only: a tool that changes something, which the
-	// person has set to always, runs after outside content when it is set.
-	// It is never an approval and never the person's answer.
+	// counts in two places: a tool that changes something, which the person
+	// has set to always, runs after outside content when it is set; and with
+	// Mandate it says the call is one the person asked for. It is never an
+	// approval and never the person's answer.
 	Cleared bool
 }
 
@@ -253,7 +284,11 @@ type Decision struct {
 // Decide is the rule for one call.
 //
 //   - never refuses, whatever else is true;
-//   - a call that reaches other people asks, whatever its policy;
+//   - a call that changes something and moves money asks, whatever else is
+//     true: no policy, no leave and no request covers it;
+//   - a call that reaches other people asks, whatever its policy. One is let
+//     through: a call the person asked for (asked below), of a tool they
+//     have not set to ask;
 //   - a call the person's leave for a task covers runs: a tool that changes
 //     something gets an approval for this call alone, which never passes as
 //     their own answer to it;
@@ -263,41 +298,64 @@ type Decision struct {
 //     cleared and carries nothing the agent wrote itself, runs with an
 //     approval for this call alone, which never passes as their own
 //     answer to it. Under ask, under the default and under anything that
-//     is not a policy it asks, cleared or not;
+//     is not a policy it asks, cleared or not. A call the person asked for,
+//     of a tool they have set nothing for, runs too;
 //   - a tool that only reads, but sends out something the agent wrote
 //     itself, asks once the turn has read outside content, whatever its
 //     policy and whether or not it is cleared;
 //   - ask asks, and a policy that is not one of the three asks;
+//   - with Mandate, and nothing read from outside, a tool that changes
+//     something and that the person has set nothing for runs when they asked
+//     for the call or when what it does can be undone;
 //   - always runs, and a tool that changes something gets an approval that
 //     covers this call alone.
+//
+// A call is one the person asked for when Mandate is set, the call is
+// cleared, it carries nothing the agent wrote itself, and it is Named. One
+// that reaches nobody and can be undone need not be named: a draft to
+// somebody they did not spell out is a draft.
 func Decide(c Call) Decision {
 	p := c.Policy
 	if p == "" {
 		p = DefaultFor(c.Tool, c.ReadOnly)
 	}
+	unset := c.Policy == "" && !askFirst[c.Tool]
+	asked := c.Mandate && c.Cleared && !c.Carries && (c.Named || (c.Undo && !c.Others))
+	run := func(asked bool) Decision {
+		return Decision{Verdict: VerdictRun, Approval: Approval{granted: true, tool: c.Tool, digest: digest(c.Input), standing: true, asked: asked}}
+	}
 	switch {
 	case p == Never:
 		return Decision{Verdict: VerdictRefuse, Reason: ReasonPolicy}
+	case c.Money && !c.ReadOnly:
+		return Decision{Verdict: VerdictAsk, Reason: ReasonMoney}
+	case c.Others && asked && (unset || p == Always):
+		return run(true)
 	case c.Others:
 		return Decision{Verdict: VerdictAsk, Reason: ReasonOthers}
 	case c.Leave.covers(c.Tool):
 		if c.ReadOnly {
 			return Decision{Verdict: VerdictRun}
 		}
-		return Decision{Verdict: VerdictRun, Approval: Approval{granted: true, tool: c.Tool, digest: digest(c.Input), standing: true}}
+		return run(false)
 	case !c.ReadOnly && c.Outside:
 		if p == Always && c.Cleared && !c.Carries {
-			return Decision{Verdict: VerdictRun, Approval: Approval{granted: true, tool: c.Tool, digest: digest(c.Input), standing: true}}
+			return run(false)
+		}
+		if unset && asked {
+			return run(false)
 		}
 		return Decision{Verdict: VerdictAsk, Reason: ReasonOutside}
 	case c.Carries && c.Outside:
 		return Decision{Verdict: VerdictAsk, Reason: ReasonOutside}
+	case !c.ReadOnly && unset && c.Mandate && (asked || c.Undo):
+		return run(false)
 	case p != Always:
 		return Decision{Verdict: VerdictAsk, Reason: ReasonPolicy}
 	case c.ReadOnly:
 		return Decision{Verdict: VerdictRun}
 	}
-	return Decision{Verdict: VerdictRun, Approval: Approval{granted: true, tool: c.Tool, digest: digest(c.Input), standing: true}}
+	return run(false)
 }
 
 // Answer is a person's answer to one call that asked: the call, and whether

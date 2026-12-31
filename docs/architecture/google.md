@@ -14,14 +14,14 @@ Each is offered as `<connector>_<name>`, by name until `load_tools` loads it, an
 | --- | --- | --- |
 | `gmail_search` | Reads: Gmail's own search words, up to `agents.google_list_max` messages, each with its id, sender, recipients, date, subject and opening words. | Never, unless set to ask. |
 | `gmail_read` | Reads one message: its headers, labels, attachments' names, and its text (the plain part, or the HTML part with the markup taken out). | Never, unless set to ask. |
-| `gmail_draft` | Saves a draft in the person's mailbox. Nothing is sent. | By default, as any tool that changes something; after outside content, always. |
-| `gmail_send` | Sends an email; with `draft_id`, rewrites that draft as given and sends it, so what is sent is what the card showed. | **Always**, whatever the policy: it reaches other people. Never refuses it. |
+| `gmail_draft` | Saves a draft in the person's mailbox. Nothing is sent. | No: it can be undone. After outside content, unless it was asked for. |
+| `gmail_send` | Sends an email; with `draft_id`, rewrites that draft as given and sends it, so what is sent is what the card showed. | Unless the person asked for it and named everyone it goes to. Never refuses it. |
 | `calendar_list_events`, `calendar_get_event` | Read the events of a calendar the person owns. | Never, unless set to ask. |
-| `calendar_create_event` | Adds an event. | With no guests, by the person's policy (ask by default). With guests, **always**: Google sends each an invitation. |
-| `calendar_update_event` | Changes an event's title, time, place, description or guests. | With no guests besides the person, by the policy. With guests, or a change that invites or takes off guests, **always**. |
-| `calendar_delete_event` | Deletes an event. | With no guests, by the policy. With guests (the organizer counts, when it is not the person), **always**. |
+| `calendar_create_event` | Adds an event. | With no guests, no: it can be undone; after outside content, unless it was asked for. With guests, unless it was asked for and each was named: Google sends each an invitation. |
+| `calendar_update_event` | Changes an event's title, time, place, description or guests. | As for a new event. The guests are everyone on it, and everyone invited or taken off. |
+| `calendar_delete_event` | Deletes an event. | As for a new event. The organizer counts as a guest when it is not the person. |
 
-**A call that reaches other people** asks whatever the person set (decision [0351](decisions/0351-a-call-that-reaches-other-people-always-asks.md)). `tools.Tool.ReachesOthers` says so from the call's input; the turn passes it to `approval.Decide` as `Others`, which asks with the reason `others` under `always` and `ask`, and still refuses under `never`. `tools.Run` refuses a call that reaches others unless its approval is the person's own answer to it, so a standing policy can never cover one even if `Decide` were wrong. A scheduled run or a background task that wants to send waits for the card in its chat like any turn.
+The table is for a tool the person has set nothing for, with `agents.mandate` as shipped ([mandate.md](mandate.md), decision [1121](decisions/1121-a-request-is-its-own-approval.md)). `tools.Tool.ReachesOthers` says from the call's input whether it reaches other people; the turn passes it to `approval.Decide` as `Others`, which asks with the reason `others` unless the person asked for the call and named everyone in it, and still refuses under `never`. `tools.Run` refuses a call that reaches others unless its approval is the person's own answer or request, so a standing policy can never cover one even if `Decide` were wrong. A scheduled run or a background task that wants to send to somebody its words do not name waits for the card in its chat like any turn.
 
 **The approval card says exactly what will happen.** Each tool's `Describe` writes it from the call's input, one fact to a line:
 

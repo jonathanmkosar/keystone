@@ -136,7 +136,7 @@ func span(d time.Duration) string {
 func what(sc Scope) string { return "use " + list(sc.Tools) }
 
 // StillAsks is what a leave never covers, said on the card.
-const StillAsks = "Anything that reaches other people still asks each time."
+const StillAsks = "What reaches other people you did not name, and what moves money, still asks."
 
 // Card is the card's sentence for one call.
 func Card(sc Scope, lasts time.Duration) string {

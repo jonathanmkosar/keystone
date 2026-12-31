@@ -119,7 +119,7 @@
 /* The policy for each tool, on the Approvals settings screen. */
 
 .policy-select {
-  width: 120px;
+  width: 136px;
 }
 
 /* Allow all, the search, and each group: its one control, then its tools folded under it. */
@@ -163,7 +163,7 @@
 }
 
 .policy-tool .set-control select.policy-select {
-  width: 108px;
+  width: 132px;
   min-width: 0;
 }
 
@@ -182,7 +182,7 @@
 
   .policy-tool .set-control {
     flex: none;
-    width: 108px;
+    width: 132px;
     align-items: stretch;
   }
 

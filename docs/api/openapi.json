@@ -41534,6 +41534,9 @@
                     "tools": {
                       "items": {
                         "properties": {
+                          "by_request": {
+                            "type": "boolean"
+                          },
                           "connector": {
                             "type": "string"
                           },
@@ -41628,6 +41631,9 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "by_request": {
+                      "type": "boolean"
+                    },
                     "connector": {
                       "type": "string"
                     },
@@ -41730,6 +41736,9 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "by_request": {
+                      "type": "boolean"
+                    },
                     "connector": {
                       "type": "string"
                     },

@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { alwaysAnswer, alwaysAnswered, answeredTag, answeredWords, leaveTool, stillAsks, taskAnswer, thirdAnswer, waitingCards } from "../src/approvalWords.ts";
 
 const words =
-  "Skip the review: every tool of Harbour runs without asking in this chat for the next 30 minutes, whatever it does. Anything that reaches other people still asks.";
+  "Skip the review: every tool of Harbour runs without asking in this chat for the next 30 minutes, whatever it does. What reaches other people you did not name, and what moves money, still asks.";
 
 test("only a waiting card that carries the sentence is answered for the task", () => {
   const got = taskAnswer({
@@ -64,7 +64,7 @@ test("an answered card says what became of it, and a leave says it was allowed",
 
 // P10-31: the answer that is remembered for good.
 const always =
-  "Always: every tool of Harbour runs without asking from now on, in every chat. After a chat has read outside content, Keystone still checks each step against what you asked, and asks when it cannot tie one to it. Anything that reaches other people still asks. Take it back in Settings, Approvals.";
+  "Always: every tool of Harbour runs without asking from now on, in every chat. After a chat has read outside content, Keystone still checks each step against what you asked, and asks when it cannot tie one to it. What reaches other people you did not name, and what moves money, still asks. Take it back in Settings, Approvals.";
 
 test("only a waiting card that carries the sentence is answered for good", () => {
   const got = alwaysAnswer({ tool: "harbour_add_berth", status: "pending", always });
@@ -87,7 +87,7 @@ test("a card shows one remembered answer: Always when it carries it, else the ta
 
 test("the words say what stays true after Always", () => {
   assert.match(alwaysAnswered, /^Approved\. It runs now/);
-  for (const part of ["does not run on Always alone", "checks the step against what you asked", "Anything that reaches other people asks every time", "switched that check off"]) {
+  for (const part of ["does not run on Always alone", "checks the step against what you asked", "reaches somebody you did not name asks", "moves money asks every time", "switched that check off"]) {
     assert.ok(stillAsks.join(" ").includes(part), part);
   }
 });

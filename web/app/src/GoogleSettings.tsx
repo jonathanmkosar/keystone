@@ -124,8 +124,8 @@ export function GoogleSettings({ onSignedOut, onChanged }: { onSignedOut: () => 
           short="Your own Gmail and Google Calendar, for your chats to search and read."
           more={[
             "What a chat reads there is outside content.",
-            "Sending an email, or telling guests of a change, always asks you first, whatever Approvals says.",
-            "A draft, or a change to an event only you are on, asks first unless you set it otherwise.",
+            "An email or an invitation goes when you asked for it and named who it is for. Anything else to other people asks you first.",
+            "A draft, or a change to an event only you are on, can be undone, so it does not ask while the chat has read nothing from outside.",
           ]}
         />
       </div>

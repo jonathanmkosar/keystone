@@ -93,9 +93,11 @@ type Approval struct {
 	Summary string `json:"summary"`
 	// Input is the call's arguments, a JSON object.
 	Input json.RawMessage `json:"input"`
-	// Reason is policy (the person's policy for the tool says to ask) or
-	// outside (the chat has read outside content, so every tool that
-	// changes something asks). Why says it in a sentence.
+	// Reason is policy (the person's policy for the tool says to ask),
+	// outside (the chat has read outside content, and the call is not one
+	// they asked for), others (it reaches other people they did not name) or
+	// money (it moves money, which asks every time). Why says it in a
+	// sentence.
 	Reason string `json:"reason"`
 	Why    string `json:"why"`
 	// Status is pending, approved, declined, expired or stopped.
@@ -274,6 +276,7 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 	facts := make([]stepCall, len(calls))
 	var judge []review.Call
 	withheld := r.withholder(ctx, s, t) // P15-04 (withheld.go)
+	var req *request                    // P23-03: what the person asked for, read once a call changes something (request.go)
 	for i, c := range calls {
 		tool, known := r.toolFor(t, c.Name)
 		if !known || withheld(c.Name) != "" { // P15-04: a withheld tool is not asked about; the registry refuses it
@@ -308,6 +311,13 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		carries := outside && r.carriesOut(ctx, s, t, c)
 		f := stepCall{tool: tool, known: true, set: set, why: why,
 			call: approval.Call{Tool: c.Name, Input: c.Input, ReadOnly: tool.ReadOnly, Policy: pol, Outside: outside, Others: tool.Reaches(c.Input), Carries: carries, Leave: covered}}
+		if !tool.ReadOnly {
+			if req == nil {
+				q := r.requestOf(ctx, s, t)
+				req = &q
+			}
+			req.put(&f.call, tool, c)
+		}
 		// P10-31: a call asks for a review when it asks as it stands and
 		// would run if the review cleared it. The rule says which those
 		// are, so nothing of it is said twice here. A call that was decided
@@ -320,7 +330,7 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		switch {
 		case !needs || (kept && got.used):
 		case kept && got.Status == approvalStanding && got.review == reviewCleared:
-			f.rev = reviewed{state: reviewCleared, why: got.reviewWhy}
+			f.rev = reviewed{state: reviewCleared, why: got.reviewWhy, free: true}
 		case !kept || got.Status == approvalStanding:
 			judge = append(judge, review.Call{ID: c.ID, Tool: c.Name, Input: inputOf(c.Input)})
 		}
@@ -351,6 +361,8 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			f.rev = v
 		}
 		f.call.Cleared = f.rev.state == reviewCleared
+		f.call.Money = f.call.Money || f.rev.money
+		f.call.Mandate = f.call.Mandate && (f.rev.state == "" || f.rev.free) // the review must also have said that no money moves
 		tool, readOnly, carries, set := f.tool, f.call.ReadOnly, f.call.Carries, f.set
 		d := approval.Decide(f.call)
 		got, kept := have[c.ID]
@@ -370,11 +382,14 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 		case d.Verdict == approval.VerdictAsk:
 			// P10-08: get_location's own sentence (getlocation.go).
 			sentence := whyAsk(c.Name, d.Reason, f.why, set, polsOK)
+			if req != nil && req.on { // P23-03: what was missing from the request (request.go)
+				sentence = whyBeyond(sentence, c.Name, d.Reason, f)
+			}
 			if carries && readOnly && d.Reason == approval.ReasonOutside {
 				sentence = WhyCarries
 			}
 			// P10-31: a call the review did not clear says so (review.go).
-			if more := f.rev.sentence(); more != "" && d.Reason == approval.ReasonOutside {
+			if more := f.rev.sentence(); more != "" && (d.Reason == approval.ReasonOutside || (d.Reason != approval.ReasonMoney && f.rev.state != reviewCleared)) {
 				sentence += " " + more
 			}
 			a, err := r.ask(s, t, step, tail, c, tool, d.Reason, sentence)
@@ -394,12 +409,14 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 			plans[i] = planned{verdict: approval.VerdictAsk, row: a.ID}
 			waiting = true
 		case !readOnly:
-			// It runs under the person's standing policy, once.
-			id, err := r.standing(s, t, step, tail, c, tool)
+			// It runs under the person's standing word, once: their policy, or
+			// their request for it.
+			ran := ranWhy(f.call)
+			id, err := r.standing(s, t, step, tail, c, tool, ran)
 			if err == nil && f.call.Cleared {
 				// A cleared call's row says so, or the call would be judged
 				// again on the next pass: unrecorded, it does not run.
-				err = noteReview(s, id, f.rev)
+				err = noteCleared(s, id, f.rev, ran)
 			}
 			if err != nil {
 				r.logf("turns: %s turn %s: recording the call to %s: %v", t.requestID, t.ID, c.Name, err)
@@ -450,6 +467,8 @@ func (r *Runner) approveStep(ctx context.Context, s *tenant.Store, t row, step i
 // askWhy is the sentence a card gives for asking.
 func askWhy(reason approval.Reason, outside string, set, policiesRead bool) string {
 	switch {
+	case reason == approval.ReasonMoney: // P23-03
+		return whyMoney
 	case reason == approval.ReasonOthers: // P12-02
 		return "Asking because this reaches other people, so it always asks, whatever you have set."
 	case reason == approval.ReasonOutside:
@@ -718,15 +737,15 @@ func (r *Runner) ask(s *tenant.Store, t row, step int, tail int64, c seam.Block,
 
 // standing records a call of a tool that changes something that runs under
 // the person's standing policy, so it is run once, and returns its id.
-func (r *Runner) standing(s *tenant.Store, t row, step int, tail int64, c seam.Block, tool tools.Tool) (string, error) {
+func (r *Runner) standing(s *tenant.Store, t row, step int, tail int64, c seam.Block, tool tools.Tool, why string) (string, error) {
 	id, err := newID()
 	if err != nil {
 		return "", err
 	}
 	_, err = s.DB().Exec(`INSERT INTO tool_approvals(id, turn_id, chat_id, step, message_id, call_id, tool, input, summary, reason, why, status, asked_at)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, 'policy', 'Ran under your policy for this tool: always.', 'standing', ?)
+		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, 'policy', ?, 'standing', ?)
 		ON CONFLICT(turn_id, message_id, call_id) DO NOTHING`,
-		id, t.ID, t.ChatID, step, tail, c.ID, c.Name, string(inputOf(c.Input)), tools.Summary(tool, inputOf(c.Input)), stamp())
+		id, t.ID, t.ChatID, step, tail, c.ID, c.Name, string(inputOf(c.Input)), tools.Summary(tool, inputOf(c.Input)), why, stamp())
 	if err != nil {
 		return "", err
 	}
