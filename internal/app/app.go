@@ -43,6 +43,7 @@ import (
 	"keystone/internal/subagents"
 	"keystone/internal/suggestions"
 	"keystone/internal/tenant"
+	"keystone/internal/testtenant"
 	"keystone/internal/tools"
 	"keystone/internal/tools/leave"
 	"keystone/internal/tools/web"
@@ -376,7 +377,7 @@ func routes(c Config, log *api.Log) []api.Route {
 		c.money = moneyapi.New(moneyapi.Options{Install: c.Install, Config: c.Money, Logf: log.Printf, Now: c.Clock}) // P30
 	}
 	if c.nightly == nil {
-		c.nightly = nightly.New(c.Install, log, c.Clock) // P13-06
+		c.nightly = nightly.New(c.Install, log, c.Clock, testtenant.IsTest) // P13-06
 	}
 	if c.brief == nil {
 		c.brief = c.newBrief(log) // P22-09, after the notifier that tells of it
@@ -517,7 +518,7 @@ func Handler(c Config) (http.Handler, error) {
 		c.money = moneyapi.New(moneyapi.Options{Install: c.Install, Config: c.Money, Logf: log.Printf, Now: c.Clock}) // P30
 	}
 	if c.nightly == nil {
-		c.nightly = nightly.New(c.Install, log, c.Clock) // P13-06
+		c.nightly = nightly.New(c.Install, log, c.Clock, testtenant.IsTest) // P13-06
 	}
 	if c.brief == nil {
 		c.brief = c.newBrief(log) // P22-09, after the notifier that tells of it

@@ -398,6 +398,12 @@
   padding-top: calc(72px + env(safe-area-inset-top, 0px));
 }
 
+/* Inside the iPhone app its own bar is above the page, so there is no header to start under. */
+.main.is-phone.is-app .content,
+.main.is-phone.is-app .chat-scroll {
+  padding-top: 0;
+}
+
 /* Under the drawer's scrim (z-index 10), over the page. Taps on its empty
    parts and its fade reach the page beneath. */
 .float-header {

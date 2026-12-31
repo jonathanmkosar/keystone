@@ -7,6 +7,7 @@ import { useNarrow } from "./PhoneSheet";
 import { places, titleFor } from "./places"; // shared with the frame drawn while the app loads (Loading.tsx)
 import { ChatTitle } from "./ChatTitle";
 import { Icon } from "./Icon";
+import { inApp } from "./inApp";
 import { IncognitoButton, IncognitoPill } from "./Incognito";
 import { ChatProjectChip } from "./Projects";
 import { SideMenu } from "./SideMenu";
@@ -57,6 +58,17 @@ export function Shell({
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
   }, [drawerOpen]);
+
+  // Inside the iPhone app, whose own bar and side menu are over the page: neither is drawn twice.
+  if (inApp(navigator.userAgent)) {
+    return (
+      <div className="frame sidebar-closed">
+        <main className={narrow ? "main is-phone is-app" : "main"}>
+          <div className="content">{children}</div>
+        </main>
+      </div>
+    );
+  }
 
   const frame = ["frame", open ? "" : "sidebar-closed", drawer ? "drawer-open" : ""].filter(Boolean).join(" ");
   // On a phone the header floats over the page (P10-07): a chat and the new

@@ -15,8 +15,9 @@ export function deviceLine(d: Device, ago: (iso: string) => string, day: (iso: s
   const signedIn = `signed in ${how ? `${how} ` : ""}on ${day(d.created)}`;
   if (d.current) return `This device · ${signedIn}`;
   if (!d.seen) return signedIn[0].toUpperCase() + signedIn.slice(1);
+  // Inside the sentence the words are small, and a month keeps its capital.
   const when = ago(d.seen);
-  return `Last used ${when[0].toLowerCase()}${when.slice(1)} · ${signedIn}`;
+  return `Last used ${when === "Just now" || when === "Yesterday" ? when.toLowerCase() : when} · ${signedIn}`;
 }
 
 /** What is wrong with a new password, or nothing. */

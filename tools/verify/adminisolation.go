@@ -673,14 +673,35 @@ func adminDoorWalk(string) ([]string, error) {
 	return a.problems, nil
 }
 
+// adminChangesOnEmpty is every admin route that changes an install setting
+// when it is called with an empty body, as the walk calls them, and the
+// setting. Its log holds the change's own pair, naming the setting, inside
+// the call's: those four and no other.
+var adminChangesOnEmpty = map[string]string{
+	"POST /api/v1/admin/backups/key": "backup.nightly_key", // decision 1130
+}
+
 // wantBothLogs holds one admin call: two entries in the admin log, the
-// admin's, before and after; and in each person's log nothing, or the
+// admin's, before and after, with the change's pair between them for a route
+// in adminChangesOnEmpty; and in each person's log nothing, or the
 // admin's own pair for the same route.
 func (a *adminWalk) wantBothLogs(name, action string, rec *httptest.ResponseRecorder) error {
 	id := rec.Header().Get("X-Request-Id")
 	got, err := a.adminLog(id)
 	if err != nil {
 		return err
+	}
+	if key, changes := adminChangesOnEmpty[name]; changes {
+		if len(got) != 4 {
+			a.fail("%s, called by the admin, is in the admin log as %d entries (want 4: the call's two, and the change of %s's two between them)", name, len(got), key)
+			return nil
+		}
+		for i, want := range []audit.Outcome{audit.OutcomeStarted, audit.OutcomeOK} {
+			if e := got[i+1]; e.Actor != adminview.ActorPrefix+a.account || e.Outcome != want || e.Action != action || !strings.Contains(e.Sent, `"`+key+`"`) {
+				a.fail("%s, called by the admin, does not have its change of %s in the admin log, before and after", name, key)
+			}
+		}
+		got = []audit.Entry{got[0], got[3]}
 	}
 	if len(got) != 2 || got[0].Actor != adminaccount.ActorPrefix+a.account || got[0].Outcome != audit.OutcomeStarted || got[1].Status != rec.Code || got[0].Action != action {
 		a.fail("%s, called by the admin, is in the admin log as %d entries (want 2: started, then status %d)", name, len(got), rec.Code)

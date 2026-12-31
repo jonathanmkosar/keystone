@@ -21,7 +21,7 @@ import (
 func TestNightlyBackupsAreSetUp(t *testing.T) {
 	g := newRig(t, false)
 	t.Cleanup(func() { settings.UseInstalled(nil) })
-	keeper := nightly.New(g.in, nil, nil)
+	keeper := nightly.New(g.in, nil, nil, func(*tenant.Store) (bool, error) { return false, nil })
 	g.routes = append(g.routes, BackupRoutes(BackupOptions{View: adminview.New(g.in), Keeper: keeper})...)
 	var err error
 	if g.h, err = api.Handler(api.Options{Install: g.in, MaxBodyBytes: 1 << 16, Heartbeat: time.Second, Admin: g.o}, g.routes); err != nil {

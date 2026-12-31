@@ -13,6 +13,7 @@ import (
 	"keystone/internal/problems"
 	"keystone/internal/secrets"
 	"keystone/internal/tenant"
+	"keystone/internal/testtenant"
 	"keystone/settings"
 )
 
@@ -41,7 +42,7 @@ func newRig(t *testing.T) *rig {
 		t.Fatal(err)
 	}
 	g := &rig{t: t, in: in, folder: t.TempDir(), private: private, id: one.ID, now: time.Date(2026, 3, 4, 3, 0, 0, 0, time.Local)}
-	g.k = New(in, nil, func() time.Time { return g.now })
+	g.k = New(in, nil, func() time.Time { return g.now }, testtenant.IsTest)
 	g.set(map[string]string{KeyFolder: g.folder, KeyPublic: public, KeyKeep: "3"})
 	t.Cleanup(func() { settings.UseInstalled(nil) })
 	return g
@@ -163,7 +164,7 @@ func TestAMissingFolderIsSaidAndTriedAgain(t *testing.T) {
 	}
 	g.now = g.now.Add(time.Hour)
 	// A restart reads what happened from the data folder.
-	g.k = New(g.in, nil, func() time.Time { return g.now })
+	g.k = New(g.in, nil, func() time.Time { return g.now }, testtenant.IsTest)
 	if g.k.Status().Problem == "" {
 		t.Error("a restart forgot the failure")
 	}

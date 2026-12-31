@@ -25,7 +25,6 @@ import (
 	"keystone/internal/backup"
 	"keystone/internal/problems"
 	"keystone/internal/tenant"
-	"keystone/internal/testtenant"
 	"keystone/settings"
 )
 
@@ -62,6 +61,8 @@ type Keeper struct {
 	log *api.Log
 	now func() time.Time
 	g   Goer
+	// invented says a person is the test tenant, who has no backup.
+	invented func(*tenant.Store) (bool, error)
 
 	mu      sync.Mutex
 	running bool
@@ -78,12 +79,14 @@ type record struct {
 	Problem string    `json:"problem,omitempty"`
 }
 
-// New returns the keeper. now may be nil.
-func New(in *tenant.Install, log *api.Log, now func() time.Time) *Keeper {
+// New returns the keeper. now may be nil. invented says whether a store is
+// the test tenant's: it is given, not imported, since the admin's routes
+// reach this package and may reach none that holds a person's content.
+func New(in *tenant.Install, log *api.Log, now func() time.Time, invented func(*tenant.Store) (bool, error)) *Keeper {
 	if now == nil {
 		now = time.Now
 	}
-	return &Keeper{in: in, log: log, now: now}
+	return &Keeper{in: in, log: log, now: now, invented: invented}
 }
 
 type config struct {
@@ -249,7 +252,7 @@ func sentence(failed []error) string {
 // one makes one person's backup and removes their oldest. The test tenant
 // has none: all of it is invented.
 func (k *Keeper) one(id string, s *tenant.Store, c config, at, since time.Time) (skip bool, err error) {
-	test, err := testtenant.IsTest(s)
+	test, err := k.invented(s)
 	if err != nil || test {
 		return test, err
 	}
