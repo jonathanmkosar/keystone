@@ -75,6 +75,9 @@ type withdrawing struct {
 // Unwrap returns the adapter's own store inside one Open handed back. An
 // adapter's tests use it to reach their own type; nothing else should.
 func Unwrap(s Store) Store {
+	if a, ok := s.(*together); ok {
+		s = a.Store
+	}
 	if w, ok := s.(*withdrawing); ok {
 		return w.Store
 	}

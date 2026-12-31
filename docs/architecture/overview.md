@@ -611,6 +611,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1121 | [A request is its own approval](decisions/1121-a-request-is-its-own-approval.md) |
 | 1123 | [Code runs in a sealed engine, not a sealed machine](decisions/1123-code-runs-in-a-sealed-engine.md) |
 | 1124 | [A memory travels sealed, in an open format](decisions/1124-a-memory-travels-sealed-in-an-open-format.md) |
+| 1125 | [Stores are read together, and named by their adapters](decisions/1125-stores-are-read-together-and-named-by-their-adapters.md) |
 | 1122 | [A fix is tried before it is shown](decisions/1122-a-fix-is-tried-before-it-is-shown.md) |
 | 1110 | [Goals and promises are heard in the memory pass's own call](decisions/1110-goals-and-promises-are-heard-in-the-memory-passs-own-call.md) |
 | 1109 | [Work for every person goes through one walk](decisions/1109-work-for-every-person-goes-through-one-walk.md) |

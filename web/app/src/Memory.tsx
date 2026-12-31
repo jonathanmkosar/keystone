@@ -36,7 +36,7 @@ import {
   type OldFact,
   type Remembered,
 } from "./memoryCalls";
-import { byTitle, factsOf, groupChoices, groupFrom, groupName, groupShown, hasPages, importWords, inOrder, memorySwitches, revisedWords, updatedWords, type ImportDone, type SwitchRow } from "./memoryPages";
+import { alsoWords, byTitle, factsOf, groupChoices, groupFrom, groupName, groupShown, hasPages, importWords, inOrder, memorySwitches, revisedWords, storeName, updatedWords, type ImportDone, type SwitchRow } from "./memoryPages";
 import { waymarksLink, waymarksTarget } from "./waymarksLink";
 import "./memory.css";
 
@@ -57,12 +57,6 @@ function failure(e: unknown, fallback: string): string {
 function day(when: string): string {
   const d = new Date(when);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-}
-
-function storeName(adapter: string): string {
-  if (adapter === "built-in") return "Keystone's built-in store";
-  if (adapter === "waymarks") return "Waymarks";
-  return "No knowledge store";
 }
 
 type Editing = { source: string; fact: string; mode: "correct" | "forget" } | null;
@@ -591,6 +585,7 @@ export function Memory() {
                   aria-expanded={saving}
                   onClick={() => {
                     setSealed(null);
+                    setSaid(null);
                     setSaving(!saving);
                   }}
                 >
@@ -614,6 +609,7 @@ export function Memory() {
             {storeName(m.store.adapter)}. {m.store.can_write_pages ? "What is kept here is found again in your chats. Open a page to change or remove it." : m.store.note}
           </p>
         )}
+        {alsoWords(m.store.also) && <p className="quiet mem-store">{alsoWords(m.store.also)}</p>}
         {m.store.unavailable && (
           <p className="mem-problem" role="alert">
             {m.store.unavailable}

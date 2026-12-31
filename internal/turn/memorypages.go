@@ -137,12 +137,24 @@ func (r *Runner) memoryPage(w http.ResponseWriter, req *http.Request, c api.Call
 		return
 	}
 	defer ks.Close()
-	p, err := ks.ReadPage(req.Context(), req.PathValue("id"))
+	ctx, id := req.Context(), req.PathValue("id")
+	caps := ks.Capabilities()
+	if _, _, elsewhere := knowledge.Elsewhere(id); elsewhere {
+		// A page of another store the person holds things in, to read only (P28-03).
+		all, err := r.openStores(ctx, c.Store, r.setting(ctx, c.Store, knowledge.SettingAdapter))
+		if err != nil {
+			r.pageFailed(w, req, c, err)
+			return
+		}
+		defer all.Close()
+		ks, caps = all, knowledge.Capabilities{}
+	}
+	p, err := ks.ReadPage(ctx, id)
 	if err != nil {
 		r.pageFailed(w, req, c, err)
 		return
 	}
-	api.WriteJSON(w, http.StatusOK, pageView(p, ks.Capabilities()))
+	api.WriteJSON(w, http.StatusOK, pageView(p, caps))
 }
 
 func (r *Runner) memoryPageNew(w http.ResponseWriter, req *http.Request, c api.Call) {

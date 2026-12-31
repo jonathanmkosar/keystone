@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"strings"
 	"time"
 
 	"keystone/internal/adapters"
@@ -106,7 +107,7 @@ func storeLine(ctx context.Context, s *tenant.Store, reg []settings.Setting, vec
 	}
 	defer ks.Close()
 	if !ks.Capabilities().PageVectors {
-		return fmt.Sprintf("%s takes no vectors as it is set up. For Waymarks, the vault needs an embedder token: tenant secret set %s knowledge.waymarks.embedder", adapter, s.TenantID())
+		return strings.TrimSpace(fmt.Sprintf("%s takes no vectors as it is set up. %s", adapter, knowledge.Described(adapter).VectorsHow))
 	}
 	needs, err := ks.VectorsNeeded(ctx, vectorModel, checkNeeded)
 	if err != nil {

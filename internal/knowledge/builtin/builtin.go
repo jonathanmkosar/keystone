@@ -40,7 +40,17 @@ const (
 	SettingVectorsNeeded = "knowledge.builtin_vectors_needed_max"
 )
 
-func init() { knowledge.Register(Name, open) }
+func init() {
+	knowledge.Register(Name, open)
+	knowledge.Describe(Name, knowledge.About{Holds: holds})
+}
+
+// holds says whether the person has a page or a source here (P28-03).
+func holds(ctx context.Context, t *tenant.Store) (bool, error) {
+	var has bool
+	err := t.DB().QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM knowledge_pages) OR EXISTS(SELECT 1 FROM knowledge_sources)").Scan(&has)
+	return has, err
+}
 
 // limits are the settings' values, read once when the store is opened.
 type limits struct {

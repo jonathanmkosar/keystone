@@ -31764,6 +31764,27 @@
                         "adapter": {
                           "type": "string"
                         },
+                        "also": {
+                          "items": {
+                            "properties": {
+                              "adapter": {
+                                "type": "string"
+                              },
+                              "pages": {
+                                "type": "integer"
+                              },
+                              "unavailable": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "adapter",
+                              "pages"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
                         "can_add": {
                           "type": "boolean"
                         },

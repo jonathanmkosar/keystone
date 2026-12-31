@@ -48,7 +48,7 @@ func (r *Runner) person(ctx context.Context, s *tenant.Store, t row, mayReadSens
 
 	var ks knowledge.Store
 	if name, found := get(knowledge.SettingAdapter); found {
-		opened, err := knowledge.Open(ctx, name, s)
+		opened, err := r.openStores(ctx, s, name)
 		if err != nil {
 			r.logf("turns: %s turn %s: the knowledge store did not open, so no map is sent: %v", t.requestID, t.ID, err)
 		} else {

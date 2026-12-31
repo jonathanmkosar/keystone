@@ -147,7 +147,7 @@ func (f *Found) rank(ctx context.Context, ks knowledge.Store, words []knowledge.
 		}
 		out := make([]ranked, len(words))
 		for i, h := range words {
-			out[i] = ranked{hit: h, passes: h.Score >= o.MinScore}
+			out[i] = ranked{hit: h, passes: h.Passed || h.Score >= o.MinScore}
 		}
 		return out, nil
 	}
@@ -179,7 +179,7 @@ func merge(words, near []knowledge.Hit, o Options) []ranked {
 	place := 0
 	for _, h := range words {
 		r := ranked{hit: h, foundBy: FoundByWords}
-		if h.Score >= o.MinScore {
+		if h.Passed || h.Score >= o.MinScore {
 			place++
 			r.passes, r.wordsAt = true, place
 			r.merged += m.WordsWeight / (m.RankConstant + float64(place))
@@ -189,7 +189,7 @@ func merge(words, near []knowledge.Hit, o Options) []ranked {
 	}
 	place = 0
 	for _, h := range near {
-		passes := h.Score >= m.MinScore
+		passes := h.Passed || h.Score >= m.MinScore
 		score := 0.0
 		if passes {
 			place++

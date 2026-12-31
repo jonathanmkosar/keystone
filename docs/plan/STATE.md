@@ -262,6 +262,8 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P28-03, several stores read as one, provisional until the owner has something in two: chats read every store a person holds something in, write to one, and a fact is forgotten where it is kept (knowledge 028, decision 1125)
+- P28-02, stores are named by their adapters: a check counts where Waymarks is named outside its own parts, and the list may only shrink; P28's part 1 is covered by P12-06 (knowledge 028, decision 1125)
 - P28-01, a copy of a whole memory, provisional until the owner saves one: pages, sources, facts with what replaced them, groups and profile in one sealed file, brought in here or in another store (knowledge 027, decision 1124)
 - P25-01, code it writes runs sealed off, provisional on the owner's use: a model may run JavaScript to count, convert or loop over tools that read, with no files, network or keys but what its call names (agents 078, decision 1123)
 - P27-01, what went wrong and its fix, provisional on the owner's use: Not right under a reply, undos, declines, loops and failing tools are looked at by a private model, and a skill or setting that would stop it waits for his yes on the Skills page's Fixes tab (agents 077, decision 1122)

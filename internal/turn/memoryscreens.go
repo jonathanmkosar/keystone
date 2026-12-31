@@ -55,6 +55,18 @@ type MemoryStore struct {
 	// Unavailable says the store could not be read, and why. What the
 	// memory pass added is listed from Keystone's own record all the same.
 	Unavailable string `json:"unavailable,omitempty"`
+	// Also are the person's other stores, read beside this one and never
+	// written to (P28-03).
+	Also []MemoryAlso `json:"also,omitempty"`
+}
+
+// MemoryAlso is one store read beside the main one.
+type MemoryAlso struct {
+	Adapter string `json:"adapter"`
+	// Pages are how many it has that the main store does not.
+	Pages int `json:"pages"`
+	// Unavailable says it did not answer just now.
+	Unavailable bool `json:"unavailable,omitempty"`
 }
 
 // Remembered is one source the memory pass added: its facts and where they
@@ -290,6 +302,7 @@ func (r *Runner) memoryOverview(w http.ResponseWriter, req *http.Request, c api.
 	out.Store.CanRemove, out.Store.CanAdd, out.Store.CanWritePages = caps.RemoveSource, caps.AddSource, caps.WritePage
 	out.Store.CanLabel = caps.SetLabel
 	out.Store.Note = storeNote(name, caps)
+	out.Store.Also = r.alsoRead(ctx, s, name)
 
 	old := r.oldFacts(ctx, s, name)
 	titles := map[string]*chat.Chat{}
@@ -416,6 +429,97 @@ var (
 	errKnowledgeShut = errors.New("the knowledge store did not open")
 )
 
+// alsoRead says what is read beside a person's main store.
+func (r *Runner) alsoRead(ctx context.Context, s *tenant.Store, main string) []MemoryAlso {
+	if r.setting(ctx, s, knowledge.SettingReadOthers) != "true" {
+		return nil
+	}
+	names, err := knowledge.Others(ctx, s, main)
+	if err != nil {
+		r.logf("turns: tenant %s: the Memory screen: %v", s.TenantID(), err)
+	}
+	if len(names) == 0 {
+		return nil
+	}
+	pages := map[string]int{}
+	failed := map[string]bool{}
+	ks, err := knowledge.OpenAll(ctx, main, s, knowledge.Beside{
+		Failed: func(adapter string) { failed[adapter] = true },
+		Logf:   func(format string, args ...any) { r.logf("turns: tenant "+s.TenantID()+": "+format, args...) },
+	})
+	if err == nil {
+		defer ks.Close()
+		entries, err := ks.Catalog(ctx)
+		if err != nil {
+			return nil // the main store is down, which the screen says
+		}
+		for _, e := range entries {
+			if adapter, _, ok := knowledge.Elsewhere(e.ID); ok {
+				pages[adapter]++
+			}
+		}
+	}
+	out := make([]MemoryAlso, len(names))
+	for i, n := range names {
+		out[i] = MemoryAlso{Adapter: n, Pages: pages[n], Unavailable: err != nil || failed[n]}
+	}
+	return out
+}
+
+// takeOut removes a source from a store, or withdraws it where the store
+// keeps every source.
+func (r *Runner) takeOut(ctx context.Context, s *tenant.Store, adapter, sourceID string) error {
+	ctx = context.WithoutCancel(ctx)
+	ks, err := knowledge.Open(ctx, adapter, s)
+	if err != nil {
+		return err
+	}
+	defer ks.Close()
+	if !ks.Capabilities().RemoveSource {
+		return knowledge.Withdraw(ctx, s, adapter, sourceID)
+	}
+	if err := ks.RemoveSource(ctx, sourceID); !errors.Is(err, knowledge.ErrNotFound) {
+		return err
+	}
+	return nil
+}
+
+// storeWith opens the store that holds a source the person is changing: the
+// main one, or another they hold things in when it is only there (P28-03).
+// A fact is forgotten where it is kept, or a chat would go on finding it.
+func (r *Runner) storeWith(ctx context.Context, s *tenant.Store, main, sourceID, fact string) (string, knowledge.Store, error) {
+	ks, err := knowledge.Open(ctx, main, s)
+	if err != nil {
+		return "", nil, err
+	}
+	if _, err := ks.ReadSource(ctx, sourceID); !errors.Is(err, knowledge.ErrNotFound) {
+		return main, ks, nil
+	}
+	names, err := knowledge.Others(ctx, s, main)
+	if err != nil {
+		r.logf("turns: tenant %s: %v", s.TenantID(), err)
+	}
+	for _, name := range names {
+		other, err := knowledge.Open(ctx, name, s)
+		if err != nil {
+			r.logf("turns: tenant %s: the store %s did not open: %v", s.TenantID(), name, err)
+			continue
+		}
+		src, err := other.ReadSource(ctx, sourceID)
+		if err == nil && strings.Contains(strings.Join(strings.Fields(src.Text), " "), strings.Join(strings.Fields(fact), " ")) {
+			ks.Close()
+			return name, other, nil
+		}
+		other.Close()
+		if err != nil && !errors.Is(err, knowledge.ErrNotFound) {
+			// It may be there. Letting go of the fact here would leave it there.
+			ks.Close()
+			return "", nil, err
+		}
+	}
+	return main, ks, nil
+}
+
 // changeFact corrects or forgets one fact, and has the ledger and the
 // profile follow. profile says the profile said it too. The Memory screen
 // and a fix (fixes.go) both come here.
@@ -424,13 +528,29 @@ func (r *Runner) changeFact(ctx context.Context, s *tenant.Store, e memory.Edit)
 	if name == "" || name == knowledge.None {
 		return ch, false, errNoKnowledge
 	}
-	ks, err := knowledge.Open(ctx, name, s)
+	main := name
+	name, ks, err := r.storeWith(ctx, s, main, e.SourceID, e.Fact)
 	if err != nil {
 		return ch, false, fmt.Errorf("%w: %v", errKnowledgeShut, err)
 	}
 	defer ks.Close()
+	twin := ""
+	if name != main {
+		// Sent across since, it is in the main store as well (P12-01), and
+		// goes from there too.
+		twins, err := knowledge.Twins(ctx, s, main, name)
+		if err != nil {
+			return ch, false, fmt.Errorf("%w: %v", errKnowledgeShut, err)
+		}
+		twin = twins[knowledge.Key(knowledge.HitSource, e.SourceID)]
+	}
 	if ch, err = memory.Apply(ctx, s, ks, name, e, r.bounded(ctx, s, memory.SettingFactMaxChars, 20, 2000, 300)); err != nil {
 		return ch, false, err
+	}
+	if twin != "" {
+		if err := r.takeOut(ctx, s, main, twin); err != nil {
+			return ch, false, err
+		}
 	}
 	r.factsMoved(ctx, s, name, ch, e) // P22-06, facts.go
 	p, err := personmap.ReadProfile(ctx, s)

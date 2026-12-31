@@ -206,6 +206,15 @@
       "description": "Whether Keystone searches your knowledge store with each message you send and gives the model what it finds. With no knowledge store nothing is searched either way."
     },
     {
+      "key": "knowledge.read_others",
+      "title": "Read your other stores too",
+      "summary": "Chats also find what you kept in a store you used before.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "description": "Whether chats read every knowledge store you hold something in, and not only the one new things are written to. It matters when you began in one store and changed to another: what is still in the first is found too, marked with the store it is from, and never twice. Off, only the store set as your knowledge store is read. Nothing is written to the others either way, but a fact you forget or correct is changed where it is kept."
+    },
+    {
       "key": "knowledge.recall_timeout",
       "title": "Recall time limit",
       "summary": "How long recall may take before a reply starts without it.",

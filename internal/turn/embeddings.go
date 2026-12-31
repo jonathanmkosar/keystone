@@ -386,8 +386,8 @@ func (r *Runner) refreshTenant(ctx context.Context, s *tenant.Store, who embedCa
 	out.caps = ks.Capabilities()
 	if !out.caps.PageVectors {
 		out.note = "Your knowledge store does not take page vectors, so recall searches it by words alone."
-		if out.adapter == "waymarks" {
-			out.note += " For Waymarks, store an embedder token as knowledge.waymarks.embedder."
+		if how := knowledge.Described(out.adapter).VectorsHow; how != "" {
+			out.note += " " + how
 		}
 		return out
 	}

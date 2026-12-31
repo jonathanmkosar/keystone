@@ -256,6 +256,36 @@ func digestOf(parts ...string) string {
 	return hex.EncodeToString(h.Sum(nil)[:16])
 }
 
+func init() { knowledge.RegisterCopies(both) }
+
+// both lists what crossed, by the ids of the store that is read beside the
+// main one, so a person whose memory is in both is told each thing once
+// (P28-03).
+func both(ctx context.Context, t *tenant.Store, main, other string) (map[string]string, error) {
+	back := main == builtin.Name && other == waymarks.Name
+	if !back && (main != waymarks.Name || other != builtin.Name) {
+		return nil, nil
+	}
+	rows, err := t.DB().QueryContext(ctx, "SELECT kind, item_id, source_id FROM knowledge_crossed")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var kind, here, there string
+		if err := rows.Scan(&kind, &here, &there); err != nil {
+			return nil, err
+		}
+		if back {
+			out[knowledge.Key(knowledge.HitSource, there)] = here // everything arrives there as a source
+		} else {
+			out[knowledge.Key(kind, here)] = there
+		}
+	}
+	return out, rows.Err()
+}
+
 // crossed is one row of knowledge_crossed.
 type crossed struct{ digest, sourceID string }
 

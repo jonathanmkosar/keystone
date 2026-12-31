@@ -83,7 +83,7 @@ func (r *Runner) searchKnowledge(ctx context.Context, s *tenant.Store, t row) *t
 	}
 	tr.adapter = name
 
-	ks, err := knowledge.Open(ctx, name, s)
+	ks, err := r.openStores(ctx, s, name)
 	if err != nil {
 		tr.note = noteNotOpened
 		r.logf("turns: %s turn %s: recall: the knowledge store %s did not open, so nothing is recalled: %v", t.requestID, t.ID, name, err)
@@ -116,6 +116,32 @@ func (r *Runner) searchKnowledge(ctx context.Context, s *tenant.Store, t row) *t
 	}
 	tr.found = found
 	return tr
+}
+
+// openStores opens the store a person writes to, with the others they hold
+// something in read beside it when knowledge.read_others is on (P28-03).
+// Everything a model reads of a memory comes through here; what writes opens
+// the one store alone.
+func (r *Runner) openStores(ctx context.Context, s *tenant.Store, name string) (knowledge.Store, error) {
+	if r.setting(ctx, s, knowledge.SettingReadOthers) != "true" {
+		return knowledge.Open(ctx, name, s)
+	}
+	return knowledge.OpenAll(ctx, name, s, knowledge.Beside{
+		Bar: func(adapter string, meaning bool) float64 {
+			key := recall.SettingMinScore(adapter)
+			if meaning {
+				key = recall.SettingMeaningMinScore(adapter)
+			}
+			bar, err := strconv.ParseFloat(r.setting(ctx, s, key), 64)
+			if err != nil {
+				r.logf("turns: tenant %s: the setting %s does not read, so no bar is held to: %v", s.TenantID(), key, err)
+			}
+			return bar
+		},
+		Logf: func(format string, args ...any) {
+			r.logf("turns: tenant "+s.TenantID()+": "+format, args...)
+		},
+	})
 }
 
 // recallOptions reads recall's limits for one adapter, and its timeout.

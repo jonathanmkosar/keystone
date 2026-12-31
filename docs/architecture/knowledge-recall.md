@@ -32,6 +32,8 @@ An item's text starts with a line that names it:
 
 The last line is there only when the text was cut. A source's line also gives its date. The item's label, for the turn inspector, is `garden: Runner beans (page 7)`.
 
+The store it is given may be several read as one (P28-03, "Several stores" in [knowledge.md](knowledge.md)). A hit from another store has been held to that store's own threshold already, and is marked `Passed` so it is not held to this one's.
+
 A nil store, an empty query and a limit of no items find nothing and are not errors. An error is the store's own or the context's. The caller logs it and the chat carries on with nothing recalled.
 
 ### For one model

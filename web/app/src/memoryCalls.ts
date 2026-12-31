@@ -5,7 +5,7 @@
 
 import { ApiError, call, errorFrom, type OpenChat } from "./api";
 import { base64, savedName, sealedStart } from "./copyWords";
-import type { ImportDone } from "./memoryPages";
+import type { AlsoRead, ImportDone } from "./memoryPages";
 
 /** Where the person's own Waymarks opens inside Keystone (P12-06), or "" when Keystone runs none for them. */
 export async function ownWaymarks(): Promise<string> {
@@ -27,6 +27,8 @@ export type MemoryStore = {
   /** What forgetting does in this store, for a person. */
   note: string;
   unavailable?: string;
+  /** The other stores chats read beside this one (P28-03). */
+  also?: AlsoRead[];
 };
 
 export type Remembered = {

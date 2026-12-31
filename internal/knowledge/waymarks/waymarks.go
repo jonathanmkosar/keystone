@@ -67,7 +67,25 @@ const (
 	waymarksNeedsMax    = 1000
 )
 
-func init() { knowledge.Register(Name, open) }
+func init() {
+	knowledge.Register(Name, open)
+	knowledge.Describe(Name, knowledge.About{Holds: holds, VectorsHow: "For Waymarks, store an embedder token as " + SecretEmbedder + "."})
+}
+
+// holds says whether the person has a Waymarks Keystone can read: its
+// address and the reader's token. It asks the instance nothing (P28-03).
+func holds(ctx context.Context, t *tenant.Store) (bool, error) {
+	reg, err := settings.Registry()
+	if err != nil {
+		return false, err
+	}
+	address, err := tenantsettings.Get(ctx, t, reg, SettingAddress)
+	if err != nil || strings.TrimSpace(address) == "" {
+		return false, err
+	}
+	token, _, err := t.Secrets().Get(SecretReader)
+	return strings.TrimSpace(token) != "", err
+}
 
 // store is one tenant's Waymarks instance, as three callers. It holds no
 // content and no label between calls.

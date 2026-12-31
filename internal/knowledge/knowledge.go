@@ -329,6 +329,10 @@ type Hit struct {
 	// Replaced are a source's facts that are no longer so (P22-06). Open
 	// fills it in.
 	Replaced []Replaced
+	// Passed says the hit cleared the relevance bar of the store it is from,
+	// where that is not the main one (P28-03), so its score is not held to
+	// the main store's.
+	Passed bool
 }
 
 // PageNeed is a page that has no vector, or whose vector is older than the

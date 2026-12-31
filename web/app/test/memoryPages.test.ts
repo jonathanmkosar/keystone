@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { byTitle, exportWords, factsOf, groupChoices, groupFrom, groupName, groupShown, hasPages, importWords, inOrder, memorySwitches, revisedWords, updatedWords } from "../src/memoryPages.ts";
+import { alsoWords, byTitle, exportWords, factsOf, groupChoices, groupFrom, groupName, groupShown, hasPages, importWords, inOrder, memorySwitches, revisedWords, updatedWords } from "../src/memoryPages.ts";
 
 function source(path: string): string {
   return readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
@@ -208,4 +208,11 @@ test("a group's rows follow its label, and a label change forgets that the rows 
   assert.match(screen, /const shown = groupShown\(sp\.sensitive, revealed\)/, "the rows are worked out from the label each time");
   assert.match(screen, /await labelMemorySpace\(sp\.name, sensitive\);\s+setRevealed\(false\);/, "marking a group forgets the asking");
   assert.doesNotMatch(screen, /useState\(!sp\.sensitive\)/, "the rows are not held from the first label");
+});
+
+test("the screen says which other stores chats read", () => {
+  assert.equal(alsoWords(undefined), "");
+  assert.equal(alsoWords([{ adapter: "built-in", pages: 12 }]), "Chats also read Keystone's built-in store: 12 pages.");
+  assert.equal(alsoWords([{ adapter: "waymarks", pages: 0 }]), "Chats also read Waymarks.");
+  assert.equal(alsoWords([{ adapter: "waymarks", pages: 0, unavailable: true }]), "Chats also read Waymarks, which does not answer just now.");
 });

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 
-	"keystone/internal/knowledge"
 	"keystone/internal/knowledge/recall"
 	"keystone/internal/models"
 	"keystone/internal/seam"
@@ -80,7 +79,7 @@ func (r *Runner) lookupTool(t row, adapter string, l recall.Lookup) tools.Tool {
 	return tools.Tool{
 		Name: l.Name, Description: l.Description, InputSchema: l.Schema, ReadOnly: l.ReadOnly, Inside: lookupInside(l.Name),
 		Run: func(ctx context.Context, in tools.Input) (string, error) {
-			ks, err := knowledge.Open(ctx, adapter, in.Store)
+			ks, err := r.openStores(ctx, in.Store, adapter)
 			if err != nil {
 				r.logf("turns: %s turn %s: %s: the knowledge store %s did not open: %v", t.requestID, t.ID, l.Name, adapter, err)
 				return "", errStoreClosed

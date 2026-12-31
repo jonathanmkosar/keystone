@@ -70,6 +70,21 @@ export function factsOf(space: SpaceRows): { count: number; newest: string } {
   return { count, newest };
 }
 
+/** A store read beside the one a person writes to (P28-03). */
+export type AlsoRead = { adapter: string; pages: number; unavailable?: boolean };
+
+/** What a knowledge store is called on a screen. */
+export function storeName(adapter: string): string {
+  if (adapter === "built-in") return "Keystone's built-in store";
+  if (adapter === "waymarks") return "Waymarks";
+  return adapter;
+}
+
+/** What else chats read, in a short line, or nothing. */
+export function alsoWords(also: AlsoRead[] | undefined): string {
+  return (also ?? []).map((a) => `Chats also read ${storeName(a.adapter)}${a.unavailable ? ", which does not answer just now" : a.pages > 0 ? `: ${pages(a.pages)}` : ""}.`).join(" ");
+}
+
 export type ImportDone = {
   added: number;
   changed: number;
