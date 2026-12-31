@@ -3,6 +3,7 @@ package turn
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"sort"
 	"strconv"
@@ -349,24 +350,17 @@ func (r *Runner) memoryChange(w http.ResponseWriter, req *http.Request, c api.Ca
 		refused(w, req, "give source_id and fact: the source the memory pass added, and the fact as it holds it")
 		return
 	}
-	ctx, s := req.Context(), c.Store
-	name := r.setting(ctx, s, knowledge.SettingAdapter)
-	if name == "" || name == knowledge.None {
-		api.Error(w, req, http.StatusConflict, "no_store", "there is no knowledge store, so nothing is remembered to change")
-		return
-	}
-	ks, err := knowledge.Open(ctx, name, s)
-	if err != nil {
-		r.logf("%s %s %s: the knowledge store did not open: %v", c.RequestID, req.Method, req.URL.Path, err)
-		api.Error(w, req, http.StatusServiceUnavailable, "unavailable", "the knowledge store did not open")
-		return
-	}
-	defer ks.Close()
-	maxChars := r.bounded(ctx, s, memory.SettingFactMaxChars, 20, 2000, 300)
 	e := memory.Edit{SourceID: strings.TrimSpace(body.SourceID), Fact: body.Fact, Text: body.Text}
-	ch, err := memory.Apply(ctx, s, ks, name, e, maxChars)
+	ch, profileToo, err := r.changeFact(req.Context(), c.Store, e)
 	switch {
 	case err == nil:
+	case errors.Is(err, errNoKnowledge):
+		api.Error(w, req, http.StatusConflict, "no_store", "there is no knowledge store, so nothing is remembered to change")
+		return
+	case errors.Is(err, errKnowledgeShut):
+		r.logf("%s %s %s: %v", c.RequestID, req.Method, req.URL.Path, err)
+		api.Error(w, req, http.StatusServiceUnavailable, "unavailable", "the knowledge store did not open")
+		return
 	case errors.Is(err, memory.ErrNotAdded), errors.Is(err, memory.ErrGone):
 		api.Error(w, req, http.StatusNotFound, "not_found", "there is no such source among those the memory pass added; read the Memory screen again")
 		return
@@ -392,19 +386,7 @@ func (r *Runner) memoryChange(w http.ResponseWriter, req *http.Request, c api.Ca
 		return
 	}
 
-	r.factsMoved(ctx, s, name, ch, e) // P22-06, facts.go
-
-	reply := MemoryChangeReply{Change: ch}
-	if p, err := personmap.ReadProfile(ctx, s); err != nil {
-		r.logf("%s %s %s: reading the profile, so it was not looked through: %v", c.RequestID, req.Method, req.URL.Path, err)
-	} else if text, changed := memory.ProfileEdited(p.Text, e); changed {
-		most := r.bounded(ctx, s, personmap.SettingProfileMaxChars, 1, personmap.MaxProfileChars, 2000)
-		if _, err := personmap.SetProfile(ctx, s, text, most); err != nil {
-			r.logf("%s %s %s: the profile could not follow the change: %v", c.RequestID, req.Method, req.URL.Path, err)
-		} else {
-			reply.ProfileChanged = true
-		}
-	}
+	reply := MemoryChangeReply{Change: ch, ProfileChanged: profileToo}
 	switch {
 	case body.Text != "" && ch.Removed:
 		reply.Note = "Corrected. The fact as it was is gone from your knowledge store."
@@ -419,4 +401,42 @@ func (r *Runner) memoryChange(w http.ResponseWriter, req *http.Request, c api.Ca
 		reply.Note += " Your profile said it too, and now follows."
 	}
 	api.WriteJSON(w, http.StatusOK, reply)
+}
+
+var (
+	errNoKnowledge   = errors.New("there is no knowledge store")
+	errKnowledgeShut = errors.New("the knowledge store did not open")
+)
+
+// changeFact corrects or forgets one fact, and has the ledger and the
+// profile follow. profile says the profile said it too. The Memory screen
+// and a fix (fixes.go) both come here.
+func (r *Runner) changeFact(ctx context.Context, s *tenant.Store, e memory.Edit) (ch memory.Change, profile bool, err error) {
+	name := r.setting(ctx, s, knowledge.SettingAdapter)
+	if name == "" || name == knowledge.None {
+		return ch, false, errNoKnowledge
+	}
+	ks, err := knowledge.Open(ctx, name, s)
+	if err != nil {
+		return ch, false, fmt.Errorf("%w: %v", errKnowledgeShut, err)
+	}
+	defer ks.Close()
+	if ch, err = memory.Apply(ctx, s, ks, name, e, r.bounded(ctx, s, memory.SettingFactMaxChars, 20, 2000, 300)); err != nil {
+		return ch, false, err
+	}
+	r.factsMoved(ctx, s, name, ch, e) // P22-06, facts.go
+	p, err := personmap.ReadProfile(ctx, s)
+	if err != nil {
+		r.logf("turns: tenant %s: reading the profile, so it was not looked through: %v", s.TenantID(), err)
+		return ch, false, nil
+	}
+	if text, changed := memory.ProfileEdited(p.Text, e); changed {
+		most := r.bounded(ctx, s, personmap.SettingProfileMaxChars, 1, personmap.MaxProfileChars, 2000)
+		if _, err := personmap.SetProfile(ctx, s, text, most); err != nil {
+			r.logf("turns: tenant %s: the profile could not follow the change of a fact: %v", s.TenantID(), err)
+			return ch, false, nil
+		}
+		return ch, true, nil
+	}
+	return ch, false, nil
 }

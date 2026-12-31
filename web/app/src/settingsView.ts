@@ -86,6 +86,7 @@ const headings: [prefix: string, heading: string][] = [
   ["knowledge.recall", "Recall"],
   ["knowledge.memory", "Memory"],
   ["knowledge.facts_", "Memory"], // P22-06
+  ["fixes.", "Memory"], // P27-01: what went wrong, and its fixes
   ["knowledge.embedding", "Search by meaning"],
 
   ["agents.", "Tools"],

@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"keystone/internal/api"
+	"keystone/internal/fixes"
 )
 
 // The routes of the approval policy (P7-02): a turn's approvals and a
@@ -104,6 +105,9 @@ func (r *Runner) decide(status string) func(http.ResponseWriter, *http.Request, 
 		case !settled:
 			api.Error(w, req, http.StatusConflict, "answered", "this call was answered a moment ago")
 			return
+		}
+		if status == ApprovalDeclined && r.setup() == nil { // P27-01 (fixes.go)
+			r.notice(req.Context(), c.Store, fixes.Noticed{Key: "declined:" + a.Tool, How: fixes.Declined, ChatID: t.ChatID, TurnID: t.ID, Tool: a.Tool, Input: string(a.Input), What: "You said no to this: " + a.Summary})
 		}
 		r.wake(c.Store.TenantID() + "/" + t.ID)
 		api.WriteJSON(w, http.StatusOK, got)

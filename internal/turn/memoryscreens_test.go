@@ -52,6 +52,7 @@ func (g *rig) serveScreens() *served {
 	routes = append(routes, MemoryScreenRoutes(runner)...)
 	routes = append(routes, IncognitoRoutes(runner)...)
 	routes = append(routes, RecapRoutes(runner)...)
+	routes = append(append(routes, FixRoutes(runner)...), DoneRoutes(runner)...)
 	h, err := api.Handler(api.Options{Install: g.install, MaxBodyBytes: 1 << 20, Heartbeat: time.Minute}, routes)
 	if err != nil {
 		g.t.Fatal(err)

@@ -25,6 +25,7 @@ import { ReplyRecovery, RunAgain } from "./ReplyRecovery";
 import { gatherWork, workLabel, type WorkEntry, type WorkRow } from "./workBox";
 import { CitationSources, sourcesOf } from "./citations";
 import { DoneUnder } from "./Done";
+import { useNotRight } from "./Fixes";
 import { useDoneIn } from "./doneCalls";
 import { TaskNote } from "./Tasks";
 import { isSubagentsStep, SubagentLanes } from "./Subagents";
@@ -314,6 +315,7 @@ function failedSteps(parts: Part[]): FailedStep[] {
 
 function Reply({ item, asked, done }: { item: Extract<Item, { kind: "reply" }>; asked?: AskedMessage; done: Thing[] }) {
   const { id: chatId = "" } = useParams();
+  const wrong = useNotRight(chatId, item.turnId); // P27-01
   const text = item.parts
     .filter((p) => p.kind === "text")
     .map((p) => p.text)
@@ -420,8 +422,10 @@ function Reply({ item, asked, done }: { item: Extract<Item, { kind: "reply" }>; 
           {chatId !== "" && item.pinId !== undefined && <PinButton chatId={chatId} messageId={item.pinId} />}
           {chatId !== "" && item.turnId && <InspectButton chatId={chatId} turnId={item.turnId} />}
           {chatId !== "" && item.turnId && <StrongerButton chatId={chatId} turnId={item.turnId} route={item.route} />}
+          {chatId !== "" && item.turnId && wrong.button}
         </div>
       )}
+      {!item.streaming && wrong.form}
       {!item.streaming && offer?.offer === "action" && <ResearchOfferBelow chatId={chatId} offer={offer} />}
     </div>
   );

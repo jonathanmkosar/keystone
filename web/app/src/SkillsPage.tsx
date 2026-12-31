@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink } from "react-router";
 import { ApiError, listModels, listToolPolicies } from "./api";
+import { FixesTab } from "./Fixes";
 import { Icon } from "./Icon";
 import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 import { ModelSelect } from "./ModelSelect";
@@ -372,10 +373,20 @@ const about = {
       "Hooks hold in every chat, scheduled tasks included. You can ask for one in a chat, and you approve it before it is kept.",
     ],
   },
+  fixes: {
+    short: "What went wrong, and what would stop it.",
+    more: [
+      "I note when you press Not right, take something back, say no to a step, when I go round in circles and when a tool keeps failing.",
+      "A private model looks for the cause. Nothing about it goes to a hosted model that is not trusted.",
+      "A fact you corrected in your own words is put right by itself, and told under the reply with Undo.",
+      "A change to a skill is tried first, and waits here for your yes. So does a setting.",
+      "A fix never changes what asks you first, or what may be spent.",
+    ],
+  },
 };
 
 /** The page: one of the two lists with its form, or what a search found in both. */
-export function SkillsPage({ tab, onSignedOut }: { tab: "skills" | "hooks" } & Out) {
+export function SkillsPage({ tab, onSignedOut }: { tab: "skills" | "hooks" | "fixes" } & Out) {
   const [lists, setLists] = useState<Lists>();
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState("");
@@ -414,7 +425,7 @@ export function SkillsPage({ tab, onSignedOut }: { tab: "skills" | "hooks" } & O
     <div className="skills-page">
       <header className="skills-head">
         <h1 className="page-title">Skills</h1>
-        {!searching && lists && (
+        {!searching && lists && tab !== "fixes" && (
           <button type="button" className="button button-primary" aria-expanded={adding} onClick={() => setAdding(!adding)}>
             <Icon name={adding ? "close" : "plus"} size={16} />
             {adding ? "Close" : `New ${word}`}
@@ -478,15 +489,18 @@ export function SkillsPage({ tab, onSignedOut }: { tab: "skills" | "hooks" } & O
         </>
       ) : (
         <>
-          <nav className="sx-show skills-tabs" aria-label="Skills or hooks">
+          <nav className="sx-show skills-tabs" aria-label="Skills, hooks or fixes">
             <NavLink to="/skills" end className={({ isActive }) => (isActive ? "sx-show-b is-on" : "sx-show-b")}>
               Skills ({lists.skills.skills.length})
             </NavLink>
             <NavLink to="/skills/hooks" className={({ isActive }) => (isActive ? "sx-show-b is-on" : "sx-show-b")}>
               Hooks ({lists.hooks.hooks.length})
             </NavLink>
+            <NavLink to="/skills/fixes" className={({ isActive }) => (isActive ? "sx-show-b is-on" : "sx-show-b")}>
+              Fixes
+            </NavLink>
           </nav>
-          <Brief title={tab === "skills" ? "Skills" : "Hooks"} short={about[tab].short} more={about[tab].more} />
+          <Brief title={tab === "skills" ? "Skills" : tab === "hooks" ? "Hooks" : "Fixes"} short={about[tab].short} more={about[tab].more} />
           {adding && (
             <div className="set-card skill-new">
               {tab === "skills" ? (
@@ -512,7 +526,9 @@ export function SkillsPage({ tab, onSignedOut }: { tab: "skills" | "hooks" } & O
               )}
             </div>
           )}
-          {mine === 0 ? (
+          {tab === "fixes" ? (
+            <FixesTab onChanged={() => void load()} onSignedOut={onSignedOut} />
+          ) : mine === 0 ? (
             <div className="set-card set-empty">{tab === "skills" ? "No skills yet." : "No hooks yet."}</div>
           ) : tab === "skills" ? (
             <SkillRows list={lists.skills} skills={skills} models={models} reload={load} onSignedOut={onSignedOut} />

@@ -262,6 +262,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P27-01, what went wrong and its fix, provisional on the owner's use: Not right under a reply, undos, declines, loops and failing tools are looked at by a private model, and a skill or setting that would stop it waits for his yes on the Skills page's Fixes tab (agents 077, decision 1122)
 - P23-03, a request is its own approval, provisional on the owner's try: what he asks for runs with no card, money and people he did not name still ask, and Approvals has "On request" (agents 075, decision 1121)
 - P23-02, what was done and its undo, provisional on the owner's try: each change an agent made is under its reply and on the Today page's Done tab, with Undo (agents 074, decision 1120)
 - P23-01, the breakers, done: a run that goes round in circles is told to stop and ask, and is ended if it does not (agents 073, decision 1119)

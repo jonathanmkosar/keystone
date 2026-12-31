@@ -168,6 +168,7 @@ export function App() {
           <Route path="/money" element={<Money onSignedOut={check} />} />
           <Route path="/skills" element={<SkillsPage tab="skills" onSignedOut={check} />} />
           <Route path="/skills/hooks" element={<SkillsPage tab="hooks" onSignedOut={check} />} />
+          <Route path="/skills/fixes" element={<SkillsPage tab="fixes" onSignedOut={check} />} />
           <Route path="/memory" element={<Memory />} />
           <Route path="/memory/new" element={<MemoryNewPage />} />
           <Route path="/memory/pages/:id" element={<MemoryPageScreen />} />

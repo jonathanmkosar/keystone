@@ -176,6 +176,7 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 		default:
 			// After a stop this returns at once for each call that is left.
 			res = r.runPlanned(ctx, s, t, call, plans[i])
+			r.noticeTool(ctx, s, t, call, res) // P27-01 (fixes.go)
 			r.watch(ctx, s, t, step, call, &res)
 		}
 		if r.isClosing() {

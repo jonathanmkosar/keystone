@@ -1,0 +1,79 @@
+/* What went wrong and its fixes (P27-01), over the Skills page's rows. Every
+   colour is a token. */
+
+.fix-change {
+  margin-top: 8px;
+}
+
+.fix-label {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.fix-lines {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  list-style: none;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.fix-line {
+  padding-left: 16px;
+  white-space: pre-wrap;
+}
+
+.fix-line.is-new::before,
+.fix-line.is-gone::before {
+  display: inline-block;
+  width: 16px;
+  margin-left: -16px;
+  content: "+";
+}
+
+.fix-line.is-new {
+  font-weight: 600;
+}
+
+.fix-line.is-gone {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.fix-line.is-gone::before {
+  content: "−";
+}
+
+.fix-cases-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fix-cases-head .button {
+  margin-left: auto;
+}
+
+.fix-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 560px;
+  margin-top: 8px;
+}
+
+.fix-form .input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.fix-sent {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}

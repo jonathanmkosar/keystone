@@ -409,6 +409,7 @@ func routes(c Config, log *api.Log) []api.Route {
 	all = append(all, turn.StyleRoutes(runner)...)        // styles (P9-05)
 	all = append(all, turn.SkillRoutes(runner)...)        // skills (P26)
 	all = append(all, turn.HookRoutes(runner)...)         // hooks (P26)
+	all = append(all, turn.FixRoutes(runner)...)          // what went wrong, and its fix (P27-01)
 	all = append(all, turn.DoneRoutes(runner)...)         // what was done, and its undo (P23-02)
 	all = append(all, turn.ThinkingRoutes(runner)...)     // a chat's thinking level (P10-17)
 	all = append(all, turn.AutoRoutes(runner)...)         // Auto in the turn: try a stronger model (P14-04)
@@ -569,6 +570,8 @@ func Handler(c Config) (http.Handler, error) {
 	c.newSorter(log).Start(c.runner)
 	// And what was newly learned is compared with what was known (P22-06).
 	c.newFacts(log).Start(c.runner)
+	// And what went wrong is looked at while nobody waits (P27-01).
+	c.runner.StartFixes()
 	h, err := api.Handler(api.Options{
 		Install:      c.Install,
 		Log:          log,

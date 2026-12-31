@@ -72,6 +72,8 @@ func (g *rig) pathValue(path, name string) string {
 		return f.hook
 	case "thing":
 		return f.done
+	case "fix":
+		return f.fix
 	case "steer":
 		return f.steer
 	case "task":

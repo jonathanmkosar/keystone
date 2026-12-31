@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"keystone/internal/api"
+	"keystone/internal/fixes"
 	"keystone/internal/hooks"
 	"keystone/internal/skills"
 	"keystone/internal/tenant"
@@ -110,7 +111,7 @@ func undoHookKept(ctx context.Context, s *tenant.Store, data json.RawMessage) (s
 // ways are the ways back this server knows: the turn's own, and what
 // Options.Undo gives.
 func (r *Runner) ways() undo.Ways {
-	out := undo.Ways{undoSkill: undoSkillKept, undoHook: undoHookKept}
+	out := undo.Ways{undoSkill: undoSkillKept, undoHook: undoHookKept, undoFact: r.undoFactCorrected}
 	maps.Copy(out, r.o.Undo)
 	return out
 }
@@ -161,6 +162,9 @@ func (r *Runner) undoDone(w http.ResponseWriter, req *http.Request, c api.Call) 
 		r.logf("turns: %s undoing %s: %v", c.RequestID, req.PathValue("thing"), err)
 		api.Error(w, req, http.StatusBadGateway, "failed", "It was not undone: "+err.Error()+".")
 	default:
+		if err := r.setup(); err == nil && got.Tool != "memory" { // P27-01: a fix taken back is not a new fault
+			r.notice(req.Context(), c.Store, fixes.Noticed{Key: "undone:" + got.Tool, How: fixes.Undone, ChatID: got.ChatID, TurnID: got.TurnID, Tool: got.Tool, What: "You took this back: " + got.Did})
+		}
 		api.WriteJSON(w, http.StatusOK, got)
 	}
 }

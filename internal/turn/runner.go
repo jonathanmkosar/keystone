@@ -31,6 +31,11 @@ import (
 type Runner struct {
 	o Options
 
+	// fixing lets one look at what went wrong run at a time, and fixesAsk
+	// is a test's model for it (fixes.go).
+	fixing   sync.Mutex
+	fixesAsk func(context.Context, seam.Request) (seam.Message, error)
+
 	base   context.Context
 	cancel context.CancelFunc
 	wg     sync.WaitGroup

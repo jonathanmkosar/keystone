@@ -167,7 +167,7 @@ test("only a handful of each section's settings are everyday, and they are the o
     chats: ["chats.message_while_working", "chats.title_auto", "interface.suggestions_show", "interface.wait_style", "styles.default", "visuals.draw", "voice.dictation", "voice.language"],
     approvals: ["agents.approval_timeout", "agents.mandate", "agents.step_review"],
     thinking: ["chats.default_model", "uploads.image_max_edge_hosted", "uploads.image_max_edge_local"],
-    memory: ["knowledge.facts_replace", "knowledge.memory", "knowledge.recall", "knowledge.recall_meaning"],
+    memory: ["fixes.on", "knowledge.facts_replace", "knowledge.memory", "knowledge.recall", "knowledge.recall_meaning"],
     tools: ["agents.paused", "agents.research_budget_ask", "agents.tools_enabled", "research.suggest"],
     schedules: ["agents.schedule_budget_usd", "agents.schedules_paused", "agents.time_zone"],
     connections: ["weather.home", "weather.units"],

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"keystone/internal/fixes"
 	"keystone/internal/knowledge/memory"
 	"keystone/internal/problems"
 	"keystone/internal/seam"
@@ -131,6 +132,8 @@ func (r *Runner) watch(ctx context.Context, s *tenant.Store, t row, step int, c 
 	if hidden, err := memory.Incognito(ctx, s, t.ChatID); !looped || err != nil || hidden {
 		return // an incognito chat leaves nothing behind
 	}
+	r.notice(ctx, s, fixes.Noticed{Key: "loop:" + c.Name, How: fixes.Loop, ChatID: t.ChatID, TurnID: t.ID, Tool: c.Name, Input: string(c.Input),
+		What: "I went round in circles with " + strings.ReplaceAll(c.Name, "_", " ") + "."})
 	what := fmt.Sprintf("A chat went round in circles with %s: %s. Keystone stopped it there.", strings.ReplaceAll(c.Name, "_", " "), why)
 	if err := problems.Raise(context.WithoutCancel(ctx), s, "loop."+c.Name, what, "/chats/"+t.ChatID, time.Now()); err != nil {
 		r.logf("turns: %s turn %s: noting the loop: %v", t.requestID, t.ID, err)

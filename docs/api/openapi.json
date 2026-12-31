@@ -26555,6 +26555,245 @@
         "summary": "Try a stronger model: write a turn on Auto again, on a new branch beside its reply, one step of the ladder above the step that answered, at the same effort, and stream it as a send does. It takes no body. The verdict of the turn is marked stronger_asked, and the chat's next message is routed afresh. Refused with 409 not_auto for a turn that was not on Auto or has not ended, and no_stronger when no step above the one that answered may take the message."
       }
     },
+    "/api/v1/chats/{id}/turns/{turn}/wrong": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "note"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "cause": {
+                      "type": "string"
+                    },
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "chat_title": {
+                      "type": "string"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "fix": {
+                      "properties": {
+                        "checks": {
+                          "type": "string"
+                        },
+                        "fact": {
+                          "properties": {
+                            "is": {
+                              "type": "string"
+                            },
+                            "source_id": {
+                              "type": "string"
+                            },
+                            "was": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "source_id",
+                            "was",
+                            "is"
+                          ],
+                          "type": "object"
+                        },
+                        "must": {
+                          "properties": {
+                            "calls": {
+                              "type": "string"
+                            },
+                            "has": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "lacks": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "never_calls": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "said": {
+                          "type": "string"
+                        },
+                        "setting": {
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            },
+                            "was": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "title",
+                            "value",
+                            "was"
+                          ],
+                          "type": "object"
+                        },
+                        "skill": {
+                          "properties": {
+                            "instructions": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "when": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "when",
+                            "instructions"
+                          ],
+                          "type": "object"
+                        },
+                        "skill_was": {
+                          "properties": {
+                            "instructions": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "when": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "when",
+                            "instructions"
+                          ],
+                          "type": "object"
+                        },
+                        "write_up": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "how": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "last": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "says": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "times": {
+                      "type": "integer"
+                    },
+                    "tool": {
+                      "type": "string"
+                    },
+                    "turn_id": {
+                      "type": "string"
+                    },
+                    "what": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "how",
+                    "chat_id",
+                    "chat_title",
+                    "turn_id",
+                    "what",
+                    "times",
+                    "state",
+                    "fix",
+                    "created",
+                    "last"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Say a reply was not right, and in note what it should have been. It is looked at now, by a private model."
+      }
+    },
     "/api/v1/chats/{id}/uploads": {
       "get": {
         "parameters": [
@@ -28198,6 +28437,1084 @@
           }
         },
         "summary": "Undo one thing. It takes no body. A thing that changed since is left as it is (409 changed), and one that cannot be undone, or is undone, answers 409 cannot. One that fails can be tried again (502 failed)."
+      }
+    },
+    "/api/v1/fix-cases/run": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "cases": {
+                      "items": {
+                        "properties": {
+                          "fix_id": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "must": {
+                            "properties": {
+                              "calls": {
+                                "type": "string"
+                              },
+                              "has": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "lacks": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "never_calls": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "ok": {
+                            "type": "boolean"
+                          },
+                          "ran": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "said": {
+                            "type": "string"
+                          },
+                          "says": {
+                            "type": "string"
+                          },
+                          "skill": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "fix_id",
+                          "skill",
+                          "said",
+                          "must",
+                          "says",
+                          "ok"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "things": {
+                      "items": {
+                        "properties": {
+                          "cause": {
+                            "type": "string"
+                          },
+                          "chat_id": {
+                            "type": "string"
+                          },
+                          "chat_title": {
+                            "type": "string"
+                          },
+                          "created": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "fix": {
+                            "properties": {
+                              "checks": {
+                                "type": "string"
+                              },
+                              "fact": {
+                                "properties": {
+                                  "is": {
+                                    "type": "string"
+                                  },
+                                  "source_id": {
+                                    "type": "string"
+                                  },
+                                  "was": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "source_id",
+                                  "was",
+                                  "is"
+                                ],
+                                "type": "object"
+                              },
+                              "must": {
+                                "properties": {
+                                  "calls": {
+                                    "type": "string"
+                                  },
+                                  "has": {
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "lacks": {
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "never_calls": {
+                                    "type": "string"
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "said": {
+                                "type": "string"
+                              },
+                              "setting": {
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  },
+                                  "was": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "title",
+                                  "value",
+                                  "was"
+                                ],
+                                "type": "object"
+                              },
+                              "skill": {
+                                "properties": {
+                                  "instructions": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "when": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "when",
+                                  "instructions"
+                                ],
+                                "type": "object"
+                              },
+                              "skill_was": {
+                                "properties": {
+                                  "instructions": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "when": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "when",
+                                  "instructions"
+                                ],
+                                "type": "object"
+                              },
+                              "write_up": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "how": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "last": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "says": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "times": {
+                            "type": "integer"
+                          },
+                          "tool": {
+                            "type": "string"
+                          },
+                          "turn_id": {
+                            "type": "string"
+                          },
+                          "what": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "how",
+                          "chat_id",
+                          "chat_title",
+                          "turn_id",
+                          "what",
+                          "times",
+                          "state",
+                          "fix",
+                          "created",
+                          "last"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "things",
+                    "cases"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Try every case again with the skills as they are. It takes no body, and answers before they are done."
+      }
+    },
+    "/api/v1/fixes": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "cases": {
+                      "items": {
+                        "properties": {
+                          "fix_id": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "must": {
+                            "properties": {
+                              "calls": {
+                                "type": "string"
+                              },
+                              "has": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "lacks": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "never_calls": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "ok": {
+                            "type": "boolean"
+                          },
+                          "ran": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "said": {
+                            "type": "string"
+                          },
+                          "says": {
+                            "type": "string"
+                          },
+                          "skill": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "fix_id",
+                          "skill",
+                          "said",
+                          "must",
+                          "says",
+                          "ok"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "things": {
+                      "items": {
+                        "properties": {
+                          "cause": {
+                            "type": "string"
+                          },
+                          "chat_id": {
+                            "type": "string"
+                          },
+                          "chat_title": {
+                            "type": "string"
+                          },
+                          "created": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "fix": {
+                            "properties": {
+                              "checks": {
+                                "type": "string"
+                              },
+                              "fact": {
+                                "properties": {
+                                  "is": {
+                                    "type": "string"
+                                  },
+                                  "source_id": {
+                                    "type": "string"
+                                  },
+                                  "was": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "source_id",
+                                  "was",
+                                  "is"
+                                ],
+                                "type": "object"
+                              },
+                              "must": {
+                                "properties": {
+                                  "calls": {
+                                    "type": "string"
+                                  },
+                                  "has": {
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "lacks": {
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "never_calls": {
+                                    "type": "string"
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "said": {
+                                "type": "string"
+                              },
+                              "setting": {
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  },
+                                  "was": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "title",
+                                  "value",
+                                  "was"
+                                ],
+                                "type": "object"
+                              },
+                              "skill": {
+                                "properties": {
+                                  "instructions": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "when": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "when",
+                                  "instructions"
+                                ],
+                                "type": "object"
+                              },
+                              "skill_was": {
+                                "properties": {
+                                  "instructions": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "when": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "when",
+                                  "instructions"
+                                ],
+                                "type": "object"
+                              },
+                              "write_up": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "how": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "last": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "says": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "times": {
+                            "type": "integer"
+                          },
+                          "tool": {
+                            "type": "string"
+                          },
+                          "turn_id": {
+                            "type": "string"
+                          },
+                          "what": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "how",
+                          "chat_id",
+                          "chat_title",
+                          "turn_id",
+                          "what",
+                          "times",
+                          "state",
+                          "fix",
+                          "created",
+                          "last"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "things",
+                    "cases"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "What went wrong and what was done about it, newest first, and the cases your fixes keep. A thing in the state proposed waits for your yes."
+      }
+    },
+    "/api/v1/fixes/{fix}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fix",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "deleted"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Take one thing off the list, and its case with it. What it changed stays."
+      }
+    },
+    "/api/v1/fixes/{fix}/apply": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fix",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "cause": {
+                      "type": "string"
+                    },
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "chat_title": {
+                      "type": "string"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "fix": {
+                      "properties": {
+                        "checks": {
+                          "type": "string"
+                        },
+                        "fact": {
+                          "properties": {
+                            "is": {
+                              "type": "string"
+                            },
+                            "source_id": {
+                              "type": "string"
+                            },
+                            "was": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "source_id",
+                            "was",
+                            "is"
+                          ],
+                          "type": "object"
+                        },
+                        "must": {
+                          "properties": {
+                            "calls": {
+                              "type": "string"
+                            },
+                            "has": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "lacks": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "never_calls": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "said": {
+                          "type": "string"
+                        },
+                        "setting": {
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            },
+                            "was": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "title",
+                            "value",
+                            "was"
+                          ],
+                          "type": "object"
+                        },
+                        "skill": {
+                          "properties": {
+                            "instructions": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "when": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "when",
+                            "instructions"
+                          ],
+                          "type": "object"
+                        },
+                        "skill_was": {
+                          "properties": {
+                            "instructions": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "when": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "when",
+                            "instructions"
+                          ],
+                          "type": "object"
+                        },
+                        "write_up": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "how": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "last": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "says": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "times": {
+                      "type": "integer"
+                    },
+                    "tool": {
+                      "type": "string"
+                    },
+                    "turn_id": {
+                      "type": "string"
+                    },
+                    "what": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "how",
+                    "chat_id",
+                    "chat_title",
+                    "turn_id",
+                    "what",
+                    "times",
+                    "state",
+                    "fix",
+                    "created",
+                    "last"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Say yes to a proposed fix: the skill, the setting or the fact is changed. It takes no body. One whose skill changed since is left as it is (409 changed)."
+      }
+    },
+    "/api/v1/fixes/{fix}/decline": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fix",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "deleted"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Say no to a proposed fix. It takes no body, and nothing is changed."
+      }
+    },
+    "/api/v1/fixes/{fix}/look": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fix",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "cause": {
+                      "type": "string"
+                    },
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "chat_title": {
+                      "type": "string"
+                    },
+                    "created": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "fix": {
+                      "properties": {
+                        "checks": {
+                          "type": "string"
+                        },
+                        "fact": {
+                          "properties": {
+                            "is": {
+                              "type": "string"
+                            },
+                            "source_id": {
+                              "type": "string"
+                            },
+                            "was": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "source_id",
+                            "was",
+                            "is"
+                          ],
+                          "type": "object"
+                        },
+                        "must": {
+                          "properties": {
+                            "calls": {
+                              "type": "string"
+                            },
+                            "has": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "lacks": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "never_calls": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "said": {
+                          "type": "string"
+                        },
+                        "setting": {
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            },
+                            "was": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "title",
+                            "value",
+                            "was"
+                          ],
+                          "type": "object"
+                        },
+                        "skill": {
+                          "properties": {
+                            "instructions": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "when": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "when",
+                            "instructions"
+                          ],
+                          "type": "object"
+                        },
+                        "skill_was": {
+                          "properties": {
+                            "instructions": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "when": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "when",
+                            "instructions"
+                          ],
+                          "type": "object"
+                        },
+                        "write_up": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "how": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "last": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "says": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "times": {
+                      "type": "integer"
+                    },
+                    "tool": {
+                      "type": "string"
+                    },
+                    "turn_id": {
+                      "type": "string"
+                    },
+                    "what": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "how",
+                    "chat_id",
+                    "chat_title",
+                    "turn_id",
+                    "what",
+                    "times",
+                    "state",
+                    "fix",
+                    "created",
+                    "last"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Look at one thing now. It takes no body, and answers before the look is done."
       }
     },
     "/api/v1/google": {

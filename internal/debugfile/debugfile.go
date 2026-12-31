@@ -136,6 +136,8 @@ var tables = []table{
 	{name: "hook_runs", what: "Each tool call one of the person's hooks stopped or noted.", where: byChat, order: "seq"},
 	{name: "turn_steers", what: "Messages the person sent while a turn worked: how each was to be taken, and what became of it.", where: byChat, order: "seq"},
 	{name: "done_things", what: "What the turns' tools said they changed, and whether it was undone. data is what the way back was given.", where: byChat, order: "seq"},
+	{name: "fixes", what: "What went wrong in these chats and what was done about it: how it was noticed, the person's note, where the fault was and the fix.", where: byChat, order: "seq"},
+	{name: "fix_cases", what: "The cases the fixes keep: a request, and what the reply to it must hold.", where: "fix_id IN (SELECT id FROM fixes WHERE " + byChat + ")", order: "seq"},
 	{name: "tool_outside", what: "The turns in which a tool read content from outside Keystone.", where: byChat, order: "at"},
 	{name: "research", what: "Research tasks started from these chats, or working in them. question is what was asked, chat_context the end of the starting chat that was sent with it, plan the parts, report the result, error why it failed.", where: "chat_id IN " + inChats + " OR work_chat_id IN " + inChats, order: "seq"},
 	{name: "research_proposals", what: "Research the agent proposed in a turn.", where: byChat, order: "created_at"},
