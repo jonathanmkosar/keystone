@@ -1,6 +1,6 @@
 # P6-04. Profile and person map
 
-Status: provisional
+Status: done
 Lane: knowledge
 Depends on: P6-02
 Owner gate: none
@@ -55,3 +55,7 @@ Proven:
 - `go run ./tools/verify`: 15 of 15.
 
 The doc is `docs/architecture/knowledge-profile-and-map.md`, the decisions are 0180 to 0183, and the journal entry is `docs/journal/2026-11-25-knowledge-004.md`, which has two questions for the owner and the call for the integrator.
+
+### Closed, December 30, 2026 (knowledge 029)
+
+The turn puts both texts in every call (`internal/turn/person.go`, `TestTheProfileIsInTheCall`), and a second turn reads them from the cache (`TestASecondTurnReadsWhatTheFirstCached`). The Memory screen edits the profile (P6-07).

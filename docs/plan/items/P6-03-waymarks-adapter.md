@@ -1,6 +1,6 @@
 # P6-03. Waymarks adapter
 
-Status: provisional
+Status: done
 Lane: knowledge
 Depends on: P6-01
 Owner gate: none
@@ -52,3 +52,7 @@ Proven:
 
 The doc is `docs/architecture/knowledge-waymarks.md`, the decisions are 0090 to 0093, and the journal entry is `docs/journal/2026-11-24-knowledge-003.md`, which has the two questions for the owner.
 
+
+### Closed, December 30, 2026 (knowledge 029)
+
+Both things it waited on have come. The contract suite passes against real Waymarks instances, started for the test, with all three tokens, with two and with one (`KEYSTONE_WAYMARKS_BIN`, `internal/knowledge/waymarks/real_test.go`). A chat finishes with a Waymarks that never answers (`TestASlowOrMissingStoreDoesNotStopAChat`). The owner's own Waymarks is P12-01's and P12-06's.
