@@ -481,6 +481,14 @@ func (s *Server) gmail(w http.ResponseWriter, r *http.Request, path string, body
 		sent.ThreadID, sent.DraftID = d.ThreadID, d.ID
 		s.sent = append(s.sent, sent)
 		writeJSON(w, http.StatusOK, map[string]any{"id": s.next("m"), "threadId": d.ThreadID, "labelIds": []string{"SENT"}})
+	case strings.HasPrefix(path, "drafts/") && r.Method == "DELETE":
+		id := strings.TrimPrefix(path, "drafts/")
+		if _, ok := s.drafts[id]; !ok {
+			s.apiError(w, http.StatusNotFound, "Not Found")
+			return
+		}
+		delete(s.drafts, id)
+		w.WriteHeader(http.StatusNoContent)
 	case strings.HasPrefix(path, "drafts/") && r.Method == "PUT":
 		id := strings.TrimPrefix(path, "drafts/")
 		d, ok := s.drafts[id]
@@ -671,7 +679,10 @@ func (s *Server) calendar(w http.ResponseWriter, r *http.Request, path string, b
 	case strings.HasPrefix(rest, "events/"):
 		id, _ := url.PathUnescape(strings.TrimPrefix(rest, "events/"))
 		e, ok := s.events[id]
-		if !ok || e.Status == "cancelled" {
+		// As at Google, a deleted event is kept as cancelled for a while, and
+		// a change that says it is confirmed brings it back.
+		back := ok && r.Method == "PATCH" && strings.Contains(string(body), `"status":"confirmed"`)
+		if !ok || (e.Status == "cancelled" && !back) {
 			s.apiError(w, http.StatusNotFound, "Not Found")
 			return
 		}
@@ -690,6 +701,8 @@ func (s *Server) calendar(w http.ResponseWriter, r *http.Request, path string, b
 			}
 			for k, v := range patch {
 				switch k {
+				case "status":
+					json.Unmarshal(v, &e.Status)
 				case "summary":
 					json.Unmarshal(v, &e.Summary)
 				case "location":

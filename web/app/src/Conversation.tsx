@@ -24,6 +24,8 @@ import { couldNot, type AskedMessage, type FailedStep, type StepProblem } from "
 import { ReplyRecovery, RunAgain } from "./ReplyRecovery";
 import { gatherWork, workLabel, type WorkEntry, type WorkRow } from "./workBox";
 import { CitationSources, sourcesOf } from "./citations";
+import { DoneUnder } from "./Done";
+import { useDoneIn } from "./doneCalls";
 import { TaskNote } from "./Tasks";
 import { isSubagentsStep, SubagentLanes } from "./Subagents";
 import { ReplySpinner, SpinMark } from "./Spinner";
@@ -32,6 +34,7 @@ import { waitsAtFoot } from "./waiting";
 import { ResearchOfferBelow, ResearchOfferReply, useOfferedInPlace } from "./ResearchOffer";
 import { useResearchOffer } from "./researchCalls";
 import { withoutCardMessage } from "./proposedWords";
+import type { Thing } from "./doneWords";
 import { canChange, waitWords, type Waiting } from "./steering";
 import { dropWaiting, sendNow } from "./turns";
 
@@ -309,7 +312,7 @@ function failedSteps(parts: Part[]): FailedStep[] {
   return out;
 }
 
-function Reply({ item, asked }: { item: Extract<Item, { kind: "reply" }>; asked?: AskedMessage }) {
+function Reply({ item, asked, done }: { item: Extract<Item, { kind: "reply" }>; asked?: AskedMessage; done: Thing[] }) {
   const { id: chatId = "" } = useParams();
   const text = item.parts
     .filter((p) => p.kind === "text")
@@ -407,6 +410,7 @@ function Reply({ item, asked }: { item: Extract<Item, { kind: "reply" }>; asked?
       {item.streaming && !inline && (waits ? <WaitSpinner /> : <ReplySpinner words={empty ? "Thinking" : undefined} />)}
       {/* On Auto: a notice when the local machine was passed over (P14-04, AutoParts.tsx). The model, the effort and the reason are in the work box and the turn's inspector. */}
       <RouteNotice route={item.route} />
+      {!item.streaming && <DoneUnder things={done} turnId={item.turnId} />}
       {/* Under a reply whose run failed: Reconnect where a sign-in was refused, and Run again (decision 1014, ReplyRecovery.tsx). Nothing on any other reply. */}
       {!item.streaming && chatId !== "" && <ReplyRecovery {...failed} hasText={text !== ""} />}
       {!item.streaming && (text !== "" || item.turnId) && (
@@ -425,10 +429,10 @@ function Reply({ item, asked }: { item: Extract<Item, { kind: "reply" }>; asked?
 
 // A reply, with the sources its web steps read, so each [n] in its text
 // links to one (citations.tsx).
-function CitedReply({ item, asked }: { item: Extract<Item, { kind: "reply" }>; asked?: AskedMessage }) {
+function CitedReply({ item, asked, done }: { item: Extract<Item, { kind: "reply" }>; asked?: AskedMessage; done: Thing[] }) {
   return (
     <CitationSources sources={sourcesOf(item.parts)}>
-      <Reply item={item} asked={asked} />
+      <Reply item={item} asked={asked} done={done} />
     </CitationSources>
   );
 }
@@ -489,6 +493,7 @@ function Said({ chatId, item, known }: { chatId: string; item: Extract<Item, { k
 /** Every message on the current branch, oldest first, then a reply still arriving. */
 export function Conversation({ items }: { items: Item[] }) {
   const { id: chatId = "" } = useParams();
+  const done = useDoneIn(chatId); // what its replies did, with Undo (P23-02)
   const known = useChatUploads(chatId); // the chat's uploads and the notices on its replies (P9-02)
   // A reply is said to a screen reader once, when it is done, not as each
   // word arrives: the hidden status line says "Keystone replied" (announce.ts).
@@ -508,7 +513,7 @@ export function Conversation({ items }: { items: Item[] }) {
         return (
           <Fragment key={item.key}>
             <ReplyNotices notices={known.notices.filter((n) => item.turnId !== undefined && n.turn_id === item.turnId)} />
-            <CitedReply item={item} asked={asked} />
+            <CitedReply item={item} asked={asked} done={done} />
           </Fragment>
         );
       })}

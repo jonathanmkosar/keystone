@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"keystone/internal/undo"
 )
 
 // Google Calendar's tools: list_events and get_event, which only read;
@@ -581,6 +583,8 @@ func calendarCreate(ctx context.Context, a API, input json.RawMessage) (string, 
 	if len(guests) > 0 {
 		text += " Google sent an invitation to " + strings.Join(guests, ", ") + "."
 	}
+	undo.Say(ctx, undo.Note{Did: "Added " + quote(in.Title, maxTitle) + " to " + onCalendar(in.CalendarID) + ", " + showSpan(s, e), Kind: undoAdded,
+		Says: toldToo("Takes the event off your calendar.", len(guests) > 0), Tells: len(guests) > 0, Data: undoEvent{Calendar: in.CalendarID, Event: made.ID, ETag: made.ETag, Tells: len(guests) > 0}})
 	return text, nil
 }
 
@@ -772,9 +776,12 @@ func calendarUpdate(ctx context.Context, a API, input json.RawMessage) (string, 
 	if len(patch) == 0 {
 		return "", errors.New("nothing was changed: the call names no change to make")
 	}
-	if err := a.call(ctx, "PATCH", a.events(in.CalendarID, "/"+url.PathEscape(in.EventID)+"?sendUpdates="+sendUpdates(len(told))), patch, ifMatch(ev.ETag), nil); err != nil {
+	var after gEvent
+	if err := a.call(ctx, "PATCH", a.events(in.CalendarID, "/"+url.PathEscape(in.EventID)+"?sendUpdates="+sendUpdates(len(told))), patch, ifMatch(ev.ETag), &after); err != nil {
 		return "", err
 	}
+	undo.Say(ctx, undo.Note{Did: "Changed " + quote(ev.Summary, maxTitle) + " on " + onCalendar(in.CalendarID) + ": " + strings.Join(did, "; "), Kind: undoChanged,
+		Says: toldToo("Puts the event back as it was.", len(told) > 0), Tells: len(told) > 0, Data: undoEvent{Calendar: in.CalendarID, Event: in.EventID, ETag: after.ETag, Tells: len(told) > 0, Was: ev.was(patch)}})
 	text := fmt.Sprintf("Changed %s on %s: %s.", quote(ev.Summary, maxTitle), onCalendar(in.CalendarID), strings.Join(did, "; "))
 	if len(told) > 0 {
 		text += " Google told " + strings.Join(told, ", ") + "."
@@ -827,6 +834,8 @@ func calendarDelete(ctx context.Context, a API, input json.RawMessage) (string, 
 	if err := a.call(ctx, "DELETE", a.events(in.CalendarID, "/"+url.PathEscape(in.EventID)+"?sendUpdates="+sendUpdates(len(reached))), nil, ifMatch(ev.ETag), nil); err != nil {
 		return "", err
 	}
+	undo.Say(ctx, undo.Note{Did: "Deleted " + quote(ev.Summary, maxTitle) + " (" + showTime(ev.Start, ev.End) + ") from " + onCalendar(in.CalendarID), Kind: undoDeleted,
+		Says: toldToo("Puts the event back on your calendar.", len(reached) > 0), Tells: len(reached) > 0, Data: undoEvent{Calendar: in.CalendarID, Event: in.EventID, Tells: len(reached) > 0}})
 	text := fmt.Sprintf("Deleted %s (%s) from %s.", quote(ev.Summary, maxTitle), showTime(ev.Start, ev.End), onCalendar(in.CalendarID))
 	if len(reached) > 0 {
 		text += " Google told " + strings.Join(reached, ", ") + "."

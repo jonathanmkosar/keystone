@@ -15,6 +15,8 @@ import (
 	"regexp"
 	"strings"
 	"unicode/utf8"
+
+	"keystone/internal/undo"
 )
 
 // Gmail's tools: search and read, which only read; draft, which changes
@@ -504,6 +506,7 @@ func gmailCompose(ctx context.Context, a API, input json.RawMessage, sending boo
 		if err := a.call(ctx, "POST", a.gmail("drafts"), map[string]any{"message": message}, nil, &made); err != nil {
 			return "", err
 		}
+		undo.Can(ctx, "Saved a draft to "+who+", "+quote(e.subject, 200), undoDraft, "Deletes the draft.", map[string]string{"draft": made.ID})
 		return fmt.Sprintf("Saved a draft to %s with the subject %s. Its draft id is %s. It has not been sent.", who, quote(e.subject, 200), made.ID), nil
 	case in.DraftID != "":
 		if err := a.call(ctx, "PUT", a.gmail("drafts/"+in.DraftID), map[string]any{"id": in.DraftID, "message": message}, nil, nil); err != nil {
@@ -517,5 +520,6 @@ func gmailCompose(ctx context.Context, a API, input json.RawMessage, sending boo
 			return "", err
 		}
 	}
+	undo.Cannot(ctx, "Sent an email to "+who+", "+quote(e.subject, 200), "A sent email cannot be taken back.")
 	return fmt.Sprintf("Sent the email to %s with the subject %s. Its message id is %s.", who, quote(e.subject, 200), made.ID), nil
 }

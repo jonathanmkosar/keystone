@@ -70,6 +70,8 @@ func (g *rig) pathValue(path, name string) string {
 		return f.skill
 	case "hook":
 		return f.hook
+	case "thing":
+		return f.done
 	case "steer":
 		return f.steer
 	case "task":

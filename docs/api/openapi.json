@@ -27990,6 +27990,216 @@
         "x-keystone-view": "settings.connectors"
       }
     },
+    "/api/v1/done": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Only what was done in this chat.",
+            "in": "query",
+            "name": "chat",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The next of the page before. Absent for the newest page.",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "next": {
+                      "type": "integer"
+                    },
+                    "things": {
+                      "items": {
+                        "properties": {
+                          "at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "chat_id": {
+                            "type": "string"
+                          },
+                          "chat_title": {
+                            "type": "string"
+                          },
+                          "did": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "quiet": {
+                            "type": "boolean"
+                          },
+                          "says": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "tells": {
+                            "type": "boolean"
+                          },
+                          "times": {
+                            "type": "integer"
+                          },
+                          "tool": {
+                            "type": "string"
+                          },
+                          "turn_id": {
+                            "type": "string"
+                          },
+                          "undone": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "chat_id",
+                          "chat_title",
+                          "turn_id",
+                          "tool",
+                          "did",
+                          "times",
+                          "state",
+                          "says",
+                          "tells",
+                          "quiet",
+                          "at"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "things"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "What the agent did for you that changed something, newest first, a page at a time: each with whether it can be undone, and what undoing it does or why it cannot be."
+      }
+    },
+    "/api/v1/done/{thing}/undo": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thing",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "at": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "chat_id": {
+                      "type": "string"
+                    },
+                    "chat_title": {
+                      "type": "string"
+                    },
+                    "did": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "quiet": {
+                      "type": "boolean"
+                    },
+                    "says": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "tells": {
+                      "type": "boolean"
+                    },
+                    "times": {
+                      "type": "integer"
+                    },
+                    "tool": {
+                      "type": "string"
+                    },
+                    "turn_id": {
+                      "type": "string"
+                    },
+                    "undone": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "chat_id",
+                    "chat_title",
+                    "turn_id",
+                    "tool",
+                    "did",
+                    "times",
+                    "state",
+                    "says",
+                    "tells",
+                    "quiet",
+                    "at"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Undo one thing. It takes no body. A thing that changed since is left as it is (409 changed), and one that cannot be undone, or is undone, answers 409 cannot. One that fails can be tried again (502 failed)."
+      }
+    },
     "/api/v1/google": {
       "delete": {
         "responses": {

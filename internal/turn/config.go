@@ -15,6 +15,7 @@ import (
 	"keystone/internal/seam"
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
+	"keystone/internal/undo"
 	"keystone/settings"
 )
 
@@ -144,6 +145,8 @@ func DefaultConfig() (Config, error) {
 
 // Options is everything a Runner is made with.
 type Options struct {
+	// Undo are the ways back of tools that are not the turn's own (done.go).
+	Undo undo.Ways
 	// Install is the data folder. The runner opens a store of its own for
 	// each chat it works, by the id of the store a call came with.
 	Install *tenant.Install

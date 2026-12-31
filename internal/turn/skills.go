@@ -15,6 +15,7 @@ import (
 	"keystone/internal/tenant"
 	"keystone/internal/tenantsettings"
 	"keystone/internal/tools"
+	"keystone/internal/undo"
 	"keystone/settings"
 )
 
@@ -256,6 +257,8 @@ func saveSkillTool() tools.Tool {
 			if err != nil {
 				return "", ownWords(err, skills.ErrInvalid, skills.ErrFull)
 			}
+			undo.Can(ctx, "Kept the skill “"+k.Name+"”", undoSkill, map[bool]string{true: "Puts the skill back as it was.", false: "Removes the skill."}[did == "is changed"],
+				keptSkill{ID: k.ID, Changed: did == "is changed", At: k.Changed})
 			return fmt.Sprintf("The skill “%s” %s. It is on the Skills screen, where the person can change it, switch it off or remove it.", k.Name, did), nil
 		},
 	}

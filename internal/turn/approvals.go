@@ -22,6 +22,7 @@ import (
 	"keystone/internal/tools/approval"
 	"keystone/internal/tools/leave"
 	"keystone/internal/tools/review"
+	"keystone/internal/undo"
 )
 
 // The approval policy's part of a turn (P7-02). The rule itself is in
@@ -477,7 +478,8 @@ func (r *Runner) runPlanned(ctx context.Context, s *tenant.Store, t row, c tools
 		return r.o.Tools.Decline(c, textUsed)
 	}
 	c.Approval = p.grant
-	ctx = r.withLocating(ctx, t) // P10-08: get_location, and a tool that uses PersonPosition, may ask the page that follows this turn (getlocation.go)
+	ctx = r.withLocating(ctx, t)   // P10-08: get_location, and a tool that uses PersonPosition, may ask the page that follows this turn (getlocation.go)
+	ctx, noted := undo.Listen(ctx) // P23-02 (done.go)
 	var res tools.Result
 	if l, ok := t.lookup(c.Name); ok {
 		res = runLookup(ctx, c, l) // a knowledge lookup (lookups.go)
@@ -488,6 +490,7 @@ func (r *Runner) runPlanned(ctx context.Context, s *tenant.Store, t row, c tools
 	}
 	r.noteOutside(s, t, c, res)
 	r.noteSkill(ctx, s, t, c, res) // P26 (skills.go)
+	r.noteDone(ctx, s, t, c, res, noted)
 	if res.Ran {
 		r.hookAfter(ctx, s, t, c, &res, notes) // P26 (hooks.go)
 	}

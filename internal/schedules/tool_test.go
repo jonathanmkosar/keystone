@@ -21,6 +21,11 @@ func runTool(t *testing.T, g *rig, sc *Scheduler, tenantID, name string, args an
 	if err != nil {
 		t.Fatal(err)
 	}
+	return runToolIn(t, g, sc, tenantID, context.Background(), name, raw)
+}
+
+func runToolIn(t *testing.T, g *rig, sc *Scheduler, tenantID string, ctx context.Context, name string, raw json.RawMessage) (string, error) {
+	t.Helper()
 	var tool tools.Tool
 	for _, tl := range sc.Tools() {
 		if tl.Name == name {
@@ -31,8 +36,9 @@ func runTool(t *testing.T, g *rig, sc *Scheduler, tenantID, name string, args an
 		t.Fatalf("the scheduler has no tool %s", name)
 	}
 	var text string
+	var err error
 	g.with(tenantID, func(s *tenant.Store) {
-		text, err = tool.Run(context.Background(), tools.Input{Store: s, Args: raw, ChatID: ""})
+		text, err = tool.Run(ctx, tools.Input{Store: s, Args: raw, ChatID: ""})
 	})
 	return text, err
 }

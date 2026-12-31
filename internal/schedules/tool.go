@@ -10,6 +10,7 @@ import (
 
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
+	"keystone/internal/undo"
 )
 
 // The tools a model makes and reads schedules with (decision 1084). A
@@ -107,6 +108,7 @@ func (sc *Scheduler) createTool() tools.Tool {
 			if err != nil {
 				return "", toolError("the schedule was not made", err)
 			}
+			undo.Can(ctx, "Made the scheduled task “"+got.Name+"”, "+lowerFirst(got.Says), undoMade, "Deletes the scheduled task.", undoSchedule{ID: got.ID})
 			z := sc.zone(ctx, in.Store)
 			var next string
 			switch {

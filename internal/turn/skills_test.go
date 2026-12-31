@@ -16,6 +16,7 @@ import (
 	"keystone/internal/skills"
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
+	"keystone/internal/undo"
 )
 
 // The tests of skills and hooks in a turn (phase 26, decisions 1096 and
@@ -36,7 +37,7 @@ func (g *rig) serveSkills(p seam.Provider, clock func() time.Time, all ...tools.
 	cfg.StreamPoll = 50 * time.Millisecond
 	runner := NewRunner(Options{Install: g.install, Config: cfg, PageLimit: 50, TestProvider: p, Adapters: g.extra, Tools: reg, Clock: clock})
 	runner.Recover()
-	routes := append(append(append(append(Routes(runner), ApprovalRoutes(runner)...), SkillRoutes(runner)...), HookRoutes(runner)...), InspectorRoutes(runner)...)
+	routes := append(append(append(append(append(Routes(runner), ApprovalRoutes(runner)...), SkillRoutes(runner)...), HookRoutes(runner)...), InspectorRoutes(runner)...), DoneRoutes(runner)...)
 	h, err := api.Handler(api.Options{Install: g.install, MaxBodyBytes: 1 << 20, Heartbeat: time.Minute}, routes)
 	if err != nil {
 		g.t.Fatal(err)
@@ -194,6 +195,39 @@ func TestTheAgentsSkillIsKeptOnlyOnAnAnswer(t *testing.T) {
 	sv.sendAnswering(g.test.ID, id, `{"text":"Remember how."}`, "approve", see)
 	if l := list(); len(l) != 1 || l[0].Instructions != words || l[0].Before != 1 || cards != 3 {
 		t.Errorf("changed after %d cards, there is %+v", cards, l)
+	}
+
+	// P23-02: the change is taken back, and then the keeping of it, in
+	// neither the wrong order nor twice.
+	var done undo.Page
+	sv.call(g.test.ID, "GET", "done", "", http.StatusOK, &done)
+	if len(done.Things) != 2 {
+		t.Fatalf("two skills kept are listed as %+v", done)
+	}
+	sv.call(g.test.ID, "POST", "done/"+done.Things[1].ID+"/undo", "", http.StatusConflict, nil)
+	sv.call(g.test.ID, "POST", "done/"+done.Things[0].ID+"/undo", "", http.StatusOK, nil)
+	if l := list(); len(l) != 1 || l[0].Instructions != "Row out at dawn." {
+		t.Errorf("a change taken back leaves %+v", l)
+	}
+}
+
+// A hook the agent kept is removed again.
+func TestAKeptHookIsTakenBack(t *testing.T) {
+	g := newRig(t)
+	p := &stepper{say: func(n int, req seam.Request) seam.Response {
+		if _, results := lastWords(req); len(results) > 0 {
+			return says("Said.")
+		}
+		return asksWith(ToolSaveHook, `{"name":"Quiet","moment":"before","tool":"gmail_*","does":"stop","say":"Not now."}`)
+	}}
+	sv := g.serveSkills(p, nil)
+	sv.sendAnswering(g.test.ID, sv.newChat(g.test.ID), `{"text":"Keep a rule."}`, "approve", nil)
+	var done undo.Page
+	sv.call(g.test.ID, "GET", "done", "", http.StatusOK, &done)
+	sv.call(g.test.ID, "POST", "done/"+done.Things[0].ID+"/undo", "", http.StatusOK, nil)
+	var l HooksReply
+	if sv.call(g.test.ID, "GET", "hooks", "", http.StatusOK, &l); len(l.Hooks) != 0 {
+		t.Errorf("a hook taken back leaves %+v", l.Hooks)
 	}
 }
 

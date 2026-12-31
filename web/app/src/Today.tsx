@@ -30,6 +30,7 @@ import {
   type Tap,
   type Today as Got,
 } from "./briefCalls";
+import { DoneList } from "./Done";
 import { Icon } from "./Icon";
 import { Brief } from "./Info";
 import { said } from "./Money";
@@ -184,12 +185,15 @@ function Line({ item, today, busy, onTap, onAsk, onUndoNote }: LineProps) {
 
 function Tabs() {
   return (
-    <nav className="sx-show skills-tabs" aria-label="Today or your list">
+    <nav className="sx-show skills-tabs" aria-label="Today, your list or what was done">
       <NavLink to="/brief" end className={({ isActive }) => (isActive ? "sx-show-b is-on" : "sx-show-b")}>
         Today
       </NavLink>
       <NavLink to="/brief/list" className={({ isActive }) => (isActive ? "sx-show-b is-on" : "sx-show-b")}>
         Goals and promises
+      </NavLink>
+      <NavLink to="/brief/done" className={({ isActive }) => (isActive ? "sx-show-b is-on" : "sx-show-b")}>
+        Done
       </NavLink>
     </nav>
   );
@@ -293,6 +297,24 @@ export function TodayPage({ onSignedOut }: Out) {
 }
 
 /** The mail that is in no brief, and the one press that says it should have been. */
+/** What was done for the person, with Undo (P23-02, Done.tsx). */
+export function DonePage({ onSignedOut }: Out) {
+  return (
+    <div className="money">
+      <Tabs />
+      <header className="money-head">
+        <h1 className="today-day">What was done</h1>
+      </header>
+      <Brief
+        title="What was done"
+        short="What your chats changed for you, newest first."
+        more={["Undo leaves a thing alone if it was changed since.", "A sent email, and what most connectors do, cannot be undone from here."]}
+      />
+      <DoneList onSignedOut={onSignedOut} />
+    </div>
+  );
+}
+
 export function LeftPage({ onSignedOut }: Out) {
   const [list, setList] = useState<LeftOut[]>();
   const [wanted, setWanted] = useState<number[]>([]);

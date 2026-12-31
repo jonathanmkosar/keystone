@@ -11,6 +11,7 @@ import (
 	"keystone/internal/audit"
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
+	"keystone/internal/undo"
 )
 
 // change_schedule (decision 1090): what the Scheduled screen does to a
@@ -111,6 +112,13 @@ func (sc *Scheduler) change(ctx context.Context, s *tenant.Store, chatID string,
 		if err != nil {
 			return "", toolError("nothing was changed", err)
 		}
+		if r.enabled != got.Enabled {
+			did, says := "Paused “"+got.Name+"”", "Turns the scheduled task on again."
+			if got.Enabled {
+				did, says = "Turned “"+got.Name+"” on again", "Pauses the scheduled task."
+			}
+			undo.Can(ctx, did, undoSwitched, says, undoSchedule{ID: r.id, On: r.enabled})
+		}
 		if args.Action == actionPause {
 			return fmt.Sprintf("“%s” is paused. It starts no run until it is resumed.", got.Name), nil
 		}
@@ -123,11 +131,17 @@ func (sc *Scheduler) change(ctx context.Context, s *tenant.Store, chatID string,
 			}
 			return "", toolError("it was not started", err)
 		}
+		undo.Cannot(ctx, "Started a run of “"+r.name+"”", "A run that has started cannot be taken back. You can stop it in its chat.")
 		return fmt.Sprintf("A run of “%s” has started, in a chat of its own (%s). Tell the person; do not wait for it.", r.name, run.ChatID), nil
 	case actionDelete:
+		was, err := sc.one(ctx, s, r.id)
+		if err != nil {
+			return "", toolError("it was not deleted", err)
+		}
 		if err := sc.Delete(ctx, s, r.id); err != nil {
 			return "", toolError("it was not deleted", err)
 		}
+		undo.Can(ctx, "Deleted the scheduled task “"+r.name+"”", undoDeleted, "Makes the scheduled task again, without the record of its past runs.", undoSchedule{Was: bodyOf(was), From: r.fromChat})
 		return fmt.Sprintf("“%s” is deleted. The chats of its past runs stay.", r.name), nil
 	case actionEdit:
 	default:
@@ -140,7 +154,8 @@ func (sc *Scheduler) change(ctx context.Context, s *tenant.Store, chatID string,
 	if err != nil {
 		return "", toolError("nothing was changed", err)
 	}
-	body := ScheduleBody{Name: was.Name, Prompt: was.Prompt, Recurrence: was.Recurrence, Model: was.Model, Incognito: was.Incognito, BudgetUSD: was.BudgetUSD}
+	body := bodyOf(was)
+	body.Enabled = nil
 	if args.Name != nil {
 		body.Name = *args.Name
 	}
@@ -164,6 +179,7 @@ func (sc *Scheduler) change(ctx context.Context, s *tenant.Store, chatID string,
 			return "", toolError("its new prompt was kept, and where it was written was not", err)
 		}
 	}
+	undo.Can(ctx, "Changed the scheduled task “"+got.Name+"”", undoChanged, "Puts the scheduled task back as it was.", undoSchedule{ID: r.id, Was: bodyOf(was), Now: bodyOf(got), From: r.fromChat})
 	return fmt.Sprintf("“%s” is changed: %s.%s", got.Name, lowerFirst(got.Says), sc.nextWords(got)), nil
 }
 

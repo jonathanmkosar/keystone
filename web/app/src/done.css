@@ -1,0 +1,62 @@
+/* What the agent did, with Undo (P23-02): under a reply, and on the Today
+   page's Done tab, in its cards (money.css). Every colour is a token. */
+
+.done-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.done-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.done-row > .ico {
+  flex: none;
+  color: var(--muted);
+}
+
+.money-list > .done-row {
+  gap: 12px;
+  padding: 8px 20px;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.done-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.done-did {
+  overflow-wrap: anywhere;
+}
+
+.is-undone .done-did {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.done-under {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.done-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}

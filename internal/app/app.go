@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"strconv"
 	"time"
@@ -408,6 +409,7 @@ func routes(c Config, log *api.Log) []api.Route {
 	all = append(all, turn.StyleRoutes(runner)...)        // styles (P9-05)
 	all = append(all, turn.SkillRoutes(runner)...)        // skills (P26)
 	all = append(all, turn.HookRoutes(runner)...)         // hooks (P26)
+	all = append(all, turn.DoneRoutes(runner)...)         // what was done, and its undo (P23-02)
 	all = append(all, turn.ThinkingRoutes(runner)...)     // a chat's thinking level (P10-17)
 	all = append(all, turn.AutoRoutes(runner)...)         // Auto in the turn: try a stronger model (P14-04)
 	all = append(all, connectors.Routes(c.Connectors)...) // the connectors' (P7-04)
@@ -605,8 +607,14 @@ func (c Config) turnOptions(log *api.Log) turn.Options {
 		c.Connectors.Install = c.Install
 		// P7-11: the position for a weather call with no place (weather.go).
 		c.Connectors.Weather.Locate = locateForWeather
-		o.Connectors = connectors.NewPool(c.Connectors, log.Printf) // the connectors' sessions (P7-04), closed with the runner
-		o.Clock = c.Clock                                           // a hook's hours (P26)
+		pool := connectors.NewPool(c.Connectors, log.Printf)
+		o.Connectors = pool // the connectors' sessions (P7-04), closed with the runner
+		// The ways back of what an agent does (P23-02).
+		o.Undo = pool.Undo()
+		if c.schedules != nil {
+			maps.Copy(o.Undo, c.schedules.Undo())
+		}
+		o.Clock = c.Clock // a hook's hours (P26)
 		if o.Tools = c.Tools; o.Tools == nil {
 			o.Tools = c.toolsOrNone(log)
 		}
