@@ -17,6 +17,8 @@ import { AdminConnectorsPage, isAdminConnectorsPath } from "./AdminConnectors";
 import { AdminWebSearchPage, isAdminSearchPath } from "./AdminWebSearch";
 // The Google client everyone connects with (decision 1106).
 import { AdminGooglePage, isAdminGooglePath } from "./AdminGoogle";
+// Nightly backups (P13-06).
+import { AdminBackupsPage, isAdminBackupsPath } from "./AdminBackups";
 // Views and view sets (P15-04).
 import { AdminViewsPage, isAdminViewsPath } from "./AdminViews";
 import { Icon } from "./Icon";
@@ -54,7 +56,7 @@ export function AdminApp() {
     try {
       const session = await adminWho();
       setState({ kind: "signed-in", session });
-      if (!isAdminSettingsPath(window.location.pathname) && !isAdminConnectorsPath(window.location.pathname) && !isAdminSearchPath(window.location.pathname) && !isAdminGooglePath(window.location.pathname) && !isAdminViewsPath(window.location.pathname)) go("/admin");
+      if (!isAdminSettingsPath(window.location.pathname) && !isAdminConnectorsPath(window.location.pathname) && !isAdminSearchPath(window.location.pathname) && !isAdminGooglePath(window.location.pathname) && !isAdminBackupsPath(window.location.pathname) && !isAdminViewsPath(window.location.pathname)) go("/admin");
     } catch (e) {
       const person = e instanceof ApiError && e.status === 403;
       if (person || (e instanceof ApiError && e.kind === "signed-out")) {
@@ -108,6 +110,7 @@ export function AdminApp() {
   if (isAdminSettingsPath(window.location.pathname)) return <AdminSettingsPage path={window.location.pathname} onSignedOut={() => void check()} />;
   if (isAdminConnectorsPath(window.location.pathname)) return <AdminConnectorsPage path={window.location.pathname} onSignedOut={() => void check()} />;
   if (isAdminSearchPath(window.location.pathname)) return <AdminWebSearchPage path={window.location.pathname} onSignedOut={() => void check()} />;
+  if (isAdminBackupsPath(window.location.pathname)) return <AdminBackupsPage onSignedOut={() => void check()} />;
   if (isAdminGooglePath(window.location.pathname)) return <AdminGooglePage onSignedOut={() => void check()} />;
   if (isAdminViewsPath(window.location.pathname)) return <AdminViewsPage path={window.location.pathname} onSignedOut={() => void check()} />;
   async function leave() {
@@ -144,6 +147,8 @@ export function AdminApp() {
         <a href="/admin/web-search">Web search providers</a> for everyone, and for one person from their page (P7-08).
         {" "}
         <a href="/admin/google">Google</a>, the client everyone connects Gmail and Calendar with.
+        {" "}
+        <a href="/admin/backups">Backups</a>, made of everyone each night.
         {" "}
         <a href="/admin/view-sets">View sets</a>, which say what each person has, chosen for one person on their page (P15-04).
       </p>

@@ -2,7 +2,19 @@
 
 A backup is one person's whole tenant in one file: chats, files, artifacts, settings, the audit log and their keys. It is sealed under a passphrase you choose. How it works is in [`docs/architecture/backup.md`](../architecture/backup.md).
 
-Nothing makes a backup by itself. Make one when you want one: before an upgrade, before moving machines, and now and then.
+Make one by hand when you want one: before an upgrade, and before moving machines. For every night, set it up once, as below.
+
+## Every night, by itself
+
+1. Sign in as the admin and open Backups, `/admin/backups`.
+2. Name a folder that is there, on another disk or one that is copied elsewhere, and save.
+3. Make the key, and put it in your password manager. It is shown once, and nothing opens these backups without it.
+
+The first is made within a minute, and then one each night at 03:00. Fourteen days are kept. If a night fails, the page says why, and each person it touches is told.
+
+To bring someone back from one, restore the file as below, and give the key where it says passphrase:
+
+        pbpaste | go run ./tools/tenant restore <folder>/keystone-<tenant-id>-<time>.ksb
 
 ## Choose a passphrase and keep it
 
@@ -151,6 +163,7 @@ These backups hold everything the person had. Once the encrypted install has wor
 | Message | What to do |
 | --- | --- |
 | the passphrase does not open this backup | Check the passphrase, and that it was copied whole. A space at either end counts. |
+| it is opened by its private key | The file is a nightly one. Give the key from the Backups page, which begins with `ksb-private-`. |
 | the backup is damaged | The file changed after it was written, or was cut short in a copy. Copy it again, or use an older backup. |
 | made by a newer Keystone / has migration … which this binary does not know | Update this checkout, then restore again. |
 | is already on this install | See "Restore over a tenant that is there". |

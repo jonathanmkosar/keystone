@@ -10,7 +10,7 @@
 // The file is a header and then chunks:
 //
 //	magic    4 bytes, "KSB1": the digit is the format's version
-//	kdf      1 byte: 1 is PBKDF2-SHA-256
+//	kdf      1 byte: 1 is PBKDF2-SHA-256, 2 is a public key (key.go)
 //	rounds   4 bytes, big-endian: how many rounds the passphrase went through
 //	salt     32 random bytes, new for each file
 //	check    32 bytes made from the key, to tell a wrong passphrase from a damaged file
@@ -86,7 +86,11 @@ func derive(passphrase string, salt []byte, rounds int) (keys, error) {
 	if err != nil {
 		return keys{}, err
 	}
-	var k keys
+	return split(master)
+}
+
+// split makes a file's three keys from the one it was given.
+func split(master []byte) (k keys, err error) {
 	for _, part := range []struct {
 		into *[]byte
 		info string
@@ -119,6 +123,8 @@ type Writer struct {
 	keeper secrets.Keeper
 	names  map[string]bool
 	err    error
+	header []byte
+	keys   keys
 }
 
 // Create writes the header to w and returns a Writer for the entries. The
@@ -139,16 +145,14 @@ func Create(w io.Writer, passphrase string, rounds int) (*Writer, error) {
 	if err != nil {
 		return nil, err
 	}
-	header := make([]byte, 0, headerSize)
-	header = append(header, magic...)
-	header = append(header, kdfPBKDF2SHA256)
-	header = binary.BigEndian.AppendUint32(header, uint32(rounds))
-	header = append(header, salt...)
-	header = append(header, k.check...)
+	return create(w, header(kdfPBKDF2SHA256, rounds, salt, k.check), k)
+}
+
+func create(w io.Writer, header []byte, k keys) (*Writer, error) {
 	if _, err := w.Write(header); err != nil {
 		return nil, err
 	}
-	keeper, err := secrets.KeyKeeper("backup", k.secrets)
+	keeper, err := keeperOf(k)
 	if err != nil {
 		return nil, err
 	}
@@ -160,7 +164,7 @@ func Create(w io.Writer, passphrase string, rounds int) (*Writer, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Writer{chunks: cw, gz: gz, tw: tar.NewWriter(gz), keeper: keeper, names: map[string]bool{}}, nil
+	return &Writer{chunks: cw, gz: gz, tw: tar.NewWriter(gz), keeper: keeper, names: map[string]bool{}, header: header, keys: k}, nil
 }
 
 // Keeper wraps a data key under this file's own key, for a secrets file
@@ -248,7 +252,8 @@ type Reader struct {
 	done   bool
 }
 
-// Open reads the header from r and makes the key from passphrase. A wrong
+// Open reads the header from r and makes the key from passphrase, which for
+// a file sealed to a public key is the private one. A wrong
 // passphrase is ErrPassphrase. The contents are checked as they are read:
 // only when Next has returned io.EOF has every chunk been checked.
 func Open(r io.Reader, passphrase string) (*Reader, error) {
@@ -256,16 +261,14 @@ func Open(r io.Reader, passphrase string) (*Reader, error) {
 	if err != nil {
 		return nil, err
 	}
-	rounds := int(binary.BigEndian.Uint32(header[5:9]))
-	salt, check := header[9:9+saltSize], header[9+saltSize:]
-	k, err := derive(passphrase, salt, rounds)
+	k, err := openKeys(header, passphrase)
 	if err != nil {
 		return nil, err
 	}
-	if subtle.ConstantTimeCompare(k.check, check) != 1 {
+	if subtle.ConstantTimeCompare(k.check, header[9+saltSize:]) != 1 {
 		return nil, ErrPassphrase
 	}
-	keeper, err := secrets.KeyKeeper("backup", k.secrets)
+	keeper, err := keeperOf(k)
 	if err != nil {
 		return nil, err
 	}
@@ -305,6 +308,12 @@ func readHeader(r io.Reader) ([]byte, error) {
 		return nil, errors.New("this backup was made by a newer Keystone: use a newer binary to restore it")
 	default:
 		return nil, errors.New("this is not a Keystone backup")
+	}
+	if header[4] == kdfX25519 {
+		if binary.BigEndian.Uint32(header[5:9]) != 0 {
+			return nil, fmt.Errorf("%w: it says a passphrase's rounds and was sealed to a key", ErrDamaged)
+		}
+		return header, nil
 	}
 	if header[4] != kdfPBKDF2SHA256 {
 		return nil, errors.New("this backup names a way of turning its passphrase into a key that this binary does not know: use a newer binary")

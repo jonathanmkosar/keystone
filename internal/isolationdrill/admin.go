@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"sort"
 	"strings"
 	"sync"
@@ -80,6 +81,8 @@ type adminDrill struct {
 	std      *lockedLog
 	// toolsRequest is the request id of the turn that called the tools.
 	toolsRequest string
+	// backups is the folder the admin has nightly backups go to.
+	backups string
 }
 
 // RunAdmin runs the admin's drill once and returns what it found. makeAdmin
@@ -100,6 +103,12 @@ func RunAdmin(makeAdmin func(dir, password string) (string, error)) (*Report, er
 	if err := g.open(); err != nil {
 		return nil, fmt.Errorf("the drill could not start: %w", err)
 	}
+	var err error
+	if d.backups, err = os.MkdirTemp("", "keystone-drill-backups-"); err != nil {
+		return nil, fmt.Errorf("the drill's backup folder could not be made: %w", err)
+	}
+	// After the server is stopped, which waits for a backup being made.
+	defer func() { g.close(); g.closers = nil; os.RemoveAll(d.backups) }()
 	account, err := makeAdmin(g.dir, adminPassword)
 	if err != nil {
 		return nil, fmt.Errorf("the drill's admin could not be made: %w", err)
@@ -505,6 +514,12 @@ func (d *adminDrill) adminCalls() []struct{ route, path, body string } {
 		{"PUT " + a + "google", a + "google", jsonOf(adminapi.GoogleBody{ID: "drill-google-id", Secret: "drill-google-word"})}, // decision 1106
 		{"GET " + a + "google", a + "google", ""},
 		{"DELETE " + a + "google", a + "google", ""},
+		{"PUT " + a + "backups", a + "backups", jsonOf(map[string]any{"folder": d.backups, "at": "04:00", "keep": 7})}, // decision 1130
+		{"PUT " + a + "backups", a + "backups", `{"folder":"no such folder"}`},
+		{"POST " + a + "backups/key", a + "backups/key", "{}"},
+		{"POST " + a + "backups/run", a + "backups/run", "{}"},
+		{"GET " + a + "backups", a + "backups", ""},
+		{"PUT " + a + "backups", a + "backups", `{"folder":""}`}, // off again: an install's settings are the whole process's, the next drill's too
 		{"POST " + a + "people", a + "people", `{"name":"Drill Person Three"}`},
 		{"POST " + a + "people/{id}/setup-code", a + person + "/setup-code", "{}"},
 		{"POST " + a + "people/{id}/disable", a + person + "/disable", "{}"},

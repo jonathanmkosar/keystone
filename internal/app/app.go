@@ -29,6 +29,7 @@ import (
 	"keystone/internal/knowledge/facts"
 	"keystone/internal/knowledge/waymarks/keeper"
 	"keystone/internal/moneyapi"
+	"keystone/internal/nightly"
 	"keystone/internal/notify"
 	"keystone/internal/operations"
 	"keystone/internal/research"
@@ -191,6 +192,8 @@ type Config struct {
 	// money reads the person's feeds and serves the Money page (P30).
 	// Handler and routes make it when it is nil.
 	money *moneyapi.Keeper
+	// nightly backs everyone up each night, once there is a folder and a key (P13-06).
+	nightly *nightly.Keeper
 	// brief writes each person's morning brief and serves its page (P22-09).
 	brief *brief.Keeper
 }
@@ -372,6 +375,9 @@ func routes(c Config, log *api.Log) []api.Route {
 	if c.money == nil {
 		c.money = moneyapi.New(moneyapi.Options{Install: c.Install, Config: c.Money, Logf: log.Printf, Now: c.Clock}) // P30
 	}
+	if c.nightly == nil {
+		c.nightly = nightly.New(c.Install, log, c.Clock) // P13-06
+	}
 	if c.brief == nil {
 		c.brief = c.newBrief(log) // P22-09, after the notifier that tells of it
 	}
@@ -476,7 +482,8 @@ func routes(c Config, log *api.Log) []api.Route {
 	// The door a new person sets their password at, with a setup code (P15-02).
 	all = append(all, setupapi.Routes(setupapi.Options{Install: c.Install, SignIn: c.SignIn, SecureCookie: c.SecureCookie, Log: log})...)
 	// Settings from the browser (P15-03): a person's tenant-admin settings and the install's values.
-	all = append(all, adminapi.GoogleRoutes(adminapi.Options{View: adminview.New(c.Install), Log: log})...) // decision 1106
+	all = append(all, adminapi.GoogleRoutes(adminapi.Options{View: adminview.New(c.Install), Log: log})...)                          // decision 1106
+	all = append(all, adminapi.BackupRoutes(adminapi.BackupOptions{View: adminview.New(c.Install), Keeper: c.nightly, Log: log})...) // P13-06
 	all = append(all, adminapi.SettingsRoutes(adminapi.Options{View: adminview.New(c.Install), Log: log})...)
 	// The admin's connectors, for everyone or one person (P7-10), through a
 	// view handed the connectors' checks and reach, never the package.
@@ -508,6 +515,9 @@ func Handler(c Config) (http.Handler, error) {
 	}
 	if c.money == nil {
 		c.money = moneyapi.New(moneyapi.Options{Install: c.Install, Config: c.Money, Logf: log.Printf, Now: c.Clock}) // P30
+	}
+	if c.nightly == nil {
+		c.nightly = nightly.New(c.Install, log, c.Clock) // P13-06
 	}
 	if c.brief == nil {
 		c.brief = c.newBrief(log) // P22-09, after the notifier that tells of it
@@ -569,6 +579,8 @@ func Handler(c Config) (http.Handler, error) {
 	// Then each person's connected accounts are read when they are due
 	// (P30).
 	c.money.Start(c.runner)
+	// Then everyone is backed up at night, once the admin set it up (P13-06).
+	c.nightly.Start(c.runner)
 	// Then each person's morning brief is written at its time (P22-09).
 	c.brief.Start(c.runner)
 	// And what is new in each person's mail and calendar is noted (P22-10).

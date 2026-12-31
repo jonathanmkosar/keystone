@@ -9,7 +9,7 @@ Branch: `main` of this repo, which is public. `reboot` was merged into `main` on
 
 | Lane | In progress | Next |
 | --- | --- | --- |
-| core | nothing | P22-17 Keystone on the Mac mini is provisional on the owner: one restart of the Mac, now that Keystone runs there on the keychain with the watchdog, the Mac's own models and the owner's host name (core 029 to 035); P15-04 views, ready now (provisional on A3 to A5) and P15-05 admin isolation last; P13-05 rebuild drill, after the tricked-agent drill and the week of daily use; scheduled backups once the owner answers |
+| core | nothing | P22-17 Keystone on the Mac mini is provisional on the owner: one restart of the Mac, now that Keystone runs there on the keychain with the watchdog, the Mac's own models and the owner's host name (core 029 to 035); P15-04 views, ready now (provisional on A3 to A5) and P15-05 admin isolation last; P13-05 rebuild drill, after the tricked-agent drill and the week of daily use |
 | models | nothing | P22-01 the sorting trial is provisional on the owner: the live run on the Mac mini, about an hour (models 016). P22-03 model calls with no chat is done (models 017). The live checks of the adapters and embeddings, with the owner's keys and models |
 | chats | nothing | P10-02 voice mode with interface; streamed events removed a week after a turn ends, if the owner agrees |
 | knowledge | nothing | P6-09 a person's own pages is provisional on the owner bringing his export in and looking at the screens (knowledge 013). P6-10 a page changed by asking, now with Put it back, is provisional on his try with his local model (knowledge 014, 017). P6-11 a group marked sensitive is provisional on him marking his own (knowledge 015). P6-12 memory's switches on the Memory screen is provisional on his look (knowledge 016). P6-13 memory written out as Markdown is provisional on his own export (knowledge 018). P12-01 Waymarks cutover (needs the owner and P8-06) |
@@ -183,7 +183,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 | How long a call waits for an answer (agents 002) | 24 hours, each person can change it | 24 hours | Nothing |
 | Should each web search ask before it is sent, as New Keystone did (agents 003) | No; a person can set web_search to ask on Settings → Approvals | Runs without asking | Nothing |
 | Should web tools run in a chat held for sensitive content (agents 003, decision 0252) | Ask there instead of refusing, now that approvals exist | Off in a held chat | Nothing |
-| Scheduled backups: where they go, how many are kept, and whether they are sealed to a public key whose private half lives in a password manager (core 010, decision 0263) | Yes to the public key; nightly, to a folder the owner names, keeping the last 14 | By hand only | Nothing built |
+| Nightly backups: the folder they go to, and the key to keep (P13-06, core 048) | A folder on another disk, set on the admin's Backups page, with the key in a password manager | Off | Built. It starts when both are set |
 | Where facts from a chat that was sent sensitive content go (knowledge 006) | The owner names his Waymarks sensitive space in `knowledge.memory_sensitive_space` | Kept nowhere | Nothing |
 | Is the memory reserve part of the monthly cap or set aside from it (knowledge 006, decision 0280) | Part of the cap, $2 a month | Part of the cap | Nothing |
 | Should leaving a sensitive page out of a turn let that turn go to a hosted model (chats 005) | No: the route is decided from what recall found | No | Nothing |
@@ -261,6 +261,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P13-06, everyone is backed up each night, sealed to a key kept elsewhere, once the owner names a folder and makes the key (core 048, decision 1130)
 - P22-18, a chat that reads mail goes on with a local or trusted model and stays there, by a setting that is on (agents 080, decision 1129)
 - P26-03, a job asked for again is offered as a skill, made of what the person typed (agents 079, decision 1128)
 - P9-07, the text of a PDF: a model that takes no files is given its words, a project takes PDFs, and code a model runs can read one (chats 019, decision 1127)

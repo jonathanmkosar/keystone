@@ -354,6 +354,51 @@
       "description": "The fewest characters a backup's passphrase may have."
     },
     {
+      "key": "backup.nightly_folder",
+      "title": "Nightly backup folder",
+      "summary": "Where a backup of everyone goes each night.",
+      "type": "string",
+      "default": "",
+      "scope": "install",
+      "description": "The whole path of the folder on this computer that nightly backups go to, such as one on another disk. It is not made for you: a folder that is missing may be a disk that is not plugged in. Empty, no nightly backup is made. The admin's Backups page checks it."
+    },
+    {
+      "key": "backup.nightly_key",
+      "title": "Nightly backup key",
+      "summary": "The public key nightly backups are sealed to.",
+      "type": "string",
+      "default": "",
+      "scope": "install",
+      "description": "The public half of the key nightly backups are sealed to. It only seals. The private half opens them, is shown once on the admin's Backups page when the key is made, and is kept nowhere by Keystone. Empty, no nightly backup is made."
+    },
+    {
+      "key": "backup.nightly_at",
+      "title": "Nightly backup time",
+      "summary": "The time of day the nightly backup is made.",
+      "type": "string",
+      "default": "03:00",
+      "scope": "install",
+      "description": "The time of day, on the server's own clock, when everyone is backed up, such as 03:00. If the server was off then, it is done when it starts again. A value that does not read as a time is taken as 03:00."
+    },
+    {
+      "key": "backup.nightly_keep",
+      "title": "Days of nightly backups kept",
+      "summary": "How many days of each person's backups are kept.",
+      "type": "int",
+      "default": "14",
+      "scope": "install",
+      "description": "How many days of nightly backups are kept for each person. When a new one is made, those of older days are removed. Other files in the folder are never touched."
+    },
+    {
+      "key": "backup.nightly_retry",
+      "title": "Nightly backup retry",
+      "summary": "How long after a failed backup it is tried again.",
+      "type": "duration",
+      "default": "1h",
+      "scope": "install",
+      "description": "How long Keystone waits to try again when a nightly backup failed, such as 1h. A person who already has that night's backup is not backed up twice."
+    },
+    {
       "key": "encryption.at_rest",
       "title": "Encryption at rest",
       "summary": "Keeps every person's data encrypted on disk with their own key.",

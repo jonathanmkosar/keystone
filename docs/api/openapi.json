@@ -41,6 +41,357 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/backups": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "files": {
+                      "type": "integer"
+                    },
+                    "folder": {
+                      "type": "string"
+                    },
+                    "keep": {
+                      "type": "integer"
+                    },
+                    "key_set": {
+                      "type": "boolean"
+                    },
+                    "made": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "problem": {
+                      "type": "string"
+                    },
+                    "running": {
+                      "type": "boolean"
+                    },
+                    "tried": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "folder",
+                    "key_set",
+                    "at",
+                    "keep",
+                    "running",
+                    "files",
+                    "bytes"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "How nightly backups stand: the folder, whether there is a key, the time, how many days are kept, when everyone was last backed up and what went wrong last.",
+        "x-keystone-admin": true
+      },
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "at": {
+                    "type": "string"
+                  },
+                  "folder": {
+                    "type": "string"
+                  },
+                  "keep": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "files": {
+                      "type": "integer"
+                    },
+                    "folder": {
+                      "type": "string"
+                    },
+                    "keep": {
+                      "type": "integer"
+                    },
+                    "key_set": {
+                      "type": "boolean"
+                    },
+                    "made": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "problem": {
+                      "type": "string"
+                    },
+                    "running": {
+                      "type": "boolean"
+                    },
+                    "tried": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "folder",
+                    "key_set",
+                    "at",
+                    "keep",
+                    "running",
+                    "files",
+                    "bytes"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Set the folder nightly backups go to, the time of day and how many days are kept. 400 bad_folder says why a folder cannot be used. An empty folder switches them off.",
+        "x-keystone-admin": true
+      }
+    },
+    "/api/v1/admin/backups/key": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "backups": {
+                      "properties": {
+                        "at": {
+                          "type": "string"
+                        },
+                        "bytes": {
+                          "type": "integer"
+                        },
+                        "files": {
+                          "type": "integer"
+                        },
+                        "folder": {
+                          "type": "string"
+                        },
+                        "keep": {
+                          "type": "integer"
+                        },
+                        "key_set": {
+                          "type": "boolean"
+                        },
+                        "made": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "on": {
+                          "type": "boolean"
+                        },
+                        "problem": {
+                          "type": "string"
+                        },
+                        "running": {
+                          "type": "boolean"
+                        },
+                        "tried": {
+                          "format": "date-time",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "on",
+                        "folder",
+                        "key_set",
+                        "at",
+                        "keep",
+                        "running",
+                        "files",
+                        "bytes"
+                      ],
+                      "type": "object"
+                    },
+                    "private_key": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "private_key",
+                    "backups"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Make a new key for nightly backups. Keystone keeps the public half, which only seals. The private half, which opens them, is answered this once and stored nowhere. Backups made before stay sealed to the key they were made with.",
+        "x-keystone-admin": true
+      }
+    },
+    "/api/v1/admin/backups/run": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "files": {
+                      "type": "integer"
+                    },
+                    "folder": {
+                      "type": "string"
+                    },
+                    "keep": {
+                      "type": "integer"
+                    },
+                    "key_set": {
+                      "type": "boolean"
+                    },
+                    "made": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "problem": {
+                      "type": "string"
+                    },
+                    "running": {
+                      "type": "boolean"
+                    },
+                    "tried": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "folder",
+                    "key_set",
+                    "at",
+                    "keep",
+                    "running",
+                    "files",
+                    "bytes"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          }
+        ],
+        "summary": "Back everyone up now. It answers at once; read the status to see how it went. 409 off before there is a folder and a key, 409 running while one is being made.",
+        "x-keystone-admin": true
+      }
+    },
     "/api/v1/admin/default-connectors": {
       "get": {
         "responses": {

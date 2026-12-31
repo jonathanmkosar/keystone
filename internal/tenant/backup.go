@@ -107,9 +107,40 @@ func (in *Install) Backup(id string, w io.Writer, passphrase string, o BackupOpt
 	if !utf8.ValidString(passphrase) || utf8.RuneCountInString(passphrase) < o.MinPassphrase {
 		return BackupInfo{}, fmt.Errorf("a backup's passphrase is at least %d characters", o.MinPassphrase)
 	}
+	info, _, err := in.backup(id, func() (*backup.Writer, error) { return backup.Create(w, passphrase, o.Rounds) })
+	return info, err
+}
+
+// BackupTo is Backup sealed to a public key (P13-06): only the private half,
+// which is not on this machine, opens it. The check it returns reads the
+// finished file through with the keys still in memory.
+func (in *Install) BackupTo(id string, w io.Writer, publicKey string) (BackupInfo, func(io.Reader) error, error) {
+	info, bw, err := in.backup(id, func() (*backup.Writer, error) { return backup.CreateTo(w, publicKey) })
+	if err != nil {
+		return BackupInfo{}, nil, err
+	}
+	return info, func(r io.Reader) error {
+		br, err := bw.Reread(r)
+		if err != nil {
+			return err
+		}
+		for {
+			if _, err := br.Next(); errors.Is(err, io.EOF) {
+				return nil
+			} else if err != nil {
+				return err
+			}
+			if _, err := io.Copy(io.Discard, br); err != nil {
+				return err
+			}
+		}
+	}, nil
+}
+
+func (in *Install) backup(id string, create func() (*backup.Writer, error)) (BackupInfo, *backup.Writer, error) {
 	s, err := in.Store(id)
 	if err != nil {
-		return BackupInfo{}, err
+		return BackupInfo{}, nil, err
 	}
 	defer s.Close()
 	info := BackupInfo{MadeAt: time.Now().UTC().Truncate(time.Second)}
@@ -123,42 +154,42 @@ func (in *Install) Backup(id string, w io.Writer, passphrase string, o BackupOpt
 	// data folder, where the database already is.
 	work, err := os.MkdirTemp(in.dir, ".backup-")
 	if err != nil {
-		return BackupInfo{}, err
+		return BackupInfo{}, nil, err
 	}
 	defer os.RemoveAll(work)
 	// A sealed tenant's snapshot is sealed too, through the VFS, under the
 	// same keys: the backup carries it as it is (P15-06, decision 0664).
 	if s.keys != nil {
 		if err := atrest.Use(work, s.keys); err != nil {
-			return BackupInfo{}, err
+			return BackupInfo{}, nil, err
 		}
 		defer atrest.Forget(work)
 	}
 	snapshot := filepath.Join(work, "keystone.db")
 	if _, err := s.DB().Exec("VACUUM INTO ?", snapshot); err != nil {
-		return BackupInfo{}, fmt.Errorf("tenant %s: the database could not be copied: %w", id, err)
+		return BackupInfo{}, nil, fmt.Errorf("tenant %s: the database could not be copied: %w", id, err)
 	}
 	applied, err := s.Migrations()
 	if err != nil {
-		return BackupInfo{}, err
+		return BackupInfo{}, nil, err
 	}
 	watchSnapshot, watchApplied, err := s.snapshotWatch(work)
 	if err != nil {
-		return BackupInfo{}, fmt.Errorf("tenant %s: %w", id, err)
+		return BackupInfo{}, nil, fmt.Errorf("tenant %s: %w", id, err)
 	}
 
-	bw, err := backup.Create(w, passphrase, o.Rounds)
+	bw, err := create()
 	if err != nil {
-		return BackupInfo{}, err
+		return BackupInfo{}, nil, err
 	}
 	sealed, count, hasSecrets, err := s.Secrets().Rewrapped(bw.Keeper())
 	if err != nil {
-		return BackupInfo{}, err
+		return BackupInfo{}, nil, err
 	}
 	info.Secrets = count
 	version := backupVersion
 	if info.Waymarks, err = in.hasWaymarks(id); err != nil {
-		return BackupInfo{}, err
+		return BackupInfo{}, nil, err
 	}
 	if info.Waymarks {
 		version = backupWithWaymarks
@@ -167,10 +198,10 @@ func (in *Install) Backup(id string, w io.Writer, passphrase string, o BackupOpt
 		Tenant: info.Tenant, Migrations: applied, WatchMigrations: watchApplied, Secrets: hasSecrets}
 	raw, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
-		return BackupInfo{}, err
+		return BackupInfo{}, nil, err
 	}
 	if err := bw.File(manifestName, int64(len(raw)), info.MadeAt, bytes.NewReader(raw)); err != nil {
-		return BackupInfo{}, err
+		return BackupInfo{}, nil, err
 	}
 	add := func(name string, size int64, mod time.Time, r io.Reader) error {
 		info.Files++
@@ -180,25 +211,25 @@ func (in *Install) Backup(id string, w io.Writer, passphrase string, o BackupOpt
 	if err := addFile(snapshot, func(size int64, mod time.Time, r io.Reader) error {
 		return add("keystone.db", size, mod, r)
 	}); err != nil {
-		return BackupInfo{}, err
+		return BackupInfo{}, nil, err
 	}
 	if watchSnapshot != "" {
 		if err := addFile(watchSnapshot, func(size int64, mod time.Time, r io.Reader) error {
 			return add(atrest.WatchFile, size, mod, r)
 		}); err != nil {
-			return BackupInfo{}, err
+			return BackupInfo{}, nil, err
 		}
 	}
 	if hasSecrets {
 		if err := add(secretsFile, int64(len(sealed)), info.MadeAt, bytes.NewReader(sealed)); err != nil {
-			return BackupInfo{}, err
+			return BackupInfo{}, nil, err
 		}
 	}
 
 	// Everything else in the tenant's folder, as it is.
 	root, err := os.OpenRoot(filepath.Join(in.dir, "tenants", id))
 	if err != nil {
-		return BackupInfo{}, err
+		return BackupInfo{}, nil, err
 	}
 	defer root.Close()
 	fsys := root.FS()
@@ -231,14 +262,14 @@ func (in *Install) Backup(id string, w io.Writer, passphrase string, o BackupOpt
 		return fmt.Errorf("tenant %s: %s is neither a file nor a folder, and a backup takes only those", id, p)
 	})
 	if err != nil {
-		return BackupInfo{}, err
+		return BackupInfo{}, nil, err
 	}
 	if info.Waymarks {
 		// A folder of its own: the one above may be sealed by the VFS under
 		// this person's keys.
 		plain, err := os.MkdirTemp(in.dir, ".backup-")
 		if err != nil {
-			return BackupInfo{}, err
+			return BackupInfo{}, nil, err
 		}
 		defer os.RemoveAll(plain)
 		if err := in.backupWaymarks(id, plain, func(name string, size int64, mod time.Time, r io.Reader) error {
@@ -246,10 +277,10 @@ func (in *Install) Backup(id string, w io.Writer, passphrase string, o BackupOpt
 			info.Bytes += size
 			return bw.File(name, size, mod, r)
 		}); err != nil {
-			return BackupInfo{}, err
+			return BackupInfo{}, nil, err
 		}
 	}
-	return info, bw.Close()
+	return info, bw, bw.Close()
 }
 
 // addFile opens the file at path and hands it to add with its size.

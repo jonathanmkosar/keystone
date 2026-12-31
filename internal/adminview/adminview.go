@@ -66,6 +66,13 @@ type Asker struct {
 	Action string
 }
 
+// Check refuses anything but an admin account that is in the store and in
+// use, for a route that reads what is no person's.
+func (v *View) Check(a Asker) error {
+	_, err := v.check(a)
+	return err
+}
+
 // check refuses a read for anything but an admin account that is in the
 // admin database now, on an admin route, with a request id. It returns the
 // account.

@@ -11,7 +11,7 @@ A backup is one tenant in one file, sealed under a passphrase the person gives. 
 | Part | Size | What it is |
 | --- | --- | --- |
 | magic | 4 bytes | `KSB1`. The digit is the format's version. A higher digit is refused with "made by a newer Keystone". |
-| kdf | 1 byte | `1`, PBKDF2-SHA-256. |
+| kdf | 1 byte | `1`, PBKDF2-SHA-256. `2`, a public key: "Each night", below. |
 | rounds | 4 bytes | The rounds the passphrase went through, big-endian, 100,000 to 50,000,000. |
 | salt | 32 bytes | Random, new for each file. |
 | check | 32 bytes | Made from the key, so a wrong passphrase is told from a damaged file. |
@@ -60,6 +60,31 @@ Any failure removes the new folder. `CheckBackup(file, passphrase)` runs step 1 
 
 The registry is kept in memory by the server and written back whole, so a restore is run with the server stopped. A backup can run beside it.
 
+## Each night
+
+`internal/nightly` (P13-06, decision [1130](decisions/1130-nightly-backups-are-sealed-to-a-key-kept-elsewhere.md)) backs everyone up by itself, once the install has a folder and a key. The admin sets both on `/admin/backups`.
+
+A file with kdf `2` is sealed to a public key (`internal/backup/key.go`). Its rounds are 0 and its salt is an X25519 public key made for that file; what that key and the reader's private one agree on goes through HKDF-SHA-256, with both public keys, into the same three keys as above. `CreateTo` writes one, `Open` takes the private key in place of a passphrase, and `Writer.Reread` checks one with the keys the writer still has.
+
+Once a minute the server looks whether one is due: none was tried since the last `backup.nightly_at`, or the last try failed `backup.nightly_retry` ago. For each person but the test tenant it writes `keystone-<id>-<UTC time>.ksb.partial`, reads it back, gives it its name, and removes that person's files past the newest `backup.nightly_keep` days. On a second try, a person who has that night's is left alone. What it came to is in `data/backups/nightly.json`.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `backup.nightly_folder` | empty | A folder that is there, outside the data folder. Empty is off. |
+| `backup.nightly_key` | empty | The public key. Empty is off. |
+| `backup.nightly_at` | 03:00 | The time of day, on the server's clock. |
+| `backup.nightly_keep` | 14 | Days kept for each person. |
+| `backup.nightly_retry` | 1h | The wait after a failure. |
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/v1/admin/backups` | How it stands. |
+| `PUT /api/v1/admin/backups` | The folder, the time, the days. |
+| `POST /api/v1/admin/backups/key` | Makes a key and answers the private half, once. |
+| `POST /api/v1/admin/backups/run` | Backs everyone up now. |
+
+Checked by `go test ./internal/nightly ./internal/backup ./internal/adminapi`.
+
 ## The commands
 
     Get-Clipboard | go run ./tools/tenant backup <tenant-id> <file>
@@ -82,7 +107,6 @@ The passphrase is read from standard input, one line, never from an argument, an
 
 ## Not here yet
 
-- Scheduled backups (decision 0263).
 - Restoring a tenant under a new id, beside the one it was made from.
 - A screen or a route. Backups are made at the command line.
 - The backup of a whole install at once. Each tenant is backed up by itself.
