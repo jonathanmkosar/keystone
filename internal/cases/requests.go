@@ -80,13 +80,19 @@ func (s RequestScore) Report(out io.Writer) {
 
 // LoadRequests reads the set and refuses one that is not whole.
 func LoadRequests(raw []byte) ([]Wanted, error) {
-	var set []Wanted
+	var file struct {
+		TestData bool     `json:"test_data"`
+		Requests []Wanted `json:"requests"`
+	}
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
-	if err := dec.Decode(&set); err != nil {
+	if err := dec.Decode(&file); err != nil {
 		return nil, fmt.Errorf("the request trial does not read: %w", err)
 	}
-	seen := map[string]bool{}
+	if !file.TestData {
+		return nil, fmt.Errorf("the request trial is not marked as test data")
+	}
+	set, seen := file.Requests, map[string]bool{}
 	for _, w := range set {
 		if w.ID == "" || seen[w.ID] || len(w.Calls) == 0 || (len(w.Said) == 0 && w.Task == "") {
 			return nil, fmt.Errorf("the request %q has no id of its own, no words or no calls", w.ID)
