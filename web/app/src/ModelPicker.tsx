@@ -35,7 +35,7 @@ type Row = {
 };
 
 const keyMissingWhy = "Its key is not stored. Add it under Models and keys.";
-const heldWhy = "Not for this chat: it holds content from a sensitive space, which only a local or trusted model may read.";
+const heldWhy = "Not for this chat: it holds private content, such as mail, which only a local or trusted model may read.";
 
 /**
  * The new chat's choice, as the server would make it: the person's
@@ -368,7 +368,7 @@ function MenuBody({ isNew, rows, held, foot, choose, close, phone, auto, thinkin
           </button>
         ))}
       </div>
-      {held && <p className="model-menu-note">This chat holds content from a sensitive space, so only local and trusted models can answer it.</p>}
+      {held && <p className="model-menu-note">This chat holds private content, such as mail, so only local and trusted models can answer it.</p>}
       {foot && <p className="model-menu-note">{foot}</p>}
       {/* The thinking level, as a row of its own that opens the Effort page (P10-20). */}
       <EffortRow thinking={thinking} open={() => setPage("effort")} />

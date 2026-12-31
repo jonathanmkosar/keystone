@@ -365,7 +365,7 @@ func finish(in Input, res Result, c Candidate, effort seam.Effort, reason string
 	if f.Held && !c.Model.MayReadSensitive() {
 		// Candidates never keeps one; nothing a verdict says can put one
 		// back.
-		return Result{Skipped: res.Skipped}, &Refusal{Code: CodeSensitive, Skipped: res.Skipped, Message: "This chat holds content from a sensitive space, and the step chosen is not local or trusted, so it was not sent."}
+		return Result{Skipped: res.Skipped}, &Refusal{Code: CodeSensitive, Skipped: res.Skipped, Message: "This chat holds private content, such as mail, and the step chosen is not local or trusted, so it was not sent."}
 	}
 	res.Model, res.Step, res.Effort = c.Model, c.Step, effort
 	res.Record.Step, res.Record.Effort = c.Model.Name, effort

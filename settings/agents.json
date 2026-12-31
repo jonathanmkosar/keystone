@@ -382,6 +382,25 @@
       "description": "The address of the National Weather Service's API, for active watches and warnings in the United States. It must start with https://."
     },
     {
+      "key": "agents.mail_private",
+      "title": "Keep chats with mail private",
+      "summary": "A chat that reads your mail stays on local or trusted models.",
+      "type": "bool",
+      "default": "true",
+      "scope": "tenant",
+      "tier": "everyday",
+      "description": "When a chat reads your mail, its next step and every reply after it come from a model on your own machines or one you marked trusted. If the chat was on another model it moves by itself. Such a chat is not shared by a link. With no such model the mail is not read, and you are told. Off, whichever model the chat is on reads your mail."
+    },
+    {
+      "key": "agents.mail_tools",
+      "title": "Tools that read mail",
+      "summary": "The tools whose results make a chat private.",
+      "type": "string",
+      "default": "gmail_search gmail_read",
+      "scope": "tenant",
+      "description": "The names of the tools that bring mail into a chat, apart by spaces. A name that ends in * stands for every tool that begins so, such as outlook_* for a mail connector of your own."
+    },
+    {
       "key": "agents.google_client_id",
       "title": "Google client ID",
       "summary": "A Google client of this person's own.",

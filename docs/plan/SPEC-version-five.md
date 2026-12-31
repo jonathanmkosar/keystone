@@ -293,7 +293,7 @@ Phase 15's remaining admin views, `loadtest`, `sharedservice`, and the open item
 | What | Recommended | Holds up |
 | --- | --- | --- |
 | Gmail connected: redirect address, Gmail API, two permissions, and **Publish app** so the sign-in does not stop after seven days (`docs/runbooks/google.md`) | Do it this week | The live check of P22-10, and mail in the brief |
-| May a hosted model read mail in an ordinary chat? Today it can: only a sensitive knowledge space keeps a chat local. The brief's rule is that mail is sensitive. | A setting per person, on: a chat that reads mail stays on local and trusted models from then on | Nothing in step 1, which is local whatever he answers |
+| May a hosted model read mail in an ordinary chat? Today it can: only a sensitive knowledge space keeps a chat local. The brief's rule is that mail is sensitive. | A setting per person, on: a chat that reads mail stays on local and trusted models from then on (built, P22-18) | Nothing in step 1, which is local whatever he answers |
 | The private network for the phone | Tailscale with its lock | P22-05, and turning notices on |
 | Moving his own data to the Mac mini, once P22-17 is built: a backup on the PC, a restore on the Mac, the tunnel, and the Mac set never to sleep | Before daily briefs with mail start | P22-16 |
 | The narrow away key | Yes | P29 |

@@ -493,6 +493,9 @@ func (r *Runner) runPlanned(ctx context.Context, s *tenant.Store, t row, c tools
 	if stop != "" {
 		return r.o.Tools.Decline(c, stop)
 	}
+	if why := r.keepMail(ctx, s, t, c); why != "" { // P22-18 (mail.go)
+		return r.o.Tools.Decline(c, why)
+	}
 	if p.row != "" && ctx.Err() == nil && !markUsed(s, p.row) {
 		return r.o.Tools.Decline(c, textUsed)
 	}

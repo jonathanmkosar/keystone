@@ -84,7 +84,7 @@ function at(iso: string | undefined): string {
 const refusals: Record<string, string> = {
   revoked: "Its owner turned this link off.",
   expired: "This link has expired.",
-  sensitive: "This chat now holds content from a sensitive space, and such a chat is never shown through a link.",
+  sensitive: "This chat now holds private content, such as mail, and such a chat is never shown through a link.",
   incognito: "This chat is incognito, and an incognito chat is never shown through a link.",
   not_found: "This link opens nothing. It may have been typed wrong, or its chat deleted.",
 };

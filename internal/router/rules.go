@@ -177,7 +177,7 @@ func refusal(s Settings, skipped []Skip) *Refusal {
 	case hasSkip(skipped, SkipLocalBusy):
 		return localBusyRefusal(skipped)
 	case hasSkip(skipped, SkipSensitive):
-		return &Refusal{Code: CodeSensitive, Skipped: skipped, Message: "This chat holds content from a sensitive space, and no step of the ladder that may take it is local or trusted, so it was not sent."}
+		return &Refusal{Code: CodeSensitive, Skipped: skipped, Message: "This chat holds private content, such as mail, and no step of the ladder that may take it is local or trusted, so it was not sent."}
 	}
 	return &Refusal{Code: CodeNoModel, Skipped: skipped, Message: "No step of the ladder can take this message."}
 }

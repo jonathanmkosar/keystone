@@ -377,8 +377,17 @@ func (g *rig) api() error {
 	// The share links' doors (P10-04), which take no session: a link of the
 	// second person's own chat, and tokens forged from it and from the first
 	// person's tenant id, asked for the first person's chat and upload.
+	// Not the chat of the tools' tries: that one read mail, so it is held and
+	// never shared (P22-18).
 	var link shareapi.CreateReply
-	if err := g.as(g.two, "POST", "chats/"+g.second.chat+"/shares", `{"view":"live"}`, http.StatusCreated, &link); err != nil {
+	shared, err := g.newChat(g.two)
+	if err != nil {
+		return err
+	}
+	if _, err := g.send(g.two, shared, turn.SendBody{Text: "drill:noop"}); err != nil {
+		return err
+	}
+	if err := g.as(g.two, "POST", "chats/"+shared+"/shares", `{"view":"live"}`, http.StatusCreated, &link); err != nil {
 		return err
 	}
 	g.second.shareToken = link.Token

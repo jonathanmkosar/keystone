@@ -171,7 +171,7 @@ func (h handlers) owner(w http.ResponseWriter, r *http.Request, c api.Call, err 
 	case errors.Is(err, share.ErrNotFound):
 		api.Error(w, r, http.StatusNotFound, "not_found", "there is no such chat or link")
 	case errors.Is(err, share.ErrHeld):
-		api.Error(w, r, http.StatusConflict, "sensitive", "This chat holds content from a sensitive space, and such a chat is never shared.")
+		api.Error(w, r, http.StatusConflict, "sensitive", "This chat holds private content, such as mail, and such a chat is never shared.")
 	case errors.Is(err, share.ErrIncognito):
 		api.Error(w, r, http.StatusConflict, "incognito", "An incognito chat is never shared.")
 	case errors.Is(err, share.ErrEmpty):

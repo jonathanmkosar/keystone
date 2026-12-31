@@ -94,7 +94,7 @@ func Read(text string) (Answer, error) {
 // closed are the settings no fix may name, whatever the person's list of
 // changeable ones says: those that decide what runs without asking, what a
 // tricked agent is held to, who gets in, what is spent and where words go.
-var closed = []string{"agents.mandate", "agents.step_review", "agents.approval", "agents.task_leave", "agents.breaker", "agents.tools_", "agents.hook",
+var closed = []string{"agents.mandate", "agents.step_review", "agents.approval", "agents.task_leave", "agents.breaker", "agents.tools_", "agents.hook", "agents.mail_",
 	"agents.carr", "agents.outside", "fixes.", "signin.", "server.", "secrets.", "security.", "share.", "budget.", "usage.", "routing.", "models.", "connectors.", "money.", "operations.", "updates.", "backup."}
 
 // MayPropose says whether a fix may name a setting: it stands on the list

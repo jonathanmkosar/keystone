@@ -107,7 +107,7 @@ export function ShareSettings({ onSignedOut }: { onSignedOut: () => void }) {
           more={[
             "Make one with Share at the top of a chat. It is shown once, when it is made.",
             "Turn off a link you no longer want. Whoever opens it is told so.",
-            "Incognito chats, and chats that hold content from a sensitive space, are never shared.",
+            "Incognito chats, and chats that hold private content, such as mail, are never shared.",
             <>
             How long a new link opens, and whether images and artifacts show, are in <Link to="/settings/chats">Chats and styles</Link>, under Advanced.
           </>,

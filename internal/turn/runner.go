@@ -476,6 +476,12 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 			}
 			continue
 		}
+		// A step that read mail may have held the chat (P22-18, mail.go).
+		now, failure := r.goPrivate(ctx, s, &t, opened{m, provider, secrets})
+		if failure != nil {
+			return failure, ctx.Err() != nil
+		}
+		m, provider, secrets = now.m, now.p, now.secrets
 		// What the person sent while the turn worked joins it here (steer.go).
 		var err error
 		before := tail

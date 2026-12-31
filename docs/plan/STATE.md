@@ -261,6 +261,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P22-18, a chat that reads mail goes on with a local or trusted model and stays there, by a setting that is on (agents 080, decision 1129)
 - P26-03, a job asked for again is offered as a skill, made of what the person typed (agents 079, decision 1128)
 - P9-07, the text of a PDF: a model that takes no files is given its words, a project takes PDFs, and code a model runs can read one (chats 019, decision 1127)
 - P8-13, the Agents page: background tasks, scheduled runs and sub-agents in every chat, what waits for the person first (core 047)

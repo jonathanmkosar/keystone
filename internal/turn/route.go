@@ -100,7 +100,7 @@ func (r *Runner) routed(ctx context.Context, s *tenant.Store, t row, kind routin
 	route, err := r.planRoute(rules, routing.Ask{Kind: kind, Model: picked, Sensitive: sensitive}, usable, t) // P9-02: a turn's image asks for vision (uploads.go)
 	if err != nil {
 		if errors.Is(err, routing.ErrSensitive) {
-			return none(&TurnError{Code: CodeSensitive, Message: "This chat holds content from a sensitive space, and none of the models it could be sent to is local or trusted, so it was not sent. Pick a local or trusted model for it."})
+			return none(&TurnError{Code: CodeSensitive, Message: "This chat holds private content, such as mail, and none of the models it could be sent to is local or trusted, so it was not sent. Pick a local or trusted model for it."})
 		}
 		return none(&TurnError{Code: CodeNoModel, Message: "No model in this person's registry can take this call."})
 	}

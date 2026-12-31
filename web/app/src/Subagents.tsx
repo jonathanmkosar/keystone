@@ -191,7 +191,7 @@ export function Lane({ chatId, sub, onChange }: { chatId: string; sub: Subagent;
       <p className={working && !sub.waiting ? "lane-where is-running" : "lane-where"}>{where}</p>
       {sub.error && <p className="lane-error">{sub.error.message}</p>}
       {sub.notice && <p className="lane-note">{sub.notice}</p>}
-      {!working && !sub.passed && sub.sensitive && <p className="lane-note">It was sent content from a sensitive space, so its result stayed in its own chat and was not passed to this one.</p>}
+      {!working && !sub.passed && sub.sensitive && <p className="lane-note">It was sent private content, such as mail, so its result stayed in its own chat and was not passed to this one.</p>}
       {sub.waiting && <LaneApprovals sub={sub} />}
       {!open && sub.result && <p className="lane-preview">{preview(sub.result)}</p>}
       {open && <LaneSteps sub={sub} />}

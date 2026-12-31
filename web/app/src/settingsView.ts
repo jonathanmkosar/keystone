@@ -95,6 +95,7 @@ const headings: [prefix: string, heading: string][] = [
   ["agents.connector", "Connectors"],
   ["agents.load_tools_", "Connectors"],
   ["agents.google_", "Google"],
+  ["agents.mail_", "Google"], // P22-18: mail keeps a chat private
   ["agents.task_", "Background tasks and sub-agents"],
   ["agents.subagent", "Background tasks and sub-agents"],
   ["agents.pause", "Background tasks and sub-agents"],

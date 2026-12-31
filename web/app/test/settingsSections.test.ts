@@ -170,7 +170,7 @@ test("only a handful of each section's settings are everyday, and they are the o
     memory: ["fixes.on", "knowledge.facts_replace", "knowledge.memory", "knowledge.recall", "knowledge.recall_meaning"],
     tools: ["agents.paused", "agents.research_budget_ask", "agents.skill_offers", "agents.tools_enabled", "research.suggest"],
     schedules: ["agents.schedule_budget_usd", "agents.schedules_paused", "agents.time_zone"],
-    connections: ["weather.home", "weather.units"],
+    connections: ["agents.mail_private", "weather.home", "weather.units"],
     brief: ["brief.from_chats", "brief.on", "brief.time", "notify.on", "notify.quiet_hours", "signals.on"],
     money: ["money.hosted_models", "money.read_every"],
     activity: ["usage.report_period"],

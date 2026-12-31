@@ -616,7 +616,7 @@ func (r *Runner) openStep(ctx context.Context, s *tenant.Store, t row, test bool
 	route, err := routing.Plan(routing.Rules{}, routing.Ask{Kind: routing.KindChat, Model: name, Sensitive: sensitive}, chatModels)
 	if err != nil {
 		if errors.Is(err, routing.ErrSensitive) {
-			return models.Model{}, nil, nil, &TurnError{Code: CodeSensitive, Message: "This chat holds content from a sensitive space, and the step chosen is not local or trusted, so it was not sent."}
+			return models.Model{}, nil, nil, &TurnError{Code: CodeSensitive, Message: "This chat holds private content, such as mail, and the step chosen is not local or trusted, so it was not sent."}
 		}
 		return models.Model{}, nil, nil, &TurnError{Code: CodeNoModel, Message: "No recorded model can take this call."}
 	}

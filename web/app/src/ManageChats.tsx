@@ -81,7 +81,7 @@ function Marks({ row }: { row: TableRow }) {
   }
   if (row.held) {
     marks.push(
-      <span key="held" className="manage-mark is-held" title="It was sent content from a sensitive space, so only a local or trusted model answers in it">
+      <span key="held" className="manage-mark is-held" title="It was sent private content, such as mail, so only a local or trusted model answers in it">
         sensitive
       </span>,
     );
