@@ -78,4 +78,8 @@ func (none) SetLabel(context.Context, string, Label) error {
 	return ErrNotSupported
 }
 
+func (none) Sources(context.Context) ([]string, error) {
+	return nil, ErrNotSupported
+}
+
 func (none) Close() error { return nil }

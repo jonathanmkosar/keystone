@@ -31643,6 +31643,9 @@
                                   "format": "date-time",
                                   "type": "string"
                                 },
+                                "brought": {
+                                  "type": "boolean"
+                                },
                                 "chat_gone": {
                                   "type": "boolean"
                                 },
@@ -31816,6 +31819,154 @@
           }
         },
         "summary": "What the person's knowledge store remembers: the store and what it can do, the profile, the map of the store, and each space with the facts the memory pass added to it, where each came from, and its pages.",
+        "x-keystone-view": "memory"
+      }
+    },
+    "/api/v1/memory/copy": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "open": {
+                    "type": "boolean"
+                  },
+                  "passphrase": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "The person's whole memory as one file to save: each group and whether it is sensitive, each page, each source, the facts with what replaced what, and the profile, in the Portable Memory format. Sealed under the passphrase given, which nothing keeps, or an open zip with open. What was forgotten is not in it.",
+        "x-keystone-view": "memory"
+      }
+    },
+    "/api/v1/memory/copy/in": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "contentEncoding": "base64",
+                    "type": "string"
+                  },
+                  "passphrase": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file",
+                  "passphrase"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "added": {
+                      "type": "integer"
+                    },
+                    "changed": {
+                      "type": "integer"
+                    },
+                    "facts": {
+                      "type": "integer"
+                    },
+                    "kept": {
+                      "type": "integer"
+                    },
+                    "profile": {
+                      "type": "boolean"
+                    },
+                    "same": {
+                      "type": "integer"
+                    },
+                    "skipped": {
+                      "items": {
+                        "properties": {
+                          "file": {
+                            "type": "string"
+                          },
+                          "why": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "file",
+                          "why"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "sources": {
+                      "type": "integer"
+                    },
+                    "spaces": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "added",
+                    "changed",
+                    "same",
+                    "kept",
+                    "sources",
+                    "facts",
+                    "profile",
+                    "spaces",
+                    "skipped"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Bring in a sealed copy of a memory, as base64 with its passphrase. Nothing here is removed, a page that is newer here stays, and what is here already is not added again. An open copy goes to the import route.",
         "x-keystone-view": "memory"
       }
     },
@@ -32068,6 +32219,15 @@
                     "changed": {
                       "type": "integer"
                     },
+                    "facts": {
+                      "type": "integer"
+                    },
+                    "kept": {
+                      "type": "integer"
+                    },
+                    "profile": {
+                      "type": "boolean"
+                    },
                     "same": {
                       "type": "integer"
                     },
@@ -32089,6 +32249,9 @@
                       },
                       "type": "array"
                     },
+                    "sources": {
+                      "type": "integer"
+                    },
                     "spaces": {
                       "items": {
                         "type": "string"
@@ -32100,6 +32263,10 @@
                     "added",
                     "changed",
                     "same",
+                    "kept",
+                    "sources",
+                    "facts",
+                    "profile",
                     "spaces",
                     "skipped"
                   ],
@@ -32120,7 +32287,7 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Bring in a zip of Markdown pages, such as another assistant's memory export, sent as the request body. Each page goes to the space its folder names; a page already there is replaced and keeps its id.",
+        "summary": "Bring in a zip of Markdown pages, such as another assistant's memory export, sent as the request body. Each page goes to the space its folder names; a page already there is replaced and keeps its id. A zip in the Portable Memory format, such as an open copy of a memory, is brought in as a copy is.",
         "x-keystone-view": "memory"
       }
     },

@@ -212,6 +212,12 @@ func (s *store) Capabilities() knowledge.Capabilities {
 	}
 }
 
+// Sources is not offered: Waymarks lists its pages to a reader and not its
+// sources, so what Keystone kept there is known from Keystone's own record.
+func (s *store) Sources(context.Context) ([]string, error) {
+	return nil, knowledge.ErrNotSupported
+}
+
 // RemoveSource is not offered. Waymarks keeps every source unchanged: it
 // has no call that removes one, and only its owner may erase one, with the
 // owner's own token, which Keystone never holds (decision 0371). Keystone

@@ -22,8 +22,10 @@ Decisions: [0030](decisions/0030-knowledge-store-interface.md) for the shape of 
 | `VectorsNeeded` | Lists the pages with no vector of the embedding model named, or a stale one. A vector of another model counts as none (P6-08). | `PageVectors` |
 | `PutVector` | Stores the vector made from one revision of a page. | `PageVectors` |
 | `RemoveSource` | Takes a source out for good; a page that cited it no longer does. | `RemoveSource` |
-| `WritePage` | Takes a page a person wrote or brought in, and removes one (P6-09). | `WritePage`, `RemovePage` |
+| `WritePage` | Takes a page a person wrote or brought in, and removes one (P6-09). | `ListSources` | Say which sources it holds. | A copy of the memory (P28-01). With the flag off it holds those the pages cite and those Keystone added. |
+| `WritePage`, `RemovePage` |
 | `SetLabel` | Lets a person mark a space normal or sensitive (P6-11). | `SetLabel` |
+| `Sources` | The id of every source, for a copy of the memory (P28-01). | `ListSources` |
 | `Close` | Lets go of the handle. | |
 
 Every call but `Capabilities` and `Close` takes a context, and a supported call whose context is done returns the context's error.
@@ -35,7 +37,7 @@ A handle is opened for one tenant. Nothing in the interface names a tenant, so a
 - An `Entry` is one page in the catalog: id, space, label, path, title, and kind. The kind is what the page is about, such as project or account, in the store's own words.
 - A `Page` is an entry plus the body, the revision, and the ids of the sources it cites.
 - A `Source` is something brought in and kept unchanged: id, space, label, name, origin, date and text.
-- A `Fact` is one durable statement. A `NewSource` is a space, a name, an origin, a date and one or more facts. The origin is where the facts came from. For the memory pass it points back to the chat.
+- A `Fact` is one durable statement. A `NewSource` is a space, a name, an origin, a date and one or more facts, or a text to keep to the letter. The origin is where the facts came from. For the memory pass it points back to the chat.
 - A `Hit` is a page or a source that a search found: its type, id, space, label, title, a snippet and a score.
 
 An id is text and means something only to the store that gave it. A page id and a source id may look the same, so read a hit with the call that matches its type.

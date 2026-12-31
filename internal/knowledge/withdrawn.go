@@ -130,6 +130,18 @@ func (w *withdrawing) ReadSource(ctx context.Context, id string) (Source, error)
 	return src, nil
 }
 
+func (w *withdrawing) Sources(ctx context.Context) ([]string, error) {
+	ids, err := w.Store.Sources(ctx)
+	if err != nil {
+		return nil, err
+	}
+	gone, err := Withdrawn(ctx, w.t, w.adapter)
+	if err != nil {
+		return nil, unread(ctx, err)
+	}
+	return slices.DeleteFunc(ids, func(id string) bool { return gone[id] }), nil
+}
+
 func (w *withdrawing) ReadPage(ctx context.Context, id string) (Page, error) {
 	p, err := w.Store.ReadPage(ctx, id)
 	if err != nil || len(p.Sources) == 0 {

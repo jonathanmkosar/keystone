@@ -390,6 +390,8 @@ func (m *memory) SetLabel(context.Context, string, knowledge.Label) error {
 	return knowledge.ErrNotSupported
 }
 
+func (m *memory) Sources(context.Context) ([]string, error) { return nil, knowledge.ErrNotSupported }
+
 func (m *memory) RemoveSource(ctx context.Context, id string) error {
 	if !m.caps.RemoveSource {
 		return knowledge.ErrNotSupported

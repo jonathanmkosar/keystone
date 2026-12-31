@@ -4,6 +4,7 @@
 // without touching each other.
 
 import { ApiError, call, errorFrom, type OpenChat } from "./api";
+import { base64, savedName, sealedStart } from "./copyWords";
 import type { ImportDone } from "./memoryPages";
 
 /** Where the person's own Waymarks opens inside Keystone (P12-06), or "" when Keystone runs none for them. */
@@ -33,6 +34,8 @@ export type Remembered = {
   chat_id: string;
   chat_title: string;
   chat_gone: boolean;
+  /** It came with a copy of a memory, and not from a chat here (P28-01). */
+  brought?: boolean;
   turn_id: string;
   facts: string[];
   added: string;
@@ -169,7 +172,7 @@ export async function removeMemoryPage(id: string): Promise<void> {
   await call("DELETE", pagePath(id));
 }
 
-/** Brings in a zip of Markdown pages, such as another assistant's memory export. */
+/** Brings in a zip: an open copy of a memory, or Markdown pages such as another assistant's memory export. */
 export async function importMemory(file: File): Promise<ImportDone> {
   let res: Response;
   try {
@@ -189,7 +192,41 @@ export async function importMemory(file: File): Promise<ImportDone> {
   } catch {
     throw new ApiError("not-ready", res.status);
   }
-  return { added: d.added ?? 0, changed: d.changed ?? 0, same: d.same ?? 0, spaces: d.spaces ?? [], skipped: d.skipped ?? [] };
+  return doneFrom(d);
+}
+
+function doneFrom(d: Partial<ImportDone>): ImportDone {
+  return { ...d, added: d.added ?? 0, changed: d.changed ?? 0, same: d.same ?? 0, spaces: d.spaces ?? [], skipped: d.skipped ?? [] };
+}
+
+/**
+ * The whole memory as one file (P28-01): sealed under a passphrase, or
+ * open for another assistant's tools when there is none.
+ */
+export async function copyMemory(passphrase: string): Promise<{ name: string; file: Blob }> {
+  let res: Response;
+  try {
+    res = await fetch(`${memoryPath}/copy`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(passphrase === "" ? { open: true } : { passphrase }),
+    });
+  } catch {
+    throw new ApiError("not-ready", 0);
+  }
+  if (!res.ok) throw await errorFrom(res);
+  return { name: savedName(res.headers.get("Content-Disposition"), passphrase !== ""), file: await res.blob() };
+}
+
+/** Brings in a sealed copy. */
+export async function bringInCopy(file: File, passphrase: string): Promise<ImportDone> {
+  return doneFrom((await call("POST", `${memoryPath}/copy/in`, { file: base64(new Uint8Array(await file.arrayBuffer())), passphrase })) as Partial<ImportDone>);
+}
+
+/** Whether a file is a sealed copy, by how it starts. */
+export async function isSealedCopy(file: File): Promise<boolean> {
+  return sealedStart(new Uint8Array(await file.slice(0, 4).arrayBuffer()));
 }
 
 /** Makes an incognito chat: no memory, no recap, not found by past-chat search, deleted when left. */

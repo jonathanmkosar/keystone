@@ -75,6 +75,10 @@ type Capabilities struct {
 	// through SetLabel (P6-11). A store that labels its own spaces, as
 	// Waymarks does, does not have it.
 	SetLabel bool
+	// ListSources: the store says which sources it holds, through Sources
+	// (P28-01), so a copy of a memory can hold the ones no page cites. A
+	// store that lists its pages only does not have it.
+	ListSources bool
 }
 
 // Entry is one page in the catalog.
@@ -238,6 +242,23 @@ type NewSource struct {
 	Origin string
 	Dated  string
 	Facts  []Fact
+	// Text is the source's words as they stand, for one that is a letter or
+	// a note and not a list of facts. A source with a text keeps it to the
+	// letter, and its facts are not looked at.
+	Text string
+}
+
+// Words is what the source is stored as: its text, or its facts one to a
+// line as a Markdown list.
+func (n NewSource) Words() string {
+	if n.Text != "" {
+		return n.Text
+	}
+	var text strings.Builder
+	for _, f := range n.Facts {
+		text.WriteString("- " + strings.TrimSpace(f.Text) + "\n")
+	}
+	return text.String()
 }
 
 // CheckNewSource reports whether a source can be added: it needs a space, a
@@ -249,6 +270,12 @@ func CheckNewSource(n NewSource) error {
 	}
 	if strings.TrimSpace(n.Name) == "" {
 		return fmt.Errorf("%w: a source needs a name", ErrInvalid)
+	}
+	if n.Text != "" {
+		if strings.TrimSpace(n.Text) == "" {
+			return fmt.Errorf("%w: a source needs some words", ErrInvalid)
+		}
+		return nil
 	}
 	if len(n.Facts) == 0 {
 		return fmt.Errorf("%w: a source needs at least one fact", ErrInvalid)
@@ -397,6 +424,10 @@ type Store interface {
 	// new label, and the catalog's marker moves. It returns ErrInvalid for
 	// a bad space or a label that is neither. Needs SetLabel.
 	SetLabel(ctx context.Context, space string, label Label) error
+
+	// Sources returns the id of every source the store holds, oldest
+	// first. Needs ListSources.
+	Sources(ctx context.Context) ([]string, error)
 
 	// Close lets go of whatever the handle holds.
 	Close() error

@@ -559,6 +559,16 @@
       "description": "The longest title of a page a person writes or brings in, in characters, from 10 to 500."
     },
     {
+      "key": "knowledge.memory_copy_max_mb",
+      "title": "Largest copy of a memory",
+      "summary": "The largest copy of a memory you can bring in.",
+      "type": "int",
+      "default": "64",
+      "restart": true,
+      "scope": "install",
+      "description": "The largest file the Memory screen brings in, in megabytes, from 1 to 1024: a copy of a memory, or another assistant's export. What a copy holds may be four times as large."
+    },
+    {
       "key": "knowledge.memory_import_max_pages",
       "title": "Pages in one export",
       "summary": "The most pages one export may bring in.",

@@ -390,6 +390,77 @@ func StillTrue(ctx context.Context, s *tenant.Store, id int64) error {
 	return nil
 }
 
+// All returns the whole ledger as it stands for one adapter's sources, and
+// what was said in mail, which is in no store: what a copy of a memory
+// holds (P28-01).
+func All(ctx context.Context, s *tenant.Store, adapter string) ([]Fact, error) {
+	if has, err := s.HasWatch(); err != nil || !has {
+		return nil, err
+	}
+	db, err := s.Watch()
+	if err != nil {
+		return nil, err
+	}
+	return read(ctx, db, "adapter = ? OR source_id = '' ORDER BY id", adapter)
+}
+
+// Bring puts facts of a copy into the ledger. In each, By and SameAs are
+// the place in the list, counted from 1, of the fact that replaced it or
+// says the same, and 0 for none. One that is here already is left as it
+// is, so what the person said here since the copy was made stands. It
+// returns how many were new.
+func Bring(ctx context.Context, s *tenant.Store, list []Fact) (int, error) {
+	if len(list) == 0 {
+		return 0, nil
+	}
+	db, err := s.Watch()
+	if err != nil {
+		return 0, err
+	}
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	ids, fresh, added := make([]int64, len(list)), make([]bool, len(list)), 0
+	for i, f := range list {
+		res, err := tx.ExecContext(ctx, `INSERT INTO memory_facts(words, adapter, space, source_id, said_in, ref, stated, sensitive, seen_at, true_from, settled)
+			VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT(adapter, source_id, ref, words) DO NOTHING`,
+			f.Words, f.Adapter, f.Space, f.SourceID, f.SaidIn, f.Ref, f.Stated, f.Sensitive, f.Seen.UTC().Format(stamp), f.From)
+		if err != nil {
+			return 0, err
+		}
+		if n, err := res.RowsAffected(); err != nil {
+			return 0, err
+		} else if n > 0 {
+			fresh[i], added = true, added+1
+		}
+		if err := tx.QueryRowContext(ctx, "SELECT id FROM memory_facts WHERE adapter = ? AND source_id = ? AND ref = ? AND words = ?", f.Adapter, f.SourceID, f.Ref, f.Words).Scan(&ids[i]); err != nil {
+			return 0, err
+		}
+	}
+	at := func(place int64) int64 {
+		if place < 1 || place > int64(len(ids)) {
+			return 0
+		}
+		return ids[place-1]
+	}
+	for i, f := range list {
+		by, same := at(f.By), at(f.SameAs)
+		if !fresh[i] || by == 0 && same == 0 || by == ids[i] || same == ids[i] {
+			continue
+		}
+		until := f.Until
+		if by == 0 {
+			until = ""
+		}
+		if _, err := tx.ExecContext(ctx, "UPDATE memory_facts SET replaced_by = ?, true_until = ?, same_as = ? WHERE id = ?", by, until, same, ids[i]); err != nil {
+			return 0, err
+		}
+	}
+	return added, tx.Commit()
+}
+
 // Old is a fact that was replaced, and what is so instead.
 type Old struct {
 	ID       int64  `json:"id"`

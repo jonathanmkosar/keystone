@@ -143,7 +143,7 @@ type querier interface {
 }
 
 func (s *store) Capabilities() knowledge.Capabilities {
-	return knowledge.Capabilities{AddSource: true, CatalogMarker: true, VectorSearch: true, PageVectors: true, RemoveSource: true, WritePage: true, SetLabel: true}
+	return knowledge.Capabilities{AddSource: true, CatalogMarker: true, VectorSearch: true, PageVectors: true, RemoveSource: true, WritePage: true, SetLabel: true, ListSources: true}
 }
 
 func (s *store) Catalog(ctx context.Context) ([]knowledge.Entry, error) {
@@ -248,12 +248,30 @@ func (s *store) AddSource(ctx context.Context, n knowledge.NewSource) (knowledge
 	if err := knowledge.CheckNewSource(n); err != nil {
 		return knowledge.Source{}, err
 	}
-	// The facts become the source's text, one to a line, as a Markdown list.
-	var text strings.Builder
-	for _, f := range n.Facts {
-		text.WriteString("- " + strings.TrimSpace(f.Text) + "\n")
+	return AddText(ctx, s.t, NewText{Space: n.Space, Name: n.Name, Origin: n.Origin, Dated: n.Dated, Text: n.Words()})
+}
+
+func (s *store) Sources(ctx context.Context) ([]string, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
-	return AddText(ctx, s.t, NewText{Space: n.Space, Name: n.Name, Origin: n.Origin, Dated: n.Dated, Text: text.String()})
+	rows, err := s.t.DB().QueryContext(ctx, "SELECT id FROM knowledge_sources ORDER BY id")
+	if err != nil {
+		return nil, fail(ctx, err)
+	}
+	defer rows.Close()
+	ids := []string{}
+	for rows.Next() {
+		var n int64
+		if err := rows.Scan(&n); err != nil {
+			return nil, fail(ctx, err)
+		}
+		ids = append(ids, sourceID(n))
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fail(ctx, err)
+	}
+	return ids, nil
 }
 
 func (s *store) CatalogMarker(ctx context.Context) (string, error) {

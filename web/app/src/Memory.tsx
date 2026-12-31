@@ -13,6 +13,7 @@ import { ApiError, listSettings, setSetting } from "./api";
 import { useChats } from "./chats";
 import { Icon } from "./Icon";
 import { Markdown } from "./Markdown";
+import { OpenCopy, SaveCopy } from "./MemoryCopy";
 import { MemoryWaymarks } from "./MemoryWaymarks";
 import {
   changeMemoryPage,
@@ -20,8 +21,8 @@ import {
   factStillTrue,
   forgetFact,
   importMemory,
+  isSealedCopy,
   labelMemorySpace,
-  memoryExportURL,
   memoryOverview,
   newMemoryPage,
   ownWaymarks,
@@ -35,7 +36,7 @@ import {
   type OldFact,
   type Remembered,
 } from "./memoryCalls";
-import { byTitle, exportWords, factsOf, groupChoices, groupFrom, groupName, groupShown, hasPages, importWords, inOrder, memorySwitches, revisedWords, updatedWords, type SwitchRow } from "./memoryPages";
+import { byTitle, factsOf, groupChoices, groupFrom, groupName, groupShown, hasPages, importWords, inOrder, memorySwitches, revisedWords, updatedWords, type ImportDone, type SwitchRow } from "./memoryPages";
 import { waymarksLink, waymarksTarget } from "./waymarksLink";
 import "./memory.css";
 
@@ -183,7 +184,7 @@ function Facts({
         <li key={m.source_id} className="mem-source">
           <p className="mem-from">
             From{" "}
-            {m.chat_gone ? <span>a chat since deleted</span> : <Link to={`/chats/${m.chat_id}`}>{m.chat_title || "an untitled chat"}</Link>}
+            {m.brought ? <span>a copy brought in</span> : m.chat_gone ? <span>a chat since deleted</span> : <Link to={`/chats/${m.chat_id}`}>{m.chat_title || "an untitled chat"}</Link>}
             <span className="mem-mono"> · {day(m.added)}</span>
           </p>
           <ul className="mem-facts">
@@ -453,6 +454,8 @@ export function Memory() {
   const [said, setSaid] = useState<{ text: string; problem: boolean; skipped?: { file: string; why: string }[] } | null>(null);
   const [params, setParams] = useSearchParams();
   const pick = useRef<HTMLInputElement>(null);
+  const [saving, setSaving] = useState(false);
+  const [sealed, setSealed] = useState<File | null>(null);
   const now = new Date();
   const [waymarks, setWaymarks] = useState("");
 
@@ -477,16 +480,27 @@ export function Memory() {
     setParams({}, { replace: true });
   }, [params, setParams]);
 
+  const failed = (e: unknown, words: string) => {
+    if (e instanceof ApiError && e.kind === "signed-out") lost();
+    else setSaid({ text: failure(e, words), problem: true });
+  };
+
+  async function broughtIn(done: ImportDone) {
+    setSealed(null);
+    setSaid({ text: importWords(done), problem: false, skipped: done.skipped });
+    await load();
+  }
+
   async function bringIn(file: File) {
-    setBusy(true);
     setSaid(null);
+    setSaving(false);
+    setSealed(null);
+    setBusy(true);
     try {
-      const done = await importMemory(file);
-      setSaid({ text: importWords(done), problem: false, skipped: done.skipped });
-      await load();
+      if (await isSealedCopy(file)) setSealed(file);
+      else await broughtIn(await importMemory(file));
     } catch (e) {
-      if (e instanceof ApiError && e.kind === "signed-out") lost();
-      else setSaid({ text: failure(e, "The export could not be brought in. Nothing was changed."), problem: true });
+      failed(e, "The export could not be brought in. Nothing was changed.");
     } finally {
       setBusy(false);
       if (pick.current) pick.current.value = "";
@@ -551,36 +565,50 @@ export function Memory() {
               </a>
             </span>
           )}
-          {m.store.can_write_pages && (
+          {m.store.adapter !== "none" && (
             <span className="mem-top-actions">
               <input
                 ref={pick}
                 type="file"
-                accept=".zip,application/zip"
+                accept=".zip,.ksmem,application/zip,application/octet-stream"
                 className="mem-file"
-                aria-label="An export of Markdown pages, as a zip"
+                aria-label="A copy of a memory, or an export of Markdown pages"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (file) void bringIn(file);
                 }}
               />
-              <button type="button" className="button" disabled={busy} onClick={() => pick.current?.click()}>
-                <Icon name="download" size={16} />
-                {busy ? "Bringing in" : "Import"}
-              </button>
-              {hasPages(m.spaces) && (
-                <a className="button" href={memoryExportURL} download onClick={() => setSaid({ text: exportWords, problem: false })}>
+              {(m.store.can_write_pages || m.store.can_add) && (
+                <button type="button" className="button" disabled={busy} onClick={() => pick.current?.click()}>
+                  <Icon name="download" size={16} />
+                  {busy ? "Bringing in" : "Import"}
+                </button>
+              )}
+              {(groups.length > 0 || m.profile !== "") && (
+                <button
+                  type="button"
+                  className="button"
+                  aria-expanded={saving}
+                  onClick={() => {
+                    setSealed(null);
+                    setSaving(!saving);
+                  }}
+                >
                   <Icon name="archive" size={16} />
                   Export
-                </a>
+                </button>
               )}
-              <Link className="button button-primary" to="/memory/new">
-                <Icon name="plus" size={16} />
-                New page
-              </Link>
+              {m.store.can_write_pages && (
+                <Link className="button button-primary" to="/memory/new">
+                  <Icon name="plus" size={16} />
+                  New page
+                </Link>
+              )}
             </span>
           )}
         </header>
+        {saving && <SaveCopy pages={hasPages(m.spaces)} onSaid={(text) => setSaid({ text, problem: false })} onFailed={failed} onClose={() => setSaving(false)} />}
+        {sealed && <OpenCopy file={sealed} onDone={(d) => void broughtIn(d)} onFailed={failed} onClose={() => setSealed(null)} />}
         {m.store.adapter !== "none" && (
           <p className="quiet mem-store">
             {storeName(m.store.adapter)}. {m.store.can_write_pages ? "What is kept here is found again in your chats. Open a page to change or remove it." : m.store.note}

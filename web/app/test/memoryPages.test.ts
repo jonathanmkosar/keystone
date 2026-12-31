@@ -79,10 +79,13 @@ test("an import says what it did", () => {
   assert.equal(importWords({ ...none, added: 1 }), "Brought in 1 page: 1 new.");
   assert.equal(
     importWords({ ...none, added: 2, changed: 1, same: 5, skipped: [{ file: "notes.txt", why: "not a Markdown file" }] }),
-    "Brought in 8 pages: 2 new, 1 changed, 5 already here as they are. 1 file was skipped.",
+    "Brought in 8 pages: 2 new, 1 changed, 5 already here as they are. 1 thing was skipped.",
   );
   assert.equal(importWords({ ...none, same: 1 }), "Brought in 1 page: 1 already here as it is.");
-  assert.equal(importWords({ ...none, skipped: [{ file: "a", why: "x" }, { file: "b", why: "y" }] }), "Nothing was brought in. 2 files were skipped.");
+  assert.equal(importWords({ ...none, skipped: [{ file: "a", why: "x" }, { file: "b", why: "y" }] }), "Nothing was brought in. 2 things were skipped.");
+  // A copy of a whole memory brings more than pages (P28-01).
+  assert.equal(importWords({ ...none, added: 1, kept: 2, sources: 3, facts: 5, profile: true }), "Brought in 3 pages: 1 new, 2 newer here, and kept. Also 3 memories and your profile.");
+  assert.equal(importWords({ ...none, sources: 1 }), "Brought in 1 memory.");
 });
 
 test("a new page's group is one of the four, a space there is, or a name of the person's own", () => {
@@ -100,8 +103,10 @@ test("the screens are routed, and every way to change a page asks first or can b
     assert.ok(app.includes(`<Route path="${path}"`), `App routes ${path}`);
   }
   const memory = source("../src/Memory.tsx");
-  // Import and New page are offered only to a store that takes pages.
-  assert.match(memory, /m\.store\.can_write_pages && \(\s*<span className="mem-top-actions">/);
+  // New page is offered only to a store that takes pages, and Import to one
+  // that takes pages or sources (P28-01).
+  assert.match(memory, /\{m\.store\.can_write_pages && \(\s*<Link className="button button-primary" to="\/memory\/new">/);
+  assert.match(memory, /\{\(m\.store\.can_write_pages \|\| m\.store\.can_add\) && \(\s*<button type="button" className="button" disabled=\{busy\} onClick=\{\(\) => pick/);
   // Removing a page is asked about before it is done.
   assert.match(memory, /Remove this page\? It is taken out of your knowledge store for good\./);
   assert.match(memory, /onClick=\{\(\) => void remove\(\)\}/);
@@ -178,8 +183,8 @@ test("an export is offered when there is a page, as a file to save, and says it 
   assert.equal(hasPages([{ pages: [], more_pages: 0 }, { pages: [{}], more_pages: 0 }]), true);
   assert.equal(hasPages([{ pages: [], more_pages: 3 }]), true);
   assert.match(exportWords, /sensitive groups too and is not encrypted/);
-  const memory = source("../src/Memory.tsx");
-  assert.match(memory, /hasPages\(m\.spaces\) && \(\s*<a className="button" href=\{memoryExportURL\} download onClick=\{\(\) => setSaid\(\{ text: exportWords, problem: false \}\)\}>/);
+  assert.match(source("../src/Memory.tsx"), /<SaveCopy pages=\{hasPages\(m\.spaces\)\}/);
+  assert.match(source("../src/MemoryCopy.tsx"), /\{pages && \(\s*<a\s+className="mem-link"\s+href=\{memoryExportURL\}\s+download/);
   assert.match(source("../src/memoryCalls.ts"), /export const memoryExportURL = `\$\{memoryPath\}\/export`;/);
 });
 

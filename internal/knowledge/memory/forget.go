@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -59,13 +60,13 @@ const (
 // and how many there are in all.
 func Remembered(ctx context.Context, s *tenant.Store, limit int) ([]Pass, int, error) {
 	var total int
-	if err := s.DB().QueryRowContext(ctx, "SELECT count(*) FROM memory_passes WHERE status = 'done' AND source_id <> ''").Scan(&total); err != nil {
+	if err := s.DB().QueryRowContext(ctx, "SELECT (SELECT count(*) FROM memory_passes WHERE status = 'done' AND source_id <> '') + (SELECT count(*) FROM memory_brought WHERE source_id <> '')").Scan(&total); err != nil {
 		return nil, 0, err
 	}
 	if limit <= 0 {
 		limit = -1 // SQLite reads a negative limit as no limit
 	}
-	rows, err := s.DB().QueryContext(ctx, "SELECT "+passColumns+" FROM memory_passes WHERE status = 'done' AND source_id <> '' ORDER BY seq DESC LIMIT ?", limit)
+	rows, err := s.DB().QueryContext(ctx, "SELECT "+passColumns+" FROM (SELECT seq, "+passColumns+" FROM memory_passes WHERE status = 'done' AND source_id <> '' UNION ALL SELECT 0, "+broughtColumns+" FROM memory_brought WHERE source_id <> '') ORDER BY created_at DESC, seq DESC LIMIT ?", limit)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -86,9 +87,76 @@ func bySource(ctx context.Context, s *tenant.Store, sourceID string) (Pass, erro
 	p, err := scanPass(s.DB().QueryRowContext(ctx,
 		"SELECT "+passColumns+" FROM memory_passes WHERE status = 'done' AND source_id = ? AND source_id <> ''", sourceID))
 	if errors.Is(err, sql.ErrNoRows) {
+		p, err = scanPass(s.DB().QueryRowContext(ctx, "SELECT "+broughtColumns+" FROM memory_brought WHERE source_id = ?", sourceID))
+	}
+	if errors.Is(err, sql.ErrNoRows) {
 		return Pass{}, fmt.Errorf("%w: %q", ErrNotAdded, sourceID)
 	}
 	return p, err
+}
+
+// broughtColumns reads a row of memory_brought as a pass with no chat: a
+// source that came with a copy of a memory (P28-01).
+const broughtColumns = "'' AS turn_id, '' AS chat_id, 'done' AS status, '' AS reason, '' AS model, space, source_id, sensitive, facts, created_at, '' AS ended_at"
+
+// ErrChangedHere says the person corrected or forgot here what a copy
+// holds, so the copy's is not brought in.
+var ErrChangedHere = errors.New("memory: it was corrected or forgotten here since the copy was made")
+
+// BroughtBefore looks for what a copy holds among what was kept here: a
+// source that came with a copy before, or one the memory pass of this very
+// install kept, which was at the same instant. It returns nil when neither
+// is here, and ErrChangedHere when one is and says something else now.
+func BroughtBefore(ctx context.Context, s *tenant.Store, copyID string, p Pass) (*Pass, error) {
+	raw, err := json.Marshal(p.Facts)
+	if err != nil {
+		return nil, err
+	}
+	created := p.Created.UTC().Format(timeLayout)
+	for _, q := range []struct {
+		text string
+		args []any
+	}{
+		{"SELECT " + broughtColumns + " FROM memory_brought WHERE copy_id = ?", []any{copyID}},
+		{"SELECT " + broughtColumns + " FROM memory_brought WHERE created_at = ? AND facts = ?", []any{created, string(raw)}},
+		{"SELECT " + passColumns + " FROM memory_passes WHERE status = 'done' AND created_at = ?", []any{created}},
+	} {
+		was, err := scanPass(s.DB().QueryRowContext(ctx, q.text, q.args...))
+		if errors.Is(err, sql.ErrNoRows) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if was.SourceID == "" || !slices.Equal(was.Facts, p.Facts) {
+			return nil, ErrChangedHere
+		}
+		return &was, nil
+	}
+	return nil, nil
+}
+
+// Brought writes down that a source came with a copy of a memory, so the
+// Memory screen lists its facts and the person can correct and forget them
+// as any other. was is what BroughtBefore found: its row follows the facts
+// to the store they are in now.
+func Brought(ctx context.Context, s *tenant.Store, copyID string, was *Pass, p Pass) error {
+	raw, err := json.Marshal(p.Facts)
+	if err != nil {
+		return err
+	}
+	if was != nil {
+		table := "memory_passes"
+		if was.TurnID == "" {
+			table = "memory_brought"
+		}
+		_, err = s.DB().ExecContext(ctx, "UPDATE "+table+" SET source_id = ?, space = ?, sensitive = ? WHERE source_id = ? AND facts = ?",
+			p.SourceID, p.Space, p.Sensitive, was.SourceID, string(raw))
+		return err
+	}
+	_, err = s.DB().ExecContext(ctx, "INSERT INTO memory_brought(copy_id, source_id, space, sensitive, facts, created_at) VALUES(?, ?, ?, ?, ?, ?)",
+		copyID, p.SourceID, p.Space, p.Sensitive, string(raw), p.Created.UTC().Format(timeLayout))
+	return err
 }
 
 // Edit is one change a person asks for: a fact of a source the memory pass
@@ -244,7 +312,15 @@ func follow(ctx context.Context, s *tenant.Store, p Pass, sourceID string, facts
 	if err != nil {
 		return err
 	}
-	_, err = s.DB().ExecContext(context.WithoutCancel(ctx), `UPDATE memory_passes SET source_id = ?, facts = ?, sensitive = ?, reason = ?
+	ctx = context.WithoutCancel(ctx)
+	if p.TurnID == "" { // it came with a copy, and has no pass
+		_, err = s.DB().ExecContext(ctx, "UPDATE memory_brought SET source_id = ?, facts = ?, sensitive = ? WHERE source_id = ?", sourceID, string(raw), sensitive, p.SourceID)
+		if err != nil {
+			return fmt.Errorf("memory: what came with a copy: %w", err)
+		}
+		return nil
+	}
+	_, err = s.DB().ExecContext(ctx, `UPDATE memory_passes SET source_id = ?, facts = ?, sensitive = ?, reason = ?
 		WHERE turn_id = ? AND source_id = ?`, sourceID, string(raw), sensitive, reason, p.TurnID, p.SourceID)
 	if err != nil {
 		return fmt.Errorf("memory: the pass of turn %s: %w", p.TurnID, err)

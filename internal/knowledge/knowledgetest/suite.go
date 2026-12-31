@@ -119,6 +119,7 @@ var checks = []check{
 	{"remove source", true, checkRemoveSource},
 	{"write page", true, checkWritePage},
 	{"set label", true, checkSetLabel},
+	{"list sources", false, checkListSources},
 }
 
 // runCheck runs one check and returns what it found wrong. The suite's own
@@ -435,6 +436,10 @@ func checkUnsupported(p *probe) {
 	if !caps.SetLabel {
 		want("SetLabel", s.SetLabel(ctx, spaceNotes, knowledge.LabelSensitive))
 	}
+	if !caps.ListSources {
+		_, err := s.Sources(ctx)
+		want("Sources", err)
+	}
 }
 
 func checkCancelled(p *probe) {
@@ -483,6 +488,7 @@ func checkCancelled(p *probe) {
 			return err
 		}},
 		{"RemovePage", caps.WritePage, func() error { return s.RemovePage(ctx, pageID) }},
+		{"Sources", caps.ListSources, func() error { _, err := s.Sources(ctx); return err }},
 		{"SetLabel", caps.SetLabel, func() error { return s.SetLabel(ctx, spaceNotes, knowledge.LabelNormal) }},
 	}
 	for _, c := range calls {
@@ -1168,6 +1174,52 @@ func checkWritePage(p *probe) {
 	}
 	if err := s.RemovePage(ctx, page.ID); !errors.Is(err, knowledge.ErrNotFound) {
 		p.errorf("RemovePage of a page removed already: error %v, want ErrNotFound", err)
+	}
+}
+
+// checkListSources holds a store that claims ListSources to it: a source
+// added is listed once, a letter is kept to the letter, and one removed is
+// listed no more.
+func checkListSources(p *probe) {
+	ctx := context.Background()
+	s := p.fresh()
+	caps := s.Capabilities()
+	if !caps.ListSources || !caps.AddSource {
+		p.skipped = "the store does not list its sources, or takes none"
+		return
+	}
+	count := func(id string) (n int) {
+		ids, err := s.Sources(ctx)
+		if err != nil {
+			p.errorf("Sources: %v", err)
+		}
+		for _, one := range ids {
+			if one == id {
+				n++
+			}
+		}
+		return n
+	}
+	const letter = "Dear neighbour,\n\n  the gate is mended.\n- The latch too\n"
+	src, err := s.AddSource(ctx, knowledge.NewSource{Space: spaceNotes, Name: "A letter", Text: letter})
+	if err != nil {
+		p.errorf("AddSource of a letter: %v", err)
+		return
+	}
+	if got, err := s.ReadSource(ctx, src.ID); err != nil || got.Text != letter {
+		p.errorf("a letter reads back as %q, error %v", got.Text, err)
+	}
+	if n := count(src.ID); n != 1 {
+		p.errorf("a source added is listed %d times, want once", n)
+	}
+	if !caps.RemoveSource {
+		return
+	}
+	if err := s.RemoveSource(ctx, src.ID); err != nil {
+		p.errorf("RemoveSource: %v", err)
+	}
+	if n := count(src.ID); n != 0 {
+		p.errorf("a source removed is still listed")
 	}
 }
 

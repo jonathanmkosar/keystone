@@ -16,6 +16,7 @@ import (
 	"keystone/internal/knowledge/facts"
 	"keystone/internal/knowledge/memory"
 	"keystone/internal/knowledge/personmap"
+	"keystone/internal/knowledge/portable"
 	"keystone/internal/tenant"
 )
 
@@ -64,10 +65,13 @@ type Remembered struct {
 	// ChatTitle is the chat's title, empty when it has none or was deleted.
 	ChatTitle string `json:"chat_title"`
 	// ChatGone says the chat was deleted. Its facts stay until forgotten.
-	ChatGone bool      `json:"chat_gone"`
-	TurnID   string    `json:"turn_id"`
-	Facts    []string  `json:"facts"`
-	Added    time.Time `json:"added"`
+	ChatGone bool `json:"chat_gone"`
+	// Brought says it came with a copy of a memory, and not from a chat here
+	// (P28-01).
+	Brought bool      `json:"brought,omitempty"`
+	TurnID  string    `json:"turn_id"`
+	Facts   []string  `json:"facts"`
+	Added   time.Time `json:"added"`
 	// Old are the facts among them that are no longer so, and what is so
 	// instead (P22-06).
 	Old []facts.Old `json:"old,omitempty"`
@@ -135,7 +139,7 @@ type MemoryChangeReply struct {
 // r.
 func MemoryScreenRoutes(r *Runner) []api.Route {
 	const base = api.Prefix + "memory"
-	return []api.Route{
+	return append(memoryCopyRoutes(r), []api.Route{
 		{
 			Method: "GET", Path: base, Handle: r.memoryOverview,
 			Summary: "What the person's knowledge store remembers: the store and what it can do, the profile, the map of the store, and each space with the facts the memory pass added to it, where each came from, and its pages.",
@@ -188,14 +192,14 @@ func MemoryScreenRoutes(r *Runner) []api.Route {
 		},
 		{
 			Method: "POST", Path: base + "/import", Handle: r.memoryImport,
-			Summary: "Bring in a zip of Markdown pages, such as another assistant's memory export, sent as the request body. Each page goes to the space its folder names; a page already there is replaced and keeps its id.",
-			Reply:   memory.Imported{},
+			Summary: "Bring in a zip of Markdown pages, such as another assistant's memory export, sent as the request body. Each page goes to the space its folder names; a page already there is replaced and keeps its id. A zip in the Portable Memory format, such as an open copy of a memory, is brought in as a copy is.",
+			Reply:   portable.Taken{}, MaxBodyBytes: copyMaxBytes(),
 		},
 		{
 			Method: "GET", Path: base + "/export", Handle: r.memoryExport,
 			Summary: "Every page of the person's knowledge store as a zip of Markdown files to save, in the shape the import reads: each page a file with its title, opening line and kind up front, in a folder named for its space. Sensitive spaces are written too, and the file is not encrypted. What was kept from chats and no page cites is not written.",
 		},
-	}
+	}...)
 }
 
 // storeNote says what forgetting does in a store with these capabilities.
@@ -293,6 +297,10 @@ func (r *Runner) memoryOverview(w http.ResponseWriter, req *http.Request, c api.
 		sp := space(p.Space)
 		sp.Sensitive = sp.Sensitive || p.Sensitive
 		m := Remembered{SourceID: p.SourceID, ChatID: p.ChatID, TurnID: p.TurnID, Facts: p.Facts, Added: p.Created, Old: old[p.SourceID]}
+		if m.Brought = p.ChatID == ""; m.Brought {
+			sp.Memories = append(sp.Memories, m)
+			continue
+		}
 		if _, seen := titles[p.ChatID]; !seen {
 			if ch, err := chat.Get(s, p.ChatID); err == nil {
 				titles[p.ChatID] = &ch

@@ -70,7 +70,19 @@ export function factsOf(space: SpaceRows): { count: number; newest: string } {
   return { count, newest };
 }
 
-export type ImportDone = { added: number; changed: number; same: number; spaces: string[]; skipped: { file: string; why: string }[] };
+export type ImportDone = {
+  added: number;
+  changed: number;
+  same: number;
+  /** Pages newer here than in the copy, which stay (P28-01). */
+  kept?: number;
+  /** What was kept from chats, letters and mail that was new. */
+  sources?: number;
+  facts?: number;
+  profile?: boolean;
+  spaces: string[];
+  skipped: { file: string; why: string }[];
+};
 
 function pages(n: number): string {
   return n === 1 ? "1 page" : `${n} pages`;
@@ -78,13 +90,19 @@ function pages(n: number): string {
 
 /** What an import did, in a sentence or two. */
 export function importWords(d: ImportDone): string {
-  const total = d.added + d.changed + d.same;
+  const kept = d.kept ?? 0;
+  const total = d.added + d.changed + d.same + kept;
   const parts: string[] = [];
   if (d.added > 0) parts.push(`${d.added} new`);
   if (d.changed > 0) parts.push(`${d.changed} changed`);
   if (d.same > 0) parts.push(`${d.same} already here as ${d.same === 1 ? "it is" : "they are"}`);
-  let said = total === 0 ? "Nothing was brought in." : `Brought in ${pages(total)}: ${parts.join(", ")}.`;
-  if (d.skipped.length > 0) said += ` ${d.skipped.length === 1 ? "1 file was" : `${d.skipped.length} files were`} skipped.`;
+  if (kept > 0) parts.push(`${kept} newer here, and kept`);
+  const more: string[] = [];
+  if ((d.sources ?? 0) > 0) more.push(d.sources === 1 ? "1 memory" : `${d.sources} memories`);
+  if (d.profile) more.push("your profile");
+  let said = total === 0 ? (more.length > 0 ? `Brought in ${more.join(" and ")}.` : "Nothing was brought in.") : `Brought in ${pages(total)}: ${parts.join(", ")}.`;
+  if (total > 0 && more.length > 0) said += ` Also ${more.join(" and ")}.`;
+  if (d.skipped.length > 0) said += ` ${d.skipped.length === 1 ? "1 thing was" : `${d.skipped.length} things were`} skipped.`;
   return said;
 }
 

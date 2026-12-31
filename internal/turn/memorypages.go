@@ -6,15 +6,14 @@ import (
 	"context"
 	"errors"
 	"io"
-	"mime"
 	"net/http"
-	"strconv"
 	"strings"
 	"time"
 
 	"keystone/internal/api"
 	"keystone/internal/knowledge"
 	"keystone/internal/knowledge/memory"
+	"keystone/internal/memfile"
 	"keystone/internal/tenant"
 )
 
@@ -226,6 +225,10 @@ func (r *Runner) memoryImport(w http.ResponseWriter, req *http.Request, c api.Ca
 	}
 	defer ks.Close()
 	ctx := req.Context()
+	if memfile.IsBundle(zr) { // a copy of a whole memory (P28-01)
+		r.takeOpenCopy(w, req, c, ks, zr)
+		return
+	}
 	if !ks.Capabilities().WritePage {
 		r.pageFailed(w, req, c, knowledge.ErrNotSupported)
 		return
@@ -242,7 +245,7 @@ func (r *Runner) memoryImport(w http.ResponseWriter, req *http.Request, c api.Ca
 	}
 	r.logf("%s %s %s: tenant %s brought in an export: %d pages added, %d changed, %d the same, %d files skipped",
 		c.RequestID, req.Method, req.URL.Path, c.Store.TenantID(), out.Added, out.Changed, out.Same, len(out.Skipped))
-	api.WriteJSON(w, http.StatusOK, out)
+	api.WriteJSON(w, http.StatusOK, asTaken(out))
 }
 
 // ExportName is the name a person's export is saved under on a day.
@@ -275,13 +278,5 @@ func (r *Runner) memoryExport(w http.ResponseWriter, req *http.Request, c api.Ca
 	}
 	r.logf("%s %s %s: tenant %s saved an export of %d pages from %d spaces, %d left out",
 		c.RequestID, req.Method, req.URL.Path, c.Store.TenantID(), done.Pages, len(done.Spaces), len(done.Left))
-	head := w.Header()
-	// It is a file to save and never a page: nothing in it is drawn or run.
-	head.Set("Content-Security-Policy", "default-src 'none'; sandbox")
-	head.Set("Cache-Control", "no-store")
-	head.Set("Content-Type", "application/zip")
-	head.Set("Content-Length", strconv.Itoa(buf.Len()))
-	head.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": ExportName(time.Now())}))
-	w.WriteHeader(http.StatusOK)
-	w.Write(buf.Bytes())
+	saveFile(w, ExportName(time.Now()), "application/zip", buf.Bytes())
 }

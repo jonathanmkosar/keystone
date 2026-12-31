@@ -107,6 +107,30 @@
   line-height: 23px;
 }
 
+/* Saving a copy of the whole memory, and opening a sealed one. */
+
+.mem-copy {
+  margin-block: 14px;
+}
+
+.mem-pass {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 380px);
+}
+
+.mem-copy-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mem-copy-other {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
 /* A group: a quiet name, then its rows in one card. */
 
 .mem-group {

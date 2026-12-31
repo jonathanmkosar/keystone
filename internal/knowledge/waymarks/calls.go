@@ -259,26 +259,23 @@ func (s *store) AddSource(ctx context.Context, n knowledge.NewSource) (knowledge
 	if err := knowledge.CheckNewSource(n); err != nil {
 		return knowledge.Source{}, err
 	}
-	// The facts become the source's text and its file, one to a line, as a
-	// Markdown list. Waymarks has no field for facts.
-	var text strings.Builder
-	for _, f := range n.Facts {
-		text.WriteString("- " + strings.TrimSpace(f.Text) + "\n")
-	}
+	// The words become the source's text and its file. Waymarks has no field
+	// for facts.
+	words := n.Words()
 
 	// The intake token reads nothing, so the source as stored is put
 	// together from the record Waymarks answers with and the text sent. The
 	// answer is about one space, and its mark is that space's label.
 	row, r, err := s.postSource(ctx, [][2]string{
 		{"space", n.Space}, {"name", n.Name}, {"media_type", factsMediaType},
-		{"origin", n.Origin}, {"dated", n.Dated}, {"text", text.String()},
-	}, "facts.md", text.String())
+		{"origin", n.Origin}, {"dated", n.Dated}, {"text", words},
+	}, "facts.md", words)
 	if err != nil {
 		return knowledge.Source{}, settle(err, false)
 	}
 	return knowledge.Source{
 		ID: idOf(row.ID), Space: row.Space, Label: labelOf(r.sensitive), Name: row.Name,
-		Origin: row.Origin, Dated: row.Dated, Text: text.String(),
+		Origin: row.Origin, Dated: row.Dated, Text: words,
 	}, nil
 }
 

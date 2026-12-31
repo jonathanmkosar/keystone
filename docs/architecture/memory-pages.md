@@ -4,6 +4,8 @@ Files: `internal/knowledge/memory/pages.go`, `internal/turn/memorypages.go`, `to
 
 A person can keep pages in their knowledge store by hand: write one, change one, remove one, and bring in a whole folder of them, such as the memory another assistant exported. The Memory screen shows the store as groups of pages. This is P6-09. Decision [1033](decisions/1033-a-persons-own-pages-are-pages-of-the-store-and-an-exports-folders-are-its-spaces.md) says what was weighed. What the memory pass keeps from chats, and correcting and forgetting it, is in [memory-screens.md](memory-screens.md).
 
+A copy of the whole memory, with the facts and sealed, is on [memory-copy.md](memory-copy.md).
+
 ## A page
 
 A page of the person's own is a page of the store like any other: a space, a path, a title, a kind and a body of Markdown ([knowledge.md](knowledge.md)). So recall finds it with each message, the map of the store lists it, and it is embedded when embeddings are on, with nothing new built for any of that.
