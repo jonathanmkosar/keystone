@@ -28,7 +28,7 @@ Branch `chats/p9-05-styles`, cut from `reboot` at 24c6273. Follows the shape of 
 
 **The proof.** `go test ./internal/styles` (the record, the built-ins, the rules) and `go test ./internal/turn` (`styles_test.go`) with the fake provider: a chosen style's instructions are in the standing start of the request the model gets, before the first cache point, and the record's `style` part is kept; the fake provider, scripted to answer by what the system text holds, answers one style as a bulleted list and another as a formal paragraph, so the reply's format changes with the style; changing the style changes the next call and keeps the call's start otherwise byte-identical; the default is kept by a chat's first turn; another tenant reaches no style and no chat's style. A standing check `styles` in `tools/verify/styles.go` proves the same on the real server with the shipped settings.
 
-**Left for later.** A handoff keeping its parent's style, the style's name in the inspector, a style on the project page's composer, and the styles mockup.
+**Left for later.** The style's name in the inspector, and the styles mockup. (On December 31, 2026 a style came to the project page's composer, and a handoff keeps its parent's.)
 
 ### Result
 

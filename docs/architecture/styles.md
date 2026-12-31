@@ -144,8 +144,7 @@ In a browser, against the server built from the branch on port 7965 with a data 
 ## Not here yet
 
 - **The styles mockup.** Every word and layout choice of the picker and the screen waits on it.
-- **A handoff keeps its parent's style.** A handed-off chat, a background task's chat and a scheduled run's chat start on the person's default.
+- **A background task's or a scheduled run's chat keeping a style.** Both start on the person's default. A chat handed off keeps its parent's style, as it keeps its model (chats 020).
 - **The style's name in the inspector.** The panel names the part and its tokens; the style a turn used is in the audit log's copy of the call.
-- **A style on the project page's composer**, which has no model picker either; its chat starts on the default.
 - **A style made from a sample of writing**, or from a built-in one with its words to edit.
 - **Styles shared between people** on one install.

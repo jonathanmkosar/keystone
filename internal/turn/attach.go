@@ -18,6 +18,7 @@ import (
 	"keystone/internal/models"
 	"keystone/internal/recap"
 	"keystone/internal/seam"
+	"keystone/internal/styles"
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
 	"keystone/internal/tools/approval"
@@ -338,6 +339,15 @@ func (r *Runner) handoff(w http.ResponseWriter, req *http.Request, c api.Call) {
 		}
 		r.attachFailed(w, req, c, err)
 		return
+	}
+	// The style the chat was given goes on, as its model does. One that cannot
+	// be read or kept is a comfort lost, not a hand-off refused.
+	if style, own, err := styles.Of(ctx, c.Store, id); err != nil {
+		r.logf("%s handing off chat %s: reading its style, so the new chat has the default: %v", c.RequestID, id, err)
+	} else if own {
+		if _, err := styles.Keep(ctx, c.Store, made.ID, style); err != nil {
+			r.logf("%s handing off chat %s: keeping its style, so the new chat has the default: %v", c.RequestID, id, err)
+		}
 	}
 	whole, err := r.whole(ctx, c.Store, made)
 	if err != nil {

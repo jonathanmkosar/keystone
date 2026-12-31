@@ -86,7 +86,7 @@ Offered to a call while its chat carries a chat that is not incognito, to a mode
 
 ## Handoff
 
-`POST /chats/{id}/handoff` makes a fresh chat, records the parent link, and answers with the new chat. The parent's recap is made at the new chat's first turn when it has none or has moved on, as for any attached chat. The answer names the model the parent's next turn would use, so the screen sends it with the new chat's first message and the conversation goes on with the same model. A chat with no messages has nothing to carry (`400`). See decision [0362](decisions/0362-a-handoff-is-a-new-chat-with-its-parent-attached.md).
+`POST /chats/{id}/handoff` makes a fresh chat, records the parent link, and answers with the new chat. The parent's recap is made at the new chat's first turn when it has none or has moved on, as for any attached chat. The answer names the model the parent's next turn would use, so the screen sends it with the new chat's first message and the conversation goes on with the same model. A style the parent was given is the new chat's too. A chat with no messages has nothing to carry (`400`). See decision [0362](decisions/0362-a-handoff-is-a-new-chat-with-its-parent-attached.md).
 
 A handoff from a chat that holds sensitive content is not held by itself: its first turn on a local or trusted model is carried the parent, and is held from then on; on a hosted model the parent is left out and the line says why.
 

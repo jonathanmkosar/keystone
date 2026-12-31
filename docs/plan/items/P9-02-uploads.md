@@ -24,7 +24,7 @@ Branch `interface/p9-02-uploads`, cut from `reboot` at 798e627. New code goes in
 6. **The screen**, provisional on the workspace mockups (P1-06): an attach button and dropping files on the composer, chips with remove, the files uploaded when the message is sent, images as thumbnails in the person's message, the notice on a reply that did not see an image, the attached files in the inspector.
 7. **The proof**: tests in each package, and a `verify` check, `uploads`: an image never reaches a model without vision, by any route, and a file's extracted text is in the inspector's record.
 
-Left for later: reading text out of a PDF; files and images in the test tenant's fixture; thumbnails before sending (the content security policy refuses `blob:` images, so the chips show names).
+Left for later: reading text out of a PDF (done December 31, 2026); files and images in the test tenant's fixture; thumbnails before sending (the content security policy refuses `blob:` images, so the chips show names).
 
 ### Result (interface lane, November 25, 2026)
 

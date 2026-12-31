@@ -22,6 +22,7 @@ import (
 	"keystone/internal/routing"
 	"keystone/internal/seam"
 	"keystone/internal/signin"
+	"keystone/internal/styles"
 	"keystone/internal/tenant"
 	"keystone/internal/tenantsettings"
 	"keystone/internal/testtenant"
@@ -69,7 +70,7 @@ func (g *rig) serveAttach(provider seam.Provider) *served {
 	runner := NewRunner(Options{Install: g.install, Config: cfg, PageLimit: 50, TestProvider: provider, Adapters: set, Tools: reg})
 	runner.Recover()
 	routes := append(Routes(runner), RecapRoutes(runner)...)
-	h, err := api.Handler(api.Options{Install: g.install, MaxBodyBytes: 1 << 20, Heartbeat: time.Minute}, append(routes, AttachRoutes(runner)...))
+	h, err := api.Handler(api.Options{Install: g.install, MaxBodyBytes: 1 << 20, Heartbeat: time.Minute}, append(append(routes, AttachRoutes(runner)...), StyleRoutes(runner)...))
 	if err != nil {
 		g.t.Fatal(err)
 	}
@@ -164,9 +165,19 @@ func TestAHandoffChatAnswersAboutItsParent(t *testing.T) {
 	sv := g.serveAttach(nil)
 	walk := g.chatTitled(g.test.ID, walkTitle)
 
-	var made HandoffReply
+	var plain, made HandoffReply
+	var style ChatStyleReply
+	sv.call(g.test.ID, "POST", "chats/"+walk+"/handoff", "", http.StatusCreated, &plain)
+	if sv.call(g.test.ID, "GET", "chats/"+plain.Chat.Chat.ID+"/style", "", http.StatusOK, &style); style.Source == styles.SourceChat {
+		t.Fatalf("handed off from a chat with no style of its own, the new chat has %+v", style)
+	}
+	sv.call(g.test.ID, "DELETE", "chats/"+plain.Chat.Chat.ID, "", http.StatusOK, nil)
+	sv.call(g.test.ID, "PUT", "chats/"+walk+"/style", `{"style":"concise"}`, http.StatusOK, nil)
 	sv.call(g.test.ID, "POST", "chats/"+walk+"/handoff", "", http.StatusCreated, &made)
 	child := made.Chat.Chat.ID
+	if sv.call(g.test.ID, "GET", "chats/"+child+"/style", "", http.StatusOK, &style); style.Source != styles.SourceChat || style.Style == nil || style.Style.ID != "concise" {
+		t.Fatalf("the new chat's style is %+v, not the one its parent was given", style)
+	}
 	if child == "" || child == walk || made.Parent.ID != walk || made.Parent.Title != walkTitle || len(made.Chat.Messages) != 0 || made.Model != TestModelName {
 		t.Fatalf("the handoff answered %+v", made)
 	}
