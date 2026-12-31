@@ -26,7 +26,7 @@ Branch `interface/p10-02-voice-mode`, cut from `main` at 87ed179, in the worktre
 4. **The proof**: `web/app/test/voiceMode.test.ts` with a fake recognizer, a fake speaker and a fake clock: a spoken turn round-trips (heard, shown, sent by the composer's send, the reply spoken as it arrives, listening again); interrupting by the control and by speaking; the echo is not an interruption; a waiting card stops listening and nothing answers it; a held chat listens only on the device; only a device's voice speaks; markup is not read aloud; each way it pauses and leaves. A standing check, `voicemode`, in a new `tools/verify/voicemode.go`: those tests when Node is present, and always the source (no send, no network call and no approval answer in the voice files, no import in the machine, one send path in the composer) and the settings.
 5. **The write-up**: `docs/architecture/voice-mode.md` with its `componentDocs` line and overview row, decisions 1065 to 1068, `docs/journal/2026-12-20-interface-038.md`, the status.
 
-Left for a person with a microphone: every real sound. Left for later: a speech model on the gateway; voice mode on a project's page; the same rule-3 guard for dictation.
+Left for a person with a microphone: every real sound. Left for later: a speech model on the gateway (voice mode on a project's page came on December 31, 2026).
 
 ### Result (December 20, 2026)
 

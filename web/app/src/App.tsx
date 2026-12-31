@@ -157,7 +157,7 @@ export function App() {
           <Route path="/chats" element={<Chats />} />
           <Route path="/chats/:id" element={<ChatPage person={session.person} />} />
           <Route path="/projects" element={<Projects />} />
-          <Route path="/projects/:id" element={<ProjectPage />} />
+          <Route path="/projects/:id" element={<ProjectPage person={session.person} />} />
           <Route path="/artifacts" element={<Artifacts />} />
           <Route path="/agents" element={<Agents onSignedOut={check} />} />
           <Route path="/scheduled" element={<Scheduled />} />

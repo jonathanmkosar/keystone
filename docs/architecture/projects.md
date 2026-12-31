@@ -128,7 +128,7 @@ Provisional: the workspace mockups (P1-06) are not approved, so they are built f
 
 - **The sidebar** lists the projects changed last that are not archived, under "PROJECTS".
 - **`/projects`**: the projects as cards, a form that makes one, and the archived ones apart.
-- **`/projects/<id>`**: the name with its menu (rename, archive or bring back, delete), a composer that starts a chat in the project, its chats, and its instructions, files (add, mark sensitive, take off) and memory space.
+- **`/projects/<id>`**: the name with its menu (rename, archive or bring back, delete), a composer that starts a chat in the project (since December 31, 2026 the new chat's own: files, tools, style, model, research, dictation and voice mode, sent by `sendFirst` in `src/firstMessage.ts`), its chats, and its instructions, files (add, mark sensitive, take off) and memory space.
 - **A chat's header** has a chip with the project's name, or "Add to project", whose menu moves the chat in, to another project, or out.
 
 ## Settings
@@ -206,5 +206,5 @@ In a browser, against the server built from the branch on port 7962 with a data 
 - **A handoff, a background task or a scheduled run from a project chat** does not put its new chat in the project.
 - **Searching a project's files** with a tool, for files too large to go whole into a call.
 - **A project's instructions or files marked for some models only** beyond the sensitive mark.
-- **On the screens**: a model picker and the tools menu on the project page's composer (its chat starts on the person's default model), dragging a chat onto a project in the sidebar, and a file's text shown on the page. The route `GET /projects/{id}/files/{file}` gives the text already.
+- **On the screens**: dragging a chat onto a project in the sidebar, and a file's text shown on the page. The route `GET /projects/{id}/files/{file}` gives the text already.
 - **The test tenant** has no project of its own; the proof makes its projects through the routes.

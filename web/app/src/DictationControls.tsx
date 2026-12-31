@@ -21,7 +21,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { useMatch } from "react-router";
 import { listSettings } from "./api";
 import { createDictation, insertAt, readVoiceSettings, words, type Dictation, type DictationView, type Recognizer, type VoiceSettings } from "./dictation";
-import { askHeld, askOnDevice, stepsOf } from "./heldSpeech";
+import { askHeld, askOnDevice, inProject, stepsOf } from "./heldSpeech";
 import { Icon } from "./Icon";
 import { usePickEntry } from "./modelPicks";
 import { isActive, useLive } from "./turns";
@@ -73,6 +73,8 @@ export function useDictation(area: RefObject<HTMLTextAreaElement | null>, text: 
   const chat = useMatch("/chats/:id")?.params.id;
   const held = usePickEntry(chat ?? "")?.choice?.held;
   const live = useLive(chat);
+  const project = useMatch("/projects/:id")?.params.id;
+  const place = chat ?? (project ? inProject(project) : undefined); // what askHeld is asked about
   const active = isActive(live);
   const steps = stepsOf(live);
   const onDevice = useRef(false); // the browser can recognize on the device, in the language asked for
@@ -154,7 +156,7 @@ export function useDictation(area: RefObject<HTMLTextAreaElement | null>, text: 
   /** Asks afresh whether the chat is held. Not held, it goes on; held, or not told, dictation stops and says why. */
   function check(d: Dictation, go: () => void) {
     const id = ++asks.current;
-    askHeld(chat, (is) => {
+    askHeld(place, (is) => {
       if (id !== asks.current || machine.current !== d) return;
       if (is === false) go();
       else d.refuse(is ? words.held : words.unsure);
@@ -166,7 +168,7 @@ export function useDictation(area: RefObject<HTMLTextAreaElement | null>, text: 
     const d = machine.current;
     if (!d || d.view().phase === "idle" || local.current) return;
     check(d, () => {});
-  }, [chat, held, active, steps]);
+  }, [place, held, active, steps]);
 
   // When dictation ends, the focus is left in the box with the caret after
   // the words, for the person to review.
@@ -194,8 +196,8 @@ export function useDictation(area: RefObject<HTMLTextAreaElement | null>, text: 
         written.current = now.current;
         el?.focus();
         // In a chat the browser's maker is sent nothing until the server has said the chat is not held.
-        local.current = chat !== undefined && held !== false && onDevice.current;
-        if (chat !== undefined && !local.current && d.view().available) {
+        local.current = place !== undefined && held !== false && onDevice.current;
+        if (place !== undefined && !local.current && d.view().available) {
           check(d, () => {
             if (d.view().phase === "idle") d.start();
           });

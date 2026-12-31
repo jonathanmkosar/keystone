@@ -18,6 +18,7 @@ import {
   readProject,
   removeProjectFile,
   startProjectChat,
+  type Person,
   type Chat,
   type ProjectChange,
   type ProjectFile,
@@ -30,7 +31,12 @@ import { projectState } from "./composerSheet";
 import { Icon } from "./Icon";
 import { SheetRow, useSheet } from "./PhoneSheet";
 import { changedOn, keepChatProject, refreshProjects, sizeOf, useChatProject, useProjects } from "./projectStore";
-import { send } from "./turns";
+import { sendFirst } from "./firstMessage";
+import { ConnectorMenu } from "./ConnectorMenu";
+import { ModelPicker } from "./ModelPicker";
+import { ResearchChip, ResearchControl } from "./Research";
+import { StylePicker } from "./StylePicker";
+import { InView } from "./ViewGuard";
 import type { SentPosition } from "./location";
 import "./projects.css";
 
@@ -201,13 +207,13 @@ function ProjectCard(p: { id: string; name: string; instructions: string; chats:
 type Loaded = { state: "loading" } | { state: "ready"; view: ProjectView } | { state: "missing" } | { state: "failed" };
 
 /** A project's page at this address. Each project gets a page of its own, so nothing of the last one shows. */
-export function ProjectPage() {
+export function ProjectPage({ person }: { person: Person }) {
   const { id = "" } = useParams();
-  return <OneProject key={id} id={id} />;
+  return <OneProject key={id} id={id} person={person} />;
 }
 
 /** One project: its name, a composer that starts a chat in it, its chats, instructions, files and memory. */
-function OneProject({ id }: { id: string }) {
+function OneProject({ id, person }: { id: string; person: Person }) {
   const { put, lost } = useChats();
   const navigate = useNavigate();
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
@@ -254,14 +260,14 @@ function OneProject({ id }: { id: string }) {
     }
   }
 
-  async function begin(text: string, _files: File[], location?: SentPosition) {
+  async function begin(text: string, files: File[], location?: SentPosition) {
     setStarting(true);
     setProblem("");
     try {
       const made = await startProjectChat(id);
       put(made.chat, true);
       if (loaded.state === "ready") keepChatProject(made.chat.id, loaded.view.project);
-      send(made.chat.id, text, undefined, undefined, location);
+      await sendFirst(person.id, made.chat.id, text, files, location);
       void refreshProjects(lost);
       navigate(`/chats/${made.chat.id}`);
     } catch (e) {
@@ -317,7 +323,18 @@ function OneProject({ id }: { id: string }) {
         </p>
       )}
       <div className="project-main">
-        <Composer key={unsent.tries} placeholder={`Start a chat in ${project.name}…`} busy={starting} focusKey={id} initial={unsent.text} onSend={begin} />
+        <Composer
+          key={unsent.tries}
+          placeholder={`Start a chat in ${project.name}…`}
+          busy={starting}
+          focusKey={id}
+          initial={unsent.text}
+          onSend={begin}
+          beside={<InView id="tasks"><ResearchControl newChatFor={person.id} /></InView>}
+          settings={<><InView id="connectors"><ConnectorMenu newChatFor={person.id} /></InView><StylePicker newChatFor={person.id} /></>}
+          model={<ModelPicker newChatFor={person.id} />}
+          chips={<InView id="tasks"><ResearchChip newChatFor={person.id} /></InView>}
+        />
         <section className="list-section" aria-label="Chats in this project">
           <div className="nav-heading">CHATS</div>
           {chats.length === 0 ? (

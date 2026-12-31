@@ -111,11 +111,11 @@ func voiceModeSourceProblems(root string) []string {
 	// Whether a chat is held is the server's word, for both that listen; not told counts as held.
 	if raw, err := os.ReadFile(filepath.Join(src, "heldSpeech.ts")); err == nil {
 		for _, line := range strings.Split(string(raw), "\n") {
-			if strings.Contains(line, `from "./api"`) && strings.TrimSpace(line) != `import { chatModel } from "./api";` {
-				problems = append(problems, "heldSpeech.ts takes more than chatModel, which only reads, from api.ts: "+strings.TrimSpace(line))
+			if strings.Contains(line, `from "./api"`) && strings.TrimSpace(line) != `import { chatModel, readProject } from "./api";` {
+				problems = append(problems, "heldSpeech.ts takes more than chatModel and readProject, which only read, from api.ts: "+strings.TrimSpace(line))
 			}
 		}
-		for _, want := range []string{"(c) => answer(c.held === true),", "() => answer(undefined),"} {
+		for _, want := range []string{"(c) => answer(c.held === true),", "(p) => answer(p.files.some((f) => f.sensitive)),", "() => answer(undefined),"} {
 			if !bytes.Contains(raw, []byte(want)) {
 				problems = append(problems, "web/app/src/heldSpeech.ts no longer has the line `"+want+"`: fixed rule 3 for speech rests on it (decision 1066)")
 			}

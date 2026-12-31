@@ -24,7 +24,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } fro
 import { useMatch } from "react-router";
 import { listSettings } from "./api";
 import { useApprovals } from "./Approval";
-import { askHeld, askOnDevice, stepsOf } from "./heldSpeech";
+import { askHeld, askOnDevice, inProject, stepsOf } from "./heldSpeech";
 import { Icon } from "./Icon";
 import { usePickEntry } from "./modelPicks";
 import { isActive, useLive } from "./turns";
@@ -121,8 +121,9 @@ let machine: VoiceMode | undefined;
 let madeWith = "";
 let view: VoiceView | undefined;
 let hands: Hands | undefined;
-/** The composer voice mode is in: "new", or a chat's id. */
+/** The composer voice mode is in: "new", a chat's id, or the project the chat will be made in (inProject). */
 let place = "";
+const unmade = (key: string) => key === "new" || key.startsWith(inProject(""));
 let world: World = { busy: false, cards: 0, held: false };
 /** The browser recognizes speech on the device, in the language asked for. */
 let onDevice = false;
@@ -184,7 +185,7 @@ function ensure(settings: VoiceModeSettings) {
 /** A composer came to the screen. Voice mode goes with the new chat's first message to its chat, and nowhere else. */
 function attach(key: string, h: Hands) {
   hands = h;
-  if (machine?.view().on && place !== key && !(place === "new" && key !== "new")) machine.leave();
+  if (machine?.view().on && place !== key && !(unmade(place) && !unmade(key))) machine.leave();
   place = key;
 }
 
@@ -201,7 +202,7 @@ function detach(h: Hands) {
  * Voice mode for one composer: area is its box, text and setText its text,
  * and composer its state and its own send action. Voice mode writes to the
  * box only through setText, and sends only by asking the composer to.
- * Offered on the new chat and in a chat.
+ * Offered on the new chat, on a project's page and in a chat.
  */
 export function useVoiceMode(
   area: RefObject<HTMLTextAreaElement | null>,
@@ -218,8 +219,9 @@ export function useVoiceMode(
 ): VoiceControl {
   const chat = useMatch("/chats/:id")?.params.id;
   const home = useMatch("/") !== null;
-  const offered = home || chat !== undefined;
-  const key = chat ?? "new";
+  const project = useMatch("/projects/:id")?.params.id; // a chat begun in a project (P9-01)
+  const offered = home || chat !== undefined || project !== undefined;
+  const key = chat ?? (project ? inProject(project) : "new");
   const [settings, setSettings] = useState<VoiceModeSettings>();
   const v = useSyncExternalStore(subscribe, () => view);
   const live = useLive(chat);

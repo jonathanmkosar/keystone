@@ -6,7 +6,7 @@ import { ArtifactPanel } from "./ArtifactPanel";
 import { AttachChatRow, AttachedChats } from "./AttachedChats";
 import { titleOf, useChats } from "./chats";
 import { Composer } from "./Composer";
-import { applyNewChatConnectors, ConnectorMenu } from "./ConnectorMenu";
+import { ConnectorMenu } from "./ConnectorMenu";
 import { Conversation } from "./Conversation";
 import { Icon } from "./Icon";
 import { ImportedNote } from "./Imported";
@@ -20,12 +20,12 @@ import { Arch } from "./Mark";
 import { OperationsNotice } from "./OperationsNotice";
 import { WaymarksNotice } from "./WaymarksNotice";
 import { ResearchCards, ResearchChip, ResearchControl, ResearchHint } from "./Research";
-import { newChatKey as researchKey, sendAsResearch } from "./researchCalls";
+import { sendAsResearch } from "./researchCalls";
 import { Tasks } from "./Tasks";
 import { ModelPicker } from "./ModelPicker";
-import { adoptNewChatPick, newChatKey, takePick, useShownChoice } from "./modelPicks";
-import { applyNewChatStyle, StylePicker } from "./StylePicker";
-import { applyNewChatThinking } from "./ThinkingPicker"; // the thinking levels are in the model menu (P10-19)
+import { newChatKey, takePick, useShownChoice } from "./modelPicks";
+import { sendFirst } from "./firstMessage";
+import { StylePicker } from "./StylePicker";
 import { isActive, join, leftWaiting, onTakenBack, send, settle, steer, stop, useLive } from "./turns";
 import { messageWith } from "./uploads";
 import type { SentPosition } from "./location";
@@ -68,15 +68,7 @@ export function Start({ person }: { person: Person }) {
     try {
       const made = incognito ? await createIncognitoChat() : await createChat();
       put(made.chat, true);
-      await applyNewChatConnectors(person.id, made.chat.id); // the tools menu's switches (P7-04)
-      await applyNewChatStyle(person.id, made.chat.id); // the style picker's pick (P9-05)
-      await applyNewChatThinking(person.id, made.chat.id); // the Thinking control's pick (P10-17)
-      // The Research control was on (P8-04): the message is a research question.
-      if (sendAsResearch(researchKey(person.id), made.chat.id, text)) {
-        navigate(`/chats/${made.chat.id}`);
-        return;
-      }
-      send(made.chat.id, text, adoptNewChatPick(person.id, made.chat.id), files.length > 0 ? () => messageWith(made.chat.id, text, files) : undefined, location);
+      await sendFirst(person.id, made.chat.id, text, files, location);
       navigate(`/chats/${made.chat.id}`);
     } catch (e) {
       setBusy(false);

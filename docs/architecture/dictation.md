@@ -53,7 +53,7 @@ To the browser. In Chrome and Edge, the browser sends it to its maker's speech s
 
 ### In a chat held for sensitive content
 
-Since P10-02 (decision [1066](decisions/1066-speech-obeys-fixed-rule-three.md), fixed rule 3), dictation in a held chat listens only when the browser recognizes the language on the device, and is then asked to; otherwise it says why and opens no microphone. Whether the chat is held is the server's answer (`heldSpeech.ts`, shared with voice mode). It is asked first, each time the microphone is pressed in a chat; the new chat and a project's page have no chat to ask about. While it listens, each step of a reply is asked about again. The machine's part is `refuse`: stop at once, drop the words not yet in the box, say why.
+Since P10-02 (decision [1066](decisions/1066-speech-obeys-fixed-rule-three.md), fixed rule 3), dictation in a held chat listens only when the browser recognizes the language on the device, and is then asked to; otherwise it says why and opens no microphone. Whether the chat is held is the server's answer (`heldSpeech.ts`, shared with voice mode); on a project's page, whether the project has a file marked sensitive. It is asked first, each time the microphone is pressed in a chat; the new chat and a project's page have no chat to ask about. While it listens, each step of a reply is asked about again. The machine's part is `refuse`: stop at once, drop the words not yet in the box, say why.
 
 ## Settings
 
