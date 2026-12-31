@@ -8,6 +8,7 @@
 
 import type { IconName } from "./Icon";
 import { sourcesOfText } from "./citations";
+import { codeWords } from "./codeWords";
 import { proposalLabel } from "./proposedWords";
 import { answeredWords } from "./searchWords";
 import { failureReason, type StepProblem } from "./stepProblems";
@@ -131,6 +132,8 @@ const known: Record<string, (args: Args, result: string | undefined) => ToolLine
     const q = quoted(args.question);
     return { icon: "search", running: "Proposing research", asked: q ? `Propose research on ${q}` : "Propose research", done: q ? `Proposed research on ${q}` : "Proposed research", meta: "" };
   },
+  // Code it wrote (P25-01): its own few words for what the code does.
+  run_code: (args) => ({ icon: "tool", ...codeWords(args.what), meta: "" }),
   // Sub-agents (P8-02). A call is drawn as its row and lanes (Subagents.tsx);
   // these words are for an approval card of a person who set it to ask.
   run_subagents: (args) => {

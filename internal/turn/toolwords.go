@@ -27,6 +27,7 @@ var ownToolWords = map[string]toolWords{
 	"propose_research":      {"Suggest research", "Offers a longer, cited report. You decide whether it starts."},
 	"read_artifact":         {"Read an artifact", "Reads what was made in this chat."},
 	"read_chat":             {"Read an earlier chat", "Opens one of your own chats."},
+	"run_code":              {"Run code", "Runs code it wrote, sealed off, to count, compute or convert."},
 	"run_subagents":         {"Start sub-agents", "Has helpers work on parts of a task at the same time."},
 	"save_search_key":       {"Save a search key", "Keeps a search service's key in your vault, so web search works."},
 	"search_chats":          {"Search your chats", "Finds things said in your earlier chats."},

@@ -32,6 +32,7 @@ import (
 	"keystone/internal/notify"
 	"keystone/internal/operations"
 	"keystone/internal/research"
+	"keystone/internal/sandbox"
 	"keystone/internal/schedules"
 	"keystone/internal/settingsapi"
 	"keystone/internal/setupapi"
@@ -126,6 +127,8 @@ type Config struct {
 	// Artifacts is what artifacts are kept and shown with (P9-03), in
 	// settings/artifacts.json.
 	Artifacts artifacts.Options
+	// Code is the limits of code a model runs (P25-01), in settings/agents.json.
+	Code sandbox.Options
 	// DebugFile is what a chat's debug file is made with (decision 1024),
 	// in settings/chats.json.
 	DebugFile debugfile.Options
@@ -246,6 +249,9 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 	}
 	// Artifacts' settings (P9-03), in settings/artifacts.json.
 	if c.Artifacts, err = artifacts.ReadOptions(get); err != nil {
+		return Config{}, err
+	}
+	if c.Code, err = sandbox.ReadOptions(get); err != nil {
 		return Config{}, err
 	}
 	// The debug file's setting (decision 1024), in settings/chats.json.

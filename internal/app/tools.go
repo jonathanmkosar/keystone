@@ -6,6 +6,7 @@ import (
 	"keystone/internal/api"
 	"keystone/internal/artifacts"
 	"keystone/internal/jobs"
+	"keystone/internal/sandbox"
 	"keystone/internal/schedules"
 	"keystone/internal/tenant"
 	"keystone/internal/tools"
@@ -64,6 +65,11 @@ func Tools(c Config) (*tools.Registry, error) {
 	ao := c.Artifacts
 	ao.From = artifactSource
 	if err := artifacts.Add(r, ao); err != nil {
+		return nil, err
+	}
+	// Code a model wrote, sealed off (P25-01): it reaches the files and the
+	// tools its call names, and only tools that read.
+	if err := sandbox.Add(r, c.Code, c.Artifacts); err != nil {
 		return nil, err
 	}
 	// Sub-agents (P8-02): a model starts several at once and waits for their

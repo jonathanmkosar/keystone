@@ -262,6 +262,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P25-01, code it writes runs sealed off, provisional on the owner's use: a model may run JavaScript to count, convert or loop over tools that read, with no files, network or keys but what its call names (agents 078, decision 1123)
 - P27-01, what went wrong and its fix, provisional on the owner's use: Not right under a reply, undos, declines, loops and failing tools are looked at by a private model, and a skill or setting that would stop it waits for his yes on the Skills page's Fixes tab (agents 077, decision 1122)
 - P23-03, a request is its own approval, provisional on the owner's try: what he asks for runs with no card, money and people he did not name still ask, and Approvals has "On request" (agents 075, decision 1121)
 - P23-02, what was done and its undo, provisional on the owner's try: each change an agent made is under its reply and on the Today page's Done tab, with Undo (agents 074, decision 1120)

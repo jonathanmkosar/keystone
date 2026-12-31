@@ -19,6 +19,7 @@ import { InlineVisuals } from "./InlineVisuals";
 import { LocationMark } from "./LocationControl";
 import { InspectButton, PinButton, SaidActions } from "./MessageActions";
 import { openInspector } from "./Inspector";
+import { codeOf } from "./codeWords";
 import { errorLabel, toolLine } from "./steps";
 import { couldNot, type AskedMessage, type FailedStep, type StepProblem } from "./stepProblems";
 import { ReplyRecovery, RunAgain } from "./ReplyRecovery";
@@ -100,7 +101,9 @@ function ThinkingStep({ step, spin = false, defaultOpen = false }: { step: Extra
   );
 }
 
-function pretty(json: string): string {
+function pretty(json: string, tool = ""): string {
+  const code = codeOf(tool, json);
+  if (code) return code;
   try {
     return JSON.stringify(JSON.parse(json), null, 2);
   } catch {
@@ -169,7 +172,7 @@ function ToolStep({ step, spin = false }: { step: Extract<Step, { kind: "tool" }
           {sent && (
             <>
               <div className="step-heading">Sent</div>
-              <pre className="step-pre">{pretty(input)}</pre>
+              <pre className="step-pre">{pretty(input, step.name)}</pre>
             </>
           )}
           {step.result !== undefined && (

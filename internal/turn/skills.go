@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"keystone/internal/api"
+	"keystone/internal/sandbox"
 	"keystone/internal/seam"
 	"keystone/internal/skills"
 	"keystone/internal/tenant"
@@ -116,16 +117,17 @@ func (r *Runner) skillsOn(ctx context.Context, s *tenant.Store) []skills.Skill {
 // save_skill and save_hook out of a turn nobody watches, where no one would
 // be there to answer their card, and out of a call to a model with a window
 // so small that every tool's words cost it room to answer. The screens of
-// both still keep them.
+// both still keep them. Such a model is not offered run_code either (P25-01).
 func (r *Runner) skillTools(ctx context.Context, s *tenant.Store, t row, window int, offered []seam.Tool, on []skills.Skill) []seam.Tool {
-	watched := window >= r.number(ctx, s, KeySkillToolsWindow)
+	roomy := window >= r.number(ctx, s, KeySkillToolsWindow)
+	watched := roomy
 	if watched && (offersTool(offered, ToolSaveSkill) || offersTool(offered, ToolSaveHook)) {
 		var by string
 		watched = s.DB().QueryRowContext(ctx, "SELECT sent_by FROM turns WHERE id = ?", t.ID).Scan(&by) == nil && by == sentByPerson
 	}
 	out := make([]seam.Tool, 0, len(offered))
 	for _, d := range offered {
-		if (d.Name == ToolLoadSkill && len(on) == 0) || (asksEveryTime(d.Name) && !watched) {
+		if (d.Name == ToolLoadSkill && len(on) == 0) || (asksEveryTime(d.Name) && !watched) || (d.Name == sandbox.ToolName && !roomy) {
 			continue
 		}
 		out = append(out, d)

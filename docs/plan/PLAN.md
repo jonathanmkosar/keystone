@@ -286,7 +286,7 @@ docs/
 | Item | What the plan assumes until the owner decides |
 | --- | --- |
 | Computer use | Out of this build |
-| Sandbox research, which brings scripts back | Not started; scripts stay out |
+| Sandbox research, which brings scripts back | Done December 30, 2026: P25-01, decision 1123 |
 | Phone access: tunnel, domain, sign-in | The home network only, with password and passkey, until phase 10 |
 | Repo module path | `keystone`, under the owner's GitHub account, private |
 | Voice mode providers | Browser speech for dictation; voice mode picks a provider in its item |

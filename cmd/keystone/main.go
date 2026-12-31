@@ -11,6 +11,7 @@ import (
 	"os"
 	"text/tabwriter"
 
+	"keystone/internal/sandbox"
 	"keystone/settings"
 )
 
@@ -54,6 +55,11 @@ func run(args []string, out, errw io.Writer) int {
 		return runOpenAPI(args[1:], out, errw)
 	case "people", "signin", "signout", "whoami", "api":
 		return runClient(args[0], args[1:], os.Stdin, out, errw)
+	case sandbox.Command: // not for a person: the helper that runs code (P25-01)
+		if err := sandbox.Serve(os.Stdin, os.Stdout); err != nil {
+			return 1
+		}
+		return 0
 	case "version":
 		fmt.Fprintln(out, "keystone", version)
 		return 0

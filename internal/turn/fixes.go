@@ -18,6 +18,7 @@ import (
 	"keystone/internal/knowledge/memory"
 	"keystone/internal/problems"
 	"keystone/internal/routing"
+	"keystone/internal/sandbox"
 	"keystone/internal/seam"
 	"keystone/internal/skills"
 	"keystone/internal/tenant"
@@ -81,6 +82,9 @@ func (r *Runner) notice(ctx context.Context, s *tenant.Store, n fixes.Noticed) b
 // noticeTool counts a call that failed, and forgets a tool's failures once it
 // works. A call that was refused or stopped is neither.
 func (r *Runner) noticeTool(ctx context.Context, s *tenant.Store, t row, c tools.Call, res tools.Result) {
+	if c.Name == sandbox.ToolName {
+		return // code that fails is the model's own mistake, and it reads why (P25-01)
+	}
 	switch res.Status {
 	case tools.StatusOK:
 		if err := fixes.Worked(context.WithoutCancel(ctx), s, c.Name); err != nil {

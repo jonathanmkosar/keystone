@@ -982,12 +982,12 @@
     },
     {
       "key": "agents.skill_tools_min_window",
-      "title": "Smallest model that writes skills",
-      "summary": "The least room a model needs before it may write skills and hooks.",
+      "title": "Smallest model for skills and code",
+      "summary": "The least room a model needs to write skills, hooks and code.",
       "type": "int",
       "default": "16000",
       "scope": "tenant",
-      "description": "Every tool's words take room in every call. A model whose context window is smaller than this, in tokens, is not offered the two tools that write a skill or a hook. It still reads the skills you have, your hooks still hold, and the Skills and Hooks screens still make both."
+      "description": "Every tool's words take room in every call. A model whose context window is smaller than this, in tokens, is not offered the tools that write a skill or a hook, or the one that runs code. It still reads the skills you have, your hooks still hold, and the Skills and Hooks screens still make both."
     },
     {
       "key": "agents.hooks_most",
@@ -1842,6 +1842,65 @@
       "default": "5m",
       "scope": "install",
       "description": "How long each model call of a look may take before it is given up. A look is tried three times."
+    },
+    {
+      "key": "code.time",
+      "title": "Longest run of code",
+      "summary": "How long code an agent wrote may run.",
+      "type": "duration",
+      "default": "2m",
+      "restart": true,
+      "scope": "install",
+      "description": "How long one run of code may take, the tools it calls included. Code that runs longer is stopped, and the model is told."
+    },
+    {
+      "key": "code.memory_mb",
+      "title": "Memory for code",
+      "summary": "The most memory one run of code may use, in MB.",
+      "type": "int",
+      "default": "256",
+      "restart": true,
+      "scope": "install",
+      "description": "The most memory one run of code may use, in megabytes. Code that needs more is stopped."
+    },
+    {
+      "key": "code.print_max",
+      "title": "Most text code gives back",
+      "summary": "The most a run of code may print, in bytes.",
+      "type": "int",
+      "default": "200000",
+      "restart": true,
+      "scope": "install",
+      "description": "The most bytes of what code prints and returns that are kept. What the model reads of it is cut again at the tools' own limit."
+    },
+    {
+      "key": "code.save_max_mb",
+      "title": "Most that code saves",
+      "summary": "The most one run of code may save, in MB.",
+      "type": "int",
+      "default": "20",
+      "restart": true,
+      "scope": "install",
+      "description": "The most text one run of code may save, in megabytes. Each file it saves is an artifact, which has its own limit."
+    },
+    {
+      "key": "code.at_once",
+      "title": "Runs of code at once",
+      "summary": "How many runs of code there may be at once.",
+      "type": "int",
+      "default": "4",
+      "restart": true,
+      "scope": "install",
+      "description": "How many runs of code there may be at the same time, for everyone together. One more waits its turn."
+    },
+    {
+      "key": "code.calls_max",
+      "title": "Tool calls in one run of code",
+      "summary": "The most tools one run of code may call.",
+      "type": "int",
+      "default": "200",
+      "scope": "install",
+      "description": "The most tool calls one run of code may make. Each goes through your own policies and hooks, and only tools that read can be called."
     }
   ]
 }

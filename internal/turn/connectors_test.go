@@ -15,6 +15,7 @@ import (
 	"keystone/internal/audit"
 	"keystone/internal/connectors"
 	"keystone/internal/mcp/mcptest"
+	"keystone/internal/sandbox"
 	"keystone/internal/seam"
 	"keystone/internal/signin"
 	"keystone/internal/tenant"
@@ -29,6 +30,12 @@ import (
 // with mcptest.StdioEnv set, and it serves the invented notes instead.
 func TestMain(m *testing.M) {
 	mcptest.ServeIfAsked()
+	if len(os.Args) == 2 && os.Args[1] == sandbox.Command { // and the helper that runs code (P25-01)
+		if sandbox.Serve(os.Stdin, os.Stdout) != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	os.Exit(m.Run())
 }
 

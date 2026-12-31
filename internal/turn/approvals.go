@@ -498,6 +498,7 @@ func (r *Runner) runPlanned(ctx context.Context, s *tenant.Store, t row, c tools
 	}
 	c.Approval = p.grant
 	ctx = r.withLocating(ctx, t)   // P10-08: get_location, and a tool that uses PersonPosition, may ask the page that follows this turn (getlocation.go)
+	ctx = r.withCode(ctx, s, t, c) // P25-01: the calls code makes (code.go)
 	ctx, noted := undo.Listen(ctx) // P23-02 (done.go)
 	var res tools.Result
 	if l, ok := t.lookup(c.Name); ok {
