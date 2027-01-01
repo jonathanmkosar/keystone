@@ -261,6 +261,7 @@ On December 15, 2026 the old branches were removed: `reboot`, every lane branch 
 
 ## Done
 
+- P7-13, a picture a connector returns is kept with the chat and shown to a model that can see, provisional on the owner's look at one photo (agents 081, decision 1131)
 - P13-06, everyone is backed up each night, sealed to a key kept elsewhere, once the owner names a folder and makes the key (core 048, decision 1130)
 - P22-18, a chat that reads mail goes on with a local or trusted model and stays there, by a setting that is on (agents 080, decision 1129)
 - P26-03, a job asked for again is offered as a skill, made of what the person typed (agents 079, decision 1128)
