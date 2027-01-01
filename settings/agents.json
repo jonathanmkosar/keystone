@@ -52,6 +52,16 @@
       "description": "The most bytes of one message Keystone reads from a connector's server. A larger message is refused. agents.tool_result_max_chars still cuts every result."
     },
     {
+      "key": "agents.connector_max_images",
+      "title": "Images from one connector call",
+      "summary": "The most images of one connector result the model is shown.",
+      "type": "int",
+      "default": "4",
+      "restart": true,
+      "scope": "install",
+      "description": "The most images of one result of a connector's tool that are kept with the chat and shown to a model that can see. The model is told of the rest. 0 shows none."
+    },
+    {
       "key": "agents.connector_line_chars",
       "title": "Connector tool line length",
       "summary": "How long the one-line listing of a connector's tool may be.",

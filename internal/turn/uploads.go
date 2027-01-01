@@ -38,6 +38,9 @@ type turnMedia struct {
 	// route begins at a fallback that can. picked is the chat's model.
 	moved  bool
 	picked string
+	// returned says a tool has returned an image since the turn's route was
+	// planned (pictures.go).
+	returned bool
 }
 
 // mediaOf reads which messages of a turn's branch hold an image: the
@@ -206,11 +209,12 @@ func (r *Runner) documentLimits(ctx context.Context, s *tenant.Store) uploads.Do
 // upload.
 func (r *Runner) uploadWords(ctx context.Context, s *tenant.Store) uploads.Words {
 	return uploads.Words{
-		TextMaxChars:     r.number(ctx, s, uploads.SettingTextMaxChars),
-		FileHeading:      r.setting(ctx, s, uploads.SettingFileHeading),
-		FileMarker:       r.setting(ctx, s, uploads.SettingFileMarker),
-		TextCutNote:      r.setting(ctx, s, uploads.SettingTextCutNote),
-		ImageWithheld:    r.setting(ctx, s, uploads.SettingImageWithheld),
-		DocumentWithheld: r.setting(ctx, s, uploads.SettingDocumentWithheld),
+		TextMaxChars:      r.number(ctx, s, uploads.SettingTextMaxChars),
+		FileHeading:       r.setting(ctx, s, uploads.SettingFileHeading),
+		FileMarker:        r.setting(ctx, s, uploads.SettingFileMarker),
+		TextCutNote:       r.setting(ctx, s, uploads.SettingTextCutNote),
+		ImageWithheld:     r.setting(ctx, s, uploads.SettingImageWithheld),
+		ToolImageWithheld: r.setting(ctx, s, uploads.SettingToolImage),
+		DocumentWithheld:  r.setting(ctx, s, uploads.SettingDocumentWithheld),
 	}
 }

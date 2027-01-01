@@ -35,7 +35,7 @@ Anything else is refused with a reason a person can act on, and so is an empty f
 `uploads.Prepare`, called by `Runner.withUploads` in `internal/turn/uploads.go` from `Runner.build` for every model call, before the context builder.
 
 - **The route decides.** `Route.Sees` is true only when every model the call can reach has `vision`, and `Route.Files` only when every one has `files`: a call is built once and sent to whichever model of its route answers, so it is built for the least of them, as for sensitive content (decision [0323](decisions/0323-past-chats-reach-a-call-for-the-least-of-its-route.md)).
-- **An image** goes as its bytes when the route sees, and otherwise `uploads.image_withheld_note` stands in its place. So does an image in a tool's result, and one sent in the message with its bytes.
+- **An image** goes as its bytes when the route sees, and otherwise `uploads.image_withheld_note` stands in its place. So does one sent in the message with its bytes. An image in a tool's result goes the same way, with `uploads.tool_image_withheld_note` in its place, since the person did not attach it.
 - **A text file's block** becomes `uploads.file_marker`, and its text, cut to `uploads.text_max_chars` with `uploads.text_cut_note`, goes under `uploads.file_heading` into `contextbuild.Input.Attached`, after the attached chats (P5-06): one item each, the newest file first, each file once, with the label `file: <name>` and the ref `upload:<id>`. The context builder packs attachments within `chats.context_attached_percent` and records each with its tokens ([context.md](context.md)).
 - **A document** goes as its bytes, as a file block, when the route takes files. Otherwise its text goes as a text file's does, and when none could be read `uploads.document_withheld_note` stands in its place, and the person is told why.
 - **What is no longer stored** is withheld with the same notes and recorded as missing. `Prepare` never fails, and never sends what it could not check.
@@ -62,6 +62,8 @@ Decision [0382](decisions/0382-a-turns-image-asks-its-route-for-vision.md). Befo
 - The chat's model can see: the route is it and the fallbacks that can see.
 - It cannot, and a fallback can: the route starts at the first fallback that can. The person is told, and the turn writes the chat's own model on its row, so the next turn goes back to it (`turnMedia.chatModel`).
 - None can: the route is planned without vision, every call leaves the images out, and the person is told.
+
+**A picture a tool returns** (P7-13, `internal/turn/pictures.go`, decision [1131](decisions/1131-a-connectors-picture-is-kept-as-an-upload.md)) is added as an upload of the chat, named after the tool, and the tool's result names it by its ref. From there it is like any photo of the chat. `ReadImage` reads it whole first, and one that is broken, larger than `uploads.image_max_pixels` or a WebP is not kept: it could not be made smaller, and a provider that refused it would refuse every later message of the chat. Before the turn's next call, `goSeeing` plans the route again with the rule for an earlier image, so fallbacks that cannot see drop out behind a model that can. The turn does not move to another model for it: a model that cannot see reads the note and can say so.
 
 **The last lock** (decision [0383](decisions/0383-the-adapters-refuse-an-image-to-a-model-without-vision.md)): each of the three real adapters refuses, before anything is sent, a request that holds an image for an entry without `vision`, with the seam's `invalid`, which no fallback takes. `seam.Images` counts a request's image blocks.
 
@@ -111,6 +113,7 @@ In `settings/uploads.json`, lane `uploads`.
 | `uploads.file_marker` | tenant | a sentence with `{name}` | In the message, where a text file was |
 | `uploads.text_cut_note` | tenant | a sentence with `{name}` and `{chars}` | After a file's text that was cut |
 | `uploads.image_withheld_note` | tenant | a sentence with `{name}` | In place of an image, for a call that cannot see |
+| `uploads.tool_image_withheld_note` | tenant | a sentence with `{name}` | In place of an image a tool returned, for a call that cannot see |
 | `uploads.document_withheld_note` | tenant | a sentence with `{name}` | In place of a document, for a call that takes no files |
 | `uploads.image_max_edge_local` | tenant | 1024 | The long edge of a photo sent to a local model; 0 sends it as stored |
 | `uploads.image_max_edge_hosted` | tenant | 1568 | The long edge of a photo sent to a hosted or trusted model; 0 sends it as stored |
@@ -128,6 +131,7 @@ In `settings/uploads.json`, lane `uploads`.
 - `npm test` in `web/app` (`photoSize.test.ts`): the five choices, the defaults among them, what each says in its dropdown, the line under a dropdown with its estimate and the default, a value set on General, the quality's four choices and its line, the screen's one card with its three rows of one real `select`, and the inspector's words.
 - `go test ./internal/adapters/...` (`vision_test.go` in each): each real adapter refuses an image for an entry without vision before anything reaches a stand-in server, and sends one in its provider's form for an entry with it.
 - `go test ./internal/api` (`bodylimit_test.go`): a route may take a larger body; the others keep the handler's limit.
+- `go test ./internal/turn` (`pictures_test.go`, P7-13): a connector's picture reaches the model that sees, in the turn and in the next, with a fallback that cannot see behind it; the chat, the stream and the tool's record name it and do not hold its bytes; a model that cannot see gets the note; a broken one, and what is no picture, is not kept.
 - `verify`, `uploads` ([tools.md](tools.md)): the same proof through the running API, with the audit log searched, and the three real adapters as the server builds them.
 
 ## Not here yet

@@ -39,6 +39,8 @@ type Words struct {
 	// ImageWithheld stands where an image was, for a call no model of
 	// which can see.
 	ImageWithheld string
+	// ToolImageWithheld is the same, for an image a tool returned (P7-13).
+	ToolImageWithheld string
 	// DocumentWithheld stands where a document was, for a call no model of
 	// which takes files.
 	DocumentWithheld string
@@ -217,7 +219,8 @@ func RefOf(id string) string { return "upload:" + id }
 // of the first message of the turn's own part of the branch.
 //
 //   - An image goes as its bytes only when every model of the route can
-//     see. Otherwise words.ImageWithheld stands in its place. This is the
+//     see. Otherwise words.ImageWithheld stands in its place, or
+//     words.ToolImageWithheld for one in a tool's result. This is the
 //     rule that an image never reaches a model without vision; the
 //     adapters refuse one as well (decision 0383). An image upload goes at
 //     route.Image's size, shrunk and turned upright, from the variants its
@@ -259,6 +262,8 @@ type preparer struct {
 	// seen maps an upload's id to its place in texts, so a file named
 	// twice goes in once, at its newest place.
 	seen map[string]int
+	// inTool says the blocks are a tool's result.
+	inTool bool
 }
 
 func (p *preparer) blocks(blocks []seam.Block, current bool) []seam.Block {
@@ -273,7 +278,9 @@ func (p *preparer) blocks(blocks []seam.Block, current bool) []seam.Block {
 		case b.Type == seam.BlockFile && b.Ref != "":
 			out[i] = p.file(b, current)
 		case b.Type == seam.BlockToolResult && blocksHold(b.Content):
+			p.inTool = true
 			b.Content = p.blocks(b.Content, current)
+			p.inTool = false
 			out[i] = b
 		default:
 			out[i] = b
@@ -292,6 +299,10 @@ func (p *preparer) note(text, name string) seam.Block {
 
 // image readies one image block.
 func (p *preparer) image(b seam.Block, current bool) seam.Block {
+	withheld := p.words.ImageWithheld
+	if p.inTool {
+		withheld = p.words.ToolImageWithheld
+	}
 	g := Given{ID: b.Ref, Name: "an image", Kind: KindImage, Current: current}
 	if b.Ref == "" {
 		// An image sent in the message itself.
@@ -302,7 +313,7 @@ func (p *preparer) image(b seam.Block, current bool) seam.Block {
 		}
 		g.Sent, g.Why = SentWithheld, WhyVision
 		p.given = append(p.given, g)
-		return p.note(p.words.ImageWithheld, g.Name)
+		return p.note(withheld, g.Name)
 	}
 	up, ok, err := p.src.Upload(b.Ref)
 	if ok {
@@ -329,7 +340,7 @@ func (p *preparer) image(b seam.Block, current bool) seam.Block {
 		return seam.Block{Type: seam.BlockImage, MediaType: sized.MediaType, Data: data}
 	}
 	p.given = append(p.given, g)
-	return p.note(p.words.ImageWithheld, g.Name)
+	return p.note(withheld, g.Name)
 }
 
 // file readies one file block that names an upload.

@@ -481,6 +481,8 @@ func (r *Runner) work(ctx context.Context, s *tenant.Store, t row) (failure *Tur
 		if failure != nil {
 			return failure, ctx.Err() != nil
 		}
+		// A step whose tool returned a picture asks for models that see (P7-13, pictures.go).
+		now = r.goSeeing(ctx, s, t, now)
 		m, provider, secrets = now.m, now.p, now.secrets
 		// What the person sent while the turn worked joins it here (steer.go).
 		var err error

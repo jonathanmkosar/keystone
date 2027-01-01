@@ -44,6 +44,7 @@ const (
 	SettingFileMarker       = "uploads.file_marker"
 	SettingTextCutNote      = "uploads.text_cut_note"
 	SettingImageWithheld    = "uploads.image_withheld_note"
+	SettingToolImage        = "uploads.tool_image_withheld_note"
 	SettingDocumentWithheld = "uploads.document_withheld_note"
 )
 

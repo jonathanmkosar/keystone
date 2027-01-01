@@ -2,6 +2,7 @@ package uploads
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"image"
 	"image/draw"
@@ -147,6 +148,23 @@ func Shrink(data []byte, media string, size ImageSize) Sized {
 	out.Width, out.Height = pic.Bounds().Dx(), pic.Bounds().Dy()
 	out.Kept = ""
 	return out
+}
+
+// ReadImage reads an image whole, and returns its format, such as png, or why
+// it cannot be read. One of more than most pixels is not decoded; 0 or less
+// is no limit.
+func ReadImage(data []byte, most int) (format string, err error) {
+	cfg, format, err := image.DecodeConfig(bytes.NewReader(data))
+	if err != nil {
+		return "", errors.New("it is not a JPEG, a PNG or a GIF that Keystone can read")
+	}
+	if most > 0 && cfg.Width*cfg.Height > most {
+		return "", fmt.Errorf("it is %d by %d pixels, more than the %d Keystone decodes", cfg.Width, cfg.Height, most)
+	}
+	if _, _, err := image.Decode(bytes.NewReader(data)); err != nil {
+		return "", errors.New("it is cut short or broken")
+	}
+	return format, nil
 }
 
 // Tokens is about how many tokens an image of w by h pixels costs a model

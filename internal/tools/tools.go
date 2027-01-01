@@ -45,6 +45,10 @@ type Input struct {
 	// CallID is the id of the model's tool call this run answers (P8-02:
 	// the sub-agents a call starts are shown under it).
 	CallID string
+	// Show gives the model a picture beside the text Run returns (P7-13). It
+	// is called before Run returns, and only from Run itself. A call that
+	// fails shows none.
+	Show func(Picture)
 }
 
 // Tool is one tool.
@@ -286,6 +290,12 @@ type Call struct {
 	// the call carries. Empty means it is not withheld. The caller says
 	// so: this package reads no setting and knows no view.
 	Withheld string
+
+	// Keep keeps a picture the tool gave with Input.Show, and returns the
+	// image block that names it (P7-13, pictures.go). Its error says why the
+	// picture is not shown, and is written for the model. Nil keeps none:
+	// the model is told there was one.
+	Keep func(context.Context, Picture) (seam.Block, error)
 }
 
 // Status says how a tool call went.
@@ -502,6 +512,7 @@ func (r *Registry) run(ctx context.Context, c Call, input json.RawMessage) Resul
 	defer cancel()
 	type outcome struct {
 		text     string
+		pictures []Picture
 		err      error
 		panicked bool
 	}
@@ -514,8 +525,10 @@ func (r *Registry) run(ctx context.Context, c Call, input json.RawMessage) Resul
 				done <- outcome{panicked: true, err: fmt.Errorf("%v", p)}
 			}
 		}()
-		text, err := t.Run(runCtx, Input{Store: c.Store, Args: input, ChatID: c.ChatID, CallID: c.ID})
-		done <- outcome{text: text, err: err}
+		var pictures []Picture
+		text, err := t.Run(runCtx, Input{Store: c.Store, Args: input, ChatID: c.ChatID, CallID: c.ID,
+			Show: func(p Picture) { pictures = append(pictures, p) }})
+		done <- outcome{text: text, pictures: pictures, err: err}
 	}()
 
 	var out outcome
@@ -541,8 +554,10 @@ func (r *Registry) run(ctx context.Context, c Call, input json.RawMessage) Resul
 	if strings.TrimSpace(text) == "" {
 		text = textNothing
 	}
+	// The words come first, with the mark of outside content they open with.
+	content := append([]seam.Block{{Type: seam.BlockText, Text: cut(text, c.MaxResultChars)}}, c.shown(ctx, out.pictures)...)
 	return Result{
-		Block:  seam.Block{Type: seam.BlockToolResult, ID: c.ID, Content: []seam.Block{{Type: seam.BlockText, Text: cut(text, c.MaxResultChars)}}},
+		Block:  seam.Block{Type: seam.BlockToolResult, ID: c.ID, Content: content},
 		Status: StatusOK, Ran: true,
 	}
 }

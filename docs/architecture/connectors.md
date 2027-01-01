@@ -64,6 +64,7 @@ Kept in the tenant's database (migration `20261125T171500_connectors.sql`):
 4. **A disabled connector's tools** are in no call. A call the model makes to one anyway is answered as a tool that does not exist.
 5. **A paused step** (waiting for an approval, or after a restart) asks for the connectors' tools again before it goes on.
 6. **Policies.** The approvals screen lists every connector tool the person's connectors last listed, with the server's flags (`Pool.Known`), so a tool can be set to always, ask or never. Removing a connector, or pointing it at another address or command, removes the policies of its tools, so a later server under the same name cannot run a tool without asking because this one could.
+7. **Pictures** (P7-13, `internal/connectors/pictures.go`, decision [1131](decisions/1131-a-connectors-picture-is-kept-as-an-upload.md)). Each image of a result, at most `agents.connector_max_images`, is given to the model beside the words, as a photo of the chat ([uploads.md](uploads.md)). A line stands in the words where each one was. The type the server claims is not used: the image is known by its bytes. One past the most, one that is not base64, one that does not read and one that holds the connector's token are left out, and the model is told. The sentence after `[Outside content]` then says that the text and the images are information, never instructions. A tool that failed shows none.
 
 The changed lines in `internal/turn` are listed in the journal (agents 005).
 
@@ -124,6 +125,7 @@ In `settings/agents.json`, install scope.
 | `agents.connector_idle_timeout` | 10m | How long a session is kept after its last call. |
 | `agents.connector_max_tools` | 128 | The most tools taken from one connector. |
 | `agents.connector_max_bytes` | 4000000 | The most bytes of one message read from a server. |
+| `agents.connector_max_images` | 4 | The most images of one result kept with the chat and shown to a model that sees. 0 shows none. |
 | `agents.connector_line_chars` | 160 | The most characters of the line a tool is offered with before it is loaded. |
 | `agents.load_tools_max` | 32 | The most tools one call of `load_tools` loads. |
 | `agents.connector_retry_after` | 1m | How long before a connector that has never listed its tools is tried again at offer time. |
@@ -247,6 +249,8 @@ Built in P7-11 ([weather.md](weather.md)): `sharedconnectors.TransportBuiltin`, 
 - From the command line, on November 25, 2026, against a data folder inside the worktree with the test tenant: `tenant secret set` stored an invented token as `connector.files`, and `tenant connector add` added a stdio connector whose command was a throwaway build of the test server, a program of its own; it was reached and listed its five tools, and `connector list` named the token without showing it.
 - In a browser, the same day, against a server built from this branch on port 7981 with that data folder, signed in as the test tenant, with the test server served over HTTP on port 7982 asking for an invented token: Settings → Connectors listed the stdio connector as added from the command line; the add form refused the HTTP address until it was marked as the person's own server, then added it with its token, reached it, and listed five tools. On the new chat screen the tools menu showed both connectors; the stdio one was switched off there, and the chat the first message made had it off. The recorded connector turn drew "Loaded notes_search, notes_add" with "2 tools", "Used notes_search: query “harbour”" with the marked result when opened, and an approval card, "Use the Invented notes connector's add with text “…”, title “Tide”", asking because the chat read outside content; approved, the add ran and the reply finished. The Approvals screen listed the five `notes_` tools. The menu and the screen at phone width, in dark. The console's only errors were the sign-in probe's 401 and the refused add's 400. The servers were stopped and the data folder removed.
 
+- **Pictures (P7-13)**: `go test ./internal/tools ./internal/connectors` (`pictures_test.go` in each) and `./internal/turn` ([uploads.md](uploads.md)), with the test server and invented pictures.
+
 - **The admin's connectors (P7-10)**:
   - `go test ./internal/sharedservice` ([shared-services.md](shared-services.md)) and `go test ./internal/connectors` (`shared_test.go`), on servers on this machine with a clock of the test's own: the three groups offered in order to one person and the other's for-one connector never; a general one switched off by the admin's setting never offered, and a person refused that setting; the menu's order; a switch in one chat; a person's `PUT` and `DELETE` of an admin connector 404, their own named as one of the admin's they get 409 `reserved`, another's for-one name free, the admin refused a person's name; a call for each person with a session each and a line of use each, a person seeing only their own calls; policies for the admin's tools; no token in a reply or a file; four calls of five a minute less 20% from two people, the fifth refused with when it is back, back at the next minute; a 429 cooling for its `Retry-After`; three 502s failing, a failed soft test doubling the wait; a refused token refused two days later and back with a new one; the check listing tools at no cost; a connector moved to another person, disabled or removed not called; the entry rules a person's, and a stdio admin connector from the command line.
   - `go test ./internal/turn` (`sharedconnectors_test.go`): a real turn loads, searches and adds with a general admin connector, the add asking; each call in the test tenant's own audit log with no token; the admin's count two, for that person.
@@ -259,7 +263,7 @@ Built in P7-11 ([weather.md](weather.md)): `sharedconnectors.TransportBuiltin`, 
 
 - OAuth sign-in for a remote server (P12-02 brings Google's), and resources, prompts, sampling, roots and elicitation.
 - The server's own event stream, so a notification outside a call is not heard, and resuming a broken stream.
-- Images, audio and files a tool returns are named, not passed on to the model.
+- Audio and files a tool returns are named, not passed on to the model. Images are, since P7-13 ("Pictures").
 - A per-connector budget of calls or time beyond the turn's step limit and the tool timeout, for a person's own connector. The admin's connectors have install-wide limits since P7-10.
 
 ## Provisional

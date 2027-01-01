@@ -160,7 +160,8 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 			ID: c.ID, Name: c.Name, Input: c.Input,
 			Timeout: r.o.Config.ToolLoop.Timeout, MaxResultChars: r.o.Config.ToolLoop.ResultMaxChars,
 		}
-		call.Withheld = withheld(c.Name) // P15-04: the registry refuses a tool of a view the person does not have (withheld.go)
+		call.Keep = r.pictureKeeper(s, t, c.Name) // P7-13: a picture the tool returns is kept with the chat (pictures.go)
+		call.Withheld = withheld(c.Name)          // P15-04: the registry refuses a tool of a view the person does not have (withheld.go)
 		var res tools.Result
 		switch {
 		case atLimit:
@@ -197,6 +198,7 @@ func (r *Runner) toolStep(ctx context.Context, s *tenant.Store, t row, step int,
 	if err != nil {
 		return broke("storing the tool results", err)
 	}
+	t.media.took(results)
 	msg.ToolProblems = problems
 	tail = msg.ID
 	say(EventMessage, msg)

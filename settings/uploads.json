@@ -107,6 +107,15 @@
       "description": "What a model that cannot see images is given in place of an image the person attached. {name} becomes the image's name."
     },
     {
+      "key": "uploads.tool_image_withheld_note",
+      "title": "Tool image left out note",
+      "summary": "What a model that cannot see a tool's image is told instead.",
+      "type": "string",
+      "default": "[A tool returned an image here, {name}. It is not shown to you, because a model this chat may use cannot see images. If it matters to your answer, say so.]",
+      "scope": "tenant",
+      "description": "What a model is given in place of an image a tool returned, when a model the call may reach cannot see images. {name} becomes the image's name."
+    },
+    {
       "key": "uploads.document_withheld_note",
       "title": "Document left out note",
       "summary": "What a model that takes no files is told instead.",

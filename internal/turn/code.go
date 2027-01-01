@@ -64,6 +64,7 @@ func (r *Runner) codeCall(ctx context.Context, s *tenant.Store, t row, from tool
 	c.ID, c.Name, c.Input = fmt.Sprintf("%s.%d", from.ID, n), name, input
 	c.Withheld = r.withholder(ctx, s, t)(name)
 	c.Approval = approval.Approval{}
+	c.Keep = nil // code is given a tool's words, and cannot look at a picture
 	pols, ok := r.toolPolicies(ctx, s)
 	pol := pols[name]
 	if !ok {

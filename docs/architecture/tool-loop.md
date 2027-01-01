@@ -20,6 +20,8 @@ Decisions [0200](decisions/0200-a-tool-is-data-and-a-function-in-a-registry.md) 
 
 Since decision 1014 a tool whose own code knows why it failed returns `tools.WithProblem(err, tools.Problem{Code, Connector})` in place of `err`. The words are the error's own, so the model and the audit log read the same with it and without. `Registry.Run` puts the problem on `Result.Problem`, and the turn sends it beside the result for the screen (`tool_result`'s `code` and `connector`, a message's `tool_problems`; [turns.md](turns.md)). Only code makes one: nothing a tool was sent and nothing a server answered becomes a problem by its words. The codes are `tools.ProblemSignInGone` and `tools.ProblemUnreachable`.
 
+Since P7-13 a tool may also give the model pictures: `Run` calls `Input.Show(tools.Picture{Data})` for each. After the tool has returned, the registry hands each to `Call.Keep`, which the turn sets to keep it as an upload of the chat ([uploads.md](uploads.md)), and puts the image block it gets back after the text. That block names the file. One that holds the bytes is refused, so a picture's bytes never reach the stream, the chat record or the call's audit entry. A picture that is not kept becomes a line that says why, and the tool's words stand. A tool that failed or ran too long shows none.
+
 `ctx` is cancelled when the person stops the turn or the tool has run for `agents.tool_timeout`. `Run` should return soon after, and the loop does not wait for it if it does not.
 
 ## The registry

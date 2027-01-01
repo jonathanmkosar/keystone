@@ -19,6 +19,7 @@ type Options struct {
 	IdleTimeout    time.Duration // agents.connector_idle_timeout
 	MaxTools       int           // agents.connector_max_tools
 	MaxBytes       int64         // agents.connector_max_bytes
+	MaxImages      int           // agents.connector_max_images
 	LineChars      int           // agents.connector_line_chars
 	LoadMax        int           // agents.load_tools_max
 	RetryAfter     time.Duration // agents.connector_retry_after
@@ -60,7 +61,7 @@ type GoogleOptions struct {
 // Keys are the settings ReadOptions reads.
 var Keys = []string{
 	"agents.connectors_max", "agents.connector_connect_timeout", "agents.connector_idle_timeout", "agents.connector_max_tools",
-	"agents.connector_max_bytes", "agents.connector_line_chars", "agents.load_tools_max", "agents.connector_retry_after",
+	"agents.connector_max_bytes", "agents.connector_max_images", "agents.connector_line_chars", "agents.load_tools_max", "agents.connector_retry_after",
 	"agents.google_auth_endpoint", "agents.google_token_endpoint", "agents.google_revoke_endpoint", "agents.google_gmail_endpoint",
 	"agents.google_calendar_endpoint", "agents.google_timeout", "agents.google_sign_in_window", "agents.google_list_max",
 	// The admin's connectors' (P7-10, shared.go).
@@ -98,6 +99,7 @@ func ReadOptions(get func(key string) (string, bool)) (Options, error) {
 	dur("agents.connector_connect_timeout", &o.ConnectTimeout)
 	dur("agents.connector_idle_timeout", &o.IdleTimeout)
 	num("agents.connector_max_tools", &o.MaxTools)
+	num("agents.connector_max_images", &o.MaxImages)
 	num("agents.connector_line_chars", &o.LineChars)
 	num("agents.load_tools_max", &o.LoadMax)
 	dur("agents.connector_retry_after", &o.RetryAfter)
@@ -143,6 +145,8 @@ func (o Options) check() error {
 		return errors.New("agents.connector_max_tools and agents.load_tools_max must be 1 or more")
 	case o.MaxBytes < 1024:
 		return errors.New("agents.connector_max_bytes must be 1024 or more")
+	case o.MaxImages < 0:
+		return errors.New("agents.connector_max_images must be 0, for none, or more")
 	case o.LineChars < 20:
 		return errors.New("agents.connector_line_chars must be 20 or more")
 	case o.Google.Timeout <= 0 || o.Google.Window <= 0:

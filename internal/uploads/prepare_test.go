@@ -188,3 +188,29 @@ func TestWhatIsNoLongerStoredIsWithheld(t *testing.T) {
 		t.Error("Holds is wrong")
 	}
 }
+
+// An image a tool returned is not one the person attached, and its note
+// says so.
+func TestAToolsImageHasANoteOfItsOwn(t *testing.T) {
+	_, s, _ := stores(t)
+	chatID := newChat(t, s)
+	up := add(t, s, chatID, "photo.png", pngOf(t, 4, color.RGBA{9, 9, 9, 255}))
+	branch := []seam.Message{
+		{Role: seam.RoleUser, Blocks: []seam.Block{text("Show me the photo"), BlockOf(up)}},
+		{Role: seam.RoleAssistant, Blocks: []seam.Block{{Type: seam.BlockToolCall, ID: "call_1", Name: "photo", Input: []byte(`{}`)}}},
+		{Role: seam.RoleUser, Blocks: []seam.Block{{Type: seam.BlockToolResult, ID: "call_1", Content: []seam.Block{text("here"), BlockOf(up)}}}},
+	}
+	words := testWords
+	words.ToolImageWithheld = "[a tool's image {name} not shown]"
+	blind := Prepare(branch, 0, Route{}, words, ChatSource(bg, s, chatID, DocumentLimits{}))
+	if got := blind.Messages[0].Blocks[1].Text; got != "[image photo.png not shown: no vision]" {
+		t.Errorf("for the person's image: %q", got)
+	}
+	if got := blind.Messages[2].Blocks[0].Content[1].Text; got != "[a tool's image photo.png not shown]" {
+		t.Errorf("for the tool's image: %q", got)
+	}
+	sees := Prepare(branch, 0, Route{Sees: true}, words, ChatSource(bg, s, chatID, DocumentLimits{}))
+	if got := sees.Messages[2].Blocks[0].Content[1]; got.Type != seam.BlockImage || len(got.Data) == 0 || got.Ref != "" {
+		t.Errorf("a route that sees was given %+v", got)
+	}
+}
