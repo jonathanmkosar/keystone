@@ -17,6 +17,7 @@ import {
   type ConnectorBody,
 } from "./api";
 import { GoogleSettings } from "./GoogleSettings";
+import { WaymarksSettings } from "./WaymarksSettings";
 import { shortLine, shortSummary } from "./briefWords";
 import { Icon } from "./Icon";
 import { Brief, Info } from "./Info"; // a short line, the rest behind an i (decision 1089)
@@ -336,6 +337,7 @@ export function ConnectorSettings({ onSignedOut }: { onSignedOut: () => void }) 
   return (
     <>
       <GoogleSettings onSignedOut={onSignedOut} onChanged={() => setTurn((n) => n + 1)} />
+      <WaymarksSettings onSignedOut={onSignedOut} />
       <section className="set-section">
         <div className="set-section-head">
           <h2 className="set-heading">Connectors</h2>

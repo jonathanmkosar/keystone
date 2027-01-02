@@ -23,10 +23,10 @@ import (
 	"keystone/settings"
 )
 
-// The whole of P12-06 with a real Waymarks: a person with no memory has one,
+// The whole of P12-06 with a real Waymarks: a person who chose one has it,
 // connected, after the server starts, and it answers Keystone's reader. It
 // runs only when KEYSTONE_WAYMARKS_BIN names the program, so verify needs none.
-func TestEveryoneIsGivenARealWaymarks(t *testing.T) {
+func TestAPersonWhoChoseItHasARealWaymarks(t *testing.T) {
 	bin := strings.TrimSpace(os.Getenv("KEYSTONE_WAYMARKS_BIN"))
 	if bin == "" {
 		t.Skip("no real Waymarks: set KEYSTONE_WAYMARKS_BIN to the path of a Waymarks program")
@@ -39,6 +39,18 @@ func TestEveryoneIsGivenARealWaymarks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	s, err := in.Store(p.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reg, err := settings.Registry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := tenantsettings.Set(context.Background(), s, reg, tenantsettings.Person, knowledge.SettingAdapter, waymarks.Name); err != nil {
+		t.Fatal(err)
+	}
+	s.Close()
 	log := &bytes.Buffer{}
 	// Made on the first start, and started again on the second.
 	h, stop := startWithWaymarks(t, in, bin, log)
@@ -84,7 +96,7 @@ func TestEveryoneIsGivenARealWaymarks(t *testing.T) {
 	}
 }
 
-// startWithWaymarks starts a server that gives everyone a Waymarks.
+// startWithWaymarks starts a server that offers everyone a Waymarks.
 func startWithWaymarks(t *testing.T, in *tenant.Install, bin string, log *bytes.Buffer) (http.Handler, func()) {
 	t.Helper()
 	c, err := Defaults()
@@ -92,7 +104,7 @@ func startWithWaymarks(t *testing.T, in *tenant.Install, bin string, log *bytes.
 		t.Fatal(err)
 	}
 	c.Install, c.Log = in, log
-	c.Waymarks.On, c.Waymarks.Program, c.Waymarks.Every = true, bin, 100*time.Millisecond
+	c.Waymarks.On, c.Waymarks.Program, c.Waymarks.Every = func() bool { return true }, bin, 100*time.Millisecond
 	h, stop, err := Open(c)
 	if err != nil {
 		t.Fatal(err)

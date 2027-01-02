@@ -1,6 +1,8 @@
 package waymarksweb
 
 import (
+	"context"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -34,6 +36,17 @@ func (s some) Any() string {
 	return ""
 }
 
+// It is offered until someone's address is "off", and Use gives a person the
+// address kept under "next", or fails where there is none.
+func (s some) Offered() bool { _, off := s["off"]; return !off }
+func (s some) Use(_ context.Context, id string) error {
+	if s["next"] == "" {
+		return errors.New("the folder /invented/place is full")
+	}
+	s[id] = s["next"]
+	return nil
+}
+
 // asked is what the invented Waymarks was asked last.
 type asked struct {
 	method, uri, body string
@@ -43,6 +56,7 @@ type asked struct {
 type rig struct {
 	t        *testing.T
 	h        http.Handler
+	of       some
 	one, two string // sessions
 	was      asked
 	calls    int
@@ -88,7 +102,7 @@ func newRig(t *testing.T, answer http.HandlerFunc) *rig {
 	if err != nil {
 		t.Fatal(err)
 	}
-	g.h = h
+	g.h, g.of = h, of
 	return g
 }
 
@@ -155,6 +169,31 @@ func TestTheStateSaysWhereItOpens(t *testing.T) {
 		if w := g.call("GET", "/api/v1/waymarks", session, ""); !strings.Contains(w.Body.String(), `"open":`+want) {
 			t.Errorf("%s, not %s", w.Body, want)
 		}
+	}
+}
+
+func TestAPersonAsksForTheirOwn(t *testing.T) {
+	g := newRig(t, jsonAnswer)
+	ask := func(method, session string) (int, string) {
+		w := g.call(method, "/api/v1/waymarks", session, "")
+		return w.Code, w.Body.String()
+	}
+	if code, body := ask("GET", g.two); code != 200 || !strings.Contains(body, `"offered":true`) || !strings.Contains(body, `"using":false`) {
+		t.Errorf("before: %d %s", code, body)
+	}
+	if code, body := ask("POST", g.two); code != 502 || !strings.Contains(body, "not_started") || strings.Contains(body, "/invented/place") {
+		t.Errorf("one that did not start: %d %s", code, body)
+	}
+	g.of["next"] = g.of.Any()
+	if code, body := ask("POST", g.two); code != 200 || !strings.Contains(body, `"open":"/waymarks/"`) {
+		t.Errorf("asked for: %d %s", code, body)
+	}
+	if code, _ := ask("POST", ""); code != 401 {
+		t.Errorf("signed out: %d", code)
+	}
+	g.of["off"] = "off"
+	if code, body := ask("POST", g.two); code != 409 || !strings.Contains(body, "not_offered") {
+		t.Errorf("not offered: %d %s", code, body)
 	}
 }
 

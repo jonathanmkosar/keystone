@@ -30,7 +30,12 @@ import (
 	"time"
 
 	"keystone/internal/api"
+	"keystone/internal/knowledge"
+	"keystone/internal/knowledge/waymarks"
 	"keystone/internal/knowledge/waymarks/keeper"
+	"keystone/internal/tenant"
+	"keystone/internal/tenantsettings"
+	"keystone/settings"
 )
 
 const (
@@ -57,10 +62,19 @@ type Instances interface {
 	Address(tenantID string) string
 	// Any is where any instance is, or "" when none runs.
 	Any() string
+	// Offered says whether a person here may choose one.
+	Offered() bool
+	// Use gives a person theirs now, and makes it their knowledge store.
+	Use(ctx context.Context, tenantID string) error
 }
 
-// State answers GET waymarks.
+// State answers GET waymarks, and POST waymarks.
 type State struct {
+	// Offered says the admin offers a Waymarks of their own to each person.
+	Offered bool `json:"offered"`
+	// Using says the person's knowledge store is Waymarks: the one Keystone
+	// runs for them, or one at an address of their own.
+	Using bool `json:"using"`
 	// Open is where the person's own Waymarks opens inside Keystone, or ""
 	// when Keystone runs none for them.
 	Open string `json:"open"`
@@ -87,7 +101,11 @@ func Routes(of Instances) []api.Route {
 	s := newServer(of)
 	out := []api.Route{{
 		Method: "GET", Path: calls, Handle: s.state,
-		Summary: "Where the person's own Waymarks opens inside Keystone, or nothing when Keystone runs none for them (Waymarks for everyone).",
+		Summary: "Whether a Waymarks of their own is offered to the person, whether they use Waymarks, and where the one Keystone runs for them opens, or nothing when it runs none.",
+		Reply:   State{},
+	}, {
+		Method: "POST", Path: calls, Handle: s.use,
+		Summary: "Gives the signed-in person a Waymarks of their own, run by Keystone, and makes it their knowledge store. It answers when it runs, which may take some seconds. The store they had keeps what it holds. To stop, choose another knowledge store: nothing in their Waymarks is deleted. 409 when the admin does not offer it.",
 		Reply:   State{},
 	}}
 	for _, method := range []string{"GET", "POST", "PUT", "DELETE"} {
@@ -100,11 +118,42 @@ func Routes(of Instances) []api.Route {
 }
 
 func (s *server) state(w http.ResponseWriter, r *http.Request, c api.Call) {
-	var out State
-	if s.of != nil && s.of.Address(c.Store.TenantID()) != "" {
-		out.Open = Base + "/"
+	store, err := storeOf(r.Context(), c.Store)
+	if err != nil {
+		api.Error(w, r, http.StatusInternalServerError, "internal", "Your knowledge store could not be read.")
+		return
+	}
+	out := State{Using: store == waymarks.Name}
+	if s.of != nil {
+		out.Offered = s.of.Offered()
+		if s.of.Address(c.Store.TenantID()) != "" {
+			out.Open = Base + "/"
+		}
 	}
 	api.WriteJSON(w, http.StatusOK, out)
+}
+
+// storeOf is the name of the person's knowledge store.
+func storeOf(ctx context.Context, s *tenant.Store) (string, error) {
+	reg, err := settings.Registry()
+	if err != nil {
+		return "", err
+	}
+	return tenantsettings.Get(ctx, s, reg, knowledge.SettingAdapter)
+}
+
+// use gives the person their Waymarks.
+func (s *server) use(w http.ResponseWriter, r *http.Request, c api.Call) {
+	if s.of == nil || !s.of.Offered() {
+		api.Error(w, r, http.StatusConflict, "not_offered", "Waymarks is not turned on here. An admin turns it on.")
+		return
+	}
+	if err := s.of.Use(r.Context(), c.Store.TenantID()); err != nil {
+		// What failed is in the server's log, and may name folders there.
+		api.Error(w, r, http.StatusBadGateway, "not_started", "Your Waymarks could not be started, and your memory is as it was. The reason is in the server's log.")
+		return
+	}
+	s.state(w, r, c)
 }
 
 // call passes one call on to the signed-in person's instance.
@@ -218,7 +267,7 @@ func Pages(of Instances) http.Handler {
 			return
 		}
 		if of == nil {
-			say(w, http.StatusNotFound, "Keystone runs no Waymarks here. An admin can turn on Waymarks for everyone.")
+			say(w, http.StatusNotFound, "Keystone runs no Waymarks here. An admin turns it on.")
 			return
 		}
 		to, err := loopback(of.Any())

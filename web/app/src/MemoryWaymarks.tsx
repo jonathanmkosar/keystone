@@ -1,5 +1,6 @@
 // Waymarks on the Memory screen (P12-01). A person whose memory is not in
-// Waymarks gives the address of theirs and an administrator's token, once,
+// Waymarks is offered one that Keystone runs for them, when the admin turned
+// that on (decision 1131), or gives the address of theirs and an administrator's token, once,
 // and Keystone does the rest (decision 1071). One whose memory is there is
 // offered what Keystone's built-in memory still holds, to be sent across
 // (decision 1072). The token typed here goes with that one call and is
@@ -10,6 +11,7 @@ import { ApiError, call } from "./api";
 import { Icon } from "./Icon";
 import { Brief } from "./Info"; // a short line, the rest behind an i (decision 1089)
 import { connectedWords, sentWords, waitingWords, type Connected, type MoveReport, type MoveState } from "./waymarksMove";
+import { ownRoute, ownState } from "./waymarksOwn";
 import "./memory-waymarks.css";
 
 const base = "/api/v1/knowledge/waymarks";
@@ -26,6 +28,8 @@ function failure(e: unknown, fallback: string): string {
 /** `onChanged` is told when the person's knowledge store may have changed. */
 export function MemoryWaymarks({ adapter, onChanged, onSignedOut }: { adapter: string; onChanged: () => void; onSignedOut: () => void }) {
   const [move, setMove] = useState<MoveState | undefined>(undefined);
+  const [offered, setOffered] = useState(false);
+  const [given, setGiven] = useState(false);
   const [open, setOpen] = useState(false);
   const [address, setAddress] = useState("");
   const [token, setToken] = useState("");
@@ -51,6 +55,34 @@ export function MemoryWaymarks({ adapter, onChanged, onSignedOut }: { adapter: s
   useEffect(() => {
     void look();
   }, [look, adapter]);
+
+  useEffect(() => {
+    let live = true;
+    call("GET", ownRoute).then(
+      (got) => live && setOffered(ownState(got).offered),
+      () => {}, // not offered, then
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  // The one Keystone runs for them: nothing to type.
+  async function use() {
+    setBusy(true);
+    setProblem("");
+    setConnected(undefined);
+    try {
+      await call("POST", ownRoute);
+      setGiven(true);
+      setOpen(false);
+      onChanged();
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === "signed-out") onSignedOut();
+      else setProblem(failure(e, "Waymarks could not be started. Your memory is as it was."));
+    }
+    setBusy(false);
+  }
 
   async function connect() {
     setBusy(true);
@@ -89,7 +121,7 @@ export function MemoryWaymarks({ adapter, onChanged, onSignedOut }: { adapter: s
   const waiting = inWaymarks ? waitingWords(move) : "";
   const did = connected && connectedWords(connected);
   const went = sent && sentWords(sent);
-  if (inWaymarks && !waiting && !did && !went && !problem) return null;
+  if (inWaymarks && !waiting && !did && !went && !problem && !given) return null;
   const parts = connected ? [...connected.roles, ...connected.jobs, ...(connected.search ? [{ name: "search", title: "Search by meaning", ...connected.search }] : [])] : [];
 
   return (
@@ -102,11 +134,21 @@ export function MemoryWaymarks({ adapter, onChanged, onSignedOut }: { adapter: s
       <div className="mem-way">
         {!inWaymarks && (
           <div className="mem-way-row">
-            <p>If you have a Waymarks wiki of your own, Keystone can keep your memory there. What it holds now stays here, and can be sent across after.</p>
+            <p>
+              {offered
+                ? "Keep your memory in a wiki of your own, run here by Keystone. What it holds now stays, and can be sent across after."
+                : "If you have a Waymarks wiki of your own, Keystone can keep your memory there. What it holds now stays here, and can be sent across after."}
+            </p>
+            {offered && (
+              <button type="button" className="button button-primary" disabled={busy} onClick={() => void use()}>
+                <Icon name="plug" size={16} />
+                {busy && !open ? "Starting yours" : "Use Waymarks"}
+              </button>
+            )}
             {!open && (
-              <button type="button" className="button" onClick={() => setOpen(true)}>
+              <button type="button" className="button" disabled={busy} onClick={() => setOpen(true)}>
                 <Icon name="plus" size={16} />
-                Connect Waymarks
+                {offered ? "I have one elsewhere" : "Connect Waymarks"}
               </button>
             )}
           </div>
@@ -159,6 +201,11 @@ export function MemoryWaymarks({ adapter, onChanged, onSignedOut }: { adapter: s
               </button>
             </div>
           </form>
+        )}
+        {inWaymarks && given && (
+          <p className="mem-said" role="status">
+            Your memory is kept in your Waymarks now.
+          </p>
         )}
         {problem && (
           <p className="mem-problem" role="alert">

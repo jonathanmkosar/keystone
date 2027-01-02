@@ -9,7 +9,7 @@
       "default": "none",
       "options": ["none", "built-in", "waymarks"],
       "scope": "tenant",
-      "description": "The knowledge store Keystone remembers in. With none, Keystone keeps your chats and remembers nothing between them. The built-in store keeps what it remembers in your own Keystone folder. Waymarks is your own Waymarks instance, at the address and with the tokens you give."
+      "description": "The knowledge store Keystone remembers in. With none, Keystone keeps your chats and remembers nothing between them. The built-in store keeps what it remembers in your own Keystone folder. Waymarks is a wiki of your own: the one Keystone runs for you when your admin offers it, or one at an address you connect on the Memory screen."
     },
     {
       "key": "knowledge.waymarks_address",
@@ -31,23 +31,22 @@
     },
     {
       "key": "knowledge.waymarks_for_everyone",
-      "title": "Waymarks for everyone",
-      "summary": "Keystone runs a Waymarks for each person who has no memory yet.",
+      "title": "Offer Waymarks",
+      "summary": "Each person here may choose a Waymarks of their own to remember in.",
       "type": "bool",
       "default": "false",
-      "restart": true,
       "scope": "install",
-      "description": "When on, Keystone makes a Waymarks of their own for each person whose knowledge store is none and who has given no Waymarks address, runs it on this computer, and connects them to it. A person on the built-in store or on a Waymarks of their own is left as they are. It needs the Waymarks program (Waymarks program). A Waymarks keeps its pages as plain files in the data folder: Keystone's encryption at rest does not cover them. Turned off, Keystone stops running them and deletes nothing."
+      "description": "When on, each person may choose Waymarks in Settings, Connectors, and Keystone makes one of their own, runs it on this computer and connects them to it. Nobody is moved to it. To start everyone on it, set Knowledge store to waymarks for each person. It needs the Waymarks program (Waymarks program). A Waymarks keeps its pages as plain files in the data folder: Keystone's encryption at rest does not cover them. Turned off, Keystone stops running them and deletes nothing, and nobody's is read until it is on again."
     },
     {
       "key": "knowledge.waymarks_program",
       "title": "Waymarks program",
-      "summary": "The Waymarks program Keystone runs for everyone.",
+      "summary": "The Waymarks program Keystone runs for each person who chose it.",
       "type": "string",
       "default": "",
       "restart": true,
       "scope": "install",
-      "description": "The whole path of the Waymarks program that Waymarks for everyone runs. Empty is a program named waymarks beside Keystone's own, where a release made with --waymarks puts it."
+      "description": "The whole path of the Waymarks program that Offer Waymarks runs for each person who chose it. Empty is a program named waymarks beside Keystone's own, where a release made with --waymarks puts it."
     },
     {
       "key": "knowledge.waymarks_check_every",
@@ -57,7 +56,7 @@
       "default": "30s",
       "restart": true,
       "scope": "install",
-      "description": "How often Keystone looks at each Waymarks it runs, to start one that ended and to make one for a person who was added. One that keeps failing is tried less often, up to every ten minutes."
+      "description": "How often Keystone looks at each Waymarks it runs, to start one that ended and to make one for a person who chose it in Settings. One that keeps failing is tried less often, up to every ten minutes."
     },
     {
       "key": "knowledge.waymarks_start_wait",

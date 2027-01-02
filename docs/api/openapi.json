@@ -45387,11 +45387,19 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "offered": {
+                      "type": "boolean"
+                    },
                     "open": {
                       "type": "string"
+                    },
+                    "using": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
+                    "offered",
+                    "using",
                     "open"
                   ],
                   "type": "object"
@@ -45411,7 +45419,49 @@
             "description": "The call was refused or failed."
           }
         },
-        "summary": "Where the person's own Waymarks opens inside Keystone, or nothing when Keystone runs none for them (Waymarks for everyone).",
+        "summary": "Whether a Waymarks of their own is offered to the person, whether they use Waymarks, and where the one Keystone runs for them opens, or nothing when it runs none.",
+        "x-keystone-view": "memory"
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "offered": {
+                      "type": "boolean"
+                    },
+                    "open": {
+                      "type": "string"
+                    },
+                    "using": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "offered",
+                    "using",
+                    "open"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The call did what was asked."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The call was refused or failed."
+          }
+        },
+        "summary": "Gives the signed-in person a Waymarks of their own, run by Keystone, and makes it their knowledge store. It answers when it runs, which may take some seconds. The store they had keeps what it holds. To stop, choose another knowledge store: nothing in their Waymarks is deleted. 409 when the admin does not offer it.",
         "x-keystone-view": "memory"
       }
     },

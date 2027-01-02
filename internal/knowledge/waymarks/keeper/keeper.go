@@ -1,13 +1,15 @@
-// Package keeper runs a Waymarks for each person of an install that has none
-// of their own (P12-06, decision 1107): it makes the instance's data folder,
-// starts the program, keeps it running, connects the person's Keystone to it
-// once, and stops it when the server stops.
+// Package keeper runs a Waymarks for each person who chose one (P12-06,
+// decisions 1107 and 1131): it makes the instance's data folder, starts the
+// program, keeps it running, connects the person's Keystone to it once, and
+// stops it when the server stops.
 //
-// It is off until the install's knowledge.waymarks_for_everyone is on.
+// The admin offers it, with the install's knowledge.waymarks_for_everyone,
+// which is off as it ships and is read at every look. Each person decides.
 //
-// Who gets one. A person whose knowledge store is none and who has given no
-// Waymarks address. A person on the built-in store, and one with a Waymarks
-// of their own, are left as they are.
+// Who gets one. A person who asked for it (Use), or whose knowledge store is
+// Waymarks and who gave no address of their own. Everyone else is left as
+// they are. One who goes back to another store has theirs stopped, with
+// nothing in it deleted, and finds it as it was when they choose it again.
 //
 // Where it is. data/waymarks/<tenant id>/ is Waymarks' own data folder, and
 // <tenant id>.json beside it says the address it was last given and whether
@@ -61,7 +63,9 @@ const (
 
 // Config is the install's settings for the keeper.
 type Config struct {
-	On bool
+	// On says whether the admin offers it. It is read anew each time, so a
+	// change holds without a restart.
+	On func() bool
 	// Program is the Waymarks program. Empty is a program named waymarks
 	// beside Keystone's own.
 	Program string
@@ -97,11 +101,21 @@ func ReadConfig(get func(key string) (string, bool)) (Config, error) {
 			return err
 		}
 	}
-	read(SettingOn, func(v string) (e error) { c.On, e = strconv.ParseBool(v); return })
+	c.On = offered
 	read(SettingProgram, func(v string) error { c.Program = strings.TrimSpace(v); return nil })
 	read(SettingEvery, span(&c.Every))
 	read(SettingWait, span(&c.Wait))
 	return c, err
+}
+
+// offered reads the admin's switch as it stands now.
+func offered() bool {
+	reg, err := settings.Registry()
+	if err != nil {
+		return false
+	}
+	s, _ := settings.Lookup(reg, SettingOn)
+	return settings.DefaultFor(s) == "true"
 }
 
 // Options is what a keeper is made with.
@@ -129,12 +143,18 @@ type Keeper struct {
 
 	mu     sync.Mutex
 	people map[string]*person
+	// ended is closed when the server stops: nothing is started after.
+	ended chan struct{}
 	// noProgram says the missing program was logged.
 	noProgram bool
 }
 
 // person is what the keeper holds of one instance.
 type person struct {
+	// work is held while the instance is made, started, connected or
+	// stopped: the keeper's loop and the person's own asking are two.
+	work sync.Mutex
+
 	run     *running
 	problem string
 	fails   int
@@ -170,16 +190,66 @@ func New(o Options) *Keeper {
 	if o.Logf == nil {
 		o.Logf = func(string, ...any) {}
 	}
-	return &Keeper{o: o, people: map[string]*person{}}
+	return &Keeper{o: o, people: map[string]*person{}, ended: make(chan struct{})}
+}
+
+// Offered says whether a person may choose one: the admin offers it, and the
+// program is here.
+func (k *Keeper) Offered() bool {
+	if !k.o.Config.On() {
+		return false
+	}
+	_, err := k.program()
+	return err == nil
+}
+
+// ErrNotOffered is Use where the admin does not offer it.
+var ErrNotOffered = errors.New("Waymarks is not offered here")
+
+// Use gives a person their Waymarks now: made or started again, running and
+// connected, with their knowledge store set to it. Until it answers, the
+// store they had stays.
+func (k *Keeper) Use(ctx context.Context, id string) error {
+	if !k.o.Config.On() {
+		return ErrNotOffered
+	}
+	program, err := k.program()
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	go func() {
+		select {
+		case <-k.ended:
+			cancel()
+		case <-ctx.Done():
+		}
+	}()
+	p := k.person(id)
+	p.work.Lock()
+	defer p.work.Unlock()
+	select {
+	case <-k.ended:
+		return context.Canceled
+	default:
+	}
+	if err := k.look(ctx, program, id, p, true); err != nil {
+		k.o.Logf("the Waymarks tenant %s asked for: %v", id, err)
+		return err
+	}
+	p.problem, p.fails, p.retry = "", 0, time.Time{}
+	return nil
 }
 
 // Run looks at every person now and every Config.Every, until ctx ends. Then
 // it stops the instances it started and returns when they have ended.
 func (k *Keeper) Run(ctx context.Context) {
-	if !k.o.Config.On || k.o.Install == nil {
+	if k.o.Install == nil {
 		return
 	}
 	defer k.stopAll()
+	defer close(k.ended)
 	for ctx.Err() == nil {
 		k.Tick(ctx)
 		select {
@@ -189,8 +259,12 @@ func (k *Keeper) Run(ctx context.Context) {
 	}
 }
 
-// Tick looks once at every person.
+// Tick looks once at every person. While the admin does not offer it, none runs.
 func (k *Keeper) Tick(ctx context.Context) {
+	if !k.o.Config.On() {
+		k.stopAll()
+		return
+	}
 	program, err := k.program()
 	k.mu.Lock()
 	first := err != nil && !k.noProgram
@@ -208,33 +282,40 @@ func (k *Keeper) Tick(ctx context.Context) {
 			return
 		}
 		here[t.ID] = true
-		p := k.person(t.ID)
-		if time.Now().Before(p.retry) {
-			continue
-		}
-		err := k.look(ctx, program, t.ID, p)
-		if ctx.Err() != nil {
-			return
-		}
-		if err == nil {
-			p.problem, p.fails, p.retry = "", 0, time.Time{}
-			continue
-		}
-		p.fails++
-		p.retry = time.Now().Add(min(maxBackoff, k.o.Config.Every<<min(p.fails-1, 10)))
-		if said := err.Error(); said != p.problem {
-			p.problem = said
-			k.o.Logf("the Waymarks of tenant %s: %s", t.ID, said)
-		}
+		k.tend(ctx, program, t.ID, k.person(t.ID))
 	}
 	// A person removed while the server runs has no instance to keep.
 	for id, p := range k.all() {
 		if !here[id] {
-			stop(p.run)
+			k.end(p)
 			k.mu.Lock()
 			delete(k.people, id)
 			k.mu.Unlock()
 		}
+	}
+}
+
+// tend is one look of the loop at one person: what fails is said once, and
+// tried again later.
+func (k *Keeper) tend(ctx context.Context, program, id string, p *person) {
+	p.work.Lock()
+	defer p.work.Unlock()
+	if time.Now().Before(p.retry) {
+		return
+	}
+	err := k.look(ctx, program, id, p, false)
+	if ctx.Err() != nil {
+		return
+	}
+	if err == nil {
+		p.problem, p.fails, p.retry = "", 0, time.Time{}
+		return
+	}
+	p.fails++
+	p.retry = time.Now().Add(min(maxBackoff, k.o.Config.Every<<min(p.fails-1, 10)))
+	if said := err.Error(); said != p.problem {
+		p.problem = said
+		k.o.Logf("the Waymarks of tenant %s: %s", id, said)
 	}
 }
 
@@ -249,8 +330,8 @@ func (k *Keeper) person(id string) *person {
 	return p
 }
 
-// setRun changes which instance is a person's. The keeper's own loop is the
-// only one that does, so it reads p.run without the lock.
+// setRun changes which instance is a person's. Who calls it holds p.work, so
+// they read p.run without the lock.
 func (k *Keeper) setRun(p *person, run *running) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
@@ -293,9 +374,25 @@ func (k *Keeper) all() map[string]*person {
 func (k *Keeper) stopAll() {
 	var wg sync.WaitGroup
 	for _, p := range k.all() {
-		wg.Go(func() { stop(p.run) })
+		wg.Go(func() { k.end(p) })
 	}
 	wg.Wait()
+}
+
+// end stops a person's instance, if one runs.
+func (k *Keeper) end(p *person) {
+	p.work.Lock()
+	defer p.work.Unlock()
+	k.halt(p)
+}
+
+// halt is end for who holds p.work.
+func (k *Keeper) halt(p *person) {
+	if p.run == nil {
+		return
+	}
+	stop(p.run)
+	k.setRun(p, nil)
 }
 
 // program is the Waymarks program to run.
@@ -317,8 +414,10 @@ func (k *Keeper) program() (string, error) {
 	return at, nil
 }
 
-// look puts one person's instance in step: made, running and connected.
-func (k *Keeper) look(ctx context.Context, program, id string, p *person) error {
+// look puts one person's instance in step with what they chose: made,
+// running and connected, or stopped. asked says the person asks for it now,
+// whatever they are on.
+func (k *Keeper) look(ctx context.Context, program, id string, p *person, asked bool) error {
 	s, err := k.o.Install.Store(id)
 	if err != nil {
 		return err
@@ -348,13 +447,11 @@ func (k *Keeper) look(ctx context.Context, program, id string, p *person) error 
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	switch {
-	case address != "" && address != was.Address:
-		// A Waymarks of the person's own, given before or since.
-		stop(p.run)
-		k.setRun(p, nil)
-		return nil
-	case !made && (address != "" || adapter != knowledge.None):
+	// They chose it when Waymarks is their store and it is not one at an
+	// address of their own, given before or since.
+	chose := adapter == waymarks.Name && (address == "" || address == was.Address)
+	if !chose && !asked {
+		k.halt(p)
 		return nil
 	}
 	if !made {
@@ -369,10 +466,10 @@ func (k *Keeper) look(ctx context.Context, program, id string, p *person) error 
 		}
 		k.setRun(p, run)
 	}
-	if was.Connected && was.Address == p.run.address {
+	if chose && was.Connected && was.Address == p.run.address {
 		return nil
 	}
-	if was.Connected {
+	if chose && was.Connected && address != "" {
 		// The port it had was taken: the same instance is at a new address,
 		// and knows the tokens it issued.
 		if err := tenantsettings.Set(ctx, s, reg, tenantsettings.Person, waymarks.SettingAddress, p.run.address); err != nil {

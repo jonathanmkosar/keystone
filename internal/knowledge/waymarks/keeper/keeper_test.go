@@ -66,6 +66,7 @@ type rig struct {
 	k        *Keeper
 	connects []string // address and token of each connect
 	refuse   error
+	off      bool // the admin does not offer it
 	logs     []string
 }
 
@@ -90,7 +91,7 @@ func (g *rig) fresh() {
 	if err != nil {
 		g.t.Fatal(err)
 	}
-	k := New(Options{Install: g.in, Config: Config{On: true, Program: self, Every: time.Millisecond, Wait: 20 * time.Second},
+	k := New(Options{Install: g.in, Config: Config{On: func() bool { return !g.off }, Program: self, Every: time.Millisecond, Wait: 20 * time.Second},
 		Logf: func(f string, a ...any) { g.logs = append(g.logs, fmt.Sprintf(f, a...)) },
 		Connect: func(ctx context.Context, s *tenant.Store, address, token string) error {
 			g.connects = append(g.connects, address+" "+token)
@@ -155,8 +156,12 @@ func answers(address string) bool {
 	return true
 }
 
-func TestAPersonWithNoMemoryIsGivenAWaymarks(t *testing.T) {
+// choose is the person choosing Waymarks as their knowledge store in Settings.
+func (g *rig) choose() { g.t.Helper(); g.set(knowledge.SettingAdapter, waymarks.Name) }
+
+func TestAPersonWhoChoosesItHasAWaymarks(t *testing.T) {
 	g := newRig(t)
+	g.choose()
 	g.tick()
 	run := g.run()
 	if run == nil || !answers(run.address) || !strings.HasPrefix(run.address, "http://127.0.0.1:") {
@@ -189,16 +194,106 @@ func TestAPersonWithNoMemoryIsGivenAWaymarks(t *testing.T) {
 	if again := g.run(); again == run || again.address != run.address || !answers(again.address) || len(g.connects) != 1 {
 		t.Errorf("after it ended: %+v, connects %d", again, len(g.connects))
 	}
-	// Turning memory off is the person's to do, and is not undone.
-	g.set(knowledge.SettingAdapter, knowledge.None)
+	// Another store is the person's to choose: theirs stops, and is kept.
+	g.set(knowledge.SettingAdapter, "built-in")
 	g.tick()
-	if g.get(knowledge.SettingAdapter) != knowledge.None || len(g.connects) != 1 {
-		t.Error("memory turned off was turned on again")
+	if g.get(knowledge.SettingAdapter) != "built-in" || g.k.Address(g.id) != "" || answers(run.address) {
+		t.Error("it runs on for a person who chose another store")
+	}
+	if _, err := os.Stat(g.data()); err != nil {
+		t.Errorf("its pages were deleted: %v", err)
+	}
+	g.choose()
+	g.tick()
+	if g.k.Address(g.id) != run.address || len(g.connects) != 1 {
+		t.Errorf("chosen again, it is at %q, connects %d", g.k.Address(g.id), len(g.connects))
+	}
+}
+
+func TestAPersonIsGivenOneWhenTheyAsk(t *testing.T) {
+	for name, before := range map[string][2]string{
+		"no memory":             {knowledge.SettingAdapter, knowledge.None},
+		"built-in store":        {knowledge.SettingAdapter, "built-in"},
+		"an address left there": {waymarks.SettingAddress, "http://127.0.0.1:7"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			g := newRig(t)
+			g.set(before[0], before[1])
+			g.tick()
+			if g.run() != nil {
+				t.Fatal("one runs for a person who did not choose it")
+			}
+			if !g.k.Offered() {
+				t.Fatal("it is not offered")
+			}
+			if err := g.k.Use(context.Background(), g.id); err != nil {
+				t.Fatal(err)
+			}
+			run := g.run()
+			if run == nil || !answers(run.address) || g.get(knowledge.SettingAdapter) != waymarks.Name || g.get(waymarks.SettingAddress) != run.address {
+				t.Fatalf("asked for, it is %+v: %v", run, g.logs)
+			}
+			g.tick()
+			if err := g.k.Use(context.Background(), g.id); err != nil || g.run() != run || len(g.connects) != 1 {
+				t.Errorf("asked again: %v, connects %d", err, len(g.connects))
+			}
+		})
+	}
+	t.Run("one that cannot be connected", func(t *testing.T) {
+		g := newRig(t)
+		g.set(knowledge.SettingAdapter, "built-in")
+		g.refuse = errors.New("the invented store did not answer")
+		if err := g.k.Use(context.Background(), g.id); err == nil || g.get(knowledge.SettingAdapter) != "built-in" {
+			t.Errorf("%v, and the store is %q", err, g.get(knowledge.SettingAdapter))
+		}
+		g.tick()
+		if g.run() != nil {
+			t.Error("it runs on for a person who is not on it")
+		}
+	})
+	t.Run("as the server stops", func(t *testing.T) {
+		g := newRig(t)
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		g.k.Run(ctx)
+		if err := g.k.Use(context.Background(), g.id); err == nil || g.run() != nil {
+			t.Errorf("one was started after the server stopped: %v", err)
+		}
+	})
+}
+
+func TestTheAdminTurnsItOnAndOffWithNoRestart(t *testing.T) {
+	g := newRig(t)
+	g.off = true
+	g.choose()
+	g.tick()
+	if err := g.k.Use(context.Background(), g.id); !errors.Is(err, ErrNotOffered) || g.k.Offered() || g.run() != nil {
+		t.Fatalf("not offered, and: %v", err)
+	}
+	g.off = false
+	g.tick()
+	run := g.run()
+	if run == nil {
+		t.Fatalf("offered, and none runs: %v", g.logs)
+	}
+	g.off = true
+	g.tick()
+	if g.run() != nil || answers(run.address) {
+		t.Error("it runs on after the admin turned it off")
+	}
+	if _, err := os.Stat(g.data()); err != nil {
+		t.Errorf("its pages were deleted: %v", err)
+	}
+	g.off = false
+	g.tick()
+	if g.k.Address(g.id) != run.address || len(g.connects) != 1 {
+		t.Errorf("turned on again, it is at %q, connects %d", g.k.Address(g.id), len(g.connects))
 	}
 }
 
 func TestAnInstanceWhosePortIsTakenMovesAndIsNotConnectedAgain(t *testing.T) {
 	g := newRig(t)
+	g.choose()
 	g.tick()
 	before := g.run().address
 	g.k.stopAll()
@@ -217,6 +312,7 @@ func TestAnInstanceWhosePortIsTakenMovesAndIsNotConnectedAgain(t *testing.T) {
 
 func TestAPersonWithAMemoryOfTheirOwnIsLeftAsTheyAre(t *testing.T) {
 	for name, set := range map[string][2]string{
+		"no memory":               {knowledge.SettingAdapter, knowledge.None},
 		"built-in store":          {knowledge.SettingAdapter, "built-in"},
 		"a Waymarks of their own": {waymarks.SettingAddress, "http://127.0.0.1:7"},
 	} {
@@ -231,6 +327,7 @@ func TestAPersonWithAMemoryOfTheirOwnIsLeftAsTheyAre(t *testing.T) {
 	}
 	t.Run("one given later", func(t *testing.T) {
 		g := newRig(t)
+		g.choose()
 		g.tick()
 		run := g.run()
 		g.set(waymarks.SettingAddress, "http://127.0.0.1:7")
@@ -246,6 +343,7 @@ func TestAPersonWithAMemoryOfTheirOwnIsLeftAsTheyAre(t *testing.T) {
 
 func TestAConnectThatFailedIsTriedAgainWithTheSameInstance(t *testing.T) {
 	g := newRig(t)
+	g.choose()
 	g.refuse = errors.New("the invented store did not answer")
 	g.tick()
 	run := g.run()
@@ -259,6 +357,7 @@ func TestAConnectThatFailedIsTriedAgainWithTheSameInstance(t *testing.T) {
 
 func TestAnInstanceThatKeepsFailingIsTriedLessOftenAndSaidOnce(t *testing.T) {
 	g := newRig(t)
+	g.choose()
 	g.tick()
 	g.k.stopAll()
 	if err := os.WriteFile(filepath.Join(g.data(), "broken"), nil, 0o600); err != nil {
@@ -284,6 +383,7 @@ func TestTheInstancesStopWithTheServerAndOneLeftBehindIsEndedFirst(t *testing.T)
 		t.Skip("Windows has no interrupt for a program with no console")
 	}
 	g := newRig(t)
+	g.choose()
 	g.k.o.Config.Every = time.Hour
 	ctx, cancel := context.WithCancel(context.Background())
 	ended := make(chan struct{})
@@ -327,17 +427,18 @@ func TestTheInstancesStopWithTheServerAndOneLeftBehindIsEndedFirst(t *testing.T)
 	}
 }
 
-func TestWithNoProgramOrTurnedOffNothingIsMade(t *testing.T) {
+func TestWithNoProgramNothingIsMadeOrOffered(t *testing.T) {
 	g := newRig(t)
+	g.choose()
 	g.k.o.Config.Program = filepath.Join(t.TempDir(), "none")
 	g.tick()
 	g.tick()
 	if len(g.logs) != 1 || !strings.Contains(g.logs[0], "no Waymarks program") {
 		t.Errorf("said %q", g.logs)
 	}
-	g.fresh()
-	g.k.o.Config.On = false
-	g.k.Run(context.Background())
+	if g.k.Offered() || g.k.Use(context.Background(), g.id) == nil {
+		t.Error("it is offered with no program to run")
+	}
 	if _, err := os.Stat(filepath.Join(g.in.Dir(), Folder)); err == nil {
 		t.Error("a folder was made")
 	}
@@ -345,6 +446,7 @@ func TestWithNoProgramOrTurnedOffNothingIsMade(t *testing.T) {
 
 func TestRemovingAPersonDeletesTheirWaymarks(t *testing.T) {
 	g := newRig(t)
+	g.choose()
 	g.tick()
 	g.k.stopAll()
 	if res, err := g.in.Remove(g.id); err != nil || res.Leftover != "" {

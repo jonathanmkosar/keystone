@@ -143,7 +143,7 @@ type Config struct {
 	// Waymarks is what the Waymarks Keystone runs for each person runs
 	// with (P12-06), in settings/knowledge.json.
 	Waymarks keeper.Config
-	// waymarks runs them. Handler makes it when they are on.
+	// waymarks runs them. Handler makes it.
 	waymarks *keeper.Keeper
 	// Operations is what the sampler of every person's limits runs with
 	// (P11-03), in settings/core.json.
@@ -568,7 +568,7 @@ func Handler(c Config) (http.Handler, error) {
 	// answers (P8-06).
 	c.wiki = c.newWiki(log)
 	c.wiki.Start(c.runner)
-	// Then each person's own Waymarks is run, when the admin turned it on (P12-06).
+	// Then the Waymarks of each person who chose one is run, while the admin offers it (P12-06).
 	c.waymarks = c.keepWaymarks(log)
 	// Then every person's limits are recorded now and every
 	// operations.snapshot_every, for Operations' trends (P11-03).

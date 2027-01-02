@@ -619,6 +619,7 @@ Recorded in [`decisions/`](decisions/), one file each, numbered. A decision that
 | 1128 | [An offered skill is made of the person's own words](decisions/1128-an-offered-skill-is-made-of-the-persons-own-words.md) |
 | 1129 | [Mail holds a chat, and the turn moves](decisions/1129-mail-holds-a-chat-and-the-turn-moves.md) |
 | 1130 | [Nightly backups are sealed to a key kept elsewhere](decisions/1130-nightly-backups-are-sealed-to-a-key-kept-elsewhere.md) |
+| 1131 | [The admin offers Waymarks, and each person chooses](decisions/1131-the-admin-offers-waymarks-and-each-person-chooses.md) |
 | 1131 | [A connector's picture is kept as an upload of the chat](decisions/1131-a-connectors-picture-is-kept-as-an-upload.md) |
 | 1122 | [A fix is tried before it is shown](decisions/1122-a-fix-is-tried-before-it-is-shown.md) |
 | 1110 | [Goals and promises are heard in the memory pass's own call](decisions/1110-goals-and-promises-are-heard-in-the-memory-passs-own-call.md) |

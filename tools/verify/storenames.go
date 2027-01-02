@@ -25,12 +25,15 @@ var storeParts = []string{
 	"internal/app/waymarks.go",     // where the server starts it
 	"tools/tenant/waymarks.go",     // its command
 	"tools/verify/",                // the checks, which prove it
+	"web/app/src/AdminWaymarks.tsx",
 	"web/app/src/MemoryWaymarks.tsx",
 	"web/app/src/WaymarksNotice.tsx",
+	"web/app/src/WaymarksSettings.tsx",
 	"web/app/src/WikiJobs.tsx",
 	"web/app/src/memory-waymarks.css",
 	"web/app/src/waymarksLink.ts",
 	"web/app/src/waymarksMove.ts",
+	"web/app/src/waymarksOwn.ts",
 	"web/app/src/waymarksTokens.ts",
 	"web/app/src/wiki-jobs.css",
 	"web/app/src/wikiJobWords.ts",
@@ -55,7 +58,10 @@ var storeNamed = map[string]struct {
 	"tools/tenant/embedcheck.go":                  {1, "imports the adapter"},
 	"tools/tenant/main.go":                        {3, "its command"},
 	"tools/tenant/pages.go":                       {1, "imports the adapter"},
+	"web/app/src/AdminApp.tsx":                    {4, "has its admin page, as it has Google's"},
+	"web/app/src/AdminGoogle.tsx":                 {2, "links to its admin page"},
 	"web/app/src/Chat.tsx":                        {3, "shows its notice"},
+	"web/app/src/ConnectorSettings.tsx":           {2, "has its card, beside Google's"},
 	"web/app/src/Memory.tsx":                      {13, "opens its own pages, and has its card"},
 	"web/app/src/SideMenu.tsx":                    {7, "opens its own pages"},
 	"web/app/src/memoryCalls.ts":                  {2, "asks where its own pages are"},

@@ -22,14 +22,18 @@ Since P12-01 a person sets none of what follows by hand. On the Memory screen th
 
 The pasted token is kept nowhere and is in no answer, log line or audit entry. It answers 400 `bad_token` or `bad_address`, 409 `not_admin`, and 502 `waymarks` when nothing answers as Waymarks does. What the built-in store holds is sent across after, by a step of its own ([knowledge-crossing.md](knowledge-crossing.md)). One case is not left as it was: a person already on one Waymarks who connects another, and whose second one fails part way, has the second one's address saved. Connecting again puts it right.
 
-## A Waymarks for everyone
+## A Waymarks of a person's own
 
-With the install's `knowledge.waymarks_for_everyone` on, `internal/knowledge/waymarks/keeper` runs a Waymarks for each person whose store is none and who has given no address (P12-06, decision [1107](decisions/1107-keystone-runs-a-waymarks-for-each-person-who-has-no-memory.md)). It ships off.
+It works as Google does: the admin turns it on once, on `/admin/waymarks`, and each person decides in Settings, Connectors or on the Memory screen (decision [1131](decisions/1131-the-admin-offers-waymarks-and-each-person-chooses.md)). The switch is the install's `knowledge.waymarks_for_everyone`, which ships off and holds without a restart. While it is on, `internal/knowledge/waymarks/keeper` runs a Waymarks for each person who chose one (P12-06, decision [1107](decisions/1107-keystone-runs-a-waymarks-for-each-person-who-has-no-memory.md)).
 
-- It looks at every person at the start and every `knowledge.waymarks_check_every`: it makes the folder with `waymarks init`, starts `waymarks serve` on `127.0.0.1` and a port the system picks, and connects the person with the same step as above, `wikijobs.Runner.Connect`. One that ended is started again; one that keeps failing is tried less often, up to every ten minutes, and the log says why once.
+- **Choosing it** is **Use Waymarks**: `POST /api/v1/waymarks`. It answers when the person's instance runs and is connected, and only then is `knowledge.adapter` set to `waymarks`. When it fails, their memory is as it was. Setting `knowledge.adapter` to `waymarks` with no address does the same at the keeper's next look, and an admin who sets that as what each person starts with gives one to everyone who has not chosen.
+- **Leaving it** is choosing another store. The instance stops at the next look and its folder is kept: chosen again, it is as it was.
+- **Turned off by the admin**, every instance stops and nothing is deleted. Nobody's is read until it is on again.
+
+- It looks at every person at the start and every `knowledge.waymarks_check_every`. For one who chose it, it makes the folder with `waymarks init`, starts `waymarks serve` on `127.0.0.1` and a port the system picks, and connects the person with the same step as above, `wikijobs.Runner.Connect`, the wiki jobs' agents included, since the person never sees the owner's token. The jobs stay off until they switch them on. One that ended is started again; one that keeps failing is tried less often, up to every ten minutes, and the log says why once.
 - `data/waymarks/<tenant id>/` is Waymarks' own folder. `<tenant id>.json` beside it holds the address and whether Keystone is connected, and `<tenant id>.pid` the running process.
 - The program is `knowledge.waymarks_program`, or the one named `waymarks` beside Keystone's own. It names what runs, so it is set on this computer only (decision 1021). With neither, nothing is made and the log says so.
-- A person who gives another address has theirs stopped and nothing deleted. A person who sets their store to none stays without one.
+- A person who gives another address has theirs stopped and nothing deleted.
 - The instances end with the server. One left by a killed server is found by its pid file and its folder, and ended first. On Windows that last step is not built.
 
 A person's backup holds their Waymarks, and a restore brings it back ([backup.md](backup.md)).
@@ -41,7 +45,7 @@ A person's Waymarks opens at `/waymarks/` on Keystone's own address, from any de
 - **The pages** are Waymarks' built files, read from any instance that runs. They are the same for everyone and hold nothing, so like Keystone's own page they need no session. Keystone fills in three tags the page has for this: where it is, where its calls go, and the way out. A Waymarks from before those tags is not opened, and the page says so.
 - **The calls** are `/api/v1/waymarks/v1/...`, routes like any other: signed in, recorded before they run, part of the Memory view. Each goes to the instance of the person signed in and to no other, with its owner's token from their vault. The browser never has the token, and Waymarks never has Keystone's cookie. Only Waymarks' `/v1/` is reachable, not its MCP door or its metrics.
 - **What comes back** is JSON, a stream or a download. Anything else is made a download, with a policy that runs nothing, so a file kept in Waymarks never opens as a page on Keystone's address. A redirect, a cookie and a 401 are not passed on.
-- `GET /api/v1/waymarks` says where it opens, or nothing when Keystone runs none for the person.
+- `GET /api/v1/waymarks` says whether it is `offered`, whether the person is `using` Waymarks, and where it opens, or nothing when Keystone runs none for them.
 
 A person on a Waymarks of their own opens it at its own address, as before.
 

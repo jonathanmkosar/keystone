@@ -12,16 +12,15 @@ import (
 	"keystone/internal/waymarksweb"
 )
 
-// keepWaymarks runs a Waymarks for each person who has none, when the
-// install's knowledge.waymarks_for_everyone is on (P12-06). They stop with
-// the turn runner. It returns nil when it is off.
+// keepWaymarks runs a Waymarks for each person who chose one, while the
+// install's knowledge.waymarks_for_everyone is on (P12-06, decision 1131).
+// They stop with the turn runner. The agents of the wiki jobs are made too,
+// since nobody else has the owner's token: the jobs stay off until the person
+// switches them on.
 func (c Config) keepWaymarks(log *api.Log) *keeper.Keeper {
-	if !c.Waymarks.On {
-		return nil
-	}
 	k := keeper.New(keeper.Options{Install: c.Install, Config: c.Waymarks, Logf: log.Printf,
 		Connect: func(ctx context.Context, s *tenant.Store, address, token string) error {
-			out, err := c.wiki.Connect(ctx, s, "waymarks", address, token, false)
+			out, err := c.wiki.Connect(ctx, s, "waymarks", address, token, true)
 			if err == nil && !out.Store.Answers {
 				err = errors.New(out.Store.Problem)
 			}

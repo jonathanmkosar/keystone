@@ -118,6 +118,9 @@ export function AdminGooglePage({ onSignedOut }: { onSignedOut: () => void }) {
           <a className="set-tab active" aria-current="page" href="/admin/google">
             Google
           </a>
+          <a className="set-tab" href="/admin/waymarks">
+            Waymarks
+          </a>
           <a className="set-tab" href="/admin/settings">
             Settings
           </a>
