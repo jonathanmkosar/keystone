@@ -132,6 +132,18 @@
   overflow-wrap: anywhere;
 }
 
+/* In a narrow column the switch and the buttons go under the words, so the
+   connector's name keeps room to be read. */
+@media (min-width: 761px) {
+  .set-item:has(> .con-controls) {
+    flex-wrap: wrap;
+  }
+
+  .set-item:has(> .con-controls) > .set-item-main {
+    flex-basis: 260px;
+  }
+}
+
 .con-controls {
   display: flex;
   flex-direction: column;

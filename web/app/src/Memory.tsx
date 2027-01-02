@@ -12,6 +12,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ApiError, listSettings, setSetting } from "./api";
 import { useChats } from "./chats";
 import { Icon } from "./Icon";
+import { Info } from "./Info";
 import { Markdown } from "./Markdown";
 import { OpenCopy, SaveCopy } from "./MemoryCopy";
 import { MemoryWaymarks } from "./MemoryWaymarks";
@@ -606,7 +607,7 @@ export function Memory() {
         {sealed && <OpenCopy file={sealed} onDone={(d) => void broughtIn(d)} onFailed={failed} onClose={() => setSealed(null)} />}
         {m.store.adapter !== "none" && (
           <p className="quiet mem-store">
-            {storeName(m.store.adapter)}. {m.store.can_write_pages ? "What is kept here is found again in your chats. Open a page to change or remove it." : m.store.note}
+            {storeName(m.store.adapter)}. What is kept here is found again in your chats. <Info title="Your memory" points={[m.store.can_write_pages ? "Open a page to change or remove it." : m.store.note]} />
           </p>
         )}
         {alsoWords(m.store.also) && <p className="quiet mem-store">{alsoWords(m.store.also)}</p>}
@@ -1043,7 +1044,9 @@ export function MemoryFromChats() {
     <div className="mem">
       <div className="mem-col">
         <Bar back="/memory" title={title} />
-        <p className="quiet mem-store">{loaded.memory.store.note}</p>
+        <p className="quiet mem-store">
+          What was kept from your chats. <Info title="Forgetting a fact" points={[loaded.memory.store.note]} />
+        </p>
         {said && (
           <p className={said.problem ? "mem-problem" : "mem-said"} role={said.problem ? "alert" : "status"}>
             {said.text}

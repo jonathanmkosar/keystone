@@ -107,6 +107,9 @@ test("the screens are routed, and every way to change a page asks first or can b
   // that takes pages or sources (P28-01).
   assert.match(memory, /\{m\.store\.can_write_pages && \(\s*<Link className="button button-primary" to="\/memory\/new">/);
   assert.match(memory, /\{\(m\.store\.can_write_pages \|\| m\.store\.can_add\) && \(\s*<button type="button" className="button" disabled=\{busy\} onClick=\{\(\) => pick/);
+  // What forgetting does in this store is behind the i, not a paragraph.
+  assert.equal(memory.match(/points=\{\[[^\]]*store\.note\]\}/g)?.length, 2);
+  assert.doesNotMatch(memory, /mem-store">\{loaded\.memory\.store\.note\}/);
   // Removing a page is asked about before it is done.
   assert.match(memory, /Remove this page\? It is taken out of your knowledge store for good\./);
   assert.match(memory, /onClick=\{\(\) => void remove\(\)\}/);
