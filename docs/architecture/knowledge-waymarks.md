@@ -31,7 +31,7 @@ It works as Google does: the admin turns it on once, on `/admin/waymarks`, and e
 - **Turned off by the admin**, every instance stops and nothing is deleted. Nobody's is read until it is on again.
 
 - It looks at every person at the start and every `knowledge.waymarks_check_every`. For one who chose it, it makes the folder with `waymarks init`, starts `waymarks serve` on `127.0.0.1` and a port the system picks, and connects the person with the same step as above, `wikijobs.Runner.Connect`, the wiki jobs' agents included, since the person never sees the owner's token. The jobs stay off until they switch them on. One that ended is started again; one that keeps failing is tried less often, up to every ten minutes, and the log says why once.
-- `data/waymarks/<tenant id>/` is Waymarks' own folder. `<tenant id>.json` beside it holds the address and whether Keystone is connected, and `<tenant id>.pid` the running process.
+- `data/waymarks/<tenant id>/` is Waymarks' own folder. `<tenant id>.json` beside it holds the address and whether Keystone is connected, and `<tenant id>.pid` the running process. The keeper gives Waymarks full paths: it starts in `data/waymarks`, where the server's own relative `data` would be another folder.
 - The program is `knowledge.waymarks_program`, or the one named `waymarks` beside Keystone's own. It names what runs, so it is set on this computer only (decision 1021). With neither, nothing is made and the log says so.
 - A person who gives another address has theirs stopped and nothing deleted.
 - The instances end with the server. One left by a killed server is found by its pid file and its folder, and ended first. On Windows that last step is not built.

@@ -411,7 +411,7 @@ func (k *Keeper) program() (string, error) {
 	if st, err := os.Stat(at); err != nil || st.IsDir() {
 		return "", fmt.Errorf("there is no Waymarks program at %s, so nobody is given one", at)
 	}
-	return at, nil
+	return filepath.Abs(at)
 }
 
 // look puts one person's instance in step with what they chose: made,
@@ -436,8 +436,12 @@ func (k *Keeper) look(ctx context.Context, program, id string, p *person, asked 
 		return err
 	}
 	address = strings.TrimSpace(address)
-	root := filepath.Join(k.o.Install.Dir(), Folder)
-	data := filepath.Join(root, id)
+	// The instance starts in a folder of its own, where a relative data
+	// folder, as the server's "data" is, would be another place.
+	data, err := filepath.Abs(filepath.Join(k.o.Install.Dir(), Folder, id))
+	if err != nil {
+		return err
+	}
 	was, err := readKept(data + ".json")
 	if err != nil {
 		return err

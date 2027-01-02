@@ -70,9 +70,11 @@ type rig struct {
 	logs     []string
 }
 
-func newRig(t *testing.T) *rig {
+func newRig(t *testing.T) *rig { t.Helper(); return newRigAt(t, t.TempDir()) }
+
+func newRigAt(t *testing.T, dir string) *rig {
 	t.Helper()
-	in, err := tenant.OpenWithKeeper(t.TempDir(), secrets.NewMemoryKeeper())
+	in, err := tenant.OpenWithKeeper(dir, secrets.NewMemoryKeeper())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -207,6 +209,37 @@ func TestAPersonWhoChoosesItHasAWaymarks(t *testing.T) {
 	g.tick()
 	if g.k.Address(g.id) != run.address || len(g.connects) != 1 {
 		t.Errorf("chosen again, it is at %q, connects %d", g.k.Address(g.id), len(g.connects))
+	}
+}
+
+// A server started in its checkout has its data folder as "data", and a
+// program named in the settings may be a relative path too. An instance is
+// started in a folder of its own, where neither means the same.
+func TestARelativeDataFolderAndProgramAreTheServersOwn(t *testing.T) {
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	here, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(here)
+	g := newRigAt(t, "data")
+	if rel, err := filepath.Rel(here, self); err == nil {
+		g.k.o.Config.Program = rel
+	}
+	if err := g.k.Use(context.Background(), g.id); err != nil {
+		t.Fatal(err)
+	}
+	if at := g.k.Address(g.id); at == "" || !answers(at) {
+		t.Errorf("it does not run: %q", at)
+	}
+	if st, err := os.Stat(filepath.Join(here, "data", Folder, g.id)); err != nil || !st.IsDir() {
+		t.Errorf("its folder is not in the data folder: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(here, "data", Folder, "data")); err == nil {
+		t.Error("a data folder was made inside the data folder")
 	}
 }
 
